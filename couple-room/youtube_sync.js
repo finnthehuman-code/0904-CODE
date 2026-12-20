@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Couple Room Real-Time YouTube Watch Party Engine (youtube_sync.js)
+   Couple Room Real-Time YouTube Watch Party Engine v13 (youtube_sync.js)
    - Official YouTube IFrame Player API + WebSocket (MQTT WSS) Timestamp Sync
-   - Non-blocking Draggable & Minimizable PIP Floating Cinema Window
-   - Supports any YouTube URL (watch?v=, youtu.be/, shorts/, live/) + Curated Presets
-   - Graceful Embed-Restriction Fallback (Error 101 / 150)
+   - Freely Draggable & Multi-Corner/Edge Resizable Floating Cinema Window
+   - 4 Quick Size Presets (Mini 260 / Normal 396 / Wide 560 / Cinema 760)
+   - Collapsible URL Search Bar + Iframe Pointer Shield + Keyboard Arrow Move
    ========================================================================== */
 
 (() => {
@@ -17,13 +17,25 @@
     { id: 'tpiyEe_CqB4', label: '🐱 힐링 고양이·강아지' }
   ];
 
+  const SIZE_PRESETS = [
+    { key: 'mini',   width: 264, label: '미니 (264px)',   btnText: '↕ 미니',   hideControls: true },
+    { key: 'normal', width: 396, label: '기본 (396px)',   btnText: '↕ 기본',   hideControls: false },
+    { key: 'wide',   width: 560, label: '와이드 (560px)', btnText: '↕ 와이드', hideControls: false },
+    { key: 'cinema', width: 760, label: '시네마 (760px)', btnText: '↕ 시네마', hideControls: true }
+  ];
+
+  const STORAGE_KEY = 'couple_yt_panel_v13';
+  const MIN_PANEL_W = 240;
+  const MAX_PANEL_W = 960;
+
   let bridge = null;
   let player = null;
   let apiReady = false;
   let apiLoading = false;
   let suppressOutboundUntil = 0;
   let isPanelOpen = false;
-  let isPipMode = false;
+  let sizePresetIdx = 1; // 'normal'
+  let controlsCollapsed = false;
 
   let roomYtState = {
     active: false,
@@ -34,6 +46,119 @@
     updatedAt: 0,
     updatedBy: ''
   };
+
+  function loadPanelPrefs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function savePanelPrefs(panel) {
+    if (!panel) return;
+    try {
+      const rect = panel.getBoundingClientRect();
+      const prefs = {
+        width: Math.round(rect.width),
+        left: panel.style.left ? Math.round(rect.left) : null,
+        top: panel.style.top ? Math.round(rect.top) : null,
+        controlsCollapsed,
+        sizePresetIdx
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    } catch (_) {}
+  }
+
+  function announceA11y(msg) {
+    const live = document.getElementById('yt-a11y-live');
+    if (!live) return;
+    live.textContent = msg;
+    setTimeout(() => {
+      if (live.textContent === msg) live.textContent = '';
+    }, 1200);
+  }
+
+  function getMaxAllowedWidth() {
+    const maxByHeight = Math.floor((window.innerHeight - 130) * (16 / 9));
+    return Math.max(MIN_PANEL_W, Math.min(MAX_PANEL_W, window.innerWidth - 20, maxByHeight));
+  }
+
+  function clampPanelToViewport() {
+    const panel = document.getElementById('yt-watch-panel');
+    if (!panel || panel.classList.contains('hidden')) return;
+
+    const maxW = getMaxAllowedWidth();
+    const curW = panel.offsetWidth || 396;
+    if (curW > maxW) {
+      panel.style.width = `${maxW}px`;
+    }
+
+    if (panel.style.left && panel.style.left !== 'auto') {
+      const rect = panel.getBoundingClientRect();
+      const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+      const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+      const clampedL = Math.max(8, Math.min(maxLeft, rect.left));
+      const clampedT = Math.max(8, Math.min(maxTop, rect.top));
+      panel.style.left = `${Math.round(clampedL)}px`;
+      panel.style.top = `${Math.round(clampedT)}px`;
+    }
+  }
+
+  function applyControlsCollapsed(collapsed, persist = true) {
+    controlsCollapsed = Boolean(collapsed);
+    const panel = document.getElementById('yt-watch-panel');
+    const btn = document.getElementById('yt-toggle-controls-btn');
+    if (panel) panel.classList.toggle('is-controls-collapsed', controlsCollapsed);
+    if (btn) {
+      btn.textContent = controlsCollapsed ? '🔍 주소창' : '🔼 주소창';
+      btn.title = controlsCollapsed ? '유튜브 링크 입력창 펼치기' : '영상만 깔끔하게 보도록 링크 입력창 접기';
+    }
+    if (persist && panel) savePanelPrefs(panel);
+  }
+
+  function applyWidthAndPresetUI(widthPx, presetIndex = -1, persist = true) {
+    const panel = document.getElementById('yt-watch-panel');
+    if (!panel) return;
+    const clampedW = Math.round(Math.max(MIN_PANEL_W, Math.min(getMaxAllowedWidth(), widthPx)));
+    panel.classList.remove('is-pip');
+    panel.style.width = `${clampedW}px`;
+
+    const sizeBtn = document.getElementById('yt-pip-toggle-btn');
+    if (presetIndex >= 0 && SIZE_PRESETS[presetIndex]) {
+      sizePresetIdx = presetIndex;
+      if (sizeBtn) sizeBtn.textContent = SIZE_PRESETS[presetIndex].btnText;
+    } else if (sizeBtn) {
+      sizeBtn.textContent = `↕ ${clampedW}px`;
+    }
+
+    clampPanelToViewport();
+    if (persist) savePanelPrefs(panel);
+  }
+
+  function restoreSavedPanelGeometry() {
+    const panel = document.getElementById('yt-watch-panel');
+    if (!panel) return;
+    const prefs = loadPanelPrefs();
+    if (!prefs) return;
+
+    if (typeof prefs.sizePresetIdx === 'number' && SIZE_PRESETS[prefs.sizePresetIdx]) {
+      sizePresetIdx = prefs.sizePresetIdx;
+    }
+    if (typeof prefs.controlsCollapsed === 'boolean') {
+      applyControlsCollapsed(prefs.controlsCollapsed, false);
+    }
+    if (typeof prefs.width === 'number' && prefs.width >= MIN_PANEL_W) {
+      applyWidthAndPresetUI(prefs.width, -1, false);
+    }
+    if (typeof prefs.left === 'number' && typeof prefs.top === 'number') {
+      panel.style.right = 'auto';
+      panel.style.bottom = 'auto';
+      panel.style.left = `${prefs.left}px`;
+      panel.style.top = `${prefs.top}px`;
+    }
+  }
 
   function parseYouTubeVideoId(raw) {
     if (!raw) return '';
@@ -127,7 +252,6 @@
           }
         },
         onError: e => {
-          // 101 or 150 means uploader disabled external playback
           if ([100, 101, 150, 153].includes(Number(e.data))) {
             setErrorNotice(e.data);
           }
@@ -225,7 +349,7 @@
     const statusEl = document.getElementById('yt-sync-status-label');
     if (statusEl) {
       statusEl.textContent = roomYtState.playing
-        ? `🟢 실시간 동시 재생 중${roomYtState.updatedBy ? ` · ${roomYtState.updatedBy}` : ''}`
+        ? `🟢 동시 재생 중${roomYtState.updatedBy ? ` · ${roomYtState.updatedBy}` : ''}`
         : '⏸ 일시정지 동기화됨';
     }
     document.querySelectorAll('[data-yt-preset]').forEach(btn => {
@@ -241,6 +365,7 @@
     isPanelOpen = true;
     roomYtState.active = true;
     panel.classList.remove('hidden');
+    clampPanelToViewport();
     loadYouTubeIframeAPI();
     ensurePlayerMounted();
     updatePanelUI();
@@ -266,40 +391,131 @@
     bridge?.onStateChanged?.(roomYtState);
   }
 
-  function setupDraggablePanel() {
+  function movePanelTo(panel, left, top) {
+    const maxLeft = Math.max(8, window.innerWidth - panel.offsetWidth - 8);
+    const maxTop = Math.max(8, window.innerHeight - panel.offsetHeight - 8);
+    const clampedL = Math.round(Math.max(8, Math.min(left, maxLeft)));
+    const clampedT = Math.round(Math.max(8, Math.min(top, maxTop)));
+    panel.style.right = 'auto';
+    panel.style.bottom = 'auto';
+    panel.style.left = `${clampedL}px`;
+    panel.style.top = `${clampedT}px`;
+  }
+
+  function setupDraggableAndResizablePanel() {
     const panel = document.getElementById('yt-watch-panel');
     const handle = document.getElementById('yt-drag-handle');
+    const gripBtn = document.getElementById('yt-grip-move-btn');
     if (!panel || !handle) return;
 
-    let dragging = false;
-    let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    // 1. Modern Web Guidance Compliant Dragging (pointer offset + capture + lostpointercapture + keyboard arrows)
+    let offsetX = 0, offsetY = 0;
 
-    handle.addEventListener('pointerdown', e => {
-      if (e.target.closest('button')) return;
-      dragging = true;
+    handle.addEventListener('pointerdown', event => {
+      const control = event.target.closest('button, input, select, textarea, a');
+      if (event.button !== 0 || (control && control !== gripBtn)) return;
+
       const rect = panel.getBoundingClientRect();
-      startX = e.clientX;
-      startY = e.clientY;
-      origLeft = rect.left;
-      origTop = rect.top;
-      panel.style.right = 'auto';
-      panel.style.bottom = 'auto';
-      panel.style.left = `${origLeft}px`;
-      panel.style.top = `${origTop}px`;
-      handle.setPointerCapture?.(e.pointerId);
+      offsetX = event.clientX - rect.left;
+      offsetY = event.clientY - rect.top;
+      movePanelTo(panel, rect.left, rect.top);
+      panel.classList.add('is-interacting');
+      handle.classList.add('dragging');
+      try { handle.setPointerCapture(event.pointerId); } catch (_) {}
     });
 
-    handle.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const nx = Math.max(8, Math.min(window.innerWidth - panel.offsetWidth - 8, origLeft + (e.clientX - startX)));
-      const ny = Math.max(8, Math.min(window.innerHeight - panel.offsetHeight - 8, origTop + (e.clientY - startY)));
-      panel.style.left = `${nx}px`;
-      panel.style.top = `${ny}px`;
+    handle.addEventListener('pointermove', event => {
+      if (!handle.hasPointerCapture?.(event.pointerId)) return;
+      movePanelTo(panel, event.clientX - offsetX, event.clientY - offsetY);
     });
 
-    const endDrag = () => { dragging = false; };
-    handle.addEventListener('pointerup', endDrag);
-    handle.addEventListener('pointercancel', endDrag);
+    const endHeaderDrag = () => {
+      if (!handle.classList.contains('dragging')) return;
+      handle.classList.remove('dragging');
+      panel.classList.remove('is-interacting');
+      savePanelPrefs(panel);
+    };
+    handle.addEventListener('lostpointercapture', endHeaderDrag);
+    handle.addEventListener('pointerup', endHeaderDrag);
+    handle.addEventListener('pointercancel', endHeaderDrag);
+
+    // Keyboard arrow movement on dedicated accessible grip button
+    gripBtn?.addEventListener('keydown', e => {
+      const step = e.shiftKey ? 40 : 18;
+      let dx = 0, dy = 0, dirName = '';
+      if (e.key === 'ArrowLeft')  { dx = -step; dirName = '왼쪽'; }
+      if (e.key === 'ArrowRight') { dx = step;  dirName = '오른쪽'; }
+      if (e.key === 'ArrowUp')    { dy = -step; dirName = '위쪽'; }
+      if (e.key === 'ArrowDown')  { dy = step;  dirName = '아래쪽'; }
+      if (!dx && !dy) return;
+      e.preventDefault();
+      const rect = panel.getBoundingClientRect();
+      movePanelTo(panel, rect.left + dx, rect.top + dy);
+      savePanelPrefs(panel);
+      announceA11y(`유튜브 창을 ${dirName}으로 이동했습니다.`);
+    });
+
+    // 2. Multi-Corner & Bottom-Edge Free Resize Handles (↙ SW, ↘ SE, ↓ S)
+    document.querySelectorAll('[data-yt-resize]').forEach(resizer => {
+      let startX = 0, startY = 0, startW = 396, anchorRight = 0, startLeft = 0, startTop = 0;
+      const dir = resizer.dataset.ytResize; // 'sw' | 'se' | 's'
+
+      resizer.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = panel.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        startW = rect.width;
+        startLeft = rect.left;
+        startTop = rect.top;
+        anchorRight = rect.right;
+        movePanelTo(panel, startLeft, startTop);
+        panel.classList.add('is-interacting');
+        try { resizer.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      resizer.addEventListener('pointermove', e => {
+        if (!resizer.hasPointerCapture?.(e.pointerId)) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        let candidateW = startW;
+
+        if (dir === 'sw') {
+          candidateW = Math.max(startW - dx, startW + dy * (16 / 9));
+          const maxLeftBound = anchorRight - 8;
+          const nextW = Math.round(Math.max(MIN_PANEL_W, Math.min(getMaxAllowedWidth(), maxLeftBound, candidateW)));
+          panel.style.width = `${nextW}px`;
+          panel.style.left = `${Math.round(anchorRight - nextW)}px`;
+        } else if (dir === 'se') {
+          candidateW = Math.max(startW + dx, startW + dy * (16 / 9));
+          const maxRightBound = window.innerWidth - startLeft - 8;
+          const nextW = Math.round(Math.max(MIN_PANEL_W, Math.min(getMaxAllowedWidth(), maxRightBound, candidateW)));
+          panel.style.width = `${nextW}px`;
+        } else if (dir === 's') {
+          candidateW = startW + dy * (16 / 9);
+          const maxRightBound = window.innerWidth - startLeft - 8;
+          const nextW = Math.round(Math.max(MIN_PANEL_W, Math.min(getMaxAllowedWidth(), maxRightBound, candidateW)));
+          panel.style.width = `${nextW}px`;
+        }
+
+        const sizeBtn = document.getElementById('yt-pip-toggle-btn');
+        if (sizeBtn) sizeBtn.textContent = `↕ ${Math.round(panel.offsetWidth)}px`;
+      });
+
+      const finishResize = () => {
+        if (!panel.classList.contains('is-interacting')) return;
+        panel.classList.remove('is-interacting');
+        clampPanelToViewport();
+        savePanelPrefs(panel);
+      };
+      resizer.addEventListener('lostpointercapture', finishResize);
+      resizer.addEventListener('pointerup', finishResize);
+      resizer.addEventListener('pointercancel', finishResize);
+    });
+
+    window.addEventListener('resize', clampPanelToViewport);
   }
 
   window.CoupleYouTube = {
@@ -307,7 +523,6 @@
     init(bridgeConfig) {
       bridge = bridgeConfig;
 
-      // Render curated preset chips
       const presetWrap = document.getElementById('yt-preset-chips');
       if (presetWrap) {
         presetWrap.textContent = '';
@@ -346,20 +561,24 @@
         bridge?.showToast?.('📺 연인 화면에 유튜브 같이 보기 알림을 보냈어요!');
       });
 
+      document.getElementById('yt-toggle-controls-btn')?.addEventListener('click', () => {
+        applyControlsCollapsed(!controlsCollapsed, true);
+      });
+
       document.getElementById('yt-pip-toggle-btn')?.addEventListener('click', () => {
-        const panel = document.getElementById('yt-watch-panel');
-        if (!panel) return;
-        isPipMode = !isPipMode;
-        panel.classList.toggle('is-pip', isPipMode);
-        const btn = document.getElementById('yt-pip-toggle-btn');
-        if (btn) btn.textContent = isPipMode ? '🗖 크게' : '🗕 미니';
+        const nextIdx = (sizePresetIdx + 1) % SIZE_PRESETS.length;
+        const preset = SIZE_PRESETS[nextIdx];
+        applyControlsCollapsed(preset.hideControls, false);
+        applyWidthAndPresetUI(preset.width, nextIdx, true);
+        bridge?.showToast?.(`📺 유튜브 창 크기: ${preset.label} (모서리를 드래그해 자유 조절도 가능해요!)`);
       });
 
       document.getElementById('yt-close-btn')?.addEventListener('click', () => {
         closePanel(true);
       });
 
-      setupDraggablePanel();
+      restoreSavedPanelGeometry();
+      setupDraggableAndResizablePanel();
       updatePanelUI();
     },
 

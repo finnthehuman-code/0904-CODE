@@ -20,21 +20,30 @@
   const ROOM_NATIVE_W = 809;
   const ROOM_NATIVE_H = 711;
 
-  const OUTFIT_KEYS = ['daily', 'pajama', 'hoodie', 'date'];
+  const OUTFIT_KEYS = ['daily', 'pajama', 'hoodie', 'date', 'school', 'resort', 'hanbok', 'wedding'];
+  const SIX_POSE_OUTFITS = new Set(['school', 'resort', 'hanbok', 'wedding']);
   const OUTFIT_META = {
-    daily:  { chip: '데일리룩',   title: '데일리 시그니처' },
-    pajama: { chip: '체크 파자마', title: '포근 체크 파자마' },
-    hoodie: { chip: '커플 후드',   title: '스트릿 커플 후드' },
-    date:   { chip: '데이트 코트', title: '로맨틱 데이트 코트' }
+    daily:   { chip: '데일리룩',   title: '데일리 시그니처' },
+    pajama:  { chip: '체크 파자마', title: '포근 체크 파자마' },
+    hoodie:  { chip: '커플 후드',   title: '스트릿 커플 후드' },
+    date:    { chip: '데이트 코트', title: '로맨틱 데이트 코트' },
+    school:  { chip: '프레피 교복', title: '하이틴 프레피 교복' },
+    resort:  { chip: '바캉스룩',   title: '트로피컬 바캉스룩' },
+    hanbok:  { chip: '파스텔 한복', title: '로맨틱 파스텔 한복' },
+    wedding: { chip: '웨딩·턱시도', title: '기념일 드레스 & 턱시도' }
   };
 
   const ACC_META = {
     none: '없음',
     ribbon: '리본 핀',
     cat: '고양이 귀',
+    bunny: '토끼 머리띠',
     flower: '벚꽃 핀',
     crown: '미니 왕관',
-    glasses: '동글 안경'
+    glasses: '동글 안경',
+    sunglasses: '바캉스 선글라스',
+    beret: '감성 베레모',
+    halo: '천사 링'
   };
 
   const STATUS_META = {
@@ -611,20 +620,37 @@
     return Boolean(img && img.complete && img.naturalWidth > 0);
   }
 
+  function resolveOutfitPoseKey(outfit, poseKey) {
+    if (!SIX_POSE_OUTFITS.has(outfit)) return poseKey;
+    if (poseKey === 'idle' || poseKey === 'walk1' || poseKey === 'walk2' ||
+        poseKey === 'sit' || poseKey === 'bedsit' || poseKey === 'sleep') {
+      return poseKey;
+    }
+    if (poseKey === 'workout1') return 'walk1';
+    if (poseKey === 'workout2' || poseKey === 'lifted') return 'walk2';
+    return 'idle';
+  }
+
   function charSpriteUrl(role, outfit, poseKey) {
     const o = validOutfit(outfit);
-    const bust = (poseKey === 'study' || poseKey === 'bedsit') ? '?v=6' : '';
-    if (o === 'daily') {
-      if (poseKey === 'idle') return `assets/char_${role}.png`;
-      if (poseKey === 'sit') return `assets/char_${role}_sit.png`;
-      if (poseKey === 'sleep') return `assets/char_${role}_sleep.png`;
-      return `assets/${role}_daily_${poseKey}.png${bust}`;
+    const resolvedPose = resolveOutfitPoseKey(o, poseKey);
+    if (SIX_POSE_OUTFITS.has(o)) {
+      return `assets/${role}_${o}_${resolvedPose}.png?v=13`;
     }
-    return `assets/${role}_${o}_${poseKey}.png${bust}`;
+    const bust = (resolvedPose === 'study' || resolvedPose === 'bedsit') ? '?v=6' : '';
+    if (o === 'daily') {
+      if (resolvedPose === 'idle') return `assets/char_${role}.png`;
+      if (resolvedPose === 'sit') return `assets/char_${role}_sit.png`;
+      if (resolvedPose === 'sleep') return `assets/char_${role}_sleep.png`;
+      return `assets/${role}_daily_${resolvedPose}.png${bust}`;
+    }
+    return `assets/${role}_${o}_${resolvedPose}.png${bust}`;
   }
 
   function coupleSpriteUrl(outfit, type) {
-    return `assets/couple_${validOutfit(outfit)}_${type}.png`;
+    const o = validOutfit(outfit);
+    const bust = SIX_POSE_OUTFITS.has(o) ? '?v=13' : '';
+    return `assets/couple_${o}_${type}.png${bust}`;
   }
 
   function getCharSprite(role, outfit, poseKey) {
@@ -650,11 +676,13 @@
 
   function preloadOutfitAssets(outfit) {
     const o = validOutfit(outfit);
-    const poses = [
-      'idle', 'walk1', 'walk2', 'sit', 'bedsit', 'sleep',
-      'rest', 'study', 'eat', 'workout1', 'workout2', 'lifted',
-      'emote_love', 'emote_kiss', 'emote_cry', 'emote_laugh', 'emote_sleepy', 'emote_pout'
-    ];
+    const poses = SIX_POSE_OUTFITS.has(o)
+      ? ['idle', 'walk1', 'walk2', 'sit', 'bedsit', 'sleep']
+      : [
+          'idle', 'walk1', 'walk2', 'sit', 'bedsit', 'sleep',
+          'rest', 'study', 'eat', 'workout1', 'workout2', 'lifted',
+          'emote_love', 'emote_kiss', 'emote_cry', 'emote_laugh', 'emote_sleepy', 'emote_pout'
+        ];
     ['girl', 'boy'].forEach(role => {
       poses.forEach(p => loadImg(charSpriteUrl(role, o, p)));
     });
@@ -2083,8 +2111,10 @@
         else bgHint = '🐟 클릭하여 펭귄·홍학 라군에 간식 던져주기';
       } else if (curVenue === 'pool' && window.CoupleVenues?.isPointInPoolWater?.(u, v)) {
         bgHint = '🏊 클릭하여 에메랄드빛 수영장 물속으로 들어가 수영하기!';
+      } else if (curVenue === 'beach' && window.CoupleVenues?.isPointInPoolWater?.(u, v)) {
+        bgHint = '🌊 클릭하여 시원한 노을 바닷물 파도에 발 담그기!';
       } else if (curVenue === 'park' && u >= 0.45 && v <= 0.28) {
-        bgHint = '🍞 클릭하여 헤엄치는 오리 가족에게 먹이 주기';
+        bgHint = '🍞 클릭하여 헤엄치는 백조 & 오리 가족에게 먹이 주기';
       }
 
       if (bgHint) {
@@ -2835,6 +2865,83 @@
       ctx.moveTo(cx - gap + lensR, ey);
       ctx.quadraticCurveTo(cx, ey - 2.2, cx + gap - lensR, ey);
       ctx.stroke();
+    } else if (acc === 'sunglasses') {
+      const ey = -h * 0.678;
+      const lw = Math.max(7.5, w * 0.145);
+      const lh = lw * 0.72;
+      const gap = w * 0.148;
+      const cx = isSide ? -w * 0.055 : 0;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 1.5;
+      [-gap, gap].forEach(ox => {
+        ctx.beginPath();
+        ctx.roundRect(cx + ox - lw * 0.5, ey - lh * 0.5, lw, lh, 3.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath();
+        ctx.moveTo(cx + ox - lw * 0.25, ey - lh * 0.22);
+        ctx.lineTo(cx + ox - lw * 0.05, ey + lh * 0.18);
+        ctx.stroke();
+        ctx.strokeStyle = '#fde68a';
+      });
+      ctx.beginPath();
+      ctx.moveTo(cx - gap + lw * 0.5, ey - 1);
+      ctx.lineTo(cx + gap - lw * 0.5, ey - 1);
+      ctx.stroke();
+    } else if (acc === 'bunny') {
+      const drawBunnyEar = (ox, tilt) => {
+        ctx.save();
+        ctx.translate(faceShiftX + ox, -h * 0.945);
+        ctx.rotate(tilt);
+        const ew = Math.max(6.5, w * 0.115);
+        const eh = ew * 2.15;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.45;
+        ctx.beginPath();
+        ctx.ellipse(0, -eh * 0.42, ew * 0.5, eh * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f9a8d4';
+        ctx.beginPath();
+        ctx.ellipse(0, -eh * 0.40, ew * 0.25, eh * 0.34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+      drawBunnyEar(-w * 0.15, -0.18);
+      drawBunnyEar(w * 0.15, 0.18);
+    } else if (acc === 'beret') {
+      ctx.translate(faceShiftX + w * 0.02, -h * 0.94);
+      ctx.rotate(0.14);
+      const bw = Math.max(18, w * 0.44);
+      const bh = bw * 0.42;
+      ctx.fillStyle = '#fda4af';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, bw * 0.5, bh * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -bh * 0.48);
+      ctx.lineTo(2, -bh * 0.72);
+      ctx.stroke();
+    } else if (acc === 'halo') {
+      const floatY = Math.sin(performance.now() * 0.005) * 2.0;
+      ctx.translate(faceShiftX, -h * 1.02 + floatY);
+      const rw = Math.max(14, w * 0.28);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rw, rw * 0.28, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.ellipse(0, -0.5, rw * 0.96, rw * 0.24, 0, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     ctx.restore();
@@ -3460,11 +3567,16 @@
       pokeOffsetX = dirToOther * roomRect.w * 0.022 * Math.sin(Math.min(1, elapsed * 2) * Math.PI);
     }
 
+    const isBeachSurf = inPoolWater && venueDef?.id === 'beach';
     const spinMod = window.CoupleVenues?.getSpinJumpTransform?.(ch.role, nowMs);
     const hopPx = ch.hopOffset * roomRect.h + (spinMod ? spinMod.liftPx : 0);
     const strideSin = ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase)) : 0;
     const walkBob = ch.pose === 'walk' ? strideSin * (baseH * (isIceRink ? 0.010 : 0.032)) : 0;
-    const poolSink = inPoolWater ? (-baseH * 0.26 + Math.sin(nowMs * 0.0038 + (ch.role === 'boy' ? 1.1 : 0)) * 2.8) : 0;
+    const poolSink = inPoolWater
+      ? (isBeachSurf
+          ? (-baseH * 0.075 + Math.sin(nowMs * 0.0042 + (ch.role === 'boy' ? 1.1 : 0)) * 1.6)
+          : (-baseH * 0.26 + Math.sin(nowMs * 0.0038 + (ch.role === 'boy' ? 1.1 : 0)) * 2.8))
+      : 0;
     const totalLift = walkBob + hopPx + activityLift + poolSink;
 
     ctx.save();
@@ -3483,9 +3595,10 @@
         ctx.stroke();
       }
     } else {
-      // Clip legs below waist level so character naturally wades/floats inside the infinity pool!
+      // Clip legs below water surface (waist-deep in pool, ankle-deep in shallow beach surf!)
+      const clipH = isBeachSurf ? (baseH * 1.77) : (baseH * 1.72);
       ctx.beginPath();
-      ctx.rect(pos.x + pokeOffsetX - baseW * 1.5, pos.y - baseH * 1.8, baseW * 3, baseH * 1.72);
+      ctx.rect(pos.x + pokeOffsetX - baseW * 1.5, pos.y - baseH * 1.8, baseW * 3, clipH);
       ctx.clip();
     }
 
@@ -3511,6 +3624,31 @@
       );
     }
 
+    // Expressive Emote & Activity Prop Accent for 6-Pose New Outfits (keeps 100% of chosen outfit without reverting!)
+    if (SIX_POSE_OUTFITS.has(outfit) && ch.pose !== 'walk') {
+      const propIcons = {
+        emote_love: '💗', emote_kiss: '💋', emote_cry: '💧',
+        emote_laugh: '🎶', emote_sleepy: '💤', emote_pout: '💢',
+        rest: '☕', study: '📖', eat: '🍰', workout1: '💪', workout2: '💪'
+      };
+      const pIcon = propIcons[poseKey];
+      if (pIcon) {
+        if (poseKey === 'emote_love' || poseKey === 'emote_kiss') {
+          ctx.fillStyle = 'rgba(255, 113, 154, 0.34)';
+          ctx.beginPath();
+          ctx.ellipse(-baseW * 0.16, -baseH * 0.60, baseW * 0.08, baseW * 0.045, 0, 0, Math.PI * 2);
+          ctx.ellipse(baseW * 0.16, -baseH * 0.60, baseW * 0.08, baseW * 0.045, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.font = `${Math.round(Math.max(13, baseH * 0.14))}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+        ctx.textAlign = 'center';
+        const isHandProp = (poseKey === 'rest' || poseKey === 'study' || poseKey === 'eat');
+        const px = isHandProp ? baseW * 0.30 : baseW * 0.34;
+        const py = isHandProp ? -baseH * 0.32 : (-baseH * 0.86 + Math.sin(nowMs * 0.008) * 2.5);
+        ctx.fillText(pIcon, px, py);
+      }
+    }
+
     // Draw warm rising steam wisps above mug when resting!
     if (poseKey === 'rest') {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
@@ -3533,7 +3671,8 @@
     ctx.restore();
 
     if (inPoolWater) {
-      drawPoolSwimTubeAndRipples(pos.x + pokeOffsetX, pos.y - baseH * 0.08, baseW * 0.90, poolTube, nowMs);
+      const surfaceY = isBeachSurf ? (pos.y - baseH * 0.03) : (pos.y - baseH * 0.08);
+      drawPoolSwimTubeAndRipples(pos.x + pokeOffsetX, surfaceY, baseW * (isBeachSurf ? 0.74 : 0.90), isBeachSurf ? 0 : poolTube, nowMs);
     }
   }
 
@@ -3896,7 +4035,7 @@
         const pos = uvToScreen(ch.u, ch.v);
         const liftOffset = ch.grabbedBy ? roomRect.h * 0.048 : 0;
         const inPool = !mountDef && Boolean(window.CoupleVenues?.isPointInPoolWater?.(ch.u, ch.v));
-        const poolSinkPx = inPool ? (baseH * 0.25) : 0;
+        const poolSinkPx = inPool ? (curVenueId === 'beach' ? baseH * 0.075 : baseH * 0.25) : 0;
 
         headX = pos.x;
         headY = pos.y - baseH + poolSinkPx - ch.hopOffset * roomRect.h - liftOffset;
@@ -3958,8 +4097,8 @@
         const mountTag = (!rideTag && ch.mountId && MOUNT_CATALOG[ch.mountId])
           ? `· ${MOUNT_CATALOG[ch.mountId].icon} ${MOUNT_CATALOG[ch.mountId].shashasak ? '샤샤삭' : '라이딩'}`
           : '';
-        const poolTag = (!rideTag && !mountTag && curVenueId === 'pool' && window.CoupleVenues?.isPointInPoolWater?.(ch.u, ch.v))
-          ? '· 🏊 수영 중'
+        const poolTag = (!rideTag && !mountTag && (curVenueId === 'pool' || curVenueId === 'beach') && window.CoupleVenues?.isPointInPoolWater?.(ch.u, ch.v))
+          ? (curVenueId === 'beach' ? '· 🌊 파도 발담그기' : '· 🏊 수영 중')
           : '';
         const animalTag = (!rideTag && !mountTag && ch.animalForm)
           ? (role === 'boy' ? '· 🦊 사막여우' : '· 🐰 아기토끼')

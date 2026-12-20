@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body data-lighting="day">
   <div class="app-shell" id="app-shell">
@@ -328,17 +328,20 @@
       <button type="button" class="pen-close-pill" id="screen-pen-close-btn">✕ 펜 끄기</button>
     </div>
 
-    <!-- Non-Blocking Floating Draggable & Minimizable YouTube Watch Party Cinema -->
+    <!-- Non-Blocking Floating Draggable & Freely Resizable YouTube Watch Party Cinema -->
     <section class="yt-watch-panel hidden" id="yt-watch-panel" aria-label="유튜브 실시간 같이 보기 플레이어">
+      <div class="visually-hidden" id="yt-a11y-live" aria-live="polite"></div>
       <div class="yt-panel-header" id="yt-drag-handle">
         <div class="yt-header-meta">
+          <button type="button" class="yt-grip-move-btn" id="yt-grip-move-btn" aria-label="유튜브 창 이동 핸들. 방향키로 창 위치를 옮길 수 있습니다." title="드래그하거나 방향키로 위치 이동">⠿</button>
           <span class="yt-badge-pill">▶ Watch Party</span>
           <span class="yt-sync-status" id="yt-sync-status-label">⏸ 실시간 동시 시청 대기</span>
         </div>
         <div class="yt-header-actions">
+          <button type="button" class="yt-mini-action" id="yt-toggle-controls-btn" title="영상만 깔끔하게 보도록 링크 입력창 접기">🔼 주소창</button>
           <button type="button" class="yt-mini-action" id="yt-invite-partner-btn" title="연인 화면에도 유튜브 창 띄우기">연인 호출</button>
           <button type="button" class="yt-mini-action" id="yt-resync-btn" title="현재 재생 시간으로 두 사람 화면 싱크 맞추기">🔄 싱크</button>
-          <button type="button" class="yt-mini-action" id="yt-pip-toggle-btn" title="미니 PIP 모드로 작게 보기">🗕 미니</button>
+          <button type="button" class="yt-mini-action" id="yt-pip-toggle-btn" title="창 크기 전환 (미니 / 기본 / 와이드 / 시네마 · 모서리 드래그 자유 조절)">↕ 기본</button>
           <button type="button" class="yt-mini-close" id="yt-close-btn" aria-label="닫기">✕</button>
         </div>
       </div>
@@ -359,6 +362,11 @@
           <a id="yt-error-open-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="primary-pill-btn">유튜브에서 직접 열기 ↗</a>
         </div>
       </div>
+
+      <!-- Free Multi-Direction Drag Resize Handles (Bottom-Left, Bottom, Bottom-Right) -->
+      <div class="yt-resize-bar-s" data-yt-resize="s" title="드래그하여 유튜브 화면 크기 조절"></div>
+      <div class="yt-resize-corner yt-resize-sw" data-yt-resize="sw" title="모서리를 드래그하여 유튜브 창 크기 자유 조절"></div>
+      <div class="yt-resize-corner yt-resize-se" data-yt-resize="se" title="모서리를 드래그하여 유튜브 창 크기 자유 조절"></div>
     </section>
 
     <!-- Live Multiplayer Game Invite Floating Banner -->
@@ -705,19 +713,83 @@
               </div>
               <span class="outfit-active-pill">착용 중</span>
             </button>
+
+            <button type="button" class="outfit-card" data-outfit="school">
+              <div class="outfit-thumb-stage">
+                <img src="assets/couple_school_hug.png?v=13" alt="하이틴 프레피 교복 커플룩" loading="lazy">
+              </div>
+              <div class="outfit-swatch swatch-school">
+                <span>네이비 블레이저</span>
+                <span>체크 리본 &amp; 타이</span>
+              </div>
+              <div class="outfit-meta">
+                <strong>하이틴 프레피 교복</strong>
+                <span>놀이공원·아쿠아리움 교복 데이트룩</span>
+              </div>
+              <span class="outfit-active-pill">착용 중</span>
+            </button>
+
+            <button type="button" class="outfit-card" data-outfit="resort">
+              <div class="outfit-thumb-stage">
+                <img src="assets/couple_resort_hug.png?v=13" alt="트로피컬 바캉스 리조트룩" loading="lazy">
+              </div>
+              <div class="outfit-swatch swatch-resort">
+                <span>플로럴 리조트 원피스</span>
+                <span>스카이 하와이안 셔츠</span>
+              </div>
+              <div class="outfit-meta">
+                <strong>트로피컬 바캉스룩</strong>
+                <span>수영장·노을 해변 휴양지 커플 코디</span>
+              </div>
+              <span class="outfit-active-pill">착용 중</span>
+            </button>
+
+            <button type="button" class="outfit-card" data-outfit="hanbok">
+              <div class="outfit-thumb-stage">
+                <img src="assets/couple_hanbok_hug.png?v=13" alt="로맨틱 파스텔 한복" loading="lazy">
+              </div>
+              <div class="outfit-swatch swatch-hanbok">
+                <span>벚꽃빛 치마저고리</span>
+                <span>스카이 배자 한복</span>
+              </div>
+              <div class="outfit-meta">
+                <strong>로맨틱 파스텔 한복</strong>
+                <span>호수공원·노천 료칸 감성 한복 코디</span>
+              </div>
+              <span class="outfit-active-pill">착용 중</span>
+            </button>
+
+            <button type="button" class="outfit-card" data-outfit="wedding">
+              <div class="outfit-thumb-stage">
+                <img src="assets/couple_wedding_hug.png?v=13" alt="기념일 드레스 & 턱시도" loading="lazy">
+              </div>
+              <div class="outfit-swatch swatch-wedding">
+                <span>순백 파티 웨딩드레스</span>
+                <span>미드나잇 보타이 턱시도</span>
+              </div>
+              <div class="outfit-meta">
+                <strong>기념일 드레스 &amp; 턱시도</strong>
+                <span>스카이 호텔·인생네컷 기념일 정장</span>
+              </div>
+              <span class="outfit-active-pill">착용 중</span>
+            </button>
           </div>
         </div>
 
         <!-- Head Accessories -->
         <div class="field-section">
-          <span class="section-label">내 캐릭터 머리 포인트 악세서리</span>
+          <span class="section-label">내 캐릭터 머리 포인트 악세서리 (10종)</span>
           <div class="acc-chips-grid" id="acc-chips-grid">
             <button type="button" class="acc-chip active" data-acc="none">없음</button>
             <button type="button" class="acc-chip" data-acc="ribbon">리본 핀</button>
             <button type="button" class="acc-chip" data-acc="cat">고양이 귀</button>
+            <button type="button" class="acc-chip" data-acc="bunny">토끼 머리띠</button>
             <button type="button" class="acc-chip" data-acc="flower">벚꽃 핀</button>
             <button type="button" class="acc-chip" data-acc="crown">미니 왕관</button>
             <button type="button" class="acc-chip" data-acc="glasses">동글 안경</button>
+            <button type="button" class="acc-chip" data-acc="sunglasses">바캉스 선글라스</button>
+            <button type="button" class="acc-chip" data-acc="beret">감성 베레모</button>
+            <button type="button" class="acc-chip" data-acc="halo">천사 링</button>
           </div>
         </div>
       </div>
@@ -1272,7 +1344,7 @@
       <div class="dialog-header">
         <div>
           <h1 id="worldmap-dialog-title">🗺️ 우리 데이트 월드맵 &amp; 광장 이동</h1>
-          <p class="dialog-subtitle">넓은 오픈월드 데이트 광장과 호캉스 호텔·인피니티 수영장·놀이공원·동물원 등 9가지 데이트 코스로 함께 떠나보세요</p>
+          <p class="dialog-subtitle">넓은 오픈월드 데이트 광장과 노을 해변·노천 온천·별빛 글램핑·호캉스 호텔·수영장 등 12가지 데이트 코스로 함께 떠나보세요</p>
         </div>
         <button type="button" class="dialog-close-btn" data-close-dialog="worldmap-dialog" aria-label="닫기">✕</button>
       </div>
@@ -1369,12 +1441,12 @@
 
   <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle, Venues & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
-  <script src="music.js?v=12" defer></script>
-  <script src="youtube_sync.js" defer></script>
-  <script src="ai_hub.js" defer></script>
-  <script src="arcade.js" defer></script>
-  <script src="doodle.js?v=12" defer></script>
-  <script src="venues.js?v=12" defer></script>
-  <script src="script.js?v=12" defer></script>
+  <script src="music.js?v=13" defer></script>
+  <script src="youtube_sync.js?v=13" defer></script>
+  <script src="ai_hub.js?v=13" defer></script>
+  <script src="arcade.js?v=13" defer></script>
+  <script src="doodle.js?v=13" defer></script>
+  <script src="venues.js?v=13" defer></script>
+  <script src="script.js?v=13" defer></script>
 </body>
 </html>
