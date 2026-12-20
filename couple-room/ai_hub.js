@@ -1,124 +1,90 @@
 /* ==========================================================================
-   Couple Room Gemini AI Co-op Chat & Shared JP/EN AI Vocabulary Hub (ai_hub.js)
-   - Official Google Gemini API (gemini-2.5-flash / gemini-2.0-flash cascade)
-   - Shared Real-Time 3-Way Couple + Gemini Chat (with Remote Key Host Relay!)
-   - AI-Powered Japanese & English Shared Vocabulary Book, TTS, Flashcards & Quiz
+   Couple Room Gemini AI Co-op Chat & Intuitive JP/EN Vocabulary Book (ai_hub.js v2)
+   - Single Unified Language Switcher (🇯🇵 일본어 단어장 <-> 🇺🇸 영어 단어장)
+   - 60 Curated Built-in Cards (30 JP + 30 EN) across Travel, Dining, Couple & Core
+   - Works 100% Out-of-the-Box + Optional Gemini AI Auto-Complete & Theme Generation
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  const GEMINI_MODELS = [
-    'gemini-2.5-flash',
-    'gemini-2.0-flash',
-    'gemini-1.5-flash'
-  ];
+  const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
 
-  const STARTER_VOCAB = [
-    {
-      id: 'v_jp_1',
-      lang: 'jp',
-      word: 'ときめく',
-      reading: '토키메쿠',
-      meaning: '가슴이 두근거리다, 설레다',
-      example: '君に会うといつも胸がときめくよ。',
-      exampleKo: '너를 만나면 언제나 가슴이 설레.',
-      level: '일상·커플',
-      starred: true,
-      mastered: false,
-      addedBy: 'girl'
-    },
-    {
-      id: 'v_jp_2',
-      lang: 'jp',
-      word: '懐かしい',
-      reading: 'なつかしい · 나츠카시이',
-      meaning: '그립다, 옛 생각이 나 정겹다',
-      example: '初めて一緒に行ったカフェ、懐かしいね。',
-      exampleKo: '처음 같이 갔던 카페, 정말 그립네.',
-      level: 'JLPT N3',
-      starred: false,
-      mastered: false,
-      addedBy: 'boy'
-    },
-    {
-      id: 'v_jp_3',
-      lang: 'jp',
-      word: 'お会計お願いします',
-      reading: 'おかいけいおねがいします · 오카이케이 오네가이시마스',
-      meaning: '계산 부탁드립니다',
-      example: 'すみません、お会計お願いします。カード使えますか？',
-      exampleKo: '저기요, 계산 부탁드립니다. 카드 되나요?',
-      level: '일본여행 필수',
-      starred: true,
-      mastered: false,
-      addedBy: 'girl'
-    },
-    {
-      id: 'v_jp_4',
-      lang: 'jp',
-      word: '木漏れ日',
-      reading: 'こもれび · 코모레비',
-      meaning: '나뭇잎 사이로 비치는 햇살',
-      example: '木漏れ日の下を二人で散歩しよう。',
-      exampleKo: '나뭇잎 사이 햇살 아래를 둘이서 산책하자.',
-      level: '감성단어',
-      starred: false,
-      mastered: false,
-      addedBy: 'boy'
-    },
-    {
-      id: 'v_en_1',
-      lang: 'en',
-      word: 'serendipity',
-      reading: '[ˌserənˈdɪpəti]',
-      meaning: '뜻밖의 행운, 운명 같은 우연',
-      example: 'Meeting you was the sweetest serendipity of my life.',
-      exampleKo: '너를 만난 건 내 인생에서 가장 달콤한 행운이었어.',
-      level: '감성영어',
-      starred: true,
-      mastered: false,
-      addedBy: 'girl'
-    },
-    {
-      id: 'v_en_2',
-      lang: 'en',
-      word: 'take a rain check',
-      reading: '[teɪk ə reɪn tʃek]',
-      meaning: '다음 기회로 미루다 (약속을 다음에 꼭 하자)',
-      example: 'Can we take a rain check on dinner tonight?',
-      exampleKo: '오늘 저녁 약속은 다음으로 미뤄도 될까?',
-      level: '원어민 회화',
-      starred: false,
-      mastered: false,
-      addedBy: 'boy'
-    },
-    {
-      id: 'v_en_3',
-      lang: 'en',
-      word: 'on the same page',
-      reading: '[ɒn ðə seɪm peɪdʒ]',
-      meaning: '생각이 통하다, 의견이 일치하다',
-      example: 'I love how we are always on the same page.',
-      exampleKo: '우리가 늘 마음이 잘 통한다는 게 참 좋아.',
-      level: '필수 숙어',
-      starred: true,
-      mastered: false,
-      addedBy: 'girl'
-    },
-    {
-      id: 'v_en_4',
-      lang: 'en',
-      word: 'Could we get the check, please?',
-      reading: '[kʊd wi ɡet ðə tʃek pliːz]',
-      meaning: '계산서 좀 주시겠어요?',
-      example: 'Everything was delicious. Could we get the check, please?',
-      exampleKo: '모두 맛있었어요. 계산서 좀 부탁드릴게요.',
-      level: '해외여행 필수',
-      starred: false,
-      mastered: false,
-      addedBy: 'boy'
-    }
+  // 60 Rich Curated Japanese (30) & English (30) Expressions across categories: 'travel' | 'couple' | 'core'
+  const CURATED_LIBRARY = [
+    // ================= JAPANESE (30) =================
+    // Travel & Dining (여행·식당)
+    { id: 'jp_t1', lang: 'jp', cat: 'travel', word: 'お会計お願いします', reading: 'おかいけい おねがいします (오카이케이 오네가이시마스)', meaning: '계산 부탁드립니다', example: 'すみません、お会計お願いします。', exampleKo: '저기요, 계산 부탁드립니다.', level: '여행필수' },
+    { id: 'jp_t2', lang: 'jp', cat: 'travel', word: 'おすすめは何ですか？', reading: 'おすすめは なんですか (오스스메와 난데스카)', meaning: '추천 메뉴는 무엇인가요?', example: 'ここで一番のおすすめは何ですか？', exampleKo: '여기서 제일 추천하는 메뉴는 뭔가요?', level: '식당회화' },
+    { id: 'jp_t3', lang: 'jp', cat: 'travel', word: '予約した〜です', reading: 'よやくした〜です (요야쿠시타 ~데스)', meaning: '예약한 ~입니다', example: '7時に予約したキムです。二人です。', exampleKo: '7시에 예약한 김입니다. 두 명이에요.', level: '식당·호텔' },
+    { id: 'jp_t4', lang: 'jp', cat: 'travel', word: '写真を撮ってもらえますか？', reading: 'しゃしんを とって もらえますか (샤신오 톳테 모라에마스카)', meaning: '사진 좀 찍어주시겠어요?', example: 'すみません、二人で写真を撮ってもらえますか？', exampleKo: '실례지만 저희 둘 사진 좀 찍어주실 수 있나요?', level: '여행필수' },
+    { id: 'jp_t5', lang: 'jp', cat: 'travel', word: '袋はいりません', reading: 'ふくろは いりません (후쿠로와 이리마센)', meaning: '봉투는 필요 없어요', example: '大丈夫です、袋はいりません。', exampleKo: '괜찮아요, 봉투는 안 주셔도 돼요.', level: '편의점' },
+    { id: 'jp_t6', lang: 'jp', cat: 'travel', word: '持ち帰りでお願いします', reading: 'もちかえりで おねがいします (모치카에리데 오네가이시마스)', meaning: '포장(테이크아웃)으로 부탁드려요', example: 'カフェラテ二つ、持ち帰りでお願いします。', exampleKo: '카페라떼 두 잔 테이크아웃으로 부탁해요.', level: '카페회화' },
+    { id: 'jp_t7', lang: 'jp', cat: 'travel', word: '免税できますか？', reading: 'めんぜい できますか (멘제이 데키마스카)', meaning: '면세(택스리펀) 되나요?', example: 'パスポートがありますが、免税できますか？', exampleKo: '여권이 있는데 면세 가능한가요?', level: '쇼핑필수' },
+    { id: 'jp_t8', lang: 'jp', cat: 'travel', word: '荷物を預かってもらえますか？', reading: 'にもつを あずかって もらえますか (니모츠오 아즈캇테 모라에마스카)', meaning: '짐을 맡아주실 수 있나요?', example: 'チェックイン前に荷物を預かってもらえますか？', exampleKo: '체크인 전에 짐을 맡길 수 있을까요?', level: '호텔필수' },
+    { id: 'jp_t9', lang: 'jp', cat: 'travel', word: '生ビール二つください', reading: 'なまびーる ふたつ ください (나마비루 후타츠 쿠다사이)', meaning: '생맥주 두 잔 주세요', example: 'とりあえず生ビール二つください！', exampleKo: '일단 생맥주 두 잔 주세요!', level: '이자카야' },
+    { id: 'jp_t10', lang: 'jp', cat: 'travel', word: '駅までどのくらいかかりますか？', reading: 'えきまで どのくらい かかりますか (에키마데 도노쿠라이 카카리마스카)', meaning: '역까지 얼마나 걸리나요?', example: '歩いて駅までどのくらいかかりますか？', exampleKo: '걸어서 역까지 얼마나 걸리나요?', level: '길찾기' },
+
+    // Couple & Daily (일상·커플)
+    { id: 'jp_c1', lang: 'jp', cat: 'couple', word: 'ときめく', reading: '토키메쿠', meaning: '가슴이 두근거리다, 설레다', example: '君に会うといつも胸がときめくよ。', exampleKo: '너를 만나면 언제나 가슴이 설레.', level: '커플표현' },
+    { id: 'jp_c2', lang: 'jp', cat: 'couple', word: '会いたい', reading: 'あいたい (아이타이)', meaning: '보고 싶어', example: '今日も一日お疲れ様。早く会いたいな。', exampleKo: '오늘 하루도 고생했어. 빨리 보고 싶다.', level: '커플표현' },
+    { id: 'jp_c3', lang: 'jp', cat: 'couple', word: '大好きだよ', reading: 'だいすきだよ (다이스키다요)', meaning: '정말 많이 좋아해', example: 'いつもそばにいてくれてありがとう。大好きだよ。', exampleKo: '늘 곁에 있어 줘서 고마워. 정말 좋아해.', level: '커플표현' },
+    { id: 'jp_c4', lang: 'jp', cat: 'couple', word: 'お疲れ様', reading: 'おつかれさま (오츠카레사마)', meaning: '오늘도 수고했어, 고생 많았어', example: 'お仕事お疲れ様！ゆっくり休んでね。', exampleKo: '일하느라 고생했어! 푹 쉬어.', level: '일상인사' },
+    { id: 'jp_c5', lang: 'jp', cat: 'couple', word: '楽しみ！', reading: 'たのしみ (타노시미)', meaning: '기대돼! 설렌다!', example: '週末のデート、すごく楽しみ！', exampleKo: '주말 데이트 너무 기대돼!', level: '일상회화' },
+    { id: 'jp_c6', lang: 'jp', cat: 'couple', word: 'おやすみ、いい夢見てね', reading: 'おやすみ、いいゆめみてね (오야스미 이이유메 미테네)', meaning: '잘 자, 좋은 꿈 꿔', example: 'また明日ね。おやすみ、いい夢見てね。', exampleKo: '내일 또 봐. 잘 자고 좋은 꿈 꿔.', level: '커플표현' },
+    { id: 'jp_c7', lang: 'jp', cat: 'couple', word: 'お腹すいた', reading: 'おなか すいた (오나카 스이타)', meaning: '배고프다', example: 'お腹すいたね。美味しいもの食べに行こう！', exampleKo: '배고프다. 맛있는 거 먹으러 가자!', level: '일상회화' },
+    { id: 'jp_c8', lang: 'jp', cat: 'couple', word: '気をつけて帰ってね', reading: 'きをつけて かえってね (키오츠케테 카엣테네)', meaning: '조심히 들어가', example: '夜遅いから、気をつけて帰ってね。', exampleKo: '밤이 늦었으니까 조심히 들어가.', level: '커플표현' },
+    { id: 'jp_c9', lang: 'jp', cat: 'couple', word: 'お揃い', reading: 'おそろい (오소로이)', meaning: '커플템, 맞춰 입음', example: 'お揃いのパジャマ、すごく可愛いね。', exampleKo: '맞춰 입은 커플 잠옷 진짜 귀엽다.', level: '커플표현' },
+    { id: 'jp_c10', lang: 'jp', cat: 'couple', word: '仲良し', reading: 'なかよし (나카요시)', meaning: '사이좋음, 단짝', example: 'これからもずっと仲良しでいようね。', exampleKo: '앞으로도 계속 사이좋게 지내자.', level: '일상·감성' },
+
+    // Core & JLPT (필수·감성단어)
+    { id: 'jp_k1', lang: 'jp', cat: 'core', word: '懐かしい', reading: 'なつかしい (나츠카시이)', meaning: '그립다, 정겹다', example: '初めて行ったカフェ、懐かしいね。', exampleKo: '처음 갔던 카페, 정말 그립네.', level: 'JLPT N3' },
+    { id: 'jp_k2', lang: 'jp', cat: 'core', word: '木漏れ日', reading: 'こもれび (코모레비)', meaning: '나뭇잎 사이로 비치는 햇살', example: '木漏れ日の下を二人で歩いた。', exampleKo: '나뭇잎 햇살 아래를 둘이서 걸었다.', level: '감성어휘' },
+    { id: 'jp_k3', lang: 'jp', cat: 'core', word: '相変わらず', reading: 'あいかわらず (아이카와라즈)', meaning: '여전히, 변함없이', example: '相変わらず優しいね。', exampleKo: '여전히 다정하구나.', level: 'JLPT N2' },
+    { id: 'jp_k4', lang: 'jp', cat: 'core', word: 'せっかく', reading: '셋카쿠', meaning: '모처럼, 기왕에', example: 'せっかくの休日だから出かけよう。', exampleKo: '모처럼의 휴일이니까 놀러 나가자.', level: 'JLPT N3' },
+    { id: 'jp_k5', lang: 'jp', cat: 'core', word: 'ぴったり', reading: '핏타리', meaning: '딱 맞다, 찰떡이다', example: 'このコート、君にぴったりだね！', exampleKo: '이 코트 너한테 완전 찰떡이다!', level: 'JLPT N3' },
+    { id: 'jp_k6', lang: 'jp', cat: 'core', word: 'うっかり', reading: '웃카리', meaning: '깜빡하고, 무심코', example: 'うっかり傘を忘れてしまった。', exampleKo: '깜빡하고 우산을 두고 와버렸다.', level: 'JLPT N3' },
+    { id: 'jp_k7', lang: 'jp', cat: 'core', word: 'ほっとする', reading: '홋토스루', meaning: '안심하다, 마음이 놓이다', example: '君の声を聞くとほっとするよ。', exampleKo: '네 목소리를 들으면 마음이 놓여.', level: '필수동사' },
+    { id: 'jp_k8', lang: 'jp', cat: 'core', word: '羨ましい', reading: 'うらやましい (우라야마시이)', meaning: '부럽다', example: 'みんなが羨ましいって言うよ。', exampleKo: '다들 부럽다고 말해.', level: 'JLPT N3' },
+    { id: 'jp_k9', lang: 'jp', cat: 'core', word: '丁寧', reading: 'ていねい (테이네이)', meaning: '정중함, 꼼꼼함', example: '丁寧な説明ありがとうございます。', exampleKo: '친절하고 꼼꼼한 설명 감사합니다.', level: 'JLPT N4' },
+    { id: 'jp_k10', lang: 'jp', cat: 'core', word: 'きっかけ', reading: '킷카케', meaning: '계기, 시작점', example: '二人が出会ったきっかけは何ですか？', exampleKo: '두 사람이 만나게 된 계기가 뭔가요?', level: 'JLPT N3' },
+
+    // ================= ENGLISH (30) =================
+    // Travel & Dining (여행·식당)
+    { id: 'en_t1', lang: 'en', cat: 'travel', word: 'Could we get the check, please?', reading: '[kʊd wi ɡet ðə tʃek pliːz]', meaning: '계산서 좀 부탁드릴게요', example: 'Everything was great. Could we get the check, please?', exampleKo: '모두 맛있었어요. 계산서 부탁드릴게요.', level: '여행필수' },
+    { id: 'en_t2', lang: 'en', cat: 'travel', word: 'Table for two, please.', reading: '[ˈteɪbl fɔːr tuː pliːz]', meaning: '두 명 자리 부탁해요', example: 'Hi! A table for two by the window, please.', exampleKo: '안녕하세요! 창가 쪽 두 명 자리 부탁드려요.', level: '식당필수' },
+    { id: 'en_t3', lang: 'en', cat: 'travel', word: 'Can I get this to go?', reading: '[kæn aɪ ɡet ðɪs tə ɡoʊ]', meaning: '이거 포장(테이크아웃) 될까요?', example: 'Can I get two iced lattes to go, please?', exampleKo: '아이스 라떼 두 잔 테이크아웃으로 주실래요?', level: '카페회화' },
+    { id: 'en_t4', lang: 'en', cat: 'travel', word: 'Could you take a picture of us?', reading: '[kʊd ju teɪk ə ˈpɪktʃər əv ʌs]', meaning: '저희 사진 좀 찍어주시겠어요?', example: 'Excuse me, could you take a picture of us?', exampleKo: '실례지만 저희 사진 한 장만 찍어주실 수 있나요?', level: '여행필수' },
+    { id: 'en_t5', lang: 'en', cat: 'travel', word: 'We have a reservation under Kim.', reading: '[rɛzərˈveɪʃən ˈʌndər kɪm]', meaning: 'Kim 이름으로 예약했어요', example: 'Good evening, we have a reservation under Kim for 7 PM.', exampleKo: '안녕하세요, 저녁 7시에 김 이름으로 예약했습니다.', level: '호텔·식당' },
+    { id: 'en_t6', lang: 'en', cat: 'travel', word: 'Can we leave our bags here?', reading: '[kæn wi liːv aʊər bæɡz hɪr]', meaning: '짐을 여기에 맡겨도 될까요?', example: 'We are early for check-in. Can we leave our bags here?', exampleKo: '체크인 전인데 짐을 좀 맡길 수 있을까요?', level: '호텔필수' },
+    { id: 'en_t7', lang: 'en', cat: 'travel', word: 'What do you recommend?', reading: '[wʌt du ju ˌrekəˈmend]', meaning: '어떤 걸 추천하시나요?', example: 'It is our first time here. What do you recommend?', exampleKo: '여긴 처음인데 어떤 메뉴를 추천하시나요?', level: '식당회화' },
+    { id: 'en_t8', lang: 'en', cat: 'travel', word: 'Is tax refund available?', reading: '[ɪz tæks ˈriːfʌnd əˈveɪləbl]', meaning: '택스 리펀(면세 환급) 가능한가요?', example: 'I have my passport. Is tax refund available?', exampleKo: '여권이 있는데 면세 환급이 되나요?', level: '쇼핑필수' },
+    { id: 'en_t9', lang: 'en', cat: 'travel', word: 'Keep the change.', reading: '[kiːp ðə tʃeɪndʒ]', meaning: '거스름돈은 괜찮아요 (팁으로 드릴게요)', example: 'Thank you for the ride! Keep the change.', exampleKo: '태워주셔서 감사해요! 잔돈은 괜찮습니다.', level: '택시·식당' },
+    { id: 'en_t10', lang: 'en', cat: 'travel', word: 'How far is it on foot?', reading: '[haʊ fɑːr ɪz ɪt ɒn fʊt]', meaning: '걸어서 얼마나 걸리나요?', example: 'How far is the beach from here on foot?', exampleKo: '여기서 해변까지 걸어서 얼마나 걸리나요?', level: '길찾기' },
+
+    // Couple & Daily (일상·커플)
+    { id: 'en_c1', lang: 'en', cat: 'couple', word: 'on the same page', reading: '[ɒn ðə seɪm peɪdʒ]', meaning: '마음이 통하다, 생각이 같다', example: 'I love how we are always on the same page.', exampleKo: '우리가 늘 마음이 잘 통한다는 게 참 좋아.', level: '커플표현' },
+    { id: 'en_c2', lang: 'en', cat: 'couple', word: 'butterflies in my stomach', reading: '[ˈbʌtərflaɪz ɪn maɪ ˈstʌmək]', meaning: '가슴이 두근두근 설레다', example: 'You still give me butterflies in my stomach.', exampleKo: '넌 아직도 나를 두근거리게 만들어.', level: '커플표현' },
+    { id: 'en_c3', lang: 'en', cat: 'couple', word: 'You made my day!', reading: '[ju meɪd maɪ deɪ]', meaning: '덕분에 오늘 하루가 정말 행복해졌어!', example: 'Thank you for the sweet note. You made my day!', exampleKo: '다정한 쪽지 고마워. 덕분에 오늘 하루가 행복해졌어!', level: '일상·애정' },
+    { id: 'en_c4', lang: 'en', cat: 'couple', word: 'mean the world to me', reading: '[miːn ðə wɜːrld tə mi]', meaning: '나에게 세상 무엇보다 소중하다', example: 'You mean the world to me, always.', exampleKo: '넌 언제나 나에게 세상에서 제일 소중한 사람이야.', level: '커플표현' },
+    { id: 'en_c5', lang: 'en', cat: 'couple', word: 'count on me', reading: '[kaʊnt ɒn mi]', meaning: '나만 믿어, 내게 의지해', example: 'Whenever you have a hard day, you can count on me.', exampleKo: '힘든 날엔 언제든 나한테 기대도 돼.', level: '커플표현' },
+    { id: 'en_c6', lang: 'en', cat: 'couple', word: 'grab a bite', reading: '[ɡræb ə baɪt]', meaning: '간단히 맛있는 거 먹으러 가다', example: 'Are you hungry? Let us go grab a bite!', exampleKo: '배고프지? 맛있는 거 먹으러 가자!', level: '일상회화' },
+    { id: 'en_c7', lang: 'en', cat: 'couple', word: 'call it a day', reading: '[kɔːl ɪt ə deɪ]', meaning: '오늘 일과를 마무리하고 쉬다', example: 'You worked hard. Let us call it a day and relax.', exampleKo: '고생 많았어. 오늘은 이만 마무리하고 푹 쉬자.', level: '원어민회화' },
+    { id: 'en_c8', lang: 'en', cat: 'couple', word: 'sleep tight', reading: '[sliːp taɪt]', meaning: '푹 잘 자, 좋은 꿈 꿔', example: 'Good night, sleep tight! See you tomorrow.', exampleKo: '잘 자, 푹 자고 내일 만나!', level: '커플인사' },
+    { id: 'en_c9', lang: 'en', cat: 'couple', word: 'head over heels', reading: '[hed ˈoʊvər hiːlz]', meaning: '푹 빠지다, 흠뻑 사랑에 빠지다', example: 'I fell head over heels in love with you.', exampleKo: '난 너에게 완전히 푹 빠져버렸어.', level: '커플숙어' },
+    { id: 'en_c10', lang: 'en', cat: 'couple', word: 'I am down for that!', reading: '[aɪ æm daʊn fɔːr ðæt]', meaning: '나 완전 좋지! 콜!', example: 'Late-night movie and popcorn? I am down for that!', exampleKo: '심야 영화에 팝콘? 나 완전 콜이지!', level: '일상슬랭' },
+
+    // Core & Idioms (필수·감성어휘)
+    { id: 'en_k1', lang: 'en', cat: 'core', word: 'serendipity', reading: '[ˌserənˈdɪpəti]', meaning: '뜻밖의 행운, 운명적 우연', example: 'Meeting you was pure serendipity.', exampleKo: '너를 만난 건 순수한 운명 같은 행운이었어.', level: '감성어휘' },
+    { id: 'en_k2', lang: 'en', cat: 'core', word: 'take a rain check', reading: '[teɪk ə reɪn tʃek]', meaning: '약속을 다음 기회로 미루다', example: 'Can we take a rain check on coffee today?', exampleKo: '오늘 커피 약속은 다음으로 미뤄도 될까?', level: '필수숙어' },
+    { id: 'en_k3', lang: 'en', cat: 'core', word: 'under the weather', reading: '[ˈʌndər ðə ˈweðər]', meaning: '몸 컨디션이 좀 안 좋다', example: 'I am feeling a bit under the weather today.', exampleKo: '오늘 몸 컨디션이 살짝 안 좋네.', level: '필수숙어' },
+    { id: 'en_k4', lang: 'en', cat: 'core', word: 'play it by ear', reading: '[pleɪ ɪt baɪ ɪr]', meaning: '상황 봐서 즉흥적으로 정하다', example: 'We do not need a strict plan—let us play it by ear!', exampleKo: '빡빡한 계획 없이 가서 상황 봐서 정하자!', level: '원어민회화' },
+    { id: 'en_k5', lang: 'en', cat: 'core', word: 'worth the wait', reading: '[wɜːrθ ðə weɪt]', meaning: '기다린 보람이 있다', example: 'This pasta was totally worth the wait!', exampleKo: '이 파스타는 기다린 보람이 완전 있네!', level: '일상표현' },
+    { id: 'en_k6', lang: 'en', cat: 'core', word: 'second to none', reading: '[ˈsekənd tə nʌn]', meaning: '두말할 것 없이 최고인', example: 'Your cooking is truly second to none.', exampleKo: '네 요리 실력은 진짜 최고야.', level: '토익·회화' },
+    { id: 'en_k7', lang: 'en', cat: 'core', word: 'lose track of time', reading: '[luːz træk əv taɪm]', meaning: '시간 가는 줄 모르다', example: 'Whenever we talk, I completely lose track of time.', exampleKo: '우리끼리 수다 떨면 시간 가는 줄 모르겠어.', level: '필수숙어' },
+    { id: 'en_k8', lang: 'en', cat: 'core', word: 'make up one’s mind', reading: '[meɪk ʌp wʌnz maɪnd]', meaning: '마음을 정하다, 결정하다', example: 'Have you made up your mind on what to wear?', exampleKo: '오늘 뭐 입을지 결정했어?', level: '필수숙어' },
+    { id: 'en_k9', lang: 'en', cat: 'core', word: 'nostalgia', reading: '[nəˈstældʒə]', meaning: '향수, 지난날에 대한 그리움', example: 'This song brings back warm nostalgia.', exampleKo: '이 노래를 들으면 따뜻한 추억이 떠올라.', level: '필수어휘' },
+    { id: 'en_k10', lang: 'en', cat: 'core', word: 'spontaneous', reading: '[spɒnˈteɪniəs]', meaning: '즉흥적인, 자발적인', example: 'Let us go on a spontaneous night drive!', exampleKo: '우리 즉흥 밤 드라이브 가자!', level: '토익·회화' }
   ];
 
   let bridge = null;
@@ -130,10 +96,11 @@
   let isGeneratingChat = false;
   let isGeneratingVocab = false;
 
-  // Vocab UI state
-  let vocabTab = 'list'; // 'list' | 'flashcard' | 'quiz'
-  let vocabLangFilter = 'all'; // 'all' | 'jp' | 'en' | 'starred'
-  let smartAddLang = 'jp';
+  // Clean Unified Vocab State: ONE active language ('jp' | 'en')!
+  let activeLang = 'jp'; // 'jp' | 'en'
+  let vocabMode = 'list'; // 'list' | 'flashcard' | 'quiz'
+  let activeCat = 'all'; // 'all' | 'travel' | 'couple' | 'core' | 'starred' | 'unmastered'
+  let searchQuery = '';
   let flashIndex = 0;
   let flashFlipped = false;
   let quizState = { current: null, streak: 0, answered: false };
@@ -142,12 +109,10 @@
     if (!k) return '';
     try { return btoa(k.split('').reverse().join('')); } catch (_) { return ''; }
   }
-
   function decodeKeyFromRoom(enc) {
     if (!enc) return '';
     try { return atob(enc).split('').reverse().join(''); } catch (_) { return ''; }
   }
-
   function getActiveApiKey() {
     return (apiKey || decodeKeyFromRoom(roomEncodedKey) || '').trim();
   }
@@ -155,6 +120,19 @@
   function roomStorageKey(suffix) {
     const code = bridge?.getRoomCode?.() || 'couple-home';
     return `couple_${suffix}_${code}`;
+  }
+
+  function mergeWithCuratedLibrary(existing) {
+    const list = Array.isArray(existing) ? [...existing] : [];
+    const seenWords = new Set(list.map(x => `${x.lang}:${(x.word || '').trim().toLowerCase()}`));
+    CURATED_LIBRARY.forEach(item => {
+      const key = `${item.lang}:${item.word.trim().toLowerCase()}`;
+      if (!seenWords.has(key)) {
+        list.push({ ...item, starred: false, mastered: false, addedBy: 'system' });
+        seenWords.add(key);
+      }
+    });
+    return list;
   }
 
   function loadLocalData() {
@@ -165,7 +143,7 @@
           id: 'gm_welcome',
           sender: 'gemini',
           authorName: 'Gemini AI',
-          text: '안녕하세요! 우리 방 전용 제미나이 AI예요 ✨\n상단에 Google AI Studio 무료 API 키를 한 번만 연결하면, 두 분이 같은 채팅방에서 저와 실시간으로 대화하고 데이트 코스·밸런스게임·일본어/영어 단어장 자동 생성까지 함께 쓸 수 있어요!',
+          text: '안녕하세요! 우리 방 전용 제미나이 AI예요 ✨\n상단 [API 키 설정]에 Google AI Studio 무료 키를 한 번만 연결하면, 두 분이 같은 채팅방에서 저와 실시간으로 대화할 수 있어요!',
           time: '안내'
         }
       ];
@@ -174,24 +152,22 @@
     }
 
     try {
-      const savedVocab = JSON.parse(localStorage.getItem(roomStorageKey('ai_vocab')) || 'null');
-      vocabList = Array.isArray(savedVocab) && savedVocab.length ? savedVocab : [...STARTER_VOCAB];
+      const savedVocab = JSON.parse(localStorage.getItem(roomStorageKey('ai_vocab_v2')) || localStorage.getItem(roomStorageKey('ai_vocab')) || 'null');
+      vocabList = mergeWithCuratedLibrary(savedVocab);
     } catch (_) {
-      vocabList = [...STARTER_VOCAB];
+      vocabList = mergeWithCuratedLibrary([]);
     }
+    saveLocalData();
   }
 
   function saveLocalData() {
     localStorage.setItem(roomStorageKey('gemini_chat'), JSON.stringify(chatMessages.slice(-60)));
-    localStorage.setItem(roomStorageKey('ai_vocab'), JSON.stringify(vocabList));
+    localStorage.setItem(roomStorageKey('ai_vocab_v2'), JSON.stringify(vocabList));
   }
 
-  // Official Google Gemini REST API Call with Automatic Model Cascade
   async function callGeminiAPI(contents, systemInstruction, jsonSchemaMode = false) {
     const key = getActiveApiKey();
-    if (!key) {
-      throw new Error('NO_API_KEY');
-    }
+    if (!key) throw new Error('NO_API_KEY');
 
     let lastErr = null;
     for (const model of GEMINI_MODELS) {
@@ -200,16 +176,12 @@
         const body = {
           contents,
           generationConfig: {
-            temperature: jsonSchemaMode ? 0.5 : 0.8,
+            temperature: jsonSchemaMode ? 0.55 : 0.8,
             maxOutputTokens: jsonSchemaMode ? 1600 : 900
           }
         };
-        if (systemInstruction) {
-          body.systemInstruction = { parts: [{ text: systemInstruction }] };
-        }
-        if (jsonSchemaMode) {
-          body.generationConfig.responseMimeType = 'application/json';
-        }
+        if (systemInstruction) body.systemInstruction = { parts: [{ text: systemInstruction }] };
+        if (jsonSchemaMode) body.generationConfig.responseMimeType = 'application/json';
 
         const res = await fetch(url, {
           method: 'POST',
@@ -220,9 +192,7 @@
         if (!res.ok) {
           const errJson = await res.json().catch(() => ({}));
           const msg = errJson?.error?.message || `HTTP ${res.status}`;
-          if (res.status === 400 && msg.toLowerCase().includes('api key')) {
-            throw new Error('INVALID_KEY: ' + msg);
-          }
+          if (res.status === 400 && msg.toLowerCase().includes('api key')) throw new Error('INVALID_KEY: ' + msg);
           lastErr = new Error(msg);
           continue;
         }
@@ -236,27 +206,25 @@
         lastErr = err;
       }
     }
-    throw lastErr || new Error('Gemini API 호출에 실패했습니다.');
+    throw lastErr || new Error('Gemini API 호출 실패');
   }
 
-  // Native Pronunciation TTS (Japanese ja-JP & English en-US)
   function speakText(text, langCode) {
     if (!('speechSynthesis' in window) || !text) return;
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = langCode === 'jp' ? 'ja-JP' : 'en-US';
-      utter.rate = langCode === 'jp' ? 0.94 : 0.95;
+      utter.rate = 0.94;
       const voices = window.speechSynthesis.getVoices();
-      const targetPrefix = langCode === 'jp' ? 'ja' : 'en';
-      const bestVoice = voices.find(v => v.lang.toLowerCase().startsWith(targetPrefix));
+      const bestVoice = voices.find(v => v.lang.toLowerCase().startsWith(langCode === 'jp' ? 'ja' : 'en'));
       if (bestVoice) utter.voice = bestVoice;
       window.speechSynthesis.speak(utter);
     } catch (_) {}
   }
 
   // ==========================================================================
-  // PART 1: SHARED REAL-TIME COUPLE GEMINI CHAT
+  // PART 1: GEMINI COUPLE CHAT
   // ==========================================================================
   function nowTimeStr() {
     const d = new Date();
@@ -266,17 +234,13 @@
   function updateApiKeyBadges() {
     const hasKey = Boolean(getActiveApiKey());
     document.querySelectorAll('.gemini-key-status').forEach(el => {
-      el.textContent = hasKey ? '🟢 Gemini API 연결됨 (커플 공유 중)' : '🔑 API 키 미연결 (상단에서 1회 입력)';
+      el.textContent = hasKey ? '🟢 Gemini AI 연결됨' : '🔑 Gemini API 키 설정 (선택)';
       el.classList.toggle('is-connected', hasKey);
     });
-    const inp = document.getElementById('gemini-api-key-input');
-    if (inp && apiKey && document.activeElement !== inp) {
-      inp.value = apiKey;
-    }
-    const inp2 = document.getElementById('vocab-api-key-input');
-    if (inp2 && apiKey && document.activeElement !== inp2) {
-      inp2.value = apiKey;
-    }
+    ['gemini-api-key-input', 'vocab-api-key-input'].forEach(id => {
+      const inp = document.getElementById(id);
+      if (inp && apiKey && document.activeElement !== inp) inp.value = apiKey;
+    });
   }
 
   function saveAndSyncApiKey(rawKey) {
@@ -297,7 +261,7 @@
     bridge?.syncMeta?.();
     bridge?.sendPacket?.({ kind: 'key_sync', enc: roomEncodedKey });
     bridge?.playSfx?.('love');
-    bridge?.showToast?.('✨ 제미나이 API 연결 완료! 이제 연인과 함께 AI 채팅·단어장을 바로 쓸 수 있어요');
+    bridge?.showToast?.('✨ Gemini API 연결 완료! 우리 방 두 사람 모두 바로 사용할 수 있어요');
   }
 
   function renderGeminiChatList() {
@@ -330,10 +294,9 @@
     if (isGeneratingChat) {
       const loading = document.createElement('div');
       loading.className = 'ai-chat-msg is-gemini';
-      loading.innerHTML = '<div class="ai-chat-head"><strong>✨ Gemini</strong><span>생각 중...</span></div><div class="ai-chat-bubble">두 분을 위한 답변을 작성하고 있어요...</div>';
+      loading.innerHTML = '<div class="ai-chat-head"><strong>✨ Gemini</strong><span>작성 중...</span></div><div class="ai-chat-bubble">답변을 생각하고 있어요...</div>';
       feed.appendChild(loading);
     }
-
     feed.scrollTop = feed.scrollHeight;
   }
 
@@ -357,26 +320,16 @@
     renderGeminiChatList();
     bridge?.playSfx?.('bubble');
 
-    // Broadcast message to partner immediately
-    const hasLocalOrRoomKey = Boolean(getActiveApiKey());
-    bridge?.sendPacket?.({
-      kind: 'chat_append',
-      msg: userEntry,
-      needRemoteAiRun: Boolean(askAi && !hasLocalOrRoomKey)
-    });
+    const hasKey = Boolean(getActiveApiKey());
+    bridge?.sendPacket?.({ kind: 'chat_append', msg: userEntry, needRemoteAiRun: Boolean(askAi && !hasKey) });
     bridge?.syncMeta?.();
 
     if (!askAi) return;
-
-    if (!hasLocalOrRoomKey) {
-      if (bridge?.isPartnerOnline?.()) {
-        bridge?.showToast?.('연인의 기기에 연결된 Gemini 키로 답변을 요청했어요...');
-      } else {
-        bridge?.showToast?.('상단 [API 키 연결] 칸에 Google AI Studio 무료 키를 입력하면 제미나이가 바로 답변해요!');
-      }
+    if (!hasKey) {
+      if (bridge?.isPartnerOnline?.()) bridge?.showToast?.('연인 기기에 연결된 Gemini 키로 답변을 요청했어요...');
+      else bridge?.showToast?.('상단 [Gemini API 키 설정]에서 무료 키를 연결하면 즉시 답변해드려요!');
       return;
     }
-
     await executeGeminiChatReply(myRole);
   }
 
@@ -390,11 +343,9 @@
       const names = bridge?.getNames?.() || { girl: '예솔', boy: '용관' };
       const ctxInfo = bridge?.getContextSummary?.() || '';
       const sysPrompt =
-        `당신은 커플(${names.girl} ♥ ${names.boy})의 아늑한 가상 커플룸 안에 함께 있는 다정하고 센스 있는 AI 어시스턴트 '제미나이(Gemini)'입니다. ` +
-        `현재 커플 정보: ${ctxInfo}. ` +
-        `두 사람이 함께 읽는 실시간 채팅창이므로 두 사람의 이름을 다정하게 불러주며 실용적이고 따뜻하게 한국어로 답변하세요. 너무 길지 않게 핵심 위주로 보기 좋게 답하세요.`;
+        `당신은 커플(${names.girl} ♥ ${names.boy})의 커플룸 안에 함께 있는 다정하고 센스 있는 AI 어시스턴트 '제미나이'입니다. ` +
+        `현재 정보: ${ctxInfo}. 두 사람이 함께 보는 실시간 채팅이므로 친근하고 보기 좋게 한국어로 답변하세요.`;
 
-      // Build multi-turn context from last 10 messages
       const recent = chatMessages.filter(m => m.id !== 'gm_welcome').slice(-10);
       const contents = recent.map(m => ({
         role: m.sender === 'gemini' ? 'model' : 'user',
@@ -418,10 +369,7 @@
       bridge?.syncMeta?.();
       bridge?.onGeminiRoomReply?.(replyText, requesterRole);
     } catch (err) {
-      const errMsg = String(err.message || '').includes('INVALID_KEY')
-        ? '입력된 Gemini API 키가 유효하지 않아요. Google AI Studio에서 키를 다시 확인해주세요.'
-        : `제미나이 호출 오류: ${err.message}`;
-      bridge?.showToast?.(errMsg);
+      bridge?.showToast?.(`제미나이 호출 오류: ${err.message}`);
     } finally {
       isGeneratingChat = false;
       bridge?.sendPacket?.({ kind: 'chat_typing', active: false });
@@ -430,13 +378,19 @@
   }
 
   // ==========================================================================
-  // PART 2: AI JAPANESE & ENGLISH SHARED COUPLE VOCABULARY BOOK
+  // PART 2: STREAMLINED, INTUITIVE JAPANESE & ENGLISH VOCABULARY BOOK
   // ==========================================================================
-  function getFilteredVocab() {
+  function getLangVocab() {
+    const q = searchQuery.trim().toLowerCase();
     return vocabList.filter(item => {
-      if (vocabLangFilter === 'jp') return item.lang === 'jp';
-      if (vocabLangFilter === 'en') return item.lang === 'en';
-      if (vocabLangFilter === 'starred') return Boolean(item.starred);
+      if (item.lang !== activeLang) return false;
+      if (activeCat === 'starred' && !item.starred) return false;
+      if (activeCat === 'unmastered' && item.mastered) return false;
+      if (['travel', 'couple', 'core'].includes(activeCat) && item.cat !== activeCat) return false;
+      if (q) {
+        const hay = `${item.word} ${item.reading || ''} ${item.meaning} ${item.example || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
   }
@@ -444,31 +398,49 @@
   function renderVocabDialog() {
     updateApiKeyBadges();
 
-    // Sync view tabs
-    document.querySelectorAll('[data-vocab-tab]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.vocabTab === vocabTab);
-    });
-    document.getElementById('vocab-pane-list')?.classList.toggle('hidden', vocabTab !== 'list');
-    document.getElementById('vocab-pane-flashcard')?.classList.toggle('hidden', vocabTab !== 'flashcard');
-    document.getElementById('vocab-pane-quiz')?.classList.toggle('hidden', vocabTab !== 'quiz');
+    const jpTotal = vocabList.filter(v => v.lang === 'jp').length;
+    const enTotal = vocabList.filter(v => v.lang === 'en').length;
 
-    document.querySelectorAll('[data-vocab-filter]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.vocabFilter === vocabLangFilter);
-    });
-    document.querySelectorAll('[data-smart-lang]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.smartLang === smartAddLang);
-    });
-
-    const countEl = document.getElementById('vocab-total-count');
-    if (countEl) {
-      const jpCnt = vocabList.filter(v => v.lang === 'jp').length;
-      const enCnt = vocabList.filter(v => v.lang === 'en').length;
-      countEl.textContent = `총 ${vocabList.length}단어 (🇯🇵 ${jpCnt} · 🇺🇸 ${enCnt})`;
+    // 1. Single Main Top Language Switcher!
+    const jpBtn = document.getElementById('vocab-switch-jp');
+    const enBtn = document.getElementById('vocab-switch-en');
+    if (jpBtn) {
+      jpBtn.classList.toggle('active', activeLang === 'jp');
+      jpBtn.textContent = `🇯🇵 일본어 단어장 (${jpTotal})`;
+    }
+    if (enBtn) {
+      enBtn.classList.toggle('active', activeLang === 'en');
+      enBtn.textContent = `🇺🇸 영어 단어장 (${enTotal})`;
     }
 
-    if (vocabTab === 'list') renderVocabListPane();
-    else if (vocabTab === 'flashcard') renderFlashcardPane();
-    else if (vocabTab === 'quiz') renderQuizPane();
+    // Update dynamic placeholder based on activeLang
+    const wordIn = document.getElementById('vocab-quick-word');
+    const meanIn = document.getElementById('vocab-quick-meaning');
+    if (wordIn) {
+      wordIn.placeholder = activeLang === 'jp'
+        ? '일본어 단어 (또는 한국어 뜻만 적고 ✨AI완성)'
+        : '영어 단어/숙어 (또는 한국어 뜻만 적고 ✨AI완성)';
+    }
+    if (meanIn) {
+      meanIn.placeholder = '한국어 뜻 (직접 추가 시 입력)';
+    }
+
+    // 2. Mode Switcher (목록 / 플래시카드 / 퀴즈)
+    document.querySelectorAll('[data-vocab-mode]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.vocabMode === vocabMode);
+    });
+    document.getElementById('vocab-pane-list')?.classList.toggle('hidden', vocabMode !== 'list');
+    document.getElementById('vocab-pane-flashcard')?.classList.toggle('hidden', vocabMode !== 'flashcard');
+    document.getElementById('vocab-pane-quiz')?.classList.toggle('hidden', vocabMode !== 'quiz');
+
+    // 3. Category Filter Chips
+    document.querySelectorAll('[data-vocab-cat]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.vocabCat === activeCat);
+    });
+
+    if (vocabMode === 'list') renderVocabListPane();
+    else if (vocabMode === 'flashcard') renderFlashcardPane();
+    else if (vocabMode === 'quiz') renderQuizPane();
   }
 
   function renderVocabListPane() {
@@ -476,17 +448,15 @@
     if (!container) return;
     container.textContent = '';
 
-    const items = getFilteredVocab();
+    const items = getLangVocab();
     if (!items.length) {
       const empty = document.createElement('p');
       empty.className = 'helper-caption';
-      empty.style.padding = '18px 6px';
-      empty.textContent = '해당 조건의 단어가 없어요. 위 입력창에서 AI 자동 완성으로 새 단어를 추가해보세요!';
+      empty.style.padding = '22px 8px';
+      empty.textContent = '조건에 맞는 단어가 없어요. 다른 카테고리를 누르거나 위에서 새 단어를 추가해보세요!';
       container.appendChild(empty);
       return;
     }
-
-    const names = bridge?.getNames?.() || { girl: '예솔', boy: '용관' };
 
     items.forEach(item => {
       const card = document.createElement('div');
@@ -498,10 +468,6 @@
       const leftMeta = document.createElement('div');
       leftMeta.className = 'vocab-word-group';
 
-      const langBadge = document.createElement('span');
-      langBadge.className = `vocab-lang-tag lang-${item.lang}`;
-      langBadge.textContent = item.lang === 'jp' ? '🇯🇵 JP' : '🇺🇸 EN';
-
       const wordStrong = document.createElement('strong');
       wordStrong.className = 'vocab-word-main';
       wordStrong.textContent = item.word;
@@ -509,11 +475,11 @@
       const ttsBtn = document.createElement('button');
       ttsBtn.type = 'button';
       ttsBtn.className = 'vocab-icon-btn';
-      ttsBtn.title = '원어민 발음 듣기';
+      ttsBtn.title = '발음 듣기';
       ttsBtn.textContent = '🔊';
       ttsBtn.addEventListener('click', () => speakText(item.word, item.lang));
 
-      leftMeta.append(langBadge, wordStrong, ttsBtn);
+      leftMeta.append(wordStrong, ttsBtn);
       if (item.reading) {
         const readSpan = document.createElement('span');
         readSpan.className = 'vocab-reading';
@@ -528,7 +494,6 @@
       starBtn.type = 'button';
       starBtn.className = 'vocab-icon-btn' + (item.starred ? ' is-starred' : '');
       starBtn.textContent = item.starred ? '★' : '☆';
-      starBtn.title = '중요 단어 별표';
       starBtn.addEventListener('click', () => {
         item.starred = !item.starred;
         saveAndSyncVocab();
@@ -537,7 +502,7 @@
       const doneBtn = document.createElement('button');
       doneBtn.type = 'button';
       doneBtn.className = 'vocab-check-btn' + (item.mastered ? ' active' : '');
-      doneBtn.textContent = item.mastered ? '암기완료 ✓' : '미암기';
+      doneBtn.textContent = item.mastered ? '외움 ✓' : '미암기';
       doneBtn.addEventListener('click', () => {
         item.mastered = !item.mastered;
         saveAndSyncVocab();
@@ -558,30 +523,27 @@
       const meaningDiv = document.createElement('div');
       meaningDiv.className = 'vocab-meaning';
       meaningDiv.textContent = item.meaning;
-
       card.append(top, meaningDiv);
 
       if (item.example) {
         const exBox = document.createElement('div');
         exBox.className = 'vocab-example-box';
-        const exLine = document.createElement('div');
-        exLine.className = 'vocab-ex-orig';
-        exLine.textContent = item.example;
-        exLine.addEventListener('click', () => speakText(item.example, item.lang));
-        exBox.appendChild(exLine);
+        exBox.title = '클릭하면 예문 발음을 읽어드려요';
+        exBox.addEventListener('click', () => speakText(item.example, item.lang));
+
+        const exOrig = document.createElement('div');
+        exOrig.className = 'vocab-ex-orig';
+        exOrig.textContent = item.example;
+        exBox.appendChild(exOrig);
+
         if (item.exampleKo) {
-          const koLine = document.createElement('div');
-          koLine.className = 'vocab-ex-ko';
-          koLine.textContent = item.exampleKo;
-          exBox.appendChild(koLine);
+          const exKo = document.createElement('div');
+          exKo.className = 'vocab-ex-ko';
+          exKo.textContent = item.exampleKo;
+          exBox.appendChild(exKo);
         }
         card.appendChild(exBox);
       }
-
-      const foot = document.createElement('div');
-      foot.className = 'vocab-card-foot';
-      foot.textContent = `${item.level || '공유단어'} · 추가: ${names[item.addedBy] || '커플'}`;
-      card.appendChild(foot);
 
       container.appendChild(card);
     });
@@ -592,9 +554,9 @@
     if (!wrap) return;
     wrap.textContent = '';
 
-    const items = getFilteredVocab();
+    const items = getLangVocab();
     if (!items.length) {
-      wrap.textContent = '표시할 단어가 없습니다.';
+      wrap.textContent = '현재 필터에 단어가 없어요.';
       return;
     }
     if (flashIndex >= items.length) flashIndex = 0;
@@ -602,7 +564,7 @@
     const cur = items[flashIndex];
 
     const card = document.createElement('div');
-    card.className = 'flashcard-box' + (flashFlipped ? ' is-flipped' : '');
+    card.className = 'flashcard-box';
     card.addEventListener('click', () => {
       flashFlipped = !flashFlipped;
       renderFlashcardPane();
@@ -620,12 +582,12 @@
     subText.className = 'flashcard-sub';
     subText.textContent = flashFlipped
       ? `${cur.example || ''}\n${cur.exampleKo || ''}`
-      : `${cur.reading || ''} (카드를 클릭하면 뜻과 예문이 보입니다)`;
+      : `${cur.reading || ''}\n(카드를 터치하면 한국어 뜻과 예문이 나옵니다)`;
 
     const ttsBtn = document.createElement('button');
     ttsBtn.type = 'button';
     ttsBtn.className = 'secondary-btn';
-    ttsBtn.textContent = '🔊 원어민 발음 듣기';
+    ttsBtn.textContent = '🔊 발음 듣기';
     ttsBtn.addEventListener('click', e => {
       e.stopPropagation();
       speakText(cur.word, cur.lang);
@@ -636,17 +598,18 @@
   }
 
   function buildNextQuizQuestion() {
-    if (vocabList.length < 2) {
+    const langItems = vocabList.filter(v => v.lang === activeLang);
+    if (langItems.length < 4) {
       quizState.current = null;
       return;
     }
-    const answer = vocabList[Math.floor(Math.random() * vocabList.length)];
-    const pool = vocabList.filter(v => v.id !== answer.id).sort(() => Math.random() - 0.5).slice(0, 3);
-    const fallbacks = ['약속을 취소하다', '기분이 상쾌하다', '서로 양보하다', '예약을 확인하다'];
-    while (pool.length < 3) {
-      pool.push({ id: 'fb_' + pool.length, meaning: fallbacks[pool.length] });
-    }
-    const choices = [...pool.map(p => p.meaning), answer.meaning].sort(() => Math.random() - 0.5);
+    const answer = langItems[Math.floor(Math.random() * langItems.length)];
+    const distractors = langItems
+      .filter(v => v.id !== answer.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .map(v => v.meaning);
+    const choices = [...distractors, answer.meaning].sort(() => Math.random() - 0.5);
     quizState.current = { item: answer, choices };
     quizState.answered = false;
   }
@@ -656,9 +619,9 @@
     if (!wrap) return;
     wrap.textContent = '';
 
-    if (!quizState.current) buildNextQuizQuestion();
+    if (!quizState.current || quizState.current.item.lang !== activeLang) buildNextQuizQuestion();
     if (!quizState.current) {
-      wrap.textContent = '단어를 2개 이상 추가하면 퀴즈를 시작할 수 있어요!';
+      wrap.textContent = '퀴즈를 출제할 단어가 부족합니다.';
       return;
     }
 
@@ -666,18 +629,20 @@
 
     const head = document.createElement('div');
     head.className = 'quiz-header-bar';
-    head.textContent = `🔥 현재 연속 정답: ${quizState.streak}회`;
+    head.textContent = `${activeLang === 'jp' ? '🇯🇵 일본어' : '🇺🇸 영어'} 퀴즈 · 🔥 연속 정답 ${quizState.streak}회`;
 
     const qBox = document.createElement('div');
     qBox.className = 'quiz-question-card';
-    qBox.innerHTML = `<span class="vocab-lang-tag lang-${item.lang}">${item.lang === 'jp' ? '🇯🇵 일본어' : '🇺🇸 영어'}</span><strong>${item.word}</strong><span>${item.reading || ''}</span>`;
-
+    const st = document.createElement('strong');
+    st.textContent = item.word;
+    const rd = document.createElement('span');
+    rd.textContent = item.reading || '';
     const speakBtn = document.createElement('button');
     speakBtn.type = 'button';
     speakBtn.className = 'text-chip-btn';
     speakBtn.textContent = '🔊 발음 듣기';
     speakBtn.addEventListener('click', () => speakText(item.word, item.lang));
-    qBox.appendChild(speakBtn);
+    qBox.append(st, rd, speakBtn);
 
     const grid = document.createElement('div');
     grid.className = 'quiz-choices-grid';
@@ -695,24 +660,14 @@
           quizState.streak++;
           bridge?.playSfx?.('love');
           speakText(item.word, item.lang);
-          if (quizState.streak > 0 && quizState.streak % 5 === 0) {
-            bridge?.onQuizMilestone?.(quizState.streak);
-          }
-          setTimeout(() => {
-            buildNextQuizQuestion();
-            renderQuizPane();
-          }, 950);
+          if (quizState.streak > 0 && quizState.streak % 5 === 0) bridge?.onQuizMilestone?.(quizState.streak);
+          setTimeout(() => { buildNextQuizQuestion(); renderQuizPane(); }, 900);
         } else {
           btn.classList.add('is-wrong');
           quizState.streak = 0;
           bridge?.playSfx?.('switch');
-          Array.from(grid.children).forEach(c => {
-            if (c.textContent === item.meaning) c.classList.add('is-correct');
-          });
-          setTimeout(() => {
-            buildNextQuizQuestion();
-            renderQuizPane();
-          }, 1450);
+          Array.from(grid.children).forEach(c => { if (c.textContent === item.meaning) c.classList.add('is-correct'); });
+          setTimeout(() => { buildNextQuizQuestion(); renderQuizPane(); }, 1400);
         }
       });
       grid.appendChild(btn);
@@ -728,83 +683,75 @@
     bridge?.syncMeta?.();
   }
 
-  async function aiGenerateVocabCards(queryOrTheme, lang, count = 1) {
+  async function aiGenerateVocabCards(queryOrTheme, count = 1) {
     if (isGeneratingVocab) return;
+    const lang = activeLang;
     const key = getActiveApiKey();
     if (!key) {
       if (bridge?.isPartnerOnline?.()) {
-        bridge?.sendPacket?.({ kind: 'vocab_ai_req', query: queryOrTheme, lang, count, from: bridge?.getMyRole?.() });
-        bridge?.showToast?.('연인의 기기에 연결된 Gemini AI로 단어 생성을 요청했어요...');
+        bridge?.sendPacket?.({ kind: 'vocab_ai_req', query: queryOrTheme, lang, count });
+        bridge?.showToast?.('연인 기기의 Gemini AI로 단어 생성을 요청했어요...');
       } else {
-        bridge?.showToast?.('상단 [API 키 연결] 칸에 Gemini API 키를 입력하면 AI 자동 단어장이 작동해요! (수동 추가는 바로 가능)');
+        bridge?.showToast?.('AI 자동 생성을 쓰려면 상단 [Gemini API 키 설정]에 키를 넣거나, 옆 칸에 한국어 뜻을 적어 [+ 추가]를 눌러주세요!');
       }
       return;
     }
 
     isGeneratingVocab = true;
-    const btn = document.getElementById('vocab-ai-add-btn');
-    if (btn) { btn.disabled = true; btn.textContent = '✨ 생성 중...'; }
+    const aiBtn = document.getElementById('vocab-ai-complete-btn');
+    if (aiBtn) { aiBtn.disabled = true; aiBtn.textContent = '생성 중...'; }
 
     try {
-      const langName = lang === 'jp' ? '일본어(Japanese)' : '영어(English)';
-      const readingGuide = lang === 'jp'
-        ? '히라가나 읽기와 한글 발음 표기 (예: なつかしい · 나츠카시이)'
-        : '발음기호 (예: [ˌserənˈdɪpəti])';
-
+      const langName = lang === 'jp' ? '일본어' : '영어';
+      const readHint = lang === 'jp' ? '히라가나와 한글발음' : '발음기호';
       const prompt = count === 1
-        ? `입력어 "${queryOrTheme}"에 해당하는 자연스러운 ${langName} 단어/표현 카드 1개를 JSON 배열로 만들어주세요. 한국어 뜻으로 입력했으면 가장 자연스러운 ${langName} 표현으로 번역해주세요.`
-        : `주제 "${queryOrTheme}"에 꼭 필요한 실용적인 ${langName} 핵심 단어·회화 표현 ${count}개를 JSON 배열로 만들어주세요.`;
+        ? `"${queryOrTheme}"에 대한 자연스러운 ${langName} 단어/회화 카드 1개를 JSON 배열로 만들어주세요.`
+        : `"${queryOrTheme}" 주제의 실용적인 ${langName} 핵심 표현 ${count}개를 기존과 겹치지 않게 JSON 배열로 만들어주세요.`;
+      const sys = `순수 JSON 배열만 출력: [{"word":"원어","reading":"${readHint}","meaning":"한국어 뜻","example":"원어 예문","exampleKo":"한국어 해석","cat":"travel 또는 couple 또는 core"}]`;
 
-      const sys =
-        `반드시 순수 JSON 배열만 출력하세요. 스키마: ` +
-        `[{"word":"원어 단어/표현","reading":"${readingGuide}","meaning":"한국어 뜻","example":"자연스러운 커플/일상 원어 예문","exampleKo":"예문 한국어 해석","level":"난이도 또는 상황 태그"}]`;
+      const raw = await callGeminiAPI([{ role: 'user', parts: [{ text: prompt }] }], sys, true);
+      const parsed = JSON.parse(raw);
+      const arr = Array.isArray(parsed) ? parsed : [parsed];
 
-      const rawJson = await callGeminiAPI([{ role: 'user', parts: [{ text: prompt }] }], sys, true);
-      const parsed = JSON.parse(rawJson);
-      const arr = Array.isArray(parsed) ? parsed : (parsed.items || [parsed]);
-
-      const myRole = bridge?.getMyRole?.() || 'girl';
-      let addedCount = 0;
-      arr.forEach(entry => {
-        if (!entry || !entry.word || !entry.meaning) return;
+      let added = 0;
+      arr.forEach(e => {
+        if (!e?.word || !e?.meaning) return;
         vocabList.unshift({
-          id: `v_${lang}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          id: `vai_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           lang,
-          word: String(entry.word).trim(),
-          reading: String(entry.reading || '').trim(),
-          meaning: String(entry.meaning).trim(),
-          example: String(entry.example || '').trim(),
-          exampleKo: String(entry.exampleKo || '').trim(),
-          level: String(entry.level || 'AI 추천').trim(),
+          cat: ['travel', 'couple', 'core'].includes(e.cat) ? e.cat : 'core',
+          word: String(e.word).trim(),
+          reading: String(e.reading || '').trim(),
+          meaning: String(e.meaning).trim(),
+          example: String(e.example || '').trim(),
+          exampleKo: String(e.exampleKo || '').trim(),
+          level: 'AI 생성',
           starred: false,
           mastered: false,
-          addedBy: myRole
+          addedBy: bridge?.getMyRole?.() || 'girl'
         });
-        addedCount++;
+        added++;
       });
 
-      if (addedCount > 0) {
+      if (added > 0) {
+        activeCat = 'all';
         bridge?.playSfx?.('love');
-        bridge?.showToast?.(`✨ Gemini AI가 ${addedCount}개의 ${lang === 'jp' ? '일본어' : '영어'} 단어를 단어장에 추가했어요!`);
+        bridge?.showToast?.(`✨ ${langName} 표현 ${added}개가 추가되었어요!`);
         saveAndSyncVocab();
       }
     } catch (err) {
-      bridge?.showToast?.(`AI 단어 생성 실패: ${err.message}`);
+      bridge?.showToast?.(`AI 생성 오류: ${err.message}`);
     } finally {
       isGeneratingVocab = false;
-      if (btn) { btn.disabled = false; btn.textContent = '✨ AI 자동 추가'; }
+      if (aiBtn) { aiBtn.disabled = false; aiBtn.textContent = '✨ AI완성'; }
     }
   }
 
-  // ==========================================================================
-  // PUBLIC MODULE INTERFACE
-  // ==========================================================================
   window.CoupleAIHub = {
     init(bridgeConfig) {
       bridge = bridgeConfig;
       loadLocalData();
 
-      // API Key Save Forms (in both Chat and Vocab modals)
       document.getElementById('gemini-key-form')?.addEventListener('submit', e => {
         e.preventDefault();
         saveAndSyncApiKey(document.getElementById('gemini-api-key-input')?.value || '');
@@ -814,20 +761,17 @@
         saveAndSyncApiKey(document.getElementById('vocab-api-key-input')?.value || '');
       });
 
-      // Gemini Couple Chat Form & Quick Chips
       document.getElementById('gemini-chat-form')?.addEventListener('submit', e => {
         e.preventDefault();
         const inp = document.getElementById('gemini-chat-input');
-        if (!inp || !inp.value.trim()) return;
+        if (!inp?.value.trim()) return;
         const val = inp.value.trim();
         inp.value = '';
         sendCoupleGeminiPrompt(val, true);
       });
 
       document.querySelectorAll('[data-gemini-prompt]').forEach(chip => {
-        chip.addEventListener('click', () => {
-          sendCoupleGeminiPrompt(chip.dataset.geminiPrompt, true);
-        });
+        chip.addEventListener('click', () => sendCoupleGeminiPrompt(chip.dataset.geminiPrompt, true));
       });
 
       document.getElementById('gemini-clear-btn')?.addEventListener('click', () => {
@@ -838,96 +782,95 @@
         bridge?.syncMeta?.();
       });
 
-      // Vocab Tabs & Filters
-      document.querySelectorAll('[data-vocab-tab]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          vocabTab = btn.dataset.vocabTab;
-          if (vocabTab === 'quiz') buildNextQuizQuestion();
-          renderVocabDialog();
-        });
-      });
-
-      document.querySelectorAll('[data-vocab-filter]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          vocabLangFilter = btn.dataset.vocabFilter;
-          flashIndex = 0;
-          flashFlipped = false;
-          renderVocabDialog();
-        });
-      });
-
-      document.querySelectorAll('[data-smart-lang]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          smartAddLang = btn.dataset.smartLang;
-          renderVocabDialog();
-        });
-      });
-
-      // AI Smart Vocab Add Form
-      document.getElementById('vocab-ai-form')?.addEventListener('submit', e => {
-        e.preventDefault();
-        const inp = document.getElementById('vocab-ai-input');
-        if (!inp || !inp.value.trim()) return;
-        const q = inp.value.trim();
-        inp.value = '';
-        aiGenerateVocabCards(q, smartAddLang, 1);
-      });
-
-      // AI Topic Pack Chips (5 words at once!)
-      document.querySelectorAll('[data-vocab-pack]').forEach(chip => {
-        chip.addEventListener('click', () => {
-          const lang = chip.dataset.packLang || smartAddLang;
-          aiGenerateVocabCards(chip.dataset.vocabPack, lang, 5);
-        });
-      });
-
-      // Manual Vocab Add Form (works offline/keyless too!)
-      document.getElementById('toggle-manual-vocab-btn')?.addEventListener('click', () => {
-        document.getElementById('vocab-manual-form')?.classList.toggle('hidden');
-      });
-
-      document.getElementById('vocab-manual-form')?.addEventListener('submit', e => {
-        e.preventDefault();
-        const wIn = document.getElementById('manual-vocab-word');
-        const rIn = document.getElementById('manual-vocab-reading');
-        const mIn = document.getElementById('manual-vocab-meaning');
-        const eIn = document.getElementById('manual-vocab-example');
-        if (!wIn?.value.trim() || !mIn?.value.trim()) return;
-
-        vocabList.unshift({
-          id: `vm_${Date.now()}`,
-          lang: smartAddLang,
-          word: wIn.value.trim(),
-          reading: rIn?.value.trim() || '',
-          meaning: mIn.value.trim(),
-          example: eIn?.value.trim() || '',
-          exampleKo: '',
-          level: '직접 추가',
-          starred: false,
-          mastered: false,
-          addedBy: bridge?.getMyRole?.() || 'girl'
-        });
-        wIn.value = '';
-        if (rIn) rIn.value = '';
-        mIn.value = '';
-        if (eIn) eIn.value = '';
+      // Unified Single Top Language Switcher!
+      document.getElementById('vocab-switch-jp')?.addEventListener('click', () => {
+        activeLang = 'jp';
+        flashIndex = 0; flashFlipped = false; quizState.current = null;
         bridge?.playSfx?.('switch');
-        saveAndSyncVocab();
+        renderVocabDialog();
+      });
+      document.getElementById('vocab-switch-en')?.addEventListener('click', () => {
+        activeLang = 'en';
+        flashIndex = 0; flashFlipped = false; quizState.current = null;
+        bridge?.playSfx?.('switch');
+        renderVocabDialog();
       });
 
-      // Flashcard Prev / Next / Shuffle
-      document.getElementById('flash-prev-btn')?.addEventListener('click', () => {
-        flashIndex--;
-        flashFlipped = false;
-        renderFlashcardPane();
+      document.querySelectorAll('[data-vocab-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          vocabMode = btn.dataset.vocabMode;
+          if (vocabMode === 'quiz') buildNextQuizQuestion();
+          renderVocabDialog();
+        });
       });
-      document.getElementById('flash-next-btn')?.addEventListener('click', () => {
-        flashIndex++;
-        flashFlipped = false;
-        renderFlashcardPane();
+
+      document.querySelectorAll('[data-vocab-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.vocabCat;
+          flashIndex = 0; flashFlipped = false;
+          renderVocabDialog();
+        });
       });
+
+      document.getElementById('vocab-search-input')?.addEventListener('input', e => {
+        searchQuery = e.target.value || '';
+        renderVocabListPane();
+      });
+
+      // Direct Fast Add OR AI Complete
+      document.getElementById('vocab-quick-add-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const wIn = document.getElementById('vocab-quick-word');
+        const mIn = document.getElementById('vocab-quick-meaning');
+        const wVal = wIn?.value.trim() || '';
+        const mVal = mIn?.value.trim() || '';
+        if (!wVal) return;
+
+        if (mVal) {
+          vocabList.unshift({
+            id: `vq_${Date.now()}`,
+            lang: activeLang,
+            cat: ['travel', 'couple', 'core'].includes(activeCat) ? activeCat : 'core',
+            word: wVal,
+            reading: '',
+            meaning: mVal,
+            example: '',
+            exampleKo: '',
+            level: '직접 추가',
+            starred: false,
+            mastered: false,
+            addedBy: bridge?.getMyRole?.() || 'girl'
+          });
+          wIn.value = '';
+          mIn.value = '';
+          bridge?.playSfx?.('switch');
+          saveAndSyncVocab();
+        } else if (getActiveApiKey()) {
+          wIn.value = '';
+          aiGenerateVocabCards(wVal, 1);
+        } else {
+          mIn?.focus();
+          bridge?.showToast?.('오른쪽 칸에 한국어 뜻을 입력하고 [+ 추가]를 누르거나, Gemini 키를 연결해 AI 자동완성을 써보세요!');
+        }
+      });
+
+      document.getElementById('vocab-ai-complete-btn')?.addEventListener('click', () => {
+        const wIn = document.getElementById('vocab-quick-word');
+        const q = wIn?.value.trim() || '';
+        if (!q) {
+          // Generate 5 fresh words for current activeLang & category!
+          const topic = activeLang === 'jp' ? '실생활과 일본 여행에서 가장 많이 쓰는 필수 일본어 표현' : '실생활과 해외여행에서 가장 많이 쓰는 원어민 영어 표현';
+          aiGenerateVocabCards(topic, 5);
+        } else {
+          wIn.value = '';
+          aiGenerateVocabCards(q, 1);
+        }
+      });
+
+      document.getElementById('flash-prev-btn')?.addEventListener('click', () => { flashIndex--; flashFlipped = false; renderFlashcardPane(); });
+      document.getElementById('flash-next-btn')?.addEventListener('click', () => { flashIndex++; flashFlipped = false; renderFlashcardPane(); });
       document.getElementById('flash-shuffle-btn')?.addEventListener('click', () => {
-        flashIndex = Math.floor(Math.random() * Math.max(1, getFilteredVocab().length));
+        flashIndex = Math.floor(Math.random() * Math.max(1, getLangVocab().length));
         flashFlipped = false;
         renderFlashcardPane();
       });
@@ -940,19 +883,13 @@
       renderGeminiChatList();
       const dlg = document.getElementById('gemini-dialog');
       if (dlg && !dlg.open) dlg.showModal();
-      if (initialPrompt) {
-        sendCoupleGeminiPrompt(initialPrompt, true);
-      }
+      if (initialPrompt) sendCoupleGeminiPrompt(initialPrompt, true);
     },
 
     openVocabBook() {
       renderVocabDialog();
       const dlg = document.getElementById('vocab-dialog');
       if (dlg && !dlg.open) dlg.showModal();
-    },
-
-    askFromRoomBar(promptText) {
-      sendCoupleGeminiPrompt(promptText, true);
     },
 
     reloadForRoom() {
@@ -965,23 +902,20 @@
       return {
         encKey: roomEncodedKey || encodeKeyForRoom(apiKey),
         geminiChat: chatMessages.slice(-30),
-        vocabList: vocabList.slice(0, 120)
+        vocabList: vocabList.filter(v => v.addedBy !== 'system').slice(0, 80)
       };
     },
 
     applyRemoteMeta(meta) {
       if (!meta) return;
-      if (meta.encKey) {
-        roomEncodedKey = meta.encKey;
-        updateApiKeyBadges();
-      }
+      if (meta.encKey) { roomEncodedKey = meta.encKey; updateApiKeyBadges(); }
       if (Array.isArray(meta.geminiChat) && meta.geminiChat.length > chatMessages.length) {
         chatMessages = meta.geminiChat;
         saveLocalData();
         if (document.getElementById('gemini-dialog')?.open) renderGeminiChatList();
       }
       if (Array.isArray(meta.vocabList) && meta.vocabList.length) {
-        vocabList = meta.vocabList;
+        vocabList = mergeWithCuratedLibrary([...meta.vocabList, ...vocabList]);
         saveLocalData();
         if (document.getElementById('vocab-dialog')?.open) renderVocabDialog();
       }
@@ -1005,16 +939,16 @@
           saveLocalData();
           renderGeminiChatList();
         }
-        // Remote Host Relay: If partner asked Gemini without a local key and I have the key, execute for both of us!
         if (pkt.needRemoteAiRun && Boolean(getActiveApiKey())) {
           executeGeminiChatReply(pkt.msg.sender);
         }
       } else if (pkt.kind === 'vocab_replace' && Array.isArray(pkt.list)) {
-        vocabList = pkt.list;
+        vocabList = mergeWithCuratedLibrary(pkt.list);
         saveLocalData();
         if (document.getElementById('vocab-dialog')?.open) renderVocabDialog();
       } else if (pkt.kind === 'vocab_ai_req' && Boolean(getActiveApiKey())) {
-        aiGenerateVocabCards(pkt.query, pkt.lang, pkt.count || 1);
+        activeLang = pkt.lang || 'jp';
+        aiGenerateVocabCards(pkt.query, pkt.count || 1);
       }
     }
   };

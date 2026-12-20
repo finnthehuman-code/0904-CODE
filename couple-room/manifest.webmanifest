@@ -1,0 +1,25 @@
+{
+  "name": "우리만의 방 · 실시간 커플 스페이스",
+  "short_name": "우리만의 방",
+  "description": "마우스와 터치로 움직이고 카톡·스킨십·유튜브·음악·미니게임·단어장을 함께 즐기는 실시간 커플 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

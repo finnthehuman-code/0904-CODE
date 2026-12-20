@@ -698,7 +698,7 @@ button:active:not(:disabled) {
 .bottom-dock {
   position: relative;
   z-index: 30;
-  width: min(740px, calc(100vw - 24px));
+  width: min(788px, calc(100vw - 24px));
   margin: 0 auto 14px;
   padding: 10px 12px 12px;
   background: var(--surface-glass);
@@ -710,6 +710,13 @@ button:active:not(:disabled) {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1180px) {
+  body.kakao-drawer-open .bottom-dock {
+    transform: translateX(94px);
+  }
 }
 
 /* Swipeable Quick Emoji & Couple Phrase Strip */
@@ -892,17 +899,17 @@ button:active:not(:disabled) {
 
 .dock-btn {
   flex: 1;
-  min-width: 64px;
-  height: 40px;
-  padding: 0 10px;
-  border-radius: 14px;
+  min-width: 56px;
+  height: 39px;
+  padding: 0 8px;
+  border-radius: 13px;
   background: var(--surface-subtle);
   border: 1px solid transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5.5px;
-  font-size: 12.5px;
+  gap: 4.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-primary);
   white-space: nowrap;
@@ -2778,4 +2785,717 @@ body[data-lighting="night"] .ai-inline-btn {
   background: rgba(239, 68, 68, 0.16);
   border-color: #ef4444;
   color: #dc2626;
+}
+
+/* ==========================================================================
+   v7 Upgrades:
+   1) Streamlined JP/EN Vocab v2 Single Switcher
+   2) Nature ASMR Soundscape Grid
+   3) Floating Draggable & Minimizable YouTube Watch Party Cinema
+   4) Left Collapsible KakaoTalk-Style Real-Time Couple Chat Room
+   ========================================================================== */
+
+/* 1. Vocab Book v2 Clean Layout */
+.vocab-v2-body {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 12px;
+}
+
+.vocab-lang-hero-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.vocab-lang-big-btn {
+  height: 44px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.vocab-lang-big-btn.active {
+  background: var(--accent-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(49, 130, 246, 0.28);
+}
+
+.vocab-mode-search-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vocab-search-input {
+  flex: 1;
+  min-width: 170px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-solid);
+  color: var(--ink-primary);
+  font-size: 12.5px;
+}
+
+.vocab-cat-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.vocab-cat-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.vocab-cat-chip {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 99px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.vocab-cat-chip.active {
+  background: var(--ink-primary);
+  color: var(--surface-solid);
+  border-color: var(--ink-primary);
+}
+
+.vocab-quick-add-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.vocab-quick-add-bar input {
+  flex: 1;
+  min-width: 150px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-solid);
+  color: var(--ink-primary);
+  font-size: 12.5px;
+}
+
+/* 2. Nature ASMR Soundscape Chips Grid */
+.asmr-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 7px;
+}
+
+.asmr-chip-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: var(--surface-subtle);
+  border: 1.5px solid transparent;
+  text-align: left;
+}
+
+.asmr-chip-card:hover {
+  border-color: var(--border-strong);
+}
+
+.asmr-chip-card.active {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: #10b981;
+}
+
+.asmr-chip-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.asmr-chip-sub {
+  font-size: 10.5px;
+  color: var(--ink-tertiary);
+  line-height: 1.25;
+}
+
+/* 3. Non-Blocking Floating Draggable & Minimizable YouTube Watch Party */
+.yt-watch-panel {
+  position: fixed;
+  right: 146px;
+  top: 84px;
+  z-index: 42;
+  width: min(388px, calc(100vw - 24px));
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(20px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.yt-watch-panel.is-pip {
+  width: 256px;
+}
+
+.yt-watch-panel.is-pip .yt-controls-body {
+  display: none;
+}
+
+.yt-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 11px;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: grab;
+  user-select: none;
+}
+
+.yt-panel-header:active {
+  cursor: grabbing;
+}
+
+.yt-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.yt-badge-pill {
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.yt-sync-status {
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.yt-mini-action,
+.yt-mini-close {
+  height: 25px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.yt-mini-action:hover,
+.yt-mini-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.yt-controls-body {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.yt-url-form {
+  display: flex;
+  gap: 6px;
+}
+
+.yt-url-form input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.yt-url-form input::placeholder {
+  color: #94a3b8;
+}
+
+.yt-url-form .primary-pill-btn {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 11.5px;
+}
+
+.yt-preset-chips {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.yt-preset-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.yt-preset-chips .quick-chip {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.yt-preset-chips .quick-chip.active {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+}
+
+.yt-video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #020617;
+}
+
+.yt-video-frame iframe,
+#yt-player-mount {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.yt-error-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.94);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.yt-error-overlay strong {
+  font-size: 13px;
+  color: #fda4af;
+}
+
+.yt-error-overlay p {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+/* 4. Left Collapsible KakaoTalk-Style Real-Time Couple Chat Room */
+.kakao-expand-fab {
+  position: fixed;
+  left: 18px;
+  top: 84px;
+  z-index: 32;
+  height: 42px;
+  padding: 0 15px;
+  border-radius: 99px;
+  background: #FEE500;
+  color: #191f28;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(25, 31, 40, 0.12);
+}
+
+.kakao-expand-fab:hover {
+  background: #fdd800;
+}
+
+.kakao-chat-drawer {
+  position: fixed;
+  left: 16px;
+  top: 82px;
+  bottom: 16px;
+  width: 300px;
+  z-index: 31;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #bacee0;
+  border: 1px solid rgba(25, 31, 40, 0.14);
+  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.22);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+body[data-lighting="night"] .kakao-chat-drawer {
+  background: #1b2433;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+}
+
+.kakao-chat-drawer.is-collapsed {
+  transform: translateX(calc(-100% - 28px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kakao-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(25, 31, 40, 0.08);
+  color: #191f28;
+}
+
+body[data-lighting="night"] .kakao-drawer-header {
+  background: rgba(18, 25, 38, 0.88);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+.kakao-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kakao-talk-badge {
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: #FEE500;
+  color: #391B1B;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.kakao-title-col {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.22;
+  min-width: 0;
+}
+
+.kakao-title-col strong {
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kakao-title-col span {
+  font-size: 10.5px;
+  opacity: 0.68;
+}
+
+.kakao-collapse-btn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(25, 31, 40, 0.07);
+  font-size: 11.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+body[data-lighting="night"] .kakao-collapse-btn {
+  background: rgba(255, 255, 255, 0.10);
+  color: #e2e8f0;
+}
+
+.kakao-chat-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  user-select: text;
+}
+
+.kakao-sys-pill {
+  align-self: center;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(25, 31, 40, 0.16);
+  color: #1e293b;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+  max-width: 92%;
+}
+
+body[data-lighting="night"] .kakao-sys-pill {
+  background: rgba(255, 255, 255, 0.10);
+  color: #cbd5e1;
+}
+
+.kakao-msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.kakao-msg-row.is-mine {
+  flex-direction: row-reverse;
+}
+
+.kakao-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.kakao-msg-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 78%;
+}
+
+.kakao-msg-row.is-mine .kakao-msg-col {
+  align-items: flex-end;
+}
+
+.kakao-sender-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  padding-left: 2px;
+}
+
+body[data-lighting="night"] .kakao-sender-name {
+  color: #cbd5e1;
+}
+
+.kakao-bubble-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.kakao-msg-row.is-mine .kakao-bubble-line {
+  flex-direction: row-reverse;
+}
+
+.kakao-bubble {
+  padding: 8px 11px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #191f28;
+  font-size: 12.8px;
+  font-weight: 500;
+  line-height: 1.42;
+  word-break: break-word;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10);
+}
+
+.kakao-msg-row.is-partner .kakao-bubble {
+  border-top-left-radius: 3px;
+}
+
+.kakao-msg-row.is-mine .kakao-bubble {
+  background: #FEE500;
+  color: #191f28;
+  border-top-right-radius: 3px;
+}
+
+.kakao-bubble.is-big-emoji {
+  font-size: 26px;
+  padding: 5px 10px;
+  line-height: 1.15;
+}
+
+.kakao-meta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.kakao-msg-row.is-mine .kakao-meta-col {
+  align-items: flex-end;
+}
+
+.kakao-read-num {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #b45309;
+}
+
+body[data-lighting="night"] .kakao-read-num {
+  color: #fde047;
+}
+
+.kakao-time {
+  font-size: 9.5px;
+  color: #475569;
+  white-space: nowrap;
+}
+
+body[data-lighting="night"] .kakao-time {
+  color: #94a3b8;
+}
+
+.kakao-emoji-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.90);
+  border-top: 1px solid rgba(25, 31, 40, 0.07);
+}
+
+body[data-lighting="night"] .kakao-emoji-bar {
+  background: rgba(15, 23, 42, 0.92);
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.kakao-emoji-btn {
+  width: 32px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 15.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kakao-emoji-btn:hover {
+  background: rgba(25, 31, 40, 0.07);
+  transform: scale(1.12);
+}
+
+body[data-lighting="night"] .kakao-emoji-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.kakao-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px 8px;
+  background: #ffffff;
+}
+
+body[data-lighting="night"] .kakao-chat-form {
+  background: #0f172a;
+}
+
+.kakao-chat-form input {
+  flex: 1;
+  min-width: 0;
+  height: 35px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(25, 31, 40, 0.12);
+  background: #f8fafc;
+  color: #191f28;
+  font-size: 12.5px;
+}
+
+body[data-lighting="night"] .kakao-chat-form input {
+  background: #1e293b;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+}
+
+.kakao-send-btn {
+  height: 35px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: #FEE500;
+  color: #391B1B;
+  font-size: 12.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.kakao-send-btn:hover {
+  background: #fdd800;
+}
+
+@media (max-width: 920px) {
+  .kakao-chat-drawer {
+    left: 10px;
+    top: 72px;
+    bottom: 152px;
+    width: min(296px, calc(100vw - 64px));
+  }
+
+  .kakao-expand-fab {
+    left: 10px;
+    top: 72px;
+    height: 38px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .yt-watch-panel {
+    right: 12px;
+    top: 72px;
+  }
 }

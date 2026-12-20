@@ -47,6 +47,27 @@
 
   const COMBINED_INTERACTIONS = new Set(['hug', 'kiss', 'pat', 'shower']);
 
+  const EMOTE_META = {
+    love:   { label: '· 🥰 설렘',   sfx: 'love' },
+    kiss:   { label: '· 😘 뽀뽀',   sfx: 'kiss' },
+    cry:    { label: '· 🥺 울먹',   sfx: 'bubble' },
+    laugh:  { label: '· 🤣 빵터짐', sfx: 'bubble' },
+    sleepy: { label: '· 💤 꾸벅',   sfx: 'switch' },
+    pout:   { label: '· 😤 흥!',    sfx: 'bubble' }
+  };
+
+  function detectEmoteFromText(raw) {
+    if (!raw) return '';
+    const s = String(raw);
+    if (/😘|😗|😙|😚|💋|쪽|뽀뽀/.test(s)) return 'kiss';
+    if (/😤|😠|😡|😒|🙄|삐졌|삐짐|흥|칫|미워/.test(s)) return 'pout';
+    if (/🥺|😢|😭|😥|🥲|😿|ㅠ|ㅜ|보고\s*싶|슬퍼|서운/.test(s)) return 'cry';
+    if (/🤣|😂|😆|😄|😁|😝|ㅋㅋ|ㅎㅎ|하하|웃겨/.test(s)) return 'laugh';
+    if (/💤|😴|🥱|😪|졸려|피곤|잘\s*자|자자/.test(s)) return 'sleepy';
+    if (/❤️|🧡|💛|💚|💙|💜|🩷|💖|💗|💓|💕|💞|💘|🥰|😍|🫶|♥|♡|사랑|좋아해|설레/.test(s)) return 'love';
+    return '';
+  }
+
   const FLOOR_POLY = [
     { u: 0.5147, v: 0.4572 },
     { u: 0.5894, v: 0.5074 },
@@ -158,7 +179,7 @@
     },
     {
       id: 'tv_switch',
-      label: '🎮 TV · 실시간 미니게임 켜기',
+      label: '📺 TV · 미니게임 & 유튜브 같이보기',
       hitU: 0.752, hitV: 0.445, hitR: 0.062
     }
   ];
@@ -206,6 +227,8 @@
       pose: 'idle', // 'idle' | 'walk' | 'sit_chair' | 'sit_bed_1' | 'sit_bed_2' | 'sleep_1' | 'sleep_2' | 'bath' | 'out'
       activity: 'none', // 'none' | 'rest' | 'study' | 'workout' | 'eat'
       activitySince: 0,
+      emote: '', // '' | 'love' | 'kiss' | 'cry' | 'laugh' | 'sleepy' | 'pout'
+      emoteUntil: 0,
       grabbedBy: '', // '' | 'girl' | 'boy'
       grabTilt: 0,
       grabPrevU: u,
@@ -269,6 +292,13 @@
       { id: 'n2', text: '이번 주말 데이트 따뜻하게 입고 만나자', author: 'boy', color: '#D0EBFF', createdAt: '오늘' }
     ],
     timeline: JSON.parse(localStorage.getItem(`couple_tl_${initialRoom}`) || localStorage.getItem('couple_timeline') || '[]'),
+    kakaoMessages: JSON.parse(localStorage.getItem(`couple_kakao_${initialRoom}`) || 'null') || [
+      { id: 'kk_init', kind: 'sys', text: '우리만의 실시간 커플톡이 열렸어요 ♥ 이모지를 보내면 캐릭터 표정도 함께 바뀝니다!' }
+    ],
+    kakaoCollapsed: localStorage.getItem('couple_kakao_collapsed') !== null
+      ? localStorage.getItem('couple_kakao_collapsed') === '1'
+      : (window.innerWidth <= 1080),
+    kakaoUnread: 0,
 
     calCursor: new Date(),
     calSelectedDate: formatDateStr(new Date()),
@@ -347,6 +377,7 @@
     localStorage.setItem(roomKey('events'), JSON.stringify(state.dateEvents));
     localStorage.setItem(roomKey('notes'), JSON.stringify(state.stickyNotes));
     localStorage.setItem(roomKey('tl'), JSON.stringify(state.timeline));
+    localStorage.setItem(roomKey('kakao'), JSON.stringify(state.kakaoMessages.slice(-80)));
     localStorage.setItem(roomKey('meta_ts'), String(state.metaUpdatedAt));
   }
 
@@ -604,7 +635,11 @@
 
   function preloadOutfitAssets(outfit) {
     const o = validOutfit(outfit);
-    const poses = ['idle', 'walk1', 'walk2', 'sit', 'bedsit', 'sleep', 'rest', 'study', 'eat', 'workout1', 'workout2', 'lifted'];
+    const poses = [
+      'idle', 'walk1', 'walk2', 'sit', 'bedsit', 'sleep',
+      'rest', 'study', 'eat', 'workout1', 'workout2', 'lifted',
+      'emote_love', 'emote_kiss', 'emote_cry', 'emote_laugh', 'emote_sleepy', 'emote_pout'
+    ];
     ['girl', 'boy'].forEach(role => {
       poses.forEach(p => loadImg(charSpriteUrl(role, o, p)));
     });
@@ -634,14 +669,16 @@
 
     const topReserve = vw <= 920 ? 64 : 68;
     const botReserve = vw <= 560 ? 132 : 146;
-    const availW = vw - 16;
+    const leftReserve = (!state.kakaoCollapsed && vw > 1140) ? 314 : 8;
+    const rightReserve = (vw > 1140) ? 126 : 8;
+    const availW = Math.max(280, vw - leftReserve - rightReserve);
     const availH = Math.max(240, vh - topReserve - botReserve);
 
     const fitScale = Math.min(availW / ROOM_NATIVE_W, availH / ROOM_NATIVE_H) * 1.03;
     roomRect.scale = fitScale;
     roomRect.w = Math.round(ROOM_NATIVE_W * fitScale);
     roomRect.h = Math.round(ROOM_NATIVE_H * fitScale);
-    roomRect.x = Math.round((vw - roomRect.w) * 0.5);
+    roomRect.x = Math.round(leftReserve + (availW - roomRect.w) * 0.5);
     roomRect.y = Math.round(topReserve + (availH - roomRect.h) * 0.5);
   }
 
@@ -1462,21 +1499,172 @@
         partner.bubblePinned = false;
         partner.bubbleExpiresAt = Date.now() + 7500;
         partner.bubbleId = 'ai_' + Date.now();
+        const aiEmote = detectEmoteFromText(reply);
+        if (aiEmote) {
+          partner.emote = aiEmote;
+          partner.emoteUntil = Date.now() + 5000;
+        }
         playSfx('bubble');
         renderSpeechBubbleDOM(partnerRole);
+        appendKakaoChatMessage({ id: partner.bubbleId, kind: 'user', role: partnerRole, text: reply });
       }
     }, 1450);
   }
 
   // --------------------------------------------------------------------------
-  // 9. Overhead Speech Bubbles & Chat Composer
+  // 9. Overhead Speech Bubbles, Emote Facial Expressions & KakaoTalk Chat Drawer
   // --------------------------------------------------------------------------
+  function getKakaoTimeLabel() {
+    const now = new Date();
+    const h = now.getHours();
+    const ampm = h < 12 ? '오전' : '오후';
+    const h12 = h % 12 || 12;
+    return `${ampm} ${h12}:${String(now.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function appendKakaoChatMessage(entry) {
+    if (!entry || !entry.text) return;
+    if (entry.id && state.kakaoMessages.some(m => m.id === entry.id)) return;
+    state.kakaoMessages.push({
+      id: entry.id || ('km_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+      kind: entry.kind || 'user',
+      role: entry.role || 'girl',
+      text: entry.text,
+      time: entry.time || getKakaoTimeLabel()
+    });
+    if (state.kakaoMessages.length > 80) {
+      state.kakaoMessages = state.kakaoMessages.slice(-80);
+    }
+    localStorage.setItem(roomKey('kakao'), JSON.stringify(state.kakaoMessages));
+
+    if (state.kakaoCollapsed && entry.kind === 'user' && entry.role !== state.myRole) {
+      state.kakaoUnread += 1;
+    }
+    renderKakaoChatDrawer();
+  }
+
+  function setKakaoCollapsed(collapsed, savePref = true) {
+    state.kakaoCollapsed = Boolean(collapsed);
+    if (!state.kakaoCollapsed) state.kakaoUnread = 0;
+    if (savePref) {
+      localStorage.setItem('couple_kakao_collapsed', state.kakaoCollapsed ? '1' : '0');
+    }
+    document.body.classList.toggle('kakao-drawer-open', !state.kakaoCollapsed);
+    document.getElementById('kakao-chat-drawer')?.classList.toggle('is-collapsed', state.kakaoCollapsed);
+    document.getElementById('kakao-expand-fab')?.classList.toggle('hidden', !state.kakaoCollapsed);
+    renderKakaoChatDrawer();
+    resizeCanvas();
+  }
+
+  function renderKakaoChatDrawer() {
+    const titleEl = document.getElementById('kakao-room-title');
+    const subEl = document.getElementById('kakao-online-sub');
+    const badgeEl = document.getElementById('kakao-unread-badge');
+    const listEl = document.getElementById('kakao-chat-list');
+
+    if (titleEl) titleEl.textContent = `${state.names.girl} ♥ ${state.names.boy}`;
+    if (subEl) {
+      subEl.textContent = isPartnerLiveOnline() ? '🟢 2명 함께 접속 중' : '실시간 커플톡 (말풍선 연동)';
+    }
+    if (badgeEl) {
+      badgeEl.textContent = String(state.kakaoUnread);
+      badgeEl.classList.toggle('hidden', state.kakaoUnread <= 0);
+    }
+    if (!listEl) return;
+
+    listEl.textContent = '';
+    const partnerOnline = isPartnerLiveOnline();
+
+    state.kakaoMessages.forEach(msg => {
+      if (msg.kind === 'sys') {
+        const pill = document.createElement('div');
+        pill.className = 'kakao-sys-pill';
+        pill.textContent = msg.text;
+        listEl.appendChild(pill);
+        return;
+      }
+
+      const isMine = msg.role === state.myRole;
+      const row = document.createElement('div');
+      row.className = 'kakao-msg-row ' + (isMine ? 'is-mine' : 'is-partner');
+
+      if (!isMine) {
+        const av = document.createElement('img');
+        av.className = 'kakao-avatar';
+        av.src = msg.role === 'boy' ? 'assets/avatar_boy.png' : 'assets/avatar_girl.png';
+        av.alt = '';
+        row.appendChild(av);
+      }
+
+      const col = document.createElement('div');
+      col.className = 'kakao-msg-col';
+
+      if (!isMine) {
+        const nm = document.createElement('span');
+        nm.className = 'kakao-sender-name';
+        nm.textContent = state.names[msg.role] || (msg.role === 'boy' ? '남자친구' : '여자친구');
+        col.appendChild(nm);
+      }
+
+      const line = document.createElement('div');
+      line.className = 'kakao-bubble-line';
+
+      const bub = document.createElement('div');
+      bub.className = 'kakao-bubble' + (isPureEmoji(msg.text) ? ' is-big-emoji' : '');
+      bub.textContent = msg.text;
+
+      const meta = document.createElement('div');
+      meta.className = 'kakao-meta-col';
+      if (isMine && !partnerOnline) {
+        const unreadOne = document.createElement('span');
+        unreadOne.className = 'kakao-read-num';
+        unreadOne.textContent = '1';
+        meta.appendChild(unreadOne);
+      }
+      if (msg.time) {
+        const tm = document.createElement('span');
+        tm.className = 'kakao-time';
+        tm.textContent = msg.time;
+        meta.appendChild(tm);
+      }
+
+      line.append(bub, meta);
+      col.appendChild(line);
+      row.appendChild(col);
+      listEl.appendChild(row);
+    });
+
+    listEl.scrollTop = listEl.scrollHeight;
+  }
+
+  function applyCharacterEmote(ch, emoteKey, spawnFx = true) {
+    if (!ch || !EMOTE_META[emoteKey]) return;
+    ch.emote = emoteKey;
+    ch.emoteUntil = Date.now() + 5200;
+    if (!ch.pose.startsWith('sleep') && !isAnySitPose(ch.pose)) {
+      ch.hopVel = 0.0038;
+    }
+    if (spawnFx && ch.inRoom) {
+      const fxMap = {
+        love: ['💗', '💕', '✨'],
+        kiss: ['💋', '💖', '💕'],
+        cry: ['💧', '🥺'],
+        laugh: ['✨', '🎵'],
+        sleepy: ['💤', '🌙'],
+        pout: ['💢', '😤']
+      };
+      spawnParticles(ch.u, ch.v, fxMap[emoteKey] || ['✨'], 6, 0.05);
+    }
+  }
+
   function sendSpeechBubble(text, pinned = false, silentSystem = false) {
     const clean = text.trim();
     if (!clean) return;
     const me = getMe();
 
     const msgId = `${state.myRole}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+    const detectedEmote = detectEmoteFromText(clean);
+
     me.bubbleText = clean;
     me.bubblePinned = pinned;
     me.bubbleExpiresAt = pinned ? (Date.now() + 86400000 * 3) : (Date.now() + 8500);
@@ -1484,11 +1672,22 @@
     me.typingUntil = 0;
     if (!me.pose.startsWith('sleep')) me.hopVel = 0.0028;
 
-    playSfx('bubble');
+    if (detectedEmote) {
+      applyCharacterEmote(me, detectedEmote, !isPureEmoji(clean));
+      playSfx(EMOTE_META[detectedEmote].sfx || 'bubble');
+    } else {
+      playSfx('bubble');
+    }
+
     if (isPureEmoji(clean)) {
       spawnParticles(me.u, me.v, [clean], 7, 0.06);
       state.loveScore = Math.min(100, state.loveScore + 4);
       updateLoveMeterUI();
+    }
+
+    const msgTime = getKakaoTimeLabel();
+    if (!silentSystem) {
+      appendKakaoChatMessage({ id: msgId, kind: 'user', role: state.myRole, text: clean, time: msgTime });
     }
 
     renderSpeechBubbleDOM(state.myRole);
@@ -1498,6 +1697,8 @@
       id: msgId,
       role: state.myRole,
       text: clean,
+      emote: detectedEmote,
+      time: msgTime,
       pinned,
       expiresAt: me.bubbleExpiresAt
     });
@@ -1819,12 +2020,16 @@
       else if (bSleep) spawnParticles(0.53, 0.75, ['💤'], 1, 0.01);
     }
 
-    // Floating musical notes from PC speakers when music is playing!
+    // Floating musical notes or rain/water droplets from PC speakers when music/ASMR is playing!
     if (window.CoupleMusic?.isPlaying?.()) {
       musicNoteTimer += dtSec;
-      if (musicNoteTimer > 1.1) {
+      if (musicNoteTimer > 1.15) {
         musicNoteTimer = 0;
-        spawnParticles(0.325, 0.365, ['♪', '♫'], 1, 0.04);
+        const mSnap = window.CoupleMusic.getSnapshot();
+        const fxPool = (!mSnap.playing && mSnap.asmrId !== 'none')
+          ? [mSnap.asmr?.icon || '♪']
+          : ['♪', '♫'];
+        spawnParticles(0.325, 0.365, fxPool, 1, 0.04);
       }
     }
 
@@ -1908,7 +2113,7 @@
 
   function drawRealisticScreens(nowMs) {
     const musicSnap = window.CoupleMusic?.getSnapshot?.();
-    const musicOn = Boolean(musicSnap?.playing);
+    const musicOn = Boolean(musicSnap?.playing || (musicSnap?.asmrId && musicSnap.asmrId !== 'none'));
     const someoneStudying = (state.characters.girl.inRoom && state.characters.girl.activity === 'study') ||
                             (state.characters.boy.inRoom && state.characters.boy.activity === 'study');
     const someoneAtChair = !isCombinedInteractionActive() && (
@@ -2018,13 +2223,14 @@
       });
     }
 
-    // 2. Wall-Mounted TV Screen (Exact Bezel Projection + Live Game Preview!)
-    if (state.tvOn) {
+    // 2. Wall-Mounted TV Screen (Exact Bezel Projection + YouTube Cinema OR Live Game Preview!)
+    const ytActive = Boolean(window.CoupleYouTube?.isActive?.());
+    if (state.tvOn || ytActive) {
       // Subtle ambient wall bounce glow behind TV
       const tvCenter = uvToScreen(0.751, 0.442);
       const tRad = roomRect.w * 0.11;
       const tg = ctx.createRadialGradient(tvCenter.x, tvCenter.y, 4, tvCenter.x, tvCenter.y, tRad);
-      tg.addColorStop(0, 'rgba(56, 189, 248, 0.20)');
+      tg.addColorStop(0, ytActive ? 'rgba(244, 63, 94, 0.22)' : 'rgba(56, 189, 248, 0.20)');
       tg.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = tg;
       ctx.beginPath();
@@ -2034,7 +2240,45 @@
       const activeGame = window.CoupleArcade?.getActiveGame?.() || 'gomoku';
 
       drawInIsoQuad(TV_SCREEN_QUAD, 160, 100, (w, h) => {
-        if (activeGame === 'volleyball') {
+        if (ytActive) {
+          // Live YouTube Watch Party Cinema Screen on Isometric Wall TV!
+          const bg = ctx.createLinearGradient(0, 0, w, h);
+          bg.addColorStop(0, '#0f172a');
+          bg.addColorStop(0.55, '#1e1b4b');
+          bg.addColorStop(1, '#31102f');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          // Cinema letterbox bars
+          ctx.fillStyle = '#020617';
+          ctx.fillRect(0, 0, w, 10);
+          ctx.fillRect(0, h - 13, w, 13);
+
+          // YouTube red rounded play emblem with subtle pulse
+          const pulse = 1 + Math.sin(nowMs * 0.005) * 0.05;
+          ctx.save();
+          ctx.translate(w * 0.5, h * 0.48);
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.roundRect(-22, -15, 44, 30, 8);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-5, -7);
+          ctx.lineTo(9, 0);
+          ctx.lineTo(-5, 7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Live red playback progress bar
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillRect(12, h - 7, w - 24, 2.5);
+          const ytProg = ((nowMs * 0.015) % 100) / 100;
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(12, h - 7, (w - 24) * ytProg, 2.5);
+        } else if (activeGame === 'volleyball') {
           // Live Mini Beach Volleyball Preview on Wall TV!
           const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
           sky.addColorStop(0, '#38bdf8');
@@ -2379,13 +2623,17 @@
       return;
     }
 
-    // 3. Standing / Walking / Live Activity Status Pose ('rest' | 'study' | 'eat' | 'workout1'/'workout2')
+    // 3. Standing / Walking / Emote Expression / Live Activity Status Pose
     let poseKey = 'idle';
     let activityLift = 0;
+    const hasActiveEmote = Boolean(ch.emote && EMOTE_META[ch.emote] && Date.now() < ch.emoteUntil);
 
     if (ch.pose === 'walk') {
       const stepIdx = Math.floor(ch.walkPhase / Math.PI) % 2;
       poseKey = stepIdx === 0 ? 'walk1' : 'walk2';
+    } else if (hasActiveEmote) {
+      poseKey = `emote_${ch.emote}`;
+      activityLift = Math.abs(Math.sin(nowMs * 0.008)) * 2.0;
     } else if (ch.activity && ch.activity !== 'none') {
       if (ch.activity === 'workout') {
         const repCycle = (nowMs * 0.0038) % (Math.PI * 2);
@@ -2699,7 +2947,10 @@
       }
 
       if (poseEl) {
-        const lbl = combinedActive ? '' : (poseLabels[ch.pose] || '');
+        const emoteTag = (!combinedActive && ch.emote && EMOTE_META[ch.emote] && now < ch.emoteUntil)
+          ? EMOTE_META[ch.emote].label
+          : '';
+        const lbl = combinedActive ? '' : (emoteTag || poseLabels[ch.pose] || '');
         poseEl.textContent = lbl;
         poseEl.classList.toggle('hidden', !lbl);
       }
@@ -2983,23 +3234,83 @@
     const playBtn = document.getElementById('music-toggle-play-btn');
     const muteBtn = document.getElementById('music-local-mute-btn');
     const volSlider = document.getElementById('music-vol-slider');
+    const asmrVolSlider = document.getElementById('asmr-vol-slider');
     const sideLbl = document.getElementById('music-side-label');
     const sideDot = document.getElementById('music-playing-dot');
+    const asmrWrap = document.getElementById('asmr-presets-grid');
     const listWrap = document.getElementById('music-tracks-list');
 
-    if (eqEl) eqEl.classList.toggle('is-playing', snap.playing && !snap.localMuted);
-    if (titleEl) titleEl.textContent = snap.track.title;
-    if (subEl) {
-      subEl.textContent = !snap.playing
-        ? '일시정지됨 · 채널을 선택해 연인과 동시에 들어보세요'
-        : (snap.localMuted ? '방에 음악이 흐르는 중 (내 기기만 음소거됨)' : `지금 함께 듣는 중 · ${snap.track.subtitle}`);
-    }
-    if (playBtn) playBtn.textContent = snap.playing ? '일시정지' : '함께 재생';
-    if (muteBtn) muteBtn.textContent = snap.localMuted ? '🔇 내 배경음 꺼짐 (켜기)' : '🔊 내 배경음 켜짐';
-    if (volSlider) volSlider.value = String(Math.round(snap.localVolume * 100));
+    const hasAsmr = Boolean(snap.asmrId && snap.asmrId !== 'none');
+    const anyActive = Boolean(snap.playing || hasAsmr);
 
-    if (sideLbl) sideLbl.textContent = snap.playing ? snap.track.title.slice(0, 7) : '같이 음악';
-    if (sideDot) sideDot.classList.toggle('hidden', !snap.playing);
+    if (eqEl) eqEl.classList.toggle('is-playing', anyActive && !snap.localMuted);
+    if (titleEl) {
+      if (snap.playing && hasAsmr) {
+        titleEl.textContent = `${snap.track.title} + ${snap.asmr.icon} ${snap.asmr.title}`;
+      } else if (!snap.playing && hasAsmr) {
+        titleEl.textContent = `${snap.asmr.icon} ${snap.asmr.title} (ASMR 단독 재생 중)`;
+      } else {
+        titleEl.textContent = snap.track.title;
+      }
+    }
+    if (subEl) {
+      if (!anyActive) {
+        subEl.textContent = '일시정지됨 · BGM이나 빗소리·물소리 ASMR을 골라 함께 들어보세요';
+      } else if (snap.localMuted) {
+        subEl.textContent = '방에 사운드가 흐르는 중 (내 기기만 음소거됨)';
+      } else if (snap.playing && hasAsmr) {
+        subEl.textContent = `지금 함께 믹싱 감상 중 · ${snap.asmr.subtitle}`;
+      } else if (hasAsmr) {
+        subEl.textContent = `지금 함께 ASMR 감상 중 · ${snap.asmr.subtitle}`;
+      } else {
+        subEl.textContent = `지금 함께 듣는 중 · ${snap.track.subtitle}`;
+      }
+    }
+    if (playBtn) playBtn.textContent = snap.playing ? 'BGM 일시정지' : 'BGM 함께 재생';
+    if (muteBtn) muteBtn.textContent = snap.localMuted ? '🔇 내 소리 꺼짐 (켜기)' : '🔊 내 배경음 켜짐';
+    if (volSlider) volSlider.value = String(Math.round(snap.localVolume * 100));
+    if (asmrVolSlider && typeof snap.asmrVolume === 'number') {
+      asmrVolSlider.value = String(Math.round(snap.asmrVolume * 100));
+    }
+
+    if (sideLbl) {
+      if (snap.playing) sideLbl.textContent = snap.track.title.slice(0, 7);
+      else if (hasAsmr) sideLbl.textContent = `${snap.asmr.icon} ${snap.asmr.title.slice(0, 5)}`;
+      else sideLbl.textContent = '음악·ASMR';
+    }
+    if (sideDot) sideDot.classList.toggle('hidden', !anyActive);
+
+    if (asmrWrap && Array.isArray(snap.asmrPresets)) {
+      asmrWrap.textContent = '';
+      snap.asmrPresets.forEach(pr => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isCur = snap.asmrId === pr.id;
+        btn.className = 'asmr-chip-card' + (isCur ? ' active' : '');
+
+        const top = document.createElement('div');
+        top.className = 'asmr-chip-top';
+        top.textContent = `${pr.icon} ${pr.title}`;
+
+        const sub = document.createElement('div');
+        sub.className = 'asmr-chip-sub';
+        sub.textContent = pr.subtitle;
+
+        btn.append(top, sub);
+        btn.addEventListener('click', () => {
+          state.pcOn = true;
+          const next = window.CoupleMusic.selectAsmr(pr.id);
+          publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
+          bumpAndPublishMeta();
+          if (next.asmrId === 'none') {
+            showToast('자연 ASMR 환경음을 껐어요');
+          } else {
+            showToast(`${pr.icon} [${pr.title}] ASMR을 연인과 함께 듣습니다`);
+          }
+        });
+        asmrWrap.appendChild(btn);
+      });
+    }
 
     if (listWrap) {
       listWrap.textContent = '';
@@ -3088,6 +3399,7 @@
     updateOutfitChipUI();
     syncStatusChipsUI();
     updateSyncStatusBadge();
+    renderKakaoChatDrawer();
   }
 
   function updateLoveMeterUI() {
@@ -3342,6 +3654,8 @@
       pose: ch.pose,
       activity: ch.activity || 'none',
       activitySince: ch.activitySince || 0,
+      emote: (ch.emote && Date.now() < ch.emoteUntil) ? ch.emote : '',
+      emoteUntil: ch.emoteUntil || 0,
       inRoom: ch.inRoom,
       outfit: state.outfits[ch.role],
       accessory: state.accessories[ch.role],
@@ -3368,11 +3682,13 @@
       tvOn: state.tvOn,
       pcOn: state.pcOn,
       music: window.CoupleMusic?.serialize?.() || null,
+      youtube: window.CoupleYouTube?.serializeMeta?.() || null,
       aiHub: window.CoupleAIHub?.serializeMeta?.() || null,
       loveScore: state.loveScore,
       dateEvents: state.dateEvents,
       stickyNotes: state.stickyNotes,
-      timeline: state.timeline.slice(0, 40)
+      timeline: state.timeline.slice(0, 40),
+      kakaoMessages: state.kakaoMessages.slice(-50)
     };
   }
 
@@ -3450,6 +3766,9 @@
     if (data.music && data.updatedBy !== clientSessionId) {
       window.CoupleMusic?.setRoomMusic?.(data.music, true);
     }
+    if (data.youtube && data.updatedBy !== clientSessionId) {
+      window.CoupleYouTube?.applyRemoteMeta?.(data.youtube);
+    }
     if (data.aiHub) {
       window.CoupleAIHub?.applyRemoteMeta?.(data.aiHub);
     }
@@ -3461,6 +3780,10 @@
     if (Array.isArray(data.dateEvents)) state.dateEvents = data.dateEvents;
     if (Array.isArray(data.stickyNotes)) { state.stickyNotes = data.stickyNotes; renderStickyNotes(); }
     if (Array.isArray(data.timeline) && data.timeline.length) { state.timeline = data.timeline; renderTimelineList(); }
+    if (Array.isArray(data.kakaoMessages) && data.kakaoMessages.length > state.kakaoMessages.length) {
+      state.kakaoMessages = data.kakaoMessages.slice(-80);
+      renderKakaoChatDrawer();
+    }
 
     persistLocalMeta();
     updateTopHudTexts();
@@ -3522,6 +3845,10 @@
       p.activity = validStatus(remote.activity);
       p.activitySince = remote.activitySince || 0;
     }
+    if (remote.emote && EMOTE_META[remote.emote] && (remote.emoteUntil || 0) > Date.now()) {
+      p.emote = remote.emote;
+      p.emoteUntil = remote.emoteUntil;
+    }
 
     p.bubbleText = remote.bubbleText || '';
     p.bubblePinned = Boolean(remote.bubblePinned);
@@ -3582,6 +3909,12 @@
     if (ev.kind === 'music' && ev.music) {
       state.pcOn = true;
       window.CoupleMusic?.setRoomMusic?.(ev.music, true);
+      return;
+    }
+
+    if (ev.kind === 'yt' && ev.pkt) {
+      if (ev.pkt?.state?.active) state.tvOn = true;
+      window.CoupleYouTube?.onPacket?.(ev.pkt);
       return;
     }
 
@@ -3648,8 +3981,23 @@
       p.bubbleId = ev.id;
       p.typingUntil = 0;
       if (!p.pose.startsWith('sleep')) p.hopVel = 0.0028;
+
+      const em = ev.emote || detectEmoteFromText(ev.text);
+      if (em) {
+        applyCharacterEmote(p, em, !isPureEmoji(ev.text));
+        playSfx(EMOTE_META[em]?.sfx || 'bubble');
+      } else {
+        playSfx('bubble');
+      }
       if (isPureEmoji(ev.text)) spawnParticles(p.u, p.v, [ev.text], 7, 0.06);
-      playSfx('bubble');
+
+      appendKakaoChatMessage({
+        id: ev.id,
+        kind: 'user',
+        role: ev.role,
+        text: ev.text,
+        time: ev.time || getKakaoTimeLabel()
+      });
       renderSpeechBubbleDOM(ev.role);
     }
   }
@@ -3835,15 +4183,87 @@
       window.CoupleMusic.setLocalVolume(Number(e.target.value) / 100);
     });
 
+    document.getElementById('asmr-vol-slider')?.addEventListener('input', e => {
+      window.CoupleMusic.setAsmrVolume?.(Number(e.target.value) / 100);
+    });
+
     document.getElementById('pc-power-toggle-btn')?.addEventListener('click', () => {
       state.pcOn = !state.pcOn;
       if (!state.pcOn && window.CoupleMusic?.isPlaying?.()) {
-        const next = window.CoupleMusic.togglePlay();
+        const snap = window.CoupleMusic.getSnapshot();
+        let next = snap;
+        if (snap.playing) next = window.CoupleMusic.togglePlay();
+        if (snap.asmrId && snap.asmrId !== 'none') next = window.CoupleMusic.selectAsmr('none');
         publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
       }
       playSfx('switch');
       bumpAndPublishMeta();
       showToast(state.pcOn ? '트리플 모니터 화면을 켰어요' : '트리플 모니터 화면을 껐어요');
+    });
+
+    // YouTube Real-Time Watch Party Controls
+    window.CoupleYouTube?.init?.({
+      getMyRole: () => state.myRole,
+      getMyName: () => state.names[state.myRole],
+      sendPacket: pkt => {
+        publishRealtimeEvent({
+          kind: 'yt',
+          id: 'yt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          pkt
+        });
+      },
+      syncMeta: () => bumpAndPublishMeta(),
+      showToast,
+      onStateChanged: ytState => {
+        if (ytState?.active) state.tvOn = true;
+      }
+    });
+
+    document.getElementById('open-youtube-side-btn')?.addEventListener('click', () => {
+      hideContextMenus();
+      state.tvOn = true;
+      playSfx('switch');
+      window.CoupleYouTube?.toggle?.();
+      bumpAndPublishMeta();
+    });
+
+    document.getElementById('arcade-open-yt-btn')?.addEventListener('click', () => {
+      closeTopLayer(document.getElementById('arcade-dialog'));
+      state.tvOn = true;
+      playSfx('switch');
+      window.CoupleYouTube?.open?.();
+      bumpAndPublishMeta();
+    });
+
+    // Left Collapsible KakaoTalk Couple Chat Drawer Controls
+    document.getElementById('kakao-collapse-btn')?.addEventListener('click', () => {
+      playSfx('switch');
+      setKakaoCollapsed(true, true);
+    });
+    document.getElementById('kakao-expand-fab')?.addEventListener('click', () => {
+      playSfx('switch');
+      setKakaoCollapsed(false, true);
+    });
+    document.querySelectorAll('[data-kakao-emoji]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sendSpeechBubble(btn.dataset.kakaoEmoji, false);
+      });
+    });
+    document.getElementById('kakao-chat-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const kIn = document.getElementById('kakao-chat-input');
+      const val = kIn?.value.trim() || '';
+      if (!val) return;
+      kIn.value = '';
+      if (val.startsWith('/ai ') || val.startsWith('@제미나이 ')) {
+        const q = val.replace(/^(\/ai\s+|@제미나이\s+)/, '').trim();
+        if (q) {
+          sendSpeechBubble(`✨ ${q}`, false, false);
+          window.CoupleAIHub?.openGeminiChat?.(q);
+          return;
+        }
+      }
+      sendSpeechBubble(val, false);
     });
 
     document.getElementById('music-custom-form')?.addEventListener('submit', e => {
@@ -4091,6 +4511,10 @@
       const url = new URL(window.location.href);
       url.searchParams.set('room', cleaned);
       window.history.replaceState({}, '', url.toString());
+      state.kakaoMessages = JSON.parse(localStorage.getItem(roomKey('kakao')) || 'null') || [
+        { id: 'kk_init_' + cleaned, kind: 'sys', text: `[${cleaned.toUpperCase()}] 커플톡에 연결되었어요 ♥` }
+      ];
+      renderKakaoChatDrawer();
       window.CoupleAIHub?.reloadForRoom?.();
       connectRealtimeRoom(cleaned);
       showToast(`[${cleaned.toUpperCase()}] 커플 방으로 연결되었어요`);
@@ -4263,6 +4687,7 @@
   applyLightingMode(state.lighting, false);
   document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
   setMyRole(state.myRole, hasExplicitRole);
+  setKakaoCollapsed(state.kakaoCollapsed, false);
   updateLoveMeterUI();
   renderStickyNotes();
   renderTimelineList();

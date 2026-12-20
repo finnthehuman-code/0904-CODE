@@ -4,7 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>우리만의 방 · 실시간 커플 스페이스</title>
-  <meta name="description" content="마우스 클릭으로 움직이고 말풍선·스킨십·커플룩으로 마음을 전하는 실시간 커플 룸">
+  <meta name="description" content="마우스 클릭으로 움직이고 말풍선·카톡·스킨십·유튜브·음악·단어장을 함께 즐기는 실시간 커플 룸">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css">
@@ -67,6 +72,51 @@
       </button>
     </header>
 
+    <!-- Left Collapsible KakaoTalk-Style Real-Time Couple Chat Room -->
+    <button type="button" class="kakao-expand-fab hidden" id="kakao-expand-fab" title="왼쪽 카카오톡 스타일 커플 채팅방 열기">
+      <span class="kakao-fab-bubble-icon">💬</span>
+      <span>커플톡</span>
+      <span class="unread-dot hidden" id="kakao-unread-badge">0</span>
+    </button>
+
+    <aside class="kakao-chat-drawer" id="kakao-chat-drawer" aria-label="실시간 커플 카카오톡 채팅창">
+      <div class="kakao-drawer-header">
+        <div class="kakao-header-left">
+          <span class="kakao-talk-badge">TALK</span>
+          <div class="kakao-title-col">
+            <strong id="kakao-room-title">예솔 ♥ 용관</strong>
+            <span id="kakao-online-sub">실시간 커플 채팅방</span>
+          </div>
+        </div>
+        <button type="button" class="kakao-collapse-btn" id="kakao-collapse-btn" title="채팅창 왼쪽으로 접기">
+          ◀ 접기
+        </button>
+      </div>
+
+      <div class="kakao-chat-list" id="kakao-chat-list" role="log" aria-live="polite"></div>
+
+      <div class="kakao-emoji-bar" aria-label="캐릭터 표정 변화 이모지 전송">
+        <button type="button" class="kakao-emoji-btn" data-kakao-emoji="❤️" title="설렘 표정">❤️</button>
+        <button type="button" class="kakao-emoji-btn" data-kakao-emoji="🥰" title="행복 표정">🥰</button>
+        <button type="button" class="kakao-emoji-btn" data-kakao-emoji="😘" title="윙크 뽀뽀 표정">😘</button>
+        <button type="button" class="kakao-emoji-btn" data-kakao-emoji="🥺" title="울먹 표정">🥺</button>
+        <button type="button" class="kakao-emoji-btn" data-kakao-emoji="🤣" title="빵터짐 표정">🤣</button>
+        <button type="button" class="kakao-emoji-btn" data-kakao-emoji="💤" title="졸림 표정">💤</button>
+        <button type="button" class="kakao-emoji-btn" data-kakao-emoji="😤" title="삐짐 표정">😤</button>
+      </div>
+
+      <form class="kakao-chat-form" id="kakao-chat-form" autocomplete="off">
+        <input
+          type="text"
+          id="kakao-chat-input"
+          maxlength="120"
+          placeholder="카톡 메시지 보내기 (말풍선 동시 표시)..."
+          aria-label="커플톡 메시지 입력"
+        >
+        <button type="submit" class="kakao-send-btn" id="kakao-send-btn">전송</button>
+      </form>
+    </aside>
+
     <!-- Sub-HUD Floating Micro Controls (Right Side) -->
     <aside class="side-micro-controls" aria-label="방 분위기 및 편의 기능">
       <div class="love-meter-pill" id="love-meter-pill" title="오늘 우리가 주고받은 애정 표현">
@@ -95,7 +145,16 @@
         <span class="micro-fab-label">영·일 단어장</span>
       </button>
 
-      <button type="button" class="micro-fab" id="open-music-side-btn" title="컴퓨터 커플 뮤직 플레이어 (함께 노래 듣기)">
+      <button type="button" class="micro-fab" id="open-youtube-side-btn" title="유튜브 영상 실시간 같이 보기 (Watch Party)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="4"/>
+          <polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/>
+        </svg>
+        <span class="micro-fab-label">유튜브 같이보기</span>
+        <span class="live-eq-dot hidden" id="yt-playing-dot"></span>
+      </button>
+
+      <button type="button" class="micro-fab" id="open-music-side-btn" title="컴퓨터 커플 뮤직 &amp; ASMR 플레이어">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 18V5l12-2v13"/>
           <circle cx="6" cy="18" r="3"/>
@@ -147,6 +206,39 @@
         <span id="sound-icon" style="font-size:14px;">🔊</span>
       </button>
     </aside>
+
+    <!-- Non-Blocking Floating Draggable & Minimizable YouTube Watch Party Cinema -->
+    <section class="yt-watch-panel hidden" id="yt-watch-panel" aria-label="유튜브 실시간 같이 보기 플레이어">
+      <div class="yt-panel-header" id="yt-drag-handle">
+        <div class="yt-header-meta">
+          <span class="yt-badge-pill">▶ Watch Party</span>
+          <span class="yt-sync-status" id="yt-sync-status-label">⏸ 실시간 동시 시청 대기</span>
+        </div>
+        <div class="yt-header-actions">
+          <button type="button" class="yt-mini-action" id="yt-invite-partner-btn" title="연인 화면에도 유튜브 창 띄우기">연인 호출</button>
+          <button type="button" class="yt-mini-action" id="yt-resync-btn" title="현재 재생 시간으로 두 사람 화면 싱크 맞추기">🔄 싱크</button>
+          <button type="button" class="yt-mini-action" id="yt-pip-toggle-btn" title="미니 PIP 모드로 작게 보기">🗕 미니</button>
+          <button type="button" class="yt-mini-close" id="yt-close-btn" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <div class="yt-controls-body">
+        <form class="yt-url-form" id="yt-url-form" autocomplete="off">
+          <input type="text" id="yt-url-input" placeholder="유튜브 링크 붙여넣기 (watch?v= 또는 youtu.be/...)" aria-label="유튜브 영상 주소">
+          <button type="submit" class="primary-pill-btn">함께 틀기</button>
+        </form>
+        <div class="yt-preset-chips" id="yt-preset-chips"></div>
+      </div>
+
+      <div class="yt-video-frame">
+        <div id="yt-player-mount"></div>
+        <div class="yt-error-overlay hidden" id="yt-error-overlay">
+          <strong>이 영상은 업로더가 외부 사이트 재생을 제한했어요 😢</strong>
+          <p>퍼가기(임베드)가 허용된 다른 유튜브 링크를 넣거나 위 추천 채널을 눌러보세요.</p>
+          <a id="yt-error-open-link" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="primary-pill-btn">유튜브에서 직접 열기 ↗</a>
+        </div>
+      </div>
+    </section>
 
     <!-- Live Multiplayer Game Invite Floating Banner -->
     <div class="game-invite-banner hidden" id="game-invite-banner" role="alert">
@@ -237,12 +329,13 @@
           <button type="button" class="quick-chip status-chip" data-my-status="workout">운동 중</button>
           <button type="button" class="quick-chip status-chip" data-my-status="eat">식사 중</button>
           <span class="strip-divider" aria-hidden="true"></span>
-          <button type="button" class="quick-chip emoji-chip" data-emoji="❤️">❤️</button>
-          <button type="button" class="quick-chip emoji-chip" data-emoji="😘">😘</button>
-          <button type="button" class="quick-chip emoji-chip" data-emoji="🥰">🥰</button>
-          <button type="button" class="quick-chip emoji-chip" data-emoji="🥺">🥺</button>
-          <button type="button" class="quick-chip emoji-chip" data-emoji="🤣">🤣</button>
-          <button type="button" class="quick-chip emoji-chip" data-emoji="💤">💤</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="❤️" title="설렘 표정">❤️</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="😘" title="윙크 뽀뽀 표정">😘</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="🥰" title="행복 표정">🥰</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="🥺" title="울먹 표정">🥺</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="🤣" title="빵터짐 표정">🤣</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="💤" title="졸림 표정">💤</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="😤" title="삐짐 표정">😤</button>
           <span class="strip-divider" aria-hidden="true"></span>
           <button type="button" class="quick-chip phrase-chip" data-phrase="보고 싶어 ♥">보고 싶어 ♥</button>
           <button type="button" class="quick-chip phrase-chip" data-phrase="지금 뭐해?">지금 뭐해?</button>
@@ -745,15 +838,24 @@
           <div class="music-controls-bar">
             <button type="button" class="text-chip-btn" id="music-local-mute-btn">내 배경음 켜짐</button>
             <label class="vol-slider-wrap">
-              <span>볼륨</span>
+              <span>BGM</span>
               <input type="range" id="music-vol-slider" min="0" max="100" value="55">
+            </label>
+            <label class="vol-slider-wrap">
+              <span>ASMR</span>
+              <input type="range" id="asmr-vol-slider" min="0" max="100" value="62">
             </label>
             <button type="button" class="text-chip-btn" id="pc-power-toggle-btn">모니터 켜기/끄기</button>
           </div>
         </div>
 
         <div class="field-section">
-          <span class="section-label">실시간 동시 감상 BGM 채널</span>
+          <span class="section-label">🌧️ 자연 ASMR 사운드스케이프 (단독 재생 또는 BGM과 동시 믹싱)</span>
+          <div class="asmr-presets-grid" id="asmr-presets-grid"></div>
+        </div>
+
+        <div class="field-section">
+          <span class="section-label">🎵 실시간 동시 감상 BGM 채널 (10종)</span>
           <div class="music-track-list" id="music-tracks-list"></div>
         </div>
 
@@ -777,6 +879,7 @@
           <p class="dialog-subtitle">AI 봇 없이 두 사람이 실시간으로 직접 맞붙는 커플 전용 멀티 아케이드</p>
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="text-chip-btn" id="arcade-open-yt-btn">📺 유튜브 같이보기</button>
           <button type="button" class="primary-pill-btn" id="arcade-invite-btn" style="height:32px;padding:0 12px;font-size:12px;">연인 게임 호출</button>
           <button type="button" class="text-chip-btn" id="arcade-tv-off-btn">TV 끄기</button>
           <button type="button" class="dialog-close-btn" data-close-dialog="arcade-dialog" aria-label="닫기">✕</button>
@@ -858,76 +961,51 @@
     </div>
   </dialog>
 
-  <!-- 9. AI-Powered Japanese & English Shared Couple Vocabulary Book Dialog -->
+  <!-- 9. Streamlined Japanese & English Shared Couple Vocabulary Book Dialog (v2) -->
   <dialog id="vocab-dialog" class="app-dialog wide-dialog" closedby="any" aria-labelledby="vocab-dialog-title">
     <div class="dialog-sheet">
       <div class="dialog-header">
         <div>
-          <h1 id="vocab-dialog-title">🇯🇵 일본어 · 🇺🇸 영어 AI 커플 단어장</h1>
-          <p class="dialog-subtitle">단어나 한국어 뜻만 적으면 Gemini AI가 발음·예문까지 완성해 실시간 공유합니다</p>
+          <h1 id="vocab-dialog-title">📚 커플 일본어 · 영어 공유 단어장</h1>
+          <p class="dialog-subtitle">필수 회화 60개가 기본 내장되어 바로 학습·발음·퀴즈를 즐기고 단어를 함께 추가할 수 있어요</p>
         </div>
         <button type="button" class="dialog-close-btn" data-close-dialog="vocab-dialog" aria-label="닫기">✕</button>
       </div>
 
-      <div class="dialog-body ai-dialog-body">
-        <details class="api-key-details">
-          <summary>
-            <span class="gemini-key-status">🔑 API 키 미연결</span>
-            <span class="key-summary-sub">Gemini API 키 설정 (채팅창과 자동 연동)</span>
-          </summary>
-          <form class="api-key-form" id="vocab-key-form" autocomplete="off">
-            <input type="password" id="vocab-api-key-input" placeholder="Google AI Studio API Key (AIza...)">
-            <button type="submit" class="primary-pill-btn">연결하기</button>
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-chip-btn">무료 키 발급 ↗</a>
-          </form>
-        </details>
-
-        <div class="vocab-top-toolbar">
-          <div class="arcade-tabs">
-            <button type="button" class="arcade-tab active" data-vocab-tab="list">단어장 목록</button>
-            <button type="button" class="arcade-tab" data-vocab-tab="flashcard">플래시카드</button>
-            <button type="button" class="arcade-tab" data-vocab-tab="quiz">커플 단어 퀴즈</button>
-          </div>
-
-          <div class="vocab-filter-pills">
-            <button type="button" class="text-chip-btn active" data-vocab-filter="all">전체</button>
-            <button type="button" class="text-chip-btn" data-vocab-filter="jp">🇯🇵 일본어</button>
-            <button type="button" class="text-chip-btn" data-vocab-filter="en">🇺🇸 영어</button>
-            <button type="button" class="text-chip-btn" data-vocab-filter="starred">★ 중요</button>
-            <span class="vocab-count-label" id="vocab-total-count">총 8단어</span>
-          </div>
+      <div class="dialog-body vocab-v2-body">
+        <!-- 1. ONE Clear Unified Top Language Switcher -->
+        <div class="vocab-lang-hero-switch" role="tablist" aria-label="단어장 언어 전환">
+          <button type="button" class="vocab-lang-big-btn active" id="vocab-switch-jp">🇯🇵 일본어 단어장 (30)</button>
+          <button type="button" class="vocab-lang-big-btn" id="vocab-switch-en">🇺🇸 영어 단어장 (30)</button>
         </div>
 
-        <!-- Pane 1: Shared Wordbook List & AI Auto-Generator -->
-        <div id="vocab-pane-list" class="vocab-pane">
-          <form class="vocab-ai-bar" id="vocab-ai-form" autocomplete="off">
-            <div class="lang-toggle-pair">
-              <button type="button" class="lang-pick-btn active" data-smart-lang="jp">🇯🇵 일본어</button>
-              <button type="button" class="lang-pick-btn" data-smart-lang="en">🇺🇸 영어</button>
-            </div>
-            <input type="text" id="vocab-ai-input" placeholder="단어나 한국어 뜻 입력 (예: 설레다, 懐かしい, serendipity)" maxlength="60">
-            <button type="submit" class="primary-pill-btn" id="vocab-ai-add-btn">✨ AI 자동 추가</button>
-            <button type="button" class="secondary-btn" id="toggle-manual-vocab-btn">+ 직접</button>
-          </form>
-
-          <div class="ai-prompt-chips">
-            <button type="button" class="quick-chip" data-vocab-pack="일본 여행 공항·편의점·교통 필수 표현" data-pack-lang="jp">✨ 일본여행 필수 5개 생성</button>
-            <button type="button" class="quick-chip" data-vocab-pack="일본 식당·이자카야 주문 필수 회화" data-pack-lang="jp">✨ 일본 식당 회화 5개</button>
-            <button type="button" class="quick-chip" data-vocab-pack="연인끼리 쓰는 다정한 일본어 표현" data-pack-lang="jp">✨ 커플 일본어 5개</button>
-            <button type="button" class="quick-chip" data-vocab-pack="해외여행 카페·호텔·식당 필수 영어 회화" data-pack-lang="en">✨ 해외여행 영어 5개</button>
-            <button type="button" class="quick-chip" data-vocab-pack="미국 원어민 일상 필수 영어 숙어" data-pack-lang="en">✨ 원어민 영어숙어 5개</button>
+        <!-- 2. Study Mode Tabs + Live Instant Search -->
+        <div class="vocab-mode-search-row">
+          <div class="arcade-tabs">
+            <button type="button" class="arcade-tab active" data-vocab-mode="list">단어장 목록</button>
+            <button type="button" class="arcade-tab" data-vocab-mode="flashcard">플래시카드</button>
+            <button type="button" class="arcade-tab" data-vocab-mode="quiz">4지선다 퀴즈</button>
           </div>
+          <input type="search" id="vocab-search-input" class="vocab-search-input" placeholder="단어 · 발음 · 뜻 검색..." aria-label="단어 검색">
+        </div>
 
-          <form class="vocab-manual-box hidden" id="vocab-manual-form" autocomplete="off">
-            <div class="form-inline-row">
-              <input type="text" id="manual-vocab-word" placeholder="원어 단어/문장 (필수)">
-              <input type="text" id="manual-vocab-reading" placeholder="발음/히라가나 (선택)">
-            </div>
-            <div class="form-inline-row">
-              <input type="text" id="manual-vocab-meaning" placeholder="한국어 뜻 (필수)">
-              <input type="text" id="manual-vocab-example" placeholder="예문 (선택)">
-              <button type="submit" class="primary-pill-btn">저장</button>
-            </div>
+        <!-- 3. Clean Category Filter Pills -->
+        <div class="vocab-cat-pills">
+          <button type="button" class="vocab-cat-chip active" data-vocab-cat="all">전체 보기</button>
+          <button type="button" class="vocab-cat-chip" data-vocab-cat="travel">✈️ 여행·식당</button>
+          <button type="button" class="vocab-cat-chip" data-vocab-cat="couple">💗 일상·커플</button>
+          <button type="button" class="vocab-cat-chip" data-vocab-cat="core">⭐ 필수·감성</button>
+          <button type="button" class="vocab-cat-chip" data-vocab-cat="starred">★ 중요 표시</button>
+          <button type="button" class="vocab-cat-chip" data-vocab-cat="unmastered">미암기 단어</button>
+        </div>
+
+        <!-- Pane 1: Word List & 1-Line Quick Add -->
+        <div id="vocab-pane-list" class="vocab-pane">
+          <form class="vocab-quick-add-bar" id="vocab-quick-add-form" autocomplete="off">
+            <input type="text" id="vocab-quick-word" placeholder="일본어 단어 (또는 한국어 뜻만 적고 ✨AI완성)" maxlength="70">
+            <input type="text" id="vocab-quick-meaning" placeholder="한국어 뜻 (직접 추가 시 입력)" maxlength="70">
+            <button type="submit" class="primary-pill-btn">+ 추가</button>
+            <button type="button" class="secondary-btn ai-inline-btn" id="vocab-ai-complete-btn" title="입력한 단어 자동완성 또는 빈칸일 때 새 추천 표현 5개 AI 생성">✨ AI완성</button>
           </form>
 
           <div class="vocab-cards-container" id="vocab-cards-container"></div>
@@ -937,9 +1015,9 @@
         <div id="vocab-pane-flashcard" class="vocab-pane hidden">
           <div id="flashcard-stage" class="flashcard-stage"></div>
           <div class="arcade-sub-controls">
-            <button type="button" class="arcade-sub-btn" id="flash-prev-btn">◀ 이전 단어</button>
-            <button type="button" class="arcade-sub-btn" id="flash-shuffle-btn">랜덤 섞기</button>
-            <button type="button" class="arcade-sub-btn" id="flash-next-btn">다음 단어 ▶</button>
+            <button type="button" class="arcade-sub-btn" id="flash-prev-btn">◀ 이전 카드</button>
+            <button type="button" class="arcade-sub-btn" id="flash-shuffle-btn">🔀 랜덤 섞기</button>
+            <button type="button" class="arcade-sub-btn" id="flash-next-btn">다음 카드 ▶</button>
           </div>
         </div>
 
@@ -947,13 +1025,27 @@
         <div id="vocab-pane-quiz" class="vocab-pane hidden">
           <div id="vocab-quiz-stage" class="vocab-quiz-stage"></div>
         </div>
+
+        <!-- Optional Gemini API Key Connection (Tucked neatly at bottom so non-API users aren't cluttered) -->
+        <details class="api-key-details">
+          <summary>
+            <span class="gemini-key-status">🔑 API 키 미연결 (기본 60단어·퀴즈·직접추가는 키 없이 바로 작동)</span>
+            <span class="key-summary-sub">✨ AI 자동완성 사용 시 클릭</span>
+          </summary>
+          <form class="api-key-form" id="vocab-key-form" autocomplete="off">
+            <input type="password" id="vocab-api-key-input" placeholder="Google AI Studio API Key (AIza...)">
+            <button type="submit" class="primary-pill-btn">연결하기</button>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-chip-btn">무료 키 발급 ↗</a>
+          </form>
+        </details>
       </div>
     </div>
   </dialog>
 
-  <!-- Realtime WebSocket MQTT, Music, AI Hub & Multiplayer Arcade Engines -->
+  <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
   <script src="music.js" defer></script>
+  <script src="youtube_sync.js" defer></script>
   <script src="ai_hub.js" defer></script>
   <script src="arcade.js" defer></script>
   <script src="script.js" defer></script>
