@@ -27,11 +27,11 @@
             </span>
           </span>
           <span class="pill-text-col">
-            <span class="couple-names" id="hud-couple-names">유진 ♥ 민준</span>
+            <span class="couple-names" id="hud-couple-names">예솔 ♥ 용관</span>
             <span class="couple-sub">
               <span class="dday-chip" id="hud-dday">♥ D+100</span>
               <span class="dot-sep">·</span>
-              <span id="hud-sync-label">실시간 연결됨</span>
+              <span id="hud-sync-label">🟡 실시간 연결 중...</span>
             </span>
           </span>
         </button>
@@ -119,7 +119,7 @@
           </div>
           <div class="char-nametag" id="nametag-girl">
             <span class="role-dot girl-dot"></span>
-            <span class="name-label" id="name-label-girl">유진</span>
+            <span class="name-label" id="name-label-girl">예솔</span>
             <span class="pose-badge hidden" id="pose-badge-girl"></span>
           </div>
         </div>
@@ -135,7 +135,7 @@
           </div>
           <div class="char-nametag" id="nametag-boy">
             <span class="role-dot boy-dot"></span>
-            <span class="name-label" id="name-label-boy">민준</span>
+            <span class="name-label" id="name-label-boy">용관</span>
             <span class="pose-badge hidden" id="pose-badge-boy"></span>
           </div>
         </div>
@@ -146,6 +146,12 @@
           <button type="button" data-couple-action="kiss" role="menuitem">💋 뽀뽀하기</button>
           <button type="button" data-couple-action="pat" role="menuitem">👋 쓰담쓰담</button>
           <button type="button" data-couple-action="poke" role="menuitem">👉 콕 찌르기</button>
+        </div>
+
+        <!-- Middle Sliding Door Context Menu (Exit Room or Washroom) -->
+        <div class="partner-context-menu hidden" id="door-context-menu" role="menu" aria-label="중문 이동 메뉴">
+          <button type="button" id="door-menu-exit-btn" role="menuitem">🚪 밖으로 외출하기</button>
+          <button type="button" id="door-menu-wash-btn" role="menuitem">🚿 세면실 씻고 오기</button>
         </div>
       </div>
 
@@ -180,7 +186,7 @@
       <form class="chat-composer" id="chat-form" autocomplete="off">
         <button type="button" class="role-switch-chip" id="quick-role-btn" title="클릭하여 조작 캐릭터 전환">
           <img src="assets/avatar_girl.png" alt="" id="composer-role-img" width="24" height="24">
-          <span id="composer-role-name">유진</span>
+          <span id="composer-role-name">예솔</span>
         </button>
 
         <input
@@ -271,7 +277,7 @@
             <button type="button" class="role-pick-card active" data-select-role="girl" id="pick-role-girl">
               <img src="assets/avatar_girl.png" alt="여자 캐릭터" width="60" height="60">
               <div class="role-card-meta">
-                <strong id="card-name-girl">유진</strong>
+                <strong id="card-name-girl">예솔</strong>
                 <span>네이비 가디건</span>
               </div>
               <span class="role-check-badge">선택됨</span>
@@ -280,7 +286,7 @@
             <button type="button" class="role-pick-card" data-select-role="boy" id="pick-role-boy">
               <img src="assets/avatar_boy.png" alt="남자 캐릭터" width="60" height="60">
               <div class="role-card-meta">
-                <strong id="card-name-boy">민준</strong>
+                <strong id="card-name-boy">용관</strong>
                 <span>아이보리 셔츠</span>
               </div>
               <span class="role-check-badge">선택됨</span>
@@ -311,11 +317,11 @@
           <div class="two-col-inputs">
             <label class="input-field">
               <span>여자 캐릭터 이름</span>
-              <input type="text" id="input-name-girl" maxlength="10" value="유진">
+              <input type="text" id="input-name-girl" maxlength="10" value="예솔">
             </label>
             <label class="input-field">
               <span>남자 캐릭터 이름</span>
-              <input type="text" id="input-name-boy" maxlength="10" value="민준">
+              <input type="text" id="input-name-boy" maxlength="10" value="용관">
             </label>
           </div>
           <label class="input-field" style="margin-top: 10px;">
@@ -490,9 +496,8 @@
     </div>
   </dialog>
 
-  <!-- Firebase Realtime SDK (Compat for crisp static deployment) -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <!-- Realtime WebSocket MQTT Engine (Local bundle, zero external auth expiry) -->
+  <script src="mqtt.min.js"></script>
   <script src="script.js" defer></script>
 </body>
 </html>

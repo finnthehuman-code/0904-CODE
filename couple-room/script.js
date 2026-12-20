@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Couple Room Engine — LoL Click-to-Move, Realtime Bubbles, KMA Weather & Firebase
+   Couple Room Engine v3 — Dedicated Pose Sprites, Middle-Door Exit & Live WSS Sync
    ========================================================================== */
 
 (() => {
@@ -10,15 +10,10 @@
   // --------------------------------------------------------------------------
   const KMA_AUTH_KEY = '2WHPjj_CTyOhz44_wl8j4A';
 
-  const FIREBASE_CONFIG = {
-    apiKey: 'AIzaSyAsSq73zXeT8K7LDGjEzeE73dElgX6ig-Tc',
-    authDomain: 'finn-code.firebaseapp.com',
-    projectId: 'finn-code',
-    storageBucket: 'finn-code.firebasestorage.app',
-    messagingSenderId: '144640970098',
-    appId: '1:144640970098:web:644cc1895f9483fec421eb',
-    measurementId: 'G-1SFK5060BM'
-  };
+  const MQTT_BROKERS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt'
+  ];
 
   const ROOM_NATIVE_W = 809;
   const ROOM_NATIVE_H = 711;
@@ -30,43 +25,25 @@
     { u: 0.5926, v: 0.5528 },
     { u: 0.7176, v: 0.6322 },
     { u: 0.7849, v: 0.6532 },
-    { u: 0.9100, v: 0.6880 },
-    { u: 0.8489, v: 0.7456 },
+    { u: 0.8750, v: 0.6780 },
+    { u: 0.8350, v: 0.7350 },
     { u: 0.7923, v: 0.7180 },
     { u: 0.6428, v: 0.6322 },
     { u: 0.4324, v: 0.7423 },
     { u: 0.3758, v: 0.7618 },
     { u: 0.3363, v: 0.6937 },
-    { u: 0.2616, v: 0.6208 },
-    { u: 0.3203, v: 0.5803 },
+    { u: 0.2850, v: 0.6050 },
+    { u: 0.3350, v: 0.5700 },
     { u: 0.4143, v: 0.5236 },
     { u: 0.4378, v: 0.5025 }
   ];
 
-  // Occlusion Polygons (overdrawn from room_iso.png so characters sit inside chair & tuck under blanket!)
+  // Desk chair backrest occlusion polygon (wraps around seated character)
   const CHAIR_BACKREST_POLY = [
     { u: 0.362, v: 0.432 },
     { u: 0.406, v: 0.406 },
     { u: 0.406, v: 0.516 },
     { u: 0.354, v: 0.534 }
-  ];
-
-  const BED_BLANKET_POLY = [
-    { u: 0.474, v: 0.734 },
-    { u: 0.643, v: 0.634 },
-    { u: 0.790, v: 0.732 },
-    { u: 0.790, v: 0.840 },
-    { u: 0.576, v: 0.900 },
-    { u: 0.576, v: 0.808 }
-  ];
-
-  const BED_HEADBOARD_POLY = [
-    { u: 0.362, v: 0.766 },
-    { u: 0.510, v: 0.862 },
-    { u: 0.790, v: 0.752 },
-    { u: 0.790, v: 0.845 },
-    { u: 0.510, v: 0.968 },
-    { u: 0.362, v: 0.862 }
   ];
 
   const TV_SCREEN_POLY = [
@@ -76,53 +53,40 @@
     { u: 0.703, v: 0.478 }
   ];
 
-  // Furniture Hotspots & Anchors
+  // Middle wooden sliding door (세면실 / 출입 중문) — Black right door & wooden table sitting removed!
+  const MIDDLE_DOOR_WALK = { u: 0.560, v: 0.484 };
+
   const HOTSPOTS = [
     {
       id: 'gaming_chair',
-      label: '🪑 게이밍 의자에 앉기',
-      hitU: 0.356, hitV: 0.495, hitR: 0.055,
-      walkU: 0.372, walkV: 0.548,
-      seatU: 0.346, seatV: 0.508,
-      pose: 'sit_gaming', facing: -1
-    },
-    {
-      id: 'study_chair',
-      label: '🪑 원목 테이블에 앉기',
-      hitU: 0.276, hitV: 0.685, hitR: 0.058,
-      walkU: 0.336, walkV: 0.682,
-      seatU: 0.288, seatV: 0.704,
-      pose: 'sit_study', facing: -1
+      label: '🪑 책상 의자에 앉기',
+      hitU: 0.356, hitV: 0.495, hitR: 0.058,
+      walkU: 0.374, walkV: 0.546,
+      seatU: 0.352, seatV: 0.546,
+      pose: 'sit_chair', facing: 1
     },
     {
       id: 'bed_1',
-      label: '🛏️ 왼쪽 베개에 눕기',
-      hitU: 0.470, hitV: 0.745, hitR: 0.068,
-      walkU: 0.452, walkV: 0.728,
-      seatU: 0.448, seatV: 0.766,
+      label: '🛏️ 침대 왼쪽 베개에 눕기',
+      hitU: 0.472, hitV: 0.735, hitR: 0.072,
+      walkU: 0.455, walkV: 0.725,
+      seatU: 0.526, seatV: 0.714,
       pose: 'sleep_1', facing: 1
     },
     {
       id: 'bed_2',
-      label: '🛏️ 오른쪽 베개에 눕기',
-      hitU: 0.585, hitV: 0.765, hitR: 0.082,
-      walkU: 0.548, walkV: 0.692,
-      seatU: 0.502, seatV: 0.798,
+      label: '🛏️ 침대 오른쪽 베개에 눕기',
+      hitU: 0.590, hitV: 0.755, hitR: 0.086,
+      walkU: 0.555, walkV: 0.688,
+      seatU: 0.588, seatV: 0.754,
       pose: 'sleep_2', facing: 1
     },
     {
-      id: 'front_door',
-      label: '🚪 현관문 (외출 / 입장)',
-      hitU: 0.895, hitV: 0.555, hitR: 0.068,
-      walkU: 0.892, walkV: 0.678
-    },
-    {
-      id: 'bath_door',
-      label: '🚿 세면실 다녀오기',
-      hitU: 0.562, hitV: 0.390, hitR: 0.052,
-      walkU: 0.565, walkV: 0.486,
-      seatU: 0.568, seatV: 0.468,
-      pose: 'bath', facing: 1
+      id: 'middle_door',
+      label: '🚪 중문 (외출 / 세면실)',
+      hitU: 0.560, hitV: 0.385, hitR: 0.068,
+      walkU: MIDDLE_DOOR_WALK.u, walkV: MIDDLE_DOOR_WALK.v,
+      seatU: 0.562, seatV: 0.472
     },
     {
       id: 'fridge',
@@ -142,37 +106,56 @@
   ];
 
   // --------------------------------------------------------------------------
-  // 2. State Management
+  // 2. State Management (Room-Scoped Persistence + URL Bootstrap)
   // --------------------------------------------------------------------------
   const urlParams = new URLSearchParams(window.location.search);
   const initialRoom = (urlParams.get('room') || localStorage.getItem('couple_room_code') || 'couple-home')
     .trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'couple-home';
+  localStorage.setItem('couple_room_code', initialRoom);
 
-  const savedRole = urlParams.get('role') || localStorage.getItem('couple_my_role') || 'girl';
-  const clientSessionId = 'sess_' + Math.random().toString(36).slice(2, 10);
+  const explicitUrlRole = urlParams.get('role');
+  const savedTabRole = sessionStorage.getItem('couple_tab_role_' + initialRoom);
+  const savedLocalRole = localStorage.getItem('couple_my_role_' + initialRoom) || localStorage.getItem('couple_my_role');
+  const hasExplicitRole = Boolean(explicitUrlRole || savedTabRole);
+
+  const clientSessionId = sessionStorage.getItem('couple_client_sid') || ('s_' + Math.random().toString(36).slice(2, 10));
+  sessionStorage.setItem('couple_client_sid', clientSessionId);
+
+  function roomKey(k) {
+    return `couple_${k}_${state ? state.roomCode : initialRoom}`;
+  }
+
+  const bootstrapGirlName = urlParams.get('gn') || localStorage.getItem(`couple_name_girl_${initialRoom}`) || localStorage.getItem('couple_name_girl') || '예솔';
+  const bootstrapBoyName = urlParams.get('bn') || localStorage.getItem(`couple_name_boy_${initialRoom}`) || localStorage.getItem('couple_name_boy') || '용관';
+  const bootstrapAnniv = urlParams.get('ad') || localStorage.getItem(`couple_anniv_${initialRoom}`) || localStorage.getItem('couple_anniv_date') || getOffsetDateString(-100);
+  const initialMetaTs = Number(localStorage.getItem(`couple_meta_ts_${initialRoom}`) || (urlParams.get('gn') ? 1 : 0));
 
   const state = {
     roomCode: initialRoom,
-    myRole: savedRole === 'boy' ? 'boy' : 'girl',
+    myRole: (explicitUrlRole || savedTabRole || savedLocalRole) === 'boy' ? 'boy' : 'girl',
+    roleLockedByUser: hasExplicitRole,
+    metaUpdatedAt: initialMetaTs,
+
     soundEnabled: localStorage.getItem('couple_sound') !== 'off',
     aiCompanion: localStorage.getItem('couple_ai_companion') !== 'off',
-    lighting: localStorage.getItem('couple_lighting') || 'day', // 'day' | 'sunset' | 'night'
+    lighting: localStorage.getItem('couple_lighting') || 'day',
     lampOn: true,
     tvOn: false,
     loveScore: 45,
+
     names: {
-      girl: localStorage.getItem('couple_name_girl') || '유진',
-      boy: localStorage.getItem('couple_name_boy') || '민준'
+      girl: bootstrapGirlName,
+      boy: bootstrapBoyName
     },
-    annivDate: localStorage.getItem('couple_anniv_date') || getOffsetDateString(-100),
+    annivDate: bootstrapAnniv,
 
     characters: {
       girl: {
         role: 'girl',
-        u: 0.475, v: 0.605,
-        targetU: 0.475, targetV: 0.605,
-        facing: 1, // 1 = right/front-right, -1 = left/front-left
-        pose: 'idle', // 'idle' | 'walk' | 'sit_gaming' | 'sit_study' | 'sleep_1' | 'sleep_2' | 'bath' | 'out'
+        u: 0.475, v: 0.608,
+        targetU: 0.475, targetV: 0.608,
+        facing: 1,
+        pose: 'idle', // 'idle' | 'walk' | 'sit_chair' | 'sleep_1' | 'sleep_2' | 'bath' | 'out'
         inRoom: true,
         walkPhase: 0,
         pendingSpot: null,
@@ -185,8 +168,7 @@
         blushUntil: 0,
         hopOffset: 0,
         hopVel: 0,
-        leanAngle: 0,
-        lastActiveAt: Date.now(),
+        lastActiveAt: 0,
         sessionId: ''
       },
       boy: {
@@ -199,47 +181,48 @@
         walkPhase: 0,
         pendingSpot: null,
         pendingCoupleAction: null,
-        bubbleText: '오늘 하루도 고생 많았어 ♥',
+        bubbleText: '',
         bubblePinned: false,
-        bubbleExpiresAt: Date.now() + 9000,
-        bubbleId: 'init_welcome',
+        bubbleExpiresAt: 0,
+        bubbleId: '',
         typingUntil: 0,
         blushUntil: 0,
         hopOffset: 0,
         hopVel: 0,
-        leanAngle: 0,
         lastActiveAt: 0,
         sessionId: ''
       }
     },
 
-    // Active synchronized couple interaction animation
-    activeInteraction: null, // { id, type, actor, startedAt, duration, centerU, centerV }
+    activeInteraction: null,
+    clickRipples: [],
+    particles: [],
+    floatingBadges: [],
 
-    // Visual effects on canvas
-    clickRipples: [], // LoL-style ground movement indicators
-    particles: [],    // Hearts, sparkles, dust puffs, Zzz, soap bubbles
-    floatingBadges: [], // "쪽! 💋", "꼬옥 🫂", "콕! 👉"
-
-    // Shared Couple Data (Synced with Firestore)
-    dateEvents: JSON.parse(localStorage.getItem('couple_date_events') || 'null') || getDefaultDateEvents(),
-    stickyNotes: JSON.parse(localStorage.getItem('couple_sticky_notes') || 'null') || [
+    dateEvents: JSON.parse(localStorage.getItem(`couple_events_${initialRoom}`) || localStorage.getItem('couple_date_events') || 'null') || getDefaultDateEvents(),
+    stickyNotes: JSON.parse(localStorage.getItem(`couple_notes_${initialRoom}`) || localStorage.getItem('couple_sticky_notes') || 'null') || [
       { id: 'n1', text: '냉장고에 좋아하는 간식 넣어뒀어! 챙겨 먹기 💕', author: 'girl', color: '#FFF3BF', createdAt: '오늘' },
       { id: 'n2', text: '이번 주말 데이트 따뜻하게 입고 만나자 🧣', author: 'boy', color: '#D0EBFF', createdAt: '오늘' }
     ],
-    timeline: JSON.parse(localStorage.getItem('couple_timeline') || '[]'),
+    timeline: JSON.parse(localStorage.getItem(`couple_tl_${initialRoom}`) || localStorage.getItem('couple_timeline') || '[]'),
 
-    // Calendar UI state
     calCursor: new Date(),
     calSelectedDate: formatDateStr(new Date()),
     selectedDateCat: '🍽️ 맛집',
     selectedStickyColor: '#FFF3BF',
 
-    // Hover state
     hoveredHotspot: null,
     hoveredPartner: false,
-    hasMovedOnce: false
+    hasMovedOnce: false,
+
+    netConnected: false,
+    initialSyncComplete: false
   };
+
+  if (explicitUrlRole === 'girl' || explicitUrlRole === 'boy') {
+    sessionStorage.setItem('couple_tab_role_' + state.roomCode, explicitUrlRole);
+    localStorage.setItem(roomKey('my_role'), explicitUrlRole);
+  }
 
   // --------------------------------------------------------------------------
   // 3. Utility Helpers & Subtle Web Audio Foley
@@ -278,6 +261,19 @@
     return /^[\p{Extended_Pictographic}\uFE0F\u200D\s♥♡]+$/u.test(trimmed);
   }
 
+  function persistLocalMeta() {
+    localStorage.setItem(roomKey('name_girl'), state.names.girl);
+    localStorage.setItem(roomKey('name_boy'), state.names.boy);
+    localStorage.setItem('couple_name_girl', state.names.girl);
+    localStorage.setItem('couple_name_boy', state.names.boy);
+    localStorage.setItem(roomKey('anniv'), state.annivDate);
+    localStorage.setItem('couple_anniv_date', state.annivDate);
+    localStorage.setItem(roomKey('events'), JSON.stringify(state.dateEvents));
+    localStorage.setItem(roomKey('notes'), JSON.stringify(state.stickyNotes));
+    localStorage.setItem(roomKey('tl'), JSON.stringify(state.timeline));
+    localStorage.setItem(roomKey('meta_ts'), String(state.metaUpdatedAt));
+  }
+
   let audioCtx = null;
   function playSfx(kind) {
     if (!state.soundEnabled) return;
@@ -307,9 +303,8 @@
         osc.stop(now + delay + dur + 0.02);
       };
 
-      if (kind === 'move') {
-        tone(520, 680, 0.065, 0.045, 'sine');
-      } else if (kind === 'bubble') {
+      if (kind === 'move') tone(520, 680, 0.065, 0.045, 'sine');
+      else if (kind === 'bubble') {
         tone(580, 880, 0.09, 0.065, 'sine');
         tone(880, 1120, 0.08, 0.04, 'sine', 0.055);
       } else if (kind === 'love') {
@@ -418,7 +413,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 5. Isometric Geometry Math (Point-in-Polygon & Closest Floor Clamping)
+  // 5. Isometric Geometry Math
   // --------------------------------------------------------------------------
   function isPointInPoly(u, v, poly) {
     let inside = false;
@@ -459,7 +454,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6. Canvas & Asset Loading
+  // 6. Canvas & Dedicated Pose Sprite Loading
   // --------------------------------------------------------------------------
   const canvas = document.getElementById('room-canvas');
   const ctx = canvas.getContext('2d');
@@ -467,16 +462,20 @@
   const images = {
     room: new Image(),
     girl: new Image(),
-    boy: new Image()
+    boy: new Image(),
+    girlSit: new Image(),
+    boySit: new Image(),
+    girlSleep: new Image(),
+    boySleep: new Image()
   };
-  let assetsReady = 0;
-  function onAssetLoad() { assetsReady++; }
-  images.room.onload = onAssetLoad;
-  images.girl.onload = onAssetLoad;
-  images.boy.onload = onAssetLoad;
+
   images.room.src = 'assets/room_iso.png';
   images.girl.src = 'assets/char_girl.png';
   images.boy.src = 'assets/char_boy.png';
+  images.girlSit.src = 'assets/char_girl_sit.png';
+  images.boySit.src = 'assets/char_boy_sit.png';
+  images.girlSleep.src = 'assets/char_girl_sleep.png';
+  images.boySleep.src = 'assets/char_boy_sleep.png';
 
   const roomRect = { x: 0, y: 0, w: 809, h: 711, scale: 1 };
 
@@ -573,7 +572,7 @@
 
   function isPartnerLiveOnline() {
     const p = getPartner();
-    return Boolean(p.sessionId && p.sessionId !== clientSessionId && (Date.now() - p.lastActiveAt < 28000));
+    return Boolean(p.sessionId && p.sessionId !== clientSessionId && (Date.now() - p.lastActiveAt < 25000));
   }
 
   function dismissGuideOnce() {
@@ -583,15 +582,15 @@
     if (guide) guide.classList.add('fade-out');
   }
 
-  function hidePartnerMenu() {
-    const menu = document.getElementById('partner-context-menu');
-    if (menu) menu.classList.add('hidden');
+  function hideContextMenus() {
+    document.getElementById('partner-context-menu')?.classList.add('hidden');
+    document.getElementById('door-context-menu')?.classList.add('hidden');
   }
 
   function commandMoveToFloor(rawU, rawV) {
     const me = getMe();
     dismissGuideOnce();
-    hidePartnerMenu();
+    hideContextMenus();
 
     if (!me.inRoom) {
       enterRoom();
@@ -610,14 +609,26 @@
 
     spawnClickRipple(dest.u, dest.v, '#10b981');
     playSfx('move');
-    syncMyCharacterToFirebase();
+    publishMyCharacter(true);
     updateDockActiveStates();
   }
 
-  function commandGoToHotspot(spot) {
+  function openDoorMenuAt(sx, sy) {
+    hideContextMenus();
+    const menu = document.getElementById('door-context-menu');
+    if (!menu) return;
+    const clampedX = Math.max(140, Math.min(window.innerWidth - 140, sx));
+    const clampedY = Math.max(110, sy - 12);
+    menu.style.left = `${clampedX}px`;
+    menu.style.top = `${clampedY}px`;
+    menu.classList.remove('hidden');
+    playSfx('switch');
+  }
+
+  function commandGoToHotspot(spot, sx = 0, sy = 0) {
     const me = getMe();
     dismissGuideOnce();
-    hidePartnerMenu();
+    hideContextMenus();
 
     if (spot.id === 'fridge') {
       openFridgeDialog();
@@ -627,23 +638,45 @@
       state.lampOn = !state.lampOn;
       playSfx('switch');
       showToast(state.lampOn ? '💡 스탠드 무드등을 켰어요' : '💡 스탠드 무드등을 껐어요');
-      syncRoomStateToFirebase();
+      bumpAndPublishMeta();
       return;
     }
     if (spot.id === 'tv_switch') {
       state.tvOn = !state.tvOn;
       playSfx('switch');
       showToast(state.tvOn ? '🎮 닌텐도 스위치 & TV를 켰어요!' : '📺 TV를 껐어요');
-      syncRoomStateToFirebase();
+      bumpAndPublishMeta();
       return;
     }
-    if (spot.id === 'front_door') {
-      toggleDoorEnterExit();
+    if (spot.id === 'middle_door') {
+      if (!me.inRoom) {
+        enterRoom();
+      } else if (sx && sy) {
+        openDoorMenuAt(sx, sy);
+      } else {
+        startWalkToExitDoor();
+      }
       return;
     }
 
     if (!me.inRoom) {
       enterRoom();
+    }
+
+    // If partner is offline and sitting in the single desk chair, politely move partner aside
+    if (spot.id === 'gaming_chair') {
+      const partner = getPartner();
+      if (partner.pose === 'sit_chair' && !isPartnerLiveOnline()) {
+        partner.pose = 'idle';
+        partner.u = 0.435;
+        partner.v = 0.565;
+        partner.targetU = 0.435;
+        partner.targetV = 0.565;
+      } else if (partner.pose === 'sit_chair' && isPartnerLiveOnline()) {
+        showToast(`${state.names[getPartnerRole()]}님이 이미 의자에 앉아있어요! 옆으로 다가갈게요 💕`);
+        commandMoveToFloor(0.415, 0.562);
+        return;
+      }
     }
 
     me.pose = 'walk';
@@ -656,41 +689,38 @@
     }
     spawnClickRipple(spot.hitU, spot.hitV, '#3182f6');
     playSfx('move');
-    syncMyCharacterToFirebase();
+    publishMyCharacter(true);
   }
 
   function toggleSitChair() {
     const me = getMe();
-    const partner = getPartner();
+    hideContextMenus();
     if (!me.inRoom) enterRoom();
 
-    if (me.pose === 'sit_gaming' || me.pose === 'sit_study') {
-      // Stand up onto nearby floor
-      const standPt = clampToFloor(me.u + 0.05, me.v + 0.04);
+    if (me.pose === 'sit_chair') {
+      const standPt = clampToFloor(0.425, 0.568);
       commandMoveToFloor(standPt.u, standPt.v);
       return;
     }
 
-    const gamingSpot = HOTSPOTS.find(h => h.id === 'gaming_chair');
-    const studySpot = HOTSPOTS.find(h => h.id === 'study_chair');
-    const chosen = partner.pose === 'sit_gaming' ? studySpot : gamingSpot;
-    commandGoToHotspot(chosen);
+    const chairSpot = HOTSPOTS.find(h => h.id === 'gaming_chair');
+    commandGoToHotspot(chairSpot);
   }
 
   function toggleLieOnBed() {
     const me = getMe();
     const partner = getPartner();
+    hideContextMenus();
     if (!me.inRoom) enterRoom();
 
     if (me.pose === 'sleep_1' || me.pose === 'sleep_2') {
-      const standPt = clampToFloor(0.49, 0.65);
+      const standPt = clampToFloor(0.495, 0.648);
       commandMoveToFloor(standPt.u, standPt.v);
       return;
     }
 
     const bed1 = HOTSPOTS.find(h => h.id === 'bed_1');
     const bed2 = HOTSPOTS.find(h => h.id === 'bed_2');
-    // Default girl -> pillow 1, boy -> pillow 2 unless occupied
     let chosen = state.myRole === 'girl' ? bed1 : bed2;
     if (partner.pose === chosen.pose) {
       chosen = chosen === bed1 ? bed2 : bed1;
@@ -698,40 +728,65 @@
     commandGoToHotspot(chosen);
   }
 
+  function startWalkToExitDoor() {
+    const me = getMe();
+    hideContextMenus();
+    me.pose = 'walk';
+    me.pendingCoupleAction = null;
+    me.pendingSpot = { id: 'exit_now' };
+    me.targetU = MIDDLE_DOOR_WALK.u;
+    me.targetV = MIDDLE_DOOR_WALK.v;
+    me.facing = MIDDLE_DOOR_WALK.u >= me.u ? 1 : -1;
+    spawnClickRipple(MIDDLE_DOOR_WALK.u, MIDDLE_DOOR_WALK.v, '#f59e0b');
+    playSfx('move');
+    publishMyCharacter(true);
+  }
+
+  function startWalkToWashroom() {
+    const me = getMe();
+    hideContextMenus();
+    if (!me.inRoom) enterRoom();
+    me.pose = 'walk';
+    me.pendingCoupleAction = null;
+    me.pendingSpot = {
+      id: 'washroom',
+      seatU: 0.562,
+      seatV: 0.476,
+      pose: 'bath',
+      facing: -1
+    };
+    me.targetU = MIDDLE_DOOR_WALK.u;
+    me.targetV = MIDDLE_DOOR_WALK.v;
+    me.facing = MIDDLE_DOOR_WALK.u >= me.u ? 1 : -1;
+    spawnClickRipple(MIDDLE_DOOR_WALK.u, MIDDLE_DOOR_WALK.v, '#38bdf8');
+    playSfx('move');
+    publishMyCharacter(true);
+  }
+
   function toggleDoorEnterExit() {
     const me = getMe();
     if (!me.inRoom) {
       enterRoom();
     } else {
-      // Walk to front door then exit
-      const doorSpot = HOTSPOTS.find(h => h.id === 'front_door');
-      me.pose = 'walk';
-      me.pendingCoupleAction = null;
-      me.pendingSpot = { id: 'exit_now' };
-      me.targetU = doorSpot.walkU;
-      me.targetV = doorSpot.walkV;
-      me.facing = 1;
-      spawnClickRipple(doorSpot.walkU, doorSpot.walkV, '#f59e0b');
-      playSfx('move');
-      syncMyCharacterToFirebase();
+      startWalkToExitDoor();
     }
   }
 
   function enterRoom() {
     const me = getMe();
     me.inRoom = true;
-    me.u = 0.895;
-    me.v = 0.678;
-    me.targetU = 0.745;
-    me.targetV = 0.635;
+    me.u = MIDDLE_DOOR_WALK.u;
+    me.v = MIDDLE_DOOR_WALK.v;
+    me.targetU = 0.518;
+    me.targetV = 0.585;
     me.pose = 'walk';
     me.facing = -1;
     me.pendingSpot = null;
     playSfx('door');
     sendSpeechBubble('다녀왔어! 🏠💗', false, true);
-    addTimelineEntry(state.myRole, `${state.names[state.myRole]}님이 방으로 들어왔어요 🏠`);
+    addTimelineEntry(state.myRole, `${state.names[state.myRole]}님이 중문으로 방에 들어왔어요 🏠`);
     updateDockActiveStates();
-    syncMyCharacterToFirebase();
+    publishMyCharacter(true);
   }
 
   function completeExitRoom() {
@@ -740,17 +795,17 @@
     me.pose = 'out';
     me.pendingSpot = null;
     playSfx('door');
-    showToast('🚪 외출 중 상태로 전환되었어요. 언제든 다시 들어올 수 있어요!');
-    addTimelineEntry(state.myRole, `${state.names[state.myRole]}님이 잠시 외출했어요 🚪`);
+    showToast('🚪 중문으로 외출했어요. 하단 [방 들어오기]로 언제든 돌아올 수 있어요!');
+    addTimelineEntry(state.myRole, `${state.names[state.myRole]}님이 외출했어요 🚪`);
     updateDockActiveStates();
-    syncMyCharacterToFirebase();
+    publishMyCharacter(true);
   }
 
   // Couple Skinship / Interactions
   function requestCoupleInteraction(type) {
     const me = getMe();
     const partner = getPartner();
-    hidePartnerMenu();
+    hideContextMenus();
     dismissGuideOnce();
 
     if (!me.inRoom) {
@@ -770,26 +825,29 @@
       return;
     }
 
-    const dist = Math.hypot(partner.u - me.u, partner.v - me.v);
-    if (dist <= 0.085) {
+    const partnerFloorPt = partner.pose.startsWith('sleep')
+      ? { u: 0.485, v: 0.705 }
+      : { u: partner.u, v: partner.v };
+
+    const dist = Math.hypot(partnerFloorPt.u - me.u, partnerFloorPt.v - me.v);
+    if (dist <= 0.088 || (me.pose.startsWith('sleep') && partner.pose.startsWith('sleep'))) {
       executeCoupleInteraction(type, state.myRole, true);
     } else {
-      // Walk right next to partner first!
-      const approachOffset = me.u <= partner.u ? -0.052 : 0.052;
-      const dest = clampToFloor(partner.u + approachOffset, partner.v + 0.008);
+      const approachOffset = me.u <= partnerFloorPt.u ? -0.052 : 0.052;
+      const dest = clampToFloor(partnerFloorPt.u + approachOffset, partnerFloorPt.v + 0.008);
       me.pose = 'walk';
       me.pendingSpot = null;
       me.pendingCoupleAction = type;
       me.targetU = dest.u;
       me.targetV = dest.v;
-      me.facing = partner.u >= me.u ? 1 : -1;
-      spawnClickRipple(partner.u, partner.v, '#ff4d6d');
+      me.facing = partnerFloorPt.u >= me.u ? 1 : -1;
+      spawnClickRipple(partnerFloorPt.u, partnerFloorPt.v, '#ff4d6d');
       playSfx('move');
-      syncMyCharacterToFirebase();
+      publishMyCharacter(true);
     }
   }
 
-  function executeCoupleInteraction(type, actorRole, broadcast = false) {
+  function executeCoupleInteraction(type, actorRole, isLocalOrigin = false) {
     const actor = state.characters[actorRole];
     const targetRole = actorRole === 'girl' ? 'boy' : 'girl';
     const target = state.characters[targetRole];
@@ -797,15 +855,14 @@
     const midU = (actor.u + target.u) * 0.5;
     const midV = (actor.v + target.v) * 0.5;
 
-    // Face each other if not sleeping
-    if (!actor.pose.startsWith('sleep')) {
+    if (!actor.pose.startsWith('sleep') && actor.pose !== 'sit_chair') {
       actor.facing = target.u >= actor.u ? 1 : -1;
     }
-    if (!target.pose.startsWith('sleep')) {
+    if (!target.pose.startsWith('sleep') && target.pose !== 'sit_chair') {
       target.facing = actor.u >= target.u ? 1 : -1;
     }
 
-    const interactionId = `${actorRole}_${type}_${now}`;
+    const interactionId = `${actorRole}_${type}_${now}_${Math.random().toString(36).slice(2, 5)}`;
     let duration = 2600;
     let loveDelta = 8;
     let logText = '';
@@ -824,7 +881,7 @@
       loveDelta = 15;
       actor.blushUntil = now + 4200;
       target.blushUntil = now + 4200;
-      target.hopVel = 0.0042;
+      if (!target.pose.startsWith('sleep')) target.hopVel = 0.0042;
       playSfx('kiss');
       spawnFloatingBadge(midU, midV, '쪽! 💋');
       spawnParticles(midU, midV, ['💋', '❤️', '💖', '🥰'], 16, 0.08);
@@ -840,7 +897,7 @@
     } else if (type === 'poke') {
       duration = 1400;
       loveDelta = 5;
-      target.hopVel = 0.0055;
+      if (!target.pose.startsWith('sleep')) target.hopVel = 0.0055;
       playSfx('bubble');
       spawnFloatingBadge(target.u, target.v - 0.02, '콕! 👉');
       spawnParticles(target.u, target.v, ['❗', '😆', '💫'], 8, 0.05);
@@ -850,8 +907,8 @@
       loveDelta = 15;
       actor.blushUntil = now + 3500;
       target.blushUntil = now + 3500;
-      actor.hopVel = 0.004;
-      target.hopVel = 0.004;
+      if (!actor.pose.startsWith('sleep')) actor.hopVel = 0.004;
+      if (!target.pose.startsWith('sleep')) target.hopVel = 0.004;
       playSfx('love');
       spawnFloatingBadge(midU, midV - 0.03, '💝 사랑해 하트 폭죽!');
       spawnParticles(actor.u, actor.v, ['❤️', '💖', '💝', '✨', '🌸'], 16, 0.14);
@@ -867,17 +924,16 @@
       duration
     };
 
-    state.loveScore = Math.min(100, state.loveScore + loveDelta);
-    updateLoveMeterUI();
-
-    if (broadcast) {
-      addTimelineEntry(actorRole, logText);
-      broadcastInteractionToFirebase({ id: interactionId, type, actor: actorRole, at: now });
+    if (isLocalOrigin) {
+      state.loveScore = Math.min(100, state.loveScore + loveDelta);
+      updateLoveMeterUI();
+      addTimelineEntry(actorRole, logText, true);
+      publishRealtimeEvent({ kind: 'interaction', id: interactionId, type, actor: actorRole, loveScore: state.loveScore, at: now });
+      bumpAndPublishMeta();
       maybeTriggerAICompanionReply(type);
     }
   }
 
-  // Solo / Offline Cute Partner Auto-Reaction
   function maybeTriggerAICompanionReply(triggerKind, userMsg = '') {
     if (!state.aiCompanion || isPartnerLiveOnline()) return;
     const partnerRole = getPartnerRole();
@@ -926,6 +982,7 @@
         partner.bubbleText = reply;
         partner.bubblePinned = false;
         partner.bubbleExpiresAt = Date.now() + 7500;
+        partner.bubbleId = 'ai_' + Date.now();
         partner.blushUntil = Date.now() + 3000;
         playSfx('bubble');
         renderSpeechBubbleDOM(partnerRole);
@@ -941,13 +998,13 @@
     if (!clean) return;
     const me = getMe();
 
-    const msgId = `${state.myRole}_${Date.now()}`;
+    const msgId = `${state.myRole}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
     me.bubbleText = clean;
     me.bubblePinned = pinned;
-    me.bubbleExpiresAt = pinned ? (Date.now() + 86400000) : (Date.now() + 8500);
+    me.bubbleExpiresAt = pinned ? (Date.now() + 86400000 * 3) : (Date.now() + 8500);
     me.bubbleId = msgId;
     me.typingUntil = 0;
-    me.hopVel = 0.0028;
+    if (!me.pose.startsWith('sleep')) me.hopVel = 0.0028;
 
     playSfx('bubble');
     if (isPureEmoji(clean)) {
@@ -957,12 +1014,20 @@
     }
 
     renderSpeechBubbleDOM(state.myRole);
+    publishMyCharacter(true);
+    publishRealtimeEvent({
+      kind: 'chat',
+      id: msgId,
+      role: state.myRole,
+      text: clean,
+      pinned,
+      expiresAt: me.bubbleExpiresAt
+    });
 
     if (!silentSystem) {
       addTimelineEntry(state.myRole, clean);
       maybeTriggerAICompanionReply('chat', clean);
     }
-    syncMyCharacterToFirebase();
   }
 
   function renderSpeechBubbleDOM(role) {
@@ -982,7 +1047,6 @@
     pinEl.classList.toggle('hidden', !ch.bubblePinned);
     bubbleEl.classList.toggle('emoji-only', !ch.bubblePinned && isPureEmoji(ch.bubbleText));
 
-    // Retrigger pop animation cleanly on new bubble
     if (bubbleEl.dataset.lastId !== ch.bubbleId) {
       bubbleEl.dataset.lastId = ch.bubbleId;
       bubbleEl.classList.remove('hidden');
@@ -994,7 +1058,7 @@
     }
   }
 
-  function addTimelineEntry(role, text) {
+  function addTimelineEntry(role, text, skipPublish = false) {
     const now = new Date();
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const entry = {
@@ -1005,10 +1069,9 @@
       time: timeStr
     };
     state.timeline.unshift(entry);
-    if (state.timeline.length > 60) state.timeline.length = 60;
-    localStorage.setItem('couple_timeline', JSON.stringify(state.timeline));
+    if (state.timeline.length > 50) state.timeline.length = 50;
     renderTimelineList();
-    syncRoomStateToFirebase();
+    if (!skipPublish) bumpAndPublishMeta();
   }
 
   // --------------------------------------------------------------------------
@@ -1034,7 +1097,8 @@
     const charH = roomRect.h * 0.215;
     const charW = charH * 0.45;
     if (partner.pose.startsWith('sleep')) {
-      return Math.hypot(sx - pos.x, sy - pos.y) < charW * 1.1;
+      const slpW = roomRect.w * 0.225;
+      return Math.hypot(sx - pos.x, sy - pos.y) < slpW * 0.42;
     }
     return (
       sx >= pos.x - charW * 0.65 &&
@@ -1057,14 +1121,14 @@
     }
     const spot = findHotspotAt(u, v);
     if (spot && spot.pose) {
-      commandGoToHotspot(spot);
+      commandGoToHotspot(spot, sx, sy);
       return;
     }
     commandMoveToFloor(u, v);
   });
 
   canvas.addEventListener('pointerdown', e => {
-    if (e.button === 2) return; // handled by contextmenu for LoL right-click
+    if (e.button === 2) return;
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
@@ -1077,7 +1141,7 @@
 
     const spot = findHotspotAt(u, v);
     if (spot) {
-      commandGoToHotspot(spot);
+      commandGoToHotspot(spot, sx, sy);
       return;
     }
 
@@ -1119,11 +1183,11 @@
   canvas.addEventListener('pointerleave', () => {
     state.hoveredHotspot = null;
     state.hoveredPartner = false;
-    const hintEl = document.getElementById('furniture-hint');
-    if (hintEl) hintEl.classList.add('hidden');
+    document.getElementById('furniture-hint')?.classList.add('hidden');
   });
 
   function openPartnerMenuAt(sx, sy) {
+    hideContextMenus();
     const menu = document.getElementById('partner-context-menu');
     if (!menu) return;
     const clampedX = Math.max(150, Math.min(window.innerWidth - 150, sx));
@@ -1135,10 +1199,11 @@
   }
 
   // --------------------------------------------------------------------------
-  // 11. 60fps Game Loop (Movement Physics, Occlusion Clipping, Lighting & HUD Sync)
+  // 11. 60fps Game Loop (Dedicated Sitting & Sleeping Sprites + Smooth Walk)
   // --------------------------------------------------------------------------
   let lastFrameTime = performance.now();
   let bedHeartTimer = 0;
+  let walkStreamTimer = 0;
 
   function updatePhysics(dt, nowMs) {
     const dtSec = Math.min(0.05, dt / 1000);
@@ -1147,7 +1212,6 @@
       const ch = state.characters[role];
       if (!ch.inRoom) return;
 
-      // Hop physics
       if (ch.hopOffset > 0 || ch.hopVel !== 0) {
         ch.hopOffset += ch.hopVel * (dt / 16.67);
         ch.hopVel -= 0.00038 * (dt / 16.67);
@@ -1157,12 +1221,11 @@
         }
       }
 
-      // Movement toward target
       if (ch.pose === 'walk') {
         const du = ch.targetU - ch.u;
         const dv = ch.targetV - ch.v;
         const dist = Math.hypot(du, dv);
-        const speed = 0.24; // normalized room units per sec
+        const speed = 0.245;
 
         if (dist <= speed * dtSec || dist < 0.003) {
           ch.u = ch.targetU;
@@ -1186,23 +1249,23 @@
 
             if (role === state.myRole) {
               if (ch.pose === 'bath') {
-                spawnParticles(ch.u, ch.v, ['🫧', '🚿', '✨'], 9, 0.05);
-                sendSpeechBubble('뽀득뽀득 씻는 중 🫧', false, true);
+                spawnParticles(ch.u, ch.v, ['🫧', '🚿', '✨'], 10, 0.05);
+                sendSpeechBubble('뽀득뽀득 씻고 올게 🫧', false, true);
               }
               updateDockActiveStates();
-              syncMyCharacterToFirebase();
+              publishMyCharacter(true);
             }
           } else if (ch.pendingCoupleAction && role === state.myRole) {
             const act = ch.pendingCoupleAction;
             ch.pendingCoupleAction = null;
             ch.pose = 'idle';
             executeCoupleInteraction(act, state.myRole, true);
-            syncMyCharacterToFirebase();
+            publishMyCharacter(true);
           } else {
             ch.pose = 'idle';
             if (role === state.myRole) {
               updateDockActiveStates();
-              syncMyCharacterToFirebase();
+              publishMyCharacter(true);
             }
           }
         } else {
@@ -1210,7 +1273,16 @@
           ch.v += (dv / dist) * speed * dtSec;
           ch.walkPhase += dtSec * 14;
           if (Math.abs(du) > 0.002) ch.facing = du >= 0 ? 1 : -1;
-          if (Math.random() < 0.16) {
+
+          if (role === state.myRole) {
+            walkStreamTimer += dt;
+            if (walkStreamTimer >= 130) {
+              walkStreamTimer = 0;
+              publishMyCharacter(false);
+            }
+          }
+
+          if (Math.random() < 0.14) {
             state.particles.push({
               u: ch.u,
               v: ch.v + 0.005,
@@ -1219,7 +1291,7 @@
               emoji: '☁️',
               size: 9,
               life: 0,
-              maxLife: 0.45
+              maxLife: 0.42
             });
           }
         }
@@ -1228,38 +1300,33 @@
 
     // Ambient Zzz or Co-sleeping Hearts when lying on the bed
     bedHeartTimer += dtSec;
-    if (bedHeartTimer > 1.35) {
+    if (bedHeartTimer > 1.45) {
       bedHeartTimer = 0;
       const g = state.characters.girl;
       const b = state.characters.boy;
       const gSleep = g.inRoom && g.pose.startsWith('sleep');
       const bSleep = b.inRoom && b.pose.startsWith('sleep');
       if (gSleep && bSleep) {
-        spawnParticles((g.u + b.u) * 0.5, (g.v + b.v) * 0.5 + 0.03, ['💗', '💤', '💕'], 2, 0.03);
+        spawnParticles(0.51, 0.72, ['💗', '💤', '💕'], 2, 0.04);
       } else if (gSleep) {
-        spawnParticles(g.u - 0.02, g.v + 0.02, ['💤'], 1, 0.01);
+        spawnParticles(0.47, 0.71, ['💤'], 1, 0.01);
       } else if (bSleep) {
-        spawnParticles(b.u - 0.02, b.v + 0.02, ['💤'], 1, 0.01);
+        spawnParticles(0.53, 0.75, ['💤'], 1, 0.01);
       }
     }
 
-    // Expire active couple interaction
     if (state.activeInteraction && Date.now() - state.activeInteraction.startedAt > state.activeInteraction.duration) {
       state.activeInteraction = null;
     }
 
-    // Update particles
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const p = state.particles[i];
       p.life += dtSec;
       p.u += p.vu * dtSec;
       p.v += p.vv * dtSec;
-      if (p.life >= p.maxLife) {
-        state.particles.splice(i, 1);
-      }
+      if (p.life >= p.maxLife) state.particles.splice(i, 1);
     }
 
-    // Clean expired click ripples & floating badges
     state.clickRipples = state.clickRipples.filter(r => nowMs - r.bornAt < r.duration);
     state.floatingBadges = state.floatingBadges.filter(b => nowMs - b.bornAt < b.duration);
   }
@@ -1285,15 +1352,67 @@
 
   function drawCharacter(ch, nowMs) {
     if (!ch.inRoom) return;
+    const pos = uvToScreen(ch.u, ch.v);
+
+    // 1. Dedicated Isometric Sleeping Sprite on Bed (NO artificial rotation/chopping!)
+    if (ch.pose === 'sleep_1' || ch.pose === 'sleep_2') {
+      const sleepImg = ch.role === 'girl' ? images.girlSleep : images.boySleep;
+      if (!sleepImg.complete || !sleepImg.naturalWidth) return;
+
+      const breathe = 1 + Math.sin(nowMs * 0.0028 + (ch.role === 'boy' ? 1.2 : 0)) * 0.012;
+      const slpW = roomRect.w * 0.225;
+      const slpH = slpW * (sleepImg.naturalHeight / sleepImg.naturalWidth);
+
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+      // Soft ambient mattress contact shadow
+      ctx.save();
+      ctx.rotate(-0.46);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.13)';
+      ctx.beginPath();
+      ctx.ellipse(0, slpH * 0.06, slpW * 0.44, slpH * 0.20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.scale(1, breathe);
+      ctx.drawImage(sleepImg, -slpW * 0.5, -slpH * 0.5, slpW, slpH);
+      ctx.restore();
+      return;
+    }
+
+    // 2. Dedicated 3/4 Isometric Sitting Sprite in Desk Chair!
+    if (ch.pose === 'sit_chair') {
+      const sitImg = ch.role === 'girl' ? images.girlSit : images.boySit;
+      if (!sitImg.complete || !sitImg.naturalWidth) return;
+
+      const sitH = roomRect.h * 0.215;
+      const sitW = sitH * (sitImg.naturalWidth / sitImg.naturalHeight);
+      const breathe = 1 + Math.sin(nowMs * 0.0032) * 0.008;
+
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+      ctx.scale(1, breathe);
+      ctx.drawImage(sitImg, -sitW * 0.5, -sitH, sitW, sitH);
+
+      if (Date.now() < ch.blushUntil) {
+        ctx.fillStyle = 'rgba(255, 77, 109, 0.25)';
+        ctx.beginPath();
+        ctx.arc(-sitW * 0.16, -sitH * 0.63, sitW * 0.09, 0, Math.PI * 2);
+        ctx.arc(sitW * 0.14, -sitH * 0.63, sitW * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 3. Standing / Walking Sprite
     const sprite = ch.role === 'girl' ? images.girl : images.boy;
     if (!sprite.complete || !sprite.naturalWidth) return;
 
-    // Isometric depth perspective scale (back wall slightly smaller, front slightly larger)
     const depthScale = 0.88 + ch.v * 0.22;
     const baseH = roomRect.h * 0.215 * depthScale;
     const baseW = baseH * (sprite.naturalWidth / sprite.naturalHeight);
 
-    // Couple interaction proximity offset & tilt
     let interOffsetX = 0;
     let interTilt = 0;
     const inter = state.activeInteraction;
@@ -1313,37 +1432,8 @@
       }
     }
 
-    const pos = uvToScreen(ch.u, ch.v);
     const hopPx = ch.hopOffset * roomRect.h;
-
-    // Sleeping on Bed Pose (Rotated onto Pillow 1 or Pillow 2, tucked under Blanket Occlusion!)
-    if (ch.pose === 'sleep_1' || ch.pose === 'sleep_2') {
-      ctx.save();
-      const breathe = 1 + Math.sin(nowMs * 0.003) * 0.015;
-      ctx.translate(pos.x, pos.y);
-      ctx.rotate(-1.15); // head rests on pillow (bottom-left), body extends up-right under blanket!
-      ctx.scale(0.88, 0.88 * breathe);
-      const cropRatio = 0.54;
-      ctx.drawImage(
-        sprite,
-        0, 0, sprite.naturalWidth, sprite.naturalHeight * cropRatio,
-        -baseW * 0.5, -baseH * 0.34, baseW, baseH * cropRatio
-      );
-
-      if (Date.now() < ch.blushUntil) {
-        ctx.fillStyle = 'rgba(255, 90, 120, 0.30)';
-        ctx.beginPath();
-        ctx.arc(-baseW * 0.16, -baseH * 0.02, baseW * 0.09, 0, Math.PI * 2);
-        ctx.arc(baseW * 0.16, -baseH * 0.02, baseW * 0.09, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-      return;
-    }
-
-    // Ground elliptical shadow
     const walkBob = ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase)) * (baseH * 0.055) : 0;
-    const sitSink = (ch.pose === 'sit_gaming' || ch.pose === 'sit_study') ? baseH * 0.12 : 0;
     const totalLift = walkBob + hopPx;
 
     ctx.save();
@@ -1353,16 +1443,14 @@
     ctx.ellipse(pos.x + interOffsetX, pos.y - 2, baseW * 0.36 * shadowScale, baseW * 0.14 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Highlight ring under my active character
     if (ch.role === state.myRole) {
-      ctx.strokeStyle = ch.role === 'girl' ? 'rgba(255, 77, 109, 0.45)' : 'rgba(49, 130, 246, 0.45)';
+      ctx.strokeStyle = ch.role === 'girl' ? 'rgba(255, 77, 109, 0.48)' : 'rgba(49, 130, 246, 0.48)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(pos.x + interOffsetX, pos.y - 2, baseW * 0.41, baseW * 0.17, 0, 0, Math.PI * 2);
+      ctx.ellipse(pos.x + interOffsetX, pos.y - 2, baseW * 0.42, baseW * 0.17, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Warm embrace ring during Hug
     if (inter && inter.type === 'hug') {
       ctx.strokeStyle = 'rgba(255, 77, 109, 0.42)';
       ctx.lineWidth = 3;
@@ -1371,33 +1459,28 @@
       ctx.stroke();
     }
 
-    // Breathing & walking squash/stretch
     const idleWave = Math.sin(nowMs * 0.0034 + (ch.role === 'boy' ? 1.4 : 0));
     const breatheY = ch.pose === 'walk' ? 1 : (1 + idleWave * 0.011);
     const breatheX = ch.pose === 'walk' ? 1 : (1 - idleWave * 0.007);
     const walkSway = ch.pose === 'walk' ? Math.sin(ch.walkPhase) * 0.055 : 0;
 
-    ctx.translate(pos.x + interOffsetX, pos.y - totalLift + sitSink);
+    ctx.translate(pos.x + interOffsetX, pos.y - totalLift);
     ctx.rotate(walkSway + interTilt);
     ctx.scale(ch.facing * breatheX, breatheY);
 
-    const drawH = (ch.pose === 'sit_gaming' || ch.pose === 'sit_study') ? baseH * 0.92 : baseH;
-    ctx.drawImage(sprite, -baseW * 0.5, -drawH, baseW, drawH);
+    ctx.drawImage(sprite, -baseW * 0.5, -baseH, baseW, baseH);
 
-    // Rosy cheek blush overlay when happy/kissed/hugged
     if (Date.now() < ch.blushUntil) {
       ctx.fillStyle = 'rgba(255, 77, 109, 0.26)';
       ctx.beginPath();
-      ctx.arc(-baseW * 0.17, -drawH * 0.63, baseW * 0.085, 0, Math.PI * 2);
-      ctx.arc(baseW * 0.17, -drawH * 0.63, baseW * 0.085, 0, Math.PI * 2);
+      ctx.arc(-baseW * 0.17, -baseH * 0.63, baseW * 0.085, 0, Math.PI * 2);
+      ctx.arc(baseW * 0.17, -baseH * 0.63, baseW * 0.085, 0, Math.PI * 2);
       ctx.fill();
     }
-
     ctx.restore();
   }
 
   function drawRoomLightingAndGadgets(nowMs) {
-    // 1. TV / Nintendo Switch Animated Screen Glow
     if (state.tvOn) {
       ctx.save();
       tracePolyPath(TV_SCREEN_POLY);
@@ -1412,9 +1495,8 @@
       ctx.restore();
     }
 
-    // 2. PC Triple Monitors Subtle Active Glow when someone sits at Gaming Chair or Night Mode
-    const someoneAtPC = (state.characters.girl.inRoom && state.characters.girl.pose === 'sit_gaming') ||
-                        (state.characters.boy.inRoom && state.characters.boy.pose === 'sit_gaming');
+    const someoneAtPC = (state.characters.girl.inRoom && state.characters.girl.pose === 'sit_chair') ||
+                        (state.characters.boy.inRoom && state.characters.boy.pose === 'sit_chair');
     if (someoneAtPC || state.lighting === 'night') {
       const pcPos = uvToScreen(0.312, 0.382);
       const rad = roomRect.w * 0.13;
@@ -1427,7 +1509,6 @@
       ctx.fill();
     }
 
-    // 3. Ambient Sunset / Night Room Wash + Warm Standing Lamp Cone
     if (state.lighting === 'sunset') {
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
@@ -1490,7 +1571,6 @@
       ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // LoL-style inward chevron pulse
       const arrowDist = (1 - t) * 14 + 3;
       ctx.fillStyle = r.color;
       ctx.beginPath();
@@ -1504,7 +1584,6 @@
   }
 
   function drawParticlesAndBadges(nowMs) {
-    // Emoji particles
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1518,7 +1597,6 @@
     });
     ctx.restore();
 
-    // Floating Couple Action Badges ("쪽! 💋", "꼬옥 🫂")
     state.floatingBadges.forEach(b => {
       const t = Math.min(1, (nowMs - b.bornAt) / b.duration);
       const pos = uvToScreen(b.u, b.v - t * 0.055);
@@ -1548,8 +1626,7 @@
     const poseLabels = {
       idle: '',
       walk: '',
-      sit_gaming: '· 💻 책상',
-      sit_study: '· 📖 테이블',
+      sit_chair: '· 💻 착석',
       sleep_1: '· 💤 침대',
       sleep_2: '· 💤 침대',
       bath: '· 🫧 세면실',
@@ -1566,10 +1643,10 @@
       if (presenceDot) {
         if (!ch.inRoom) {
           presenceDot.dataset.status = 'out';
-        } else if (role === state.myRole || (ch.sessionId && now - ch.lastActiveAt < 28000)) {
+        } else if (role === state.myRole || (ch.sessionId && now - ch.lastActiveAt < 25000)) {
           presenceDot.dataset.status = 'online';
         } else {
-          presenceDot.dataset.status = 'online';
+          presenceDot.dataset.status = 'away';
         }
       }
 
@@ -1589,15 +1666,17 @@
       let footOffset = baseH + 4;
 
       if (ch.pose === 'sleep_1' || ch.pose === 'sleep_2') {
-        headX = pos.x - baseH * 0.16;
-        headY = pos.y - baseH * 0.28;
-        footOffset = baseH * 0.34;
-      } else if (ch.pose === 'sit_gaming' || ch.pose === 'sit_study') {
-        headY = pos.y - baseH * 0.84;
-        footOffset = baseH * 0.86;
+        const slpW = roomRect.w * 0.225;
+        const slpH = slpW * 0.70;
+        headX = pos.x - slpW * 0.26;
+        headY = pos.y - slpH * 0.18;
+        footOffset = slpH * 0.56;
+      } else if (ch.pose === 'sit_chair') {
+        const sitH = roomRect.h * 0.215;
+        headY = pos.y - sitH;
+        footOffset = sitH + 2;
       }
 
-      // Clamp X so overhead speech bubbles never get cut off at screen edges
       const safeX = Math.max(115, Math.min(window.innerWidth - 115, headX));
       const safeY = Math.max(92, headY);
 
@@ -1625,7 +1704,6 @@
 
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-    // 1. Draw Isometric Room Base
     if (images.room.complete && images.room.naturalWidth) {
       ctx.save();
       ctx.shadowColor = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.55)' : 'rgba(15, 23, 42, 0.09)';
@@ -1635,35 +1713,20 @@
       ctx.restore();
     }
 
-    // 2. Furniture Hotspot Hover & LoL Click-to-Move Indicators
     drawHotspotHoverRing(nowMs);
     drawLoLClickRipples(nowMs);
 
-    // 3. Depth-Sorted Characters (Y-sorting by isometric v coordinate)
     const ordered = [state.characters.girl, state.characters.boy].sort((a, b) => a.v - b.v);
     ordered.forEach(ch => drawCharacter(ch, nowMs));
 
-    // 4. Foreground Occlusion Passes:
-    //    - If someone is seated in Gaming Chair, draw chair backrest in front of them!
-    if ((state.characters.girl.inRoom && state.characters.girl.pose === 'sit_gaming') ||
-        (state.characters.boy.inRoom && state.characters.boy.pose === 'sit_gaming')) {
+    // Desk chair backrest wraps cleanly in front of seated character
+    if ((state.characters.girl.inRoom && state.characters.girl.pose === 'sit_chair') ||
+        (state.characters.boy.inRoom && state.characters.boy.pose === 'sit_chair')) {
       drawClippedRoomOverlay(CHAIR_BACKREST_POLY);
     }
 
-    //    - If someone is lying on the Bed, tuck them under the room's own Blue Checkered Blanket!
-    if ((state.characters.girl.inRoom && state.characters.girl.pose.startsWith('sleep')) ||
-        (state.characters.boy.inRoom && state.characters.boy.pose.startsWith('sleep'))) {
-      drawClippedRoomOverlay(BED_BLANKET_POLY);
-      drawClippedRoomOverlay(BED_HEADBOARD_POLY);
-    }
-
-    // 5. Dynamic Lighting (Lamp, TV/Switch, PC Monitor Glow, Sunset/Night Atmosphere)
     drawRoomLightingAndGadgets(nowMs);
-
-    // 6. Floating Emoji Particles & Skinship Pop Badges
     drawParticlesAndBadges(nowMs);
-
-    // 7. Crisp DOM Speech Bubbles & Name Tags
     syncCharacterDOMOverlays();
 
     requestAnimationFrame(renderFrame);
@@ -1717,21 +1780,11 @@
   }
 
   function buildDateWeatherTip(temp, desc) {
-    if (desc.includes('비') || desc.includes('소나기')) {
-      return '우산 하나 같이 쓰고 아늑한 실내 카페·전시 데이트 어때요? ☔';
-    }
-    if (desc.includes('눈')) {
-      return '눈 내리는 날! 손 꼭 잡고 따뜻한 국물 요리 데이트 추천 ❄️';
-    }
-    if (temp <= 5) {
-      return '공기가 꽤 쌀쌀해요 · 목도리 챙기고 따뜻한 실내 데이트 추천 🧣';
-    }
-    if (temp <= 15) {
-      return '선선하고 쾌적해요 · 가벼운 아우터 입고 산책 데이트하기 좋아요 ☕';
-    }
-    if (temp <= 26) {
-      return '데이트하기 완벽한 날씨! 한강이나 공원 산책 어때요? 🌿';
-    }
+    if (desc.includes('비') || desc.includes('소나기')) return '우산 하나 같이 쓰고 아늑한 실내 카페·전시 데이트 어때요? ☔';
+    if (desc.includes('눈')) return '눈 내리는 날! 손 꼭 잡고 따뜻한 국물 요리 데이트 추천 ❄️';
+    if (temp <= 5) return '공기가 꽤 쌀쌀해요 · 목도리 챙기고 따뜻한 실내 데이트 추천 🧣';
+    if (temp <= 15) return '선선하고 쾌적해요 · 가벼운 아우터 입고 산책 데이트하기 좋아요 ☕';
+    if (temp <= 26) return '데이트하기 완벽한 날씨! 한강이나 공원 산책 어때요? 🌿';
     return '조금 더운 날이에요 · 시원한 쇼핑몰이나 영화관 데이트 추천 🍧';
   }
 
@@ -1843,13 +1896,11 @@
 
     const tip = buildDateWeatherTip(temp, desc);
 
-    // Update Top HUD Pill
     document.getElementById('hud-weather-emoji').textContent = emoji;
     document.getElementById('hud-weather-temp').textContent = `${temp}°`;
     document.getElementById('hud-weather-desc').textContent = `${locName} · ${desc}`;
     document.getElementById('hud-weather-tip').textContent = tip;
 
-    // Update Weather Modal
     document.getElementById('weather-source-label').textContent = sourceText;
     document.getElementById('modal-weather-emoji').textContent = emoji;
     document.getElementById('modal-weather-temp').textContent = `${temp}°`;
@@ -1906,12 +1957,22 @@
     const start = new Date(state.annivDate + 'T00:00:00');
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diff = Math.floor((today - start) / 86400000) + 1;
-    return diff;
+    return Math.floor((today - start) / 86400000) + 1;
+  }
+
+  function updateSyncStatusBadge() {
+    const el = document.getElementById('hud-sync-label');
+    if (!el) return;
+    if (isPartnerLiveOnline()) {
+      el.textContent = '🟢 지금 함께 접속 중 ♥';
+    } else if (state.netConnected) {
+      el.textContent = '🟢 실시간 동기화 켜짐';
+    } else {
+      el.textContent = '🟡 실시간 연결 중...';
+    }
   }
 
   function updateTopHudTexts() {
-    // Couple names & D-Day
     document.getElementById('hud-couple-names').textContent = `${state.names.girl} ♥ ${state.names.boy}`;
     document.getElementById('name-label-girl').textContent = state.names.girl;
     document.getElementById('name-label-boy').textContent = state.names.boy;
@@ -1921,13 +1982,11 @@
     const dday = computeDdayCount();
     document.getElementById('hud-dday').textContent = dday >= 1 ? `♥ D+${dday}` : `♥ D${dday - 1}`;
 
-    // Avatar ring highlight & composer chip
     document.getElementById('hud-avatar-girl-wrap').classList.toggle('is-mine', state.myRole === 'girl');
     document.getElementById('hud-avatar-boy-wrap').classList.toggle('is-mine', state.myRole === 'boy');
     document.getElementById('composer-role-img').src = state.myRole === 'girl' ? 'assets/avatar_girl.png' : 'assets/avatar_boy.png';
     document.getElementById('composer-role-name').textContent = state.names[state.myRole];
 
-    // Today date & Next upcoming date event
     const now = new Date();
     const weekKo = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
     document.getElementById('hud-cal-day-num').textContent = String(now.getDate());
@@ -1946,6 +2005,8 @@
     } else {
       nextEl.textContent = '+ 다음 데이트 일정 등록하기';
     }
+
+    updateSyncStatusBadge();
   }
 
   function updateLoveMeterUI() {
@@ -1956,7 +2017,7 @@
 
   function updateDockActiveStates() {
     const me = getMe();
-    document.getElementById('act-chair-btn').classList.toggle('is-active', me.pose === 'sit_gaming' || me.pose === 'sit_study');
+    document.getElementById('act-chair-btn').classList.toggle('is-active', me.pose === 'sit_chair');
     document.getElementById('act-bed-btn').classList.toggle('is-active', me.pose === 'sleep_1' || me.pose === 'sleep_2');
 
     const doorBtn = document.getElementById('act-door-btn');
@@ -2023,7 +2084,6 @@
       appendCell(year, month, d, false);
     }
 
-    // Selected day schedule list
     const selObj = new Date(state.calSelectedDate + 'T00:00:00');
     const wk = ['일', '월', '화', '수', '목', '금', '토'][selObj.getDay()];
     document.getElementById('selected-date-label').textContent = `${selObj.getMonth() + 1}월 ${selObj.getDate()}일 (${wk})`;
@@ -2059,10 +2119,9 @@
         delBtn.title = '일정 삭제';
         delBtn.addEventListener('click', () => {
           state.dateEvents = state.dateEvents.filter(x => x.id !== ev.id);
-          localStorage.setItem('couple_date_events', JSON.stringify(state.dateEvents));
           renderCalendarModal();
           updateTopHudTexts();
-          syncRoomStateToFirebase();
+          bumpAndPublishMeta();
         });
 
         card.append(info, delBtn);
@@ -2070,7 +2129,6 @@
       });
     }
 
-    // Anniversary Milestones
     const msWrap = document.getElementById('milestone-chips');
     msWrap.textContent = '';
     if (state.annivDate) {
@@ -2121,9 +2179,8 @@
       del.style.fontWeight = '700';
       del.addEventListener('click', () => {
         state.stickyNotes = state.stickyNotes.filter(n => n.id !== note.id);
-        localStorage.setItem('couple_sticky_notes', JSON.stringify(state.stickyNotes));
         renderStickyNotes();
-        syncRoomStateToFirebase();
+        bumpAndPublishMeta();
       });
 
       meta.append(author, del);
@@ -2178,28 +2235,21 @@
   }
 
   // --------------------------------------------------------------------------
-  // 14. Firebase Firestore Realtime Multiplayer Sync
+  // 14. Bulletproof Realtime Multiplayer Engine (MQTT over WSS + BroadcastChannel)
   // --------------------------------------------------------------------------
-  let db = null;
-  let roomUnsubscribe = null;
-  let lastHandledInteractionId = '';
-  let syncThrottleTimer = null;
+  let mqttClient = null;
+  let brokerIdx = 0;
+  let bcChannel = null;
+  let lastHandledEventId = '';
+  let handshakeTimer = null;
 
-  function initFirebase() {
-    if (typeof firebase === 'undefined') return;
-    try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(FIREBASE_CONFIG);
-      }
-      db = firebase.firestore();
-      subscribeToCoupleRoom(state.roomCode);
-    } catch (err) {
-      console.warn('Firebase init fallback to local mode:', err);
-    }
+  function topicBase(code = state.roomCode) {
+    return `coupleroom/v3/${code}`;
   }
 
   function serializeChar(ch) {
     return {
+      role: ch.role,
       u: Number(ch.u.toFixed(4)),
       v: Number(ch.v.toFixed(4)),
       targetU: Number(ch.targetU.toFixed(4)),
@@ -2217,23 +2267,10 @@
     };
   }
 
-  function syncMyCharacterToFirebase() {
-    if (!db) return;
-    clearTimeout(syncThrottleTimer);
-    syncThrottleTimer = setTimeout(() => {
-      const me = getMe();
-      me.lastActiveAt = Date.now();
-      me.sessionId = clientSessionId;
-      db.collection('couple_rooms').doc(state.roomCode).set({
-        [state.myRole]: serializeChar(me),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true }).catch(() => {});
-    }, 65);
-  }
-
-  function syncRoomStateToFirebase() {
-    if (!db) return;
-    db.collection('couple_rooms').doc(state.roomCode).set({
+  function serializeMeta() {
+    return {
+      metaUpdatedAt: state.metaUpdatedAt,
+      updatedBy: clientSessionId,
       names: state.names,
       annivDate: state.annivDate,
       lighting: state.lighting,
@@ -2242,132 +2279,329 @@
       loveScore: state.loveScore,
       dateEvents: state.dateEvents,
       stickyNotes: state.stickyNotes,
-      timeline: state.timeline.slice(0, 40),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true }).catch(() => {});
-  }
-
-  function broadcastInteractionToFirebase(payload) {
-    if (!db) return;
-    lastHandledInteractionId = payload.id;
-    db.collection('couple_rooms').doc(state.roomCode).set({
-      lastInteraction: payload,
-      loveScore: state.loveScore,
       timeline: state.timeline.slice(0, 40)
-    }, { merge: true }).catch(() => {});
+    };
   }
 
-  function subscribeToCoupleRoom(code) {
-    if (!db) return;
-    if (roomUnsubscribe) roomUnsubscribe();
+  function publishMyCharacter(retain = true) {
+    const me = getMe();
+    me.lastActiveAt = Date.now();
+    me.sessionId = clientSessionId;
+    const payload = serializeChar(me);
+
+    if (bcChannel) {
+      try { bcChannel.postMessage({ type: 'char', role: state.myRole, payload }); } catch (_) {}
+    }
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish(`${topicBase()}/char/${state.myRole}`, JSON.stringify(payload), {
+        qos: 0,
+        retain: Boolean(retain)
+      });
+    }
+  }
+
+  function bumpAndPublishMeta() {
+    state.metaUpdatedAt = Date.now();
+    persistLocalMeta();
+    const payload = serializeMeta();
+
+    if (bcChannel) {
+      try { bcChannel.postMessage({ type: 'meta', payload }); } catch (_) {}
+    }
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish(`${topicBase()}/meta`, JSON.stringify(payload), {
+        qos: 1,
+        retain: true
+      });
+    }
+  }
+
+  function publishRealtimeEvent(evPayload) {
+    evPayload.senderSession = clientSessionId;
+    lastHandledEventId = evPayload.id || '';
+
+    if (bcChannel) {
+      try { bcChannel.postMessage({ type: 'event', payload: evPayload }); } catch (_) {}
+    }
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish(`${topicBase()}/event`, JSON.stringify(evPayload), {
+        qos: 1,
+        retain: false
+      });
+    }
+  }
+
+  function applyRemoteMeta(data) {
+    if (!data || typeof data !== 'object') return;
+    const incomingTs = Number(data.metaUpdatedAt || 0);
+    if (incomingTs < state.metaUpdatedAt && data.updatedBy !== clientSessionId) {
+      return;
+    }
+
+    state.metaUpdatedAt = Math.max(state.metaUpdatedAt, incomingTs);
+    if (data.names) {
+      if (data.names.girl) state.names.girl = data.names.girl;
+      if (data.names.boy) state.names.boy = data.names.boy;
+    }
+    if (data.annivDate) state.annivDate = data.annivDate;
+    if (typeof data.lampOn === 'boolean') state.lampOn = data.lampOn;
+    if (typeof data.tvOn === 'boolean') state.tvOn = data.tvOn;
+    if (typeof data.loveScore === 'number') {
+      state.loveScore = data.loveScore;
+      updateLoveMeterUI();
+    }
+    if (data.lighting && data.lighting !== state.lighting) {
+      applyLightingMode(data.lighting, false);
+    }
+    if (Array.isArray(data.dateEvents)) state.dateEvents = data.dateEvents;
+    if (Array.isArray(data.stickyNotes)) {
+      state.stickyNotes = data.stickyNotes;
+      renderStickyNotes();
+    }
+    if (Array.isArray(data.timeline) && data.timeline.length) {
+      state.timeline = data.timeline;
+      renderTimelineList();
+    }
+
+    persistLocalMeta();
+    updateTopHudTexts();
+
+    // Sync open profile dialog inputs if user isn't actively typing in them
+    const dlg = document.getElementById('profile-dialog');
+    if (dlg && dlg.open) {
+      const gIn = document.getElementById('input-name-girl');
+      const bIn = document.getElementById('input-name-boy');
+      const aIn = document.getElementById('input-anniv-date');
+      if (document.activeElement !== gIn) gIn.value = state.names.girl;
+      if (document.activeElement !== bIn) bIn.value = state.names.boy;
+      if (document.activeElement !== aIn) aIn.value = state.annivDate;
+    }
+    const calDlg = document.getElementById('calendar-dialog');
+    if (calDlg && calDlg.open) renderCalendarModal();
+  }
+
+  function applyRemoteCharacter(role, remote) {
+    if (!remote || (role !== 'girl' && role !== 'boy')) return;
+
+    // Auto-assign opposite role if user opened bare URL and sees this role actively controlled by partner!
+    if (!state.initialSyncComplete && !state.roleLockedByUser && role === state.myRole) {
+      const isLiveOther = remote.sessionId && remote.sessionId !== clientSessionId && (Date.now() - (remote.lastActiveAt || 0) < 25000);
+      if (isLiveOther) {
+        const opposite = role === 'girl' ? 'boy' : 'girl';
+        state.myRole = opposite;
+        state.roleLockedByUser = true;
+        sessionStorage.setItem('couple_tab_role_' + state.roomCode, opposite);
+        localStorage.setItem(roomKey('my_role'), opposite);
+        updateTopHudTexts();
+        updateDockActiveStates();
+        showToast(`✨ 상대방이 접속 중이라 자동으로 [${state.names[opposite]}] 캐릭터로 입장했어요!`);
+      }
+    }
+
+    // Never overwrite my own character from my own or stale echo once initialized
+    if (role === state.myRole) {
+      if (remote.sessionId === clientSessionId) return;
+      // Before initialSyncComplete, hydrate our last saved position/pinned bubble if nobody else owns it
+      if (!state.initialSyncComplete) {
+        const me = state.characters[role];
+        if (typeof remote.u === 'number') { me.u = remote.u; me.targetU = remote.u; }
+        if (typeof remote.v === 'number') { me.v = remote.v; me.targetV = remote.v; }
+        if (remote.pose && remote.pose !== 'walk') me.pose = remote.pose;
+        me.inRoom = remote.inRoom !== false;
+        if (remote.bubblePinned && remote.bubbleText) {
+          me.bubbleText = remote.bubbleText;
+          me.bubblePinned = true;
+          me.bubbleExpiresAt = remote.bubbleExpiresAt || (Date.now() + 86400000);
+          me.bubbleId = remote.bubbleId || 'restored';
+        }
+        updateDockActiveStates();
+      }
+      return;
+    }
+
+    const p = state.characters[role];
+    const prevBubbleId = p.bubbleId;
+    p.inRoom = remote.inRoom !== false;
+    if (remote.facing) p.facing = remote.facing;
+    p.bubbleText = remote.bubbleText || '';
+    p.bubblePinned = Boolean(remote.bubblePinned);
+    p.bubbleExpiresAt = remote.bubbleExpiresAt || 0;
+    p.bubbleId = remote.bubbleId || '';
+    p.typingUntil = remote.typingUntil || 0;
+    p.lastActiveAt = remote.lastActiveAt || 0;
+    p.sessionId = remote.sessionId || '';
+
+    if (p.bubbleId && p.bubbleId !== prevBubbleId && p.bubbleText && (p.bubblePinned || Date.now() < p.bubbleExpiresAt)) {
+      playSfx('bubble');
+    }
+
+    const rTargetU = typeof remote.targetU === 'number' ? remote.targetU : (remote.u ?? p.u);
+    const rTargetV = typeof remote.targetV === 'number' ? remote.targetV : (remote.v ?? p.v);
+    const rPose = remote.pose === 'sit_gaming' ? 'sit_chair' : (remote.pose || 'idle');
+
+    if (rPose === 'sit_chair' || rPose.startsWith('sleep_') || rPose === 'bath' || rPose === 'out') {
+      p.u = remote.u ?? rTargetU;
+      p.v = remote.v ?? rTargetV;
+      p.targetU = p.u;
+      p.targetV = p.v;
+      p.pose = rPose;
+    } else if (Math.hypot(rTargetU - p.u, rTargetV - p.v) > 0.006) {
+      // If partner jumped far (e.g. initial load), snap if distance > 0.45, else walk smoothly!
+      if (!state.initialSyncComplete || Math.hypot((remote.u ?? rTargetU) - p.u, (remote.v ?? rTargetV) - p.v) > 0.42) {
+        p.u = remote.u ?? rTargetU;
+        p.v = remote.v ?? rTargetV;
+      }
+      p.targetU = rTargetU;
+      p.targetV = rTargetV;
+      p.pose = Math.hypot(rTargetU - p.u, rTargetV - p.v) > 0.006 ? 'walk' : 'idle';
+    } else {
+      p.pose = rPose;
+    }
+
+    renderSpeechBubbleDOM(role);
+    updateSyncStatusBadge();
+  }
+
+  function applyRemoteEvent(ev) {
+    if (!ev || ev.senderSession === clientSessionId) return;
+    if (ev.id && ev.id === lastHandledEventId) return;
+    if (ev.id) lastHandledEventId = ev.id;
+
+    if (ev.kind === 'interaction') {
+      if (typeof ev.loveScore === 'number') {
+        state.loveScore = ev.loveScore;
+        updateLoveMeterUI();
+      }
+      executeCoupleInteraction(ev.type, ev.actor, false);
+    } else if (ev.kind === 'chat' && ev.role && ev.role !== state.myRole) {
+      const p = state.characters[ev.role];
+      p.bubbleText = ev.text;
+      p.bubblePinned = Boolean(ev.pinned);
+      p.bubbleExpiresAt = ev.expiresAt || (Date.now() + 8500);
+      p.bubbleId = ev.id;
+      p.typingUntil = 0;
+      if (!p.pose.startsWith('sleep')) p.hopVel = 0.0028;
+      if (isPureEmoji(ev.text)) spawnParticles(p.u, p.v, [ev.text], 7, 0.06);
+      playSfx('bubble');
+      renderSpeechBubbleDOM(ev.role);
+    }
+  }
+
+  function connectRealtimeRoom(code) {
+    state.initialSyncComplete = false;
+    clearTimeout(handshakeTimer);
 
     document.getElementById('display-room-code').textContent = code.toUpperCase();
     document.getElementById('custom-room-input').value = code;
 
-    const docRef = db.collection('couple_rooms').doc(code);
-    roomUnsubscribe = docRef.onSnapshot(snap => {
-      if (!snap.exists) {
-        syncMyCharacterToFirebase();
-        syncRoomStateToFirebase();
-        return;
-      }
-      const data = snap.data();
-      if (!data) return;
-
-      // Sync shared room props
-      if (data.names) {
-        state.names.girl = data.names.girl || state.names.girl;
-        state.names.boy = data.names.boy || state.names.boy;
-      }
-      if (data.annivDate) state.annivDate = data.annivDate;
-      if (typeof data.lampOn === 'boolean') state.lampOn = data.lampOn;
-      if (typeof data.tvOn === 'boolean') state.tvOn = data.tvOn;
-      if (typeof data.loveScore === 'number') {
-        state.loveScore = data.loveScore;
-        updateLoveMeterUI();
-      }
-      if (data.lighting && data.lighting !== state.lighting) {
-        applyLightingMode(data.lighting, false);
-      }
-      if (Array.isArray(data.dateEvents)) {
-        state.dateEvents = data.dateEvents;
-        localStorage.setItem('couple_date_events', JSON.stringify(state.dateEvents));
-      }
-      if (Array.isArray(data.stickyNotes)) {
-        state.stickyNotes = data.stickyNotes;
-        localStorage.setItem('couple_sticky_notes', JSON.stringify(state.stickyNotes));
-        renderStickyNotes();
-      }
-      if (Array.isArray(data.timeline) && data.timeline.length) {
-        state.timeline = data.timeline;
-        renderTimelineList();
-      }
-
-      // Sync partner character smoothly!
-      const partnerRole = getPartnerRole();
-      const remotePartner = data[partnerRole];
-      if (remotePartner) {
-        const p = state.characters[partnerRole];
-        const prevBubbleId = p.bubbleId;
-        p.inRoom = remotePartner.inRoom !== false;
-        p.facing = remotePartner.facing || p.facing;
-        p.bubbleText = remotePartner.bubbleText || '';
-        p.bubblePinned = Boolean(remotePartner.bubblePinned);
-        p.bubbleExpiresAt = remotePartner.bubbleExpiresAt || 0;
-        p.bubbleId = remotePartner.bubbleId || '';
-        p.typingUntil = remotePartner.typingUntil || 0;
-        p.lastActiveAt = remotePartner.lastActiveAt || 0;
-        p.sessionId = remotePartner.sessionId || '';
-
-        if (p.bubbleId && p.bubbleId !== prevBubbleId && p.bubbleText) {
-          playSfx('bubble');
+    // 1. Setup same-browser zero-latency BroadcastChannel
+    if (bcChannel) {
+      try { bcChannel.close(); } catch (_) {}
+    }
+    if ('BroadcastChannel' in window) {
+      bcChannel = new BroadcastChannel('coupleroom_v3_' + code);
+      bcChannel.onmessage = e => {
+        const msg = e.data;
+        if (!msg) return;
+        if (msg.type === 'meta') applyRemoteMeta(msg.payload);
+        else if (msg.type === 'char') applyRemoteCharacter(msg.role, msg.payload);
+        else if (msg.type === 'event') applyRemoteEvent(msg.payload);
+        else if (msg.type === 'who_is_here') {
+          publishMyCharacter(false);
+          if (state.metaUpdatedAt > 0) {
+            bcChannel.postMessage({ type: 'meta', payload: serializeMeta() });
+          }
         }
+      };
+      bcChannel.postMessage({ type: 'who_is_here' });
+    }
 
-        const rTargetU = remotePartner.targetU ?? remotePartner.u ?? p.u;
-        const rTargetV = remotePartner.targetV ?? remotePartner.v ?? p.v;
-        const rPose = remotePartner.pose || 'idle';
+    // 2. Setup Cross-Device Internet WebSocket MQTT Connection
+    if (mqttClient) {
+      try { mqttClient.end(true); } catch (_) {}
+      mqttClient = null;
+    }
 
-        if (rPose.startsWith('sit_') || rPose.startsWith('sleep_') || rPose === 'bath' || rPose === 'out') {
-          p.u = remotePartner.u ?? rTargetU;
-          p.v = remotePartner.v ?? rTargetV;
-          p.targetU = p.u;
-          p.targetV = p.v;
-          p.pose = rPose;
-        } else if (Math.hypot(rTargetU - p.u, rTargetV - p.v) > 0.008) {
-          p.targetU = rTargetU;
-          p.targetV = rTargetV;
-          p.pose = 'walk';
-        } else {
-          p.pose = rPose;
-        }
-        renderSpeechBubbleDOM(partnerRole);
-      }
+    if (typeof window.mqtt === 'undefined') {
+      console.warn('MQTT library missing');
+      return;
+    }
 
-      // Check incoming couple interaction from partner!
-      if (data.lastInteraction && data.lastInteraction.id !== lastHandledInteractionId) {
-        lastHandledInteractionId = data.lastInteraction.id;
-        if (Date.now() - (data.lastInteraction.at || 0) < 8000 && data.lastInteraction.actor !== state.myRole) {
-          executeCoupleInteraction(data.lastInteraction.type, data.lastInteraction.actor, false);
-        }
-      }
-
-      const syncLabel = document.getElementById('hud-sync-label');
-      if (syncLabel) {
-        syncLabel.textContent = isPartnerLiveOnline() ? '🟢 함께 접속 중' : '실시간 방 연결됨';
-      }
-      updateTopHudTexts();
+    const brokerUrl = MQTT_BROKERS[brokerIdx % MQTT_BROKERS.length];
+    mqttClient = window.mqtt.connect(brokerUrl, {
+      clientId: `cr_${clientSessionId}_${Math.random().toString(36).slice(2, 6)}`,
+      clean: true,
+      connectTimeout: 5000,
+      reconnectPeriod: 2500,
+      keepalive: 30
     });
 
-    // Heartbeat every 15s while tab visible so partner sees our live online dot
-    setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        syncMyCharacterToFirebase();
+    mqttClient.on('connect', () => {
+      state.netConnected = true;
+      updateSyncStatusBadge();
+      const base = topicBase(code);
+      mqttClient.subscribe([
+        `${base}/meta`,
+        `${base}/char/girl`,
+        `${base}/char/boy`,
+        `${base}/event`
+      ], { qos: 1 }, () => {
+        // Wait 650ms to absorb retained meta & partner presence BEFORE publishing our own presence
+        clearTimeout(handshakeTimer);
+        handshakeTimer = setTimeout(() => {
+          state.initialSyncComplete = true;
+          publishMyCharacter(true);
+          if (state.metaUpdatedAt > 0) {
+            mqttClient.publish(`${base}/meta`, JSON.stringify(serializeMeta()), { qos: 1, retain: true });
+          }
+          updateSyncStatusBadge();
+        }, 650);
+      });
+    });
+
+    mqttClient.on('message', (topic, buf) => {
+      let data = null;
+      try {
+        const str = new TextDecoder().decode(buf);
+        if (!str) return;
+        data = JSON.parse(str);
+      } catch (_) {
+        return;
       }
-    }, 15000);
+
+      if (topic.endsWith('/meta')) {
+        applyRemoteMeta(data);
+      } else if (topic.endsWith('/char/girl')) {
+        applyRemoteCharacter('girl', data);
+      } else if (topic.endsWith('/char/boy')) {
+        applyRemoteCharacter('boy', data);
+      } else if (topic.endsWith('/event')) {
+        applyRemoteEvent(data);
+      }
+    });
+
+    mqttClient.on('error', () => {
+      state.netConnected = false;
+      updateSyncStatusBadge();
+      brokerIdx++;
+    });
+
+    mqttClient.on('offline', () => {
+      state.netConnected = false;
+      updateSyncStatusBadge();
+    });
   }
 
+  // Heartbeat every 9s so partner always sees live green dot & presence
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && state.initialSyncComplete) {
+      publishMyCharacter(true);
+    }
+    updateSyncStatusBadge();
+  }, 9000);
+
   // --------------------------------------------------------------------------
-  // 15. UI Event Bindings
+  // 15. UI Event Bindings & Instant Profile Auto-Save
   // --------------------------------------------------------------------------
   function applyLightingMode(mode, shouldSync = true) {
     state.lighting = mode;
@@ -2377,7 +2611,7 @@
     const labelMap = { day: '낮 햇살', sunset: '노을 감성', night: '무드등 밤' };
     document.getElementById('lighting-icon').textContent = iconMap[mode] || '☀️';
     document.getElementById('lighting-label').textContent = labelMap[mode] || '낮 햇살';
-    if (shouldSync) syncRoomStateToFirebase();
+    if (shouldSync) bumpAndPublishMeta();
   }
 
   function buildShareUrl() {
@@ -2385,31 +2619,62 @@
     const url = new URL(window.location.href);
     url.searchParams.set('room', state.roomCode);
     url.searchParams.set('role', partnerSuggested);
+    url.searchParams.set('gn', state.names.girl);
+    url.searchParams.set('bn', state.names.boy);
+    url.searchParams.set('ad', state.annivDate);
     return url.toString();
   }
 
   async function copyInviteLink() {
+    // Ensure any open edits in profile dialog are flushed before copying link!
+    flushProfileInputsIfOpen();
     const link = buildShareUrl();
     try {
       await navigator.clipboard.writeText(link);
-      showToast(`💌 초대 링크가 복사되었어요! 연인(${state.names[getPartnerRole()]})에게 보내보세요`);
+      showToast(`💌 초대 링크 복사 완료! 연인(${state.names[getPartnerRole()]})에게 바로 보내보세요`);
     } catch (_) {
       prompt('아래 커플 방 초대 링크를 복사해 연인에게 보내주세요:', link);
     }
   }
 
-  function setMyRole(role) {
+  function setMyRole(role, explicit = true) {
     state.myRole = role === 'boy' ? 'boy' : 'girl';
-    localStorage.setItem('couple_my_role', state.myRole);
+    if (explicit) {
+      state.roleLockedByUser = true;
+      sessionStorage.setItem('couple_tab_role_' + state.roomCode, state.myRole);
+      localStorage.setItem(roomKey('my_role'), state.myRole);
+      localStorage.setItem('couple_my_role', state.myRole);
+    }
     document.getElementById('pick-role-girl').classList.toggle('active', state.myRole === 'girl');
     document.getElementById('pick-role-boy').classList.toggle('active', state.myRole === 'boy');
     updateTopHudTexts();
     updateDockActiveStates();
-    syncMyCharacterToFirebase();
+    if (state.initialSyncComplete) publishMyCharacter(true);
+  }
+
+  let profileSaveDebounce = null;
+  function flushProfileInputsIfOpen() {
+    const dlg = document.getElementById('profile-dialog');
+    if (!dlg || !dlg.open) return;
+    const gVal = document.getElementById('input-name-girl').value.trim();
+    const bVal = document.getElementById('input-name-boy').value.trim();
+    const aVal = document.getElementById('input-anniv-date').value;
+    let changed = false;
+
+    if (gVal && gVal !== state.names.girl) { state.names.girl = gVal; changed = true; }
+    if (bVal && bVal !== state.names.boy) { state.names.boy = bVal; changed = true; }
+    if (aVal && aVal !== state.annivDate) { state.annivDate = aVal; changed = true; }
+
+    state.aiCompanion = document.getElementById('ai-companion-toggle').checked;
+    localStorage.setItem('couple_ai_companion', state.aiCompanion ? 'on' : 'off');
+
+    if (changed) {
+      updateTopHudTexts();
+      bumpAndPublishMeta();
+    }
   }
 
   function bindEvents() {
-    // Top HUD Dialog Openers
     document.getElementById('open-profile-btn').addEventListener('click', () => {
       document.getElementById('input-name-girl').value = state.names.girl;
       document.getElementById('input-name-boy').value = state.names.boy;
@@ -2419,6 +2684,20 @@
       document.getElementById('pick-role-boy').classList.toggle('active', state.myRole === 'boy');
       document.getElementById('profile-dialog').showModal();
     });
+
+    // Live auto-save as user edits names or anniversary date (even without clicking Save!)
+    ['input-name-girl', 'input-name-boy', 'input-anniv-date', 'ai-companion-toggle'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const handler = () => {
+        clearTimeout(profileSaveDebounce);
+        profileSaveDebounce = setTimeout(flushProfileInputsIfOpen, 220);
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    document.getElementById('profile-dialog').addEventListener('close', flushProfileInputsIfOpen);
 
     document.getElementById('quick-share-btn').addEventListener('click', copyInviteLink);
     document.getElementById('copy-invite-link-btn').addEventListener('click', copyInviteLink);
@@ -2437,7 +2716,6 @@
       initWeatherWithGeo();
     });
 
-    // Side Micro Controls
     document.getElementById('toggle-lighting-btn').addEventListener('click', () => {
       const order = ['day', 'sunset', 'night'];
       const next = order[(order.indexOf(state.lighting) + 1) % order.length];
@@ -2460,28 +2738,27 @@
       showToast(state.soundEnabled ? '🔊 효과음이 켜졌어요' : '🔇 효과음이 꺼졌어요');
     });
 
-    // Role Switcher
     document.getElementById('quick-role-btn').addEventListener('click', () => {
       const next = state.myRole === 'girl' ? 'boy' : 'girl';
-      setMyRole(next);
+      setMyRole(next, true);
       playSfx('switch');
       showToast(`✨ 이제 [${state.names[next]}] 캐릭터를 조작합니다`);
     });
 
     document.querySelectorAll('[data-select-role]').forEach(btn => {
-      btn.addEventListener('click', () => setMyRole(btn.dataset.selectRole));
+      btn.addEventListener('click', () => setMyRole(btn.dataset.selectRole, true));
     });
 
-    // Room Code Change / Random Secret Room
     const switchRoom = newCode => {
       const cleaned = newCode.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
       if (!cleaned) return;
       state.roomCode = cleaned;
       localStorage.setItem('couple_room_code', cleaned);
+      state.metaUpdatedAt = Number(localStorage.getItem(roomKey('meta_ts')) || 0);
       const url = new URL(window.location.href);
       url.searchParams.set('room', cleaned);
       window.history.replaceState({}, '', url.toString());
-      subscribeToCoupleRoom(cleaned);
+      connectRealtimeRoom(cleaned);
       showToast(`🔑 [${cleaned.toUpperCase()}] 커플 방으로 연결되었어요!`);
     };
 
@@ -2495,20 +2772,10 @@
     });
 
     document.getElementById('save-profile-btn').addEventListener('click', () => {
-      state.names.girl = document.getElementById('input-name-girl').value.trim() || '유진';
-      state.names.boy = document.getElementById('input-name-boy').value.trim() || '민준';
-      state.annivDate = document.getElementById('input-anniv-date').value || state.annivDate;
-      state.aiCompanion = document.getElementById('ai-companion-toggle').checked;
-
-      localStorage.setItem('couple_name_girl', state.names.girl);
-      localStorage.setItem('couple_name_boy', state.names.boy);
-      localStorage.setItem('couple_anniv_date', state.annivDate);
-      localStorage.setItem('couple_ai_companion', state.aiCompanion ? 'on' : 'off');
-
-      updateTopHudTexts();
-      syncRoomStateToFirebase();
+      flushProfileInputsIfOpen();
+      bumpAndPublishMeta();
       closeTopLayer(document.getElementById('profile-dialog'));
-      showToast('💗 커플 프로필이 저장되었어요');
+      showToast(`💗 [${state.names.girl} ♥ ${state.names.boy}] 프로필이 실시간 저장되었어요`);
     });
 
     // Chat Composer & Typing Indicator
@@ -2520,9 +2787,9 @@
       const now = Date.now();
       const me = getMe();
       me.typingUntil = chatInput.value.trim() ? now + 2600 : 0;
-      if (now - lastTypingBroadcast > 1100) {
+      if (now - lastTypingBroadcast > 900) {
         lastTypingBroadcast = now;
-        syncMyCharacterToFirebase();
+        publishMyCharacter(false);
       }
     });
 
@@ -2534,7 +2801,6 @@
       chatInput.value = '';
     });
 
-    // Quick Emoji & Phrase Strip
     document.querySelectorAll('.emoji-chip').forEach(btn => {
       btn.addEventListener('click', () => sendSpeechBubble(btn.dataset.emoji, false));
     });
@@ -2542,10 +2808,13 @@
       btn.addEventListener('click', () => sendSpeechBubble(btn.dataset.phrase, false));
     });
 
-    // Dock Furniture & Couple Action Buttons
+    // Dock Furniture, Middle Door & Couple Action Buttons
     document.getElementById('act-chair-btn').addEventListener('click', toggleSitChair);
     document.getElementById('act-bed-btn').addEventListener('click', toggleLieOnBed);
     document.getElementById('act-door-btn').addEventListener('click', toggleDoorEnterExit);
+
+    document.getElementById('door-menu-exit-btn').addEventListener('click', startWalkToExitDoor);
+    document.getElementById('door-menu-wash-btn').addEventListener('click', startWalkToWashroom);
 
     document.querySelectorAll('[data-couple]').forEach(btn => {
       btn.addEventListener('click', () => requestCoupleInteraction(btn.dataset.couple));
@@ -2594,12 +2863,11 @@
         place: placeIn.value.trim(),
         category: state.selectedDateCat
       });
-      localStorage.setItem('couple_date_events', JSON.stringify(state.dateEvents));
       titleIn.value = '';
       placeIn.value = '';
       renderCalendarModal();
       updateTopHudTexts();
-      syncRoomStateToFirebase();
+      bumpAndPublishMeta();
       showToast('📅 새 데이트 일정이 함께 등록되었어요!');
     });
 
@@ -2624,14 +2892,12 @@
         color: state.selectedStickyColor,
         createdAt: formatDateStr(new Date())
       });
-      localStorage.setItem('couple_sticky_notes', JSON.stringify(state.stickyNotes));
       inp.value = '';
       renderStickyNotes();
       addTimelineEntry(state.myRole, `📌 냉장고에 메모를 붙였어요: "${txt}"`);
       showToast('📌 냉장고에 새 포스트잇을 붙였어요!');
     });
 
-    // Keyboard shortcut: Enter focuses chat input when no dialog is open
     window.addEventListener('keydown', e => {
       if (e.key === 'Enter' && document.activeElement === document.body) {
         const anyDialogOpen = document.querySelector('dialog[open]');
@@ -2640,7 +2906,7 @@
           chatInput.focus();
         }
       } else if (e.key === 'Escape') {
-        hidePartnerMenu();
+        hideContextMenus();
       }
     });
   }
@@ -2652,11 +2918,11 @@
   bindEvents();
   applyLightingMode(state.lighting, false);
   document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
-  setMyRole(state.myRole);
+  setMyRole(state.myRole, hasExplicitRole);
   updateLoveMeterUI();
   renderStickyNotes();
   renderTimelineList();
   initWeatherWithGeo();
-  initFirebase();
+  connectRealtimeRoom(state.roomCode);
   requestAnimationFrame(renderFrame);
 })();
