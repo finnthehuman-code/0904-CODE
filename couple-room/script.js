@@ -1,13 +1,14 @@
 /* ==========================================================================
-   Couple Room Engine v4 — Multi-Frame Stride Walk, Dedicated 2-Person Skinship
-   Illustrations, 4-Theme Couple Wardrobe & Realtime WSS Multiplayer Sync
+   Couple Room Engine v5 — 2K Retina Room, Realistic Isometric TV/PC Screens,
+   Shared PC BGM Studio, Real-Time TV Arcade (Gomoku / Volleyball / Quoridor),
+   Activity Status Behaviors (Rest/Study/Workout/Eat), Bed Sitting & Partner Grab
    ========================================================================== */
 
 (() => {
   'use strict';
 
   // --------------------------------------------------------------------------
-  // 1. Constants, Wardrobe Metadata & Isometric Room Geometry (809x711)
+  // 1. Constants, Metadata & Pixel-Verified Isometric Room Geometry (809x711 UV)
   // --------------------------------------------------------------------------
   const KMA_AUTH_KEY = '2WHPjj_CTyOhz44_wl8j4A';
 
@@ -36,9 +37,16 @@
     glasses: '동글 안경'
   };
 
+  const STATUS_META = {
+    none:    { badge: '',          title: '자유 상태', spotU: null,  spotV: null },
+    rest:    { badge: '☕ 휴식 중', title: '휴식 중',   spotU: 0.492, spotV: 0.642 },
+    study:   { badge: '📚 공부 중', title: '공부 중',   spotU: 0.412, spotV: 0.562 },
+    workout: { badge: '💪 운동 중', title: '운동 중',   spotU: 0.518, spotV: 0.616 },
+    eat:     { badge: '🍽️ 식사 중', title: '식사 중',   spotU: 0.376, spotV: 0.636 }
+  };
+
   const COMBINED_INTERACTIONS = new Set(['hug', 'kiss', 'pat', 'shower']);
 
-  // Walkable wooden floor polygon (verified pixel-accurate)
   const FLOOR_POLY = [
     { u: 0.5147, v: 0.4572 },
     { u: 0.5894, v: 0.5074 },
@@ -58,7 +66,6 @@
     { u: 0.4378, v: 0.5025 }
   ];
 
-  // Desk chair backrest occlusion polygon (wraps around seated character)
   const CHAIR_BACKREST_POLY = [
     { u: 0.362, v: 0.432 },
     { u: 0.406, v: 0.406 },
@@ -66,37 +73,68 @@
     { u: 0.354, v: 0.534 }
   ];
 
-  const TV_SCREEN_POLY = [
-    { u: 0.703, v: 0.404 },
-    { u: 0.797, v: 0.465 },
-    { u: 0.797, v: 0.540 },
-    { u: 0.703, v: 0.478 }
+  // Pixel-verified exact inner screen bezel quads (0.00px bleed!)
+  const TV_SCREEN_QUAD = [
+    { u: 0.7045, v: 0.3785 }, // TL
+    { u: 0.7985, v: 0.4370 }, // TR
+    { u: 0.7985, v: 0.5045 }, // BR
+    { u: 0.7045, v: 0.4460 }  // BL
   ];
 
-  // Middle wooden sliding door (세면실 / 출입 중문) — Black right closet door & wooden table sitting disabled
+  const MON_LEFT_QUAD = [
+    { u: 0.2400, v: 0.3510 },
+    { u: 0.2580, v: 0.3220 },
+    { u: 0.2580, v: 0.3860 },
+    { u: 0.2400, v: 0.4150 }
+  ];
+
+  const MON_CENTER_QUAD = [
+    { u: 0.2615, v: 0.3195 },
+    { u: 0.3295, v: 0.2880 },
+    { u: 0.3295, v: 0.3500 },
+    { u: 0.2615, v: 0.3820 }
+  ];
+
+  const MON_RIGHT_QUAD = [
+    { u: 0.3330, v: 0.2880 },
+    { u: 0.3660, v: 0.2835 },
+    { u: 0.3660, v: 0.3390 },
+    { u: 0.3330, v: 0.3470 }
+  ];
+
   const MIDDLE_DOOR_WALK = { u: 0.560, v: 0.484 };
+
+  const BED_SIT_SPOTS = {
+    sit_bed_1: { id: 'sit_bed_1', walkU: 0.482, walkV: 0.706, seatU: 0.526, seatV: 0.730, pose: 'sit_bed_1', facing: -1 },
+    sit_bed_2: { id: 'sit_bed_2', walkU: 0.548, walkV: 0.672, seatU: 0.588, seatV: 0.694, pose: 'sit_bed_2', facing: -1 }
+  };
 
   const HOTSPOTS = [
     {
+      id: 'pc_desk',
+      label: '🎵 컴퓨터 · 함께 음악 듣기',
+      hitU: 0.305, hitV: 0.342, hitR: 0.062
+    },
+    {
       id: 'gaming_chair',
       label: '책상 의자에 앉기',
-      hitU: 0.356, hitV: 0.495, hitR: 0.058,
+      hitU: 0.356, hitV: 0.495, hitR: 0.055,
       walkU: 0.374, walkV: 0.546,
       seatU: 0.352, seatV: 0.546,
       pose: 'sit_chair', facing: -1
     },
     {
       id: 'bed_1',
-      label: '침대 왼쪽 베개에 눕기',
-      hitU: 0.472, hitV: 0.735, hitR: 0.072,
+      label: '침대 (걸터앉기 / 눕기)',
+      hitU: 0.485, hitV: 0.728, hitR: 0.076,
       walkU: 0.455, walkV: 0.725,
       seatU: 0.526, seatV: 0.714,
       pose: 'sleep_1', facing: 1
     },
     {
       id: 'bed_2',
-      label: '침대 오른쪽 베개에 눕기',
-      hitU: 0.590, hitV: 0.755, hitR: 0.086,
+      label: '침대 (걸터앉기 / 눕기)',
+      hitU: 0.595, hitV: 0.735, hitR: 0.088,
       walkU: 0.555, walkV: 0.688,
       seatU: 0.588, seatV: 0.754,
       pose: 'sleep_2', facing: 1
@@ -104,7 +142,7 @@
     {
       id: 'middle_door',
       label: '중문 (외출 / 세면실)',
-      hitU: 0.560, hitV: 0.385, hitR: 0.068,
+      hitU: 0.560, hitV: 0.385, hitR: 0.066,
       walkU: MIDDLE_DOOR_WALK.u, walkV: MIDDLE_DOOR_WALK.v,
       seatU: 0.562, seatV: 0.472
     },
@@ -120,13 +158,13 @@
     },
     {
       id: 'tv_switch',
-      label: 'TV & 스위치 켜기/끄기',
-      hitU: 0.750, hitV: 0.475, hitR: 0.052
+      label: '🎮 TV · 실시간 미니게임 켜기',
+      hitU: 0.752, hitV: 0.445, hitR: 0.062
     }
   ];
 
   // --------------------------------------------------------------------------
-  // 2. State Management (Room-Scoped Persistence + URL Bootstrap)
+  // 2. State Management
   // --------------------------------------------------------------------------
   const urlParams = new URLSearchParams(window.location.search);
   const initialRoom = (urlParams.get('room') || localStorage.getItem('couple_room_code') || 'couple-home')
@@ -141,13 +179,9 @@
   const clientSessionId = sessionStorage.getItem('couple_client_sid') || ('s_' + Math.random().toString(36).slice(2, 10));
   sessionStorage.setItem('couple_client_sid', clientSessionId);
 
-  function validOutfit(v) {
-    return OUTFIT_META[v] ? v : 'daily';
-  }
-
-  function validAcc(v) {
-    return ACC_META[v] ? v : 'none';
-  }
+  function validOutfit(v) { return OUTFIT_META[v] ? v : 'daily'; }
+  function validAcc(v) { return ACC_META[v] ? v : 'none'; }
+  function validStatus(v) { return STATUS_META[v] ? v : 'none'; }
 
   let state = null;
   function roomKey(k) {
@@ -163,6 +197,34 @@
   const bootstrapAccBoy = validAcc(localStorage.getItem(`couple_acc_boy_${initialRoom}`) || 'none');
   const initialMetaTs = Number(localStorage.getItem(`couple_meta_ts_${initialRoom}`) || (urlParams.get('gn') ? 1 : 0));
 
+  function makeCharState(role, u, v, facing) {
+    return {
+      role,
+      u, v,
+      targetU: u, targetV: v,
+      facing,
+      pose: 'idle', // 'idle' | 'walk' | 'sit_chair' | 'sit_bed_1' | 'sit_bed_2' | 'sleep_1' | 'sleep_2' | 'bath' | 'out'
+      activity: 'none', // 'none' | 'rest' | 'study' | 'workout' | 'eat'
+      activitySince: 0,
+      grabbedBy: '', // '' | 'girl' | 'boy'
+      grabTilt: 0,
+      grabPrevU: u,
+      inRoom: true,
+      walkPhase: 0,
+      pendingSpot: null,
+      pendingCoupleAction: null,
+      bubbleText: '',
+      bubblePinned: false,
+      bubbleExpiresAt: 0,
+      bubbleId: '',
+      typingUntil: 0,
+      hopOffset: 0,
+      hopVel: 0,
+      lastActiveAt: 0,
+      sessionId: ''
+    };
+  }
+
   state = {
     roomCode: initialRoom,
     myRole: (explicitUrlRole || savedTabRole || savedLocalRole) === 'boy' ? 'boy' : 'girl',
@@ -174,65 +236,25 @@
     lighting: localStorage.getItem('couple_lighting') || 'day',
     lampOn: true,
     tvOn: false,
+    pcOn: true,
     loveScore: 45,
 
-    names: {
-      girl: bootstrapGirlName,
-      boy: bootstrapBoyName
-    },
+    names: { girl: bootstrapGirlName, boy: bootstrapBoyName },
     annivDate: bootstrapAnniv,
 
-    wardrobeScope: 'couple', // 'couple' | 'mine'
-    outfits: {
-      girl: bootstrapOutfitGirl,
-      boy: bootstrapOutfitBoy
-    },
-    accessories: {
-      girl: bootstrapAccGirl,
-      boy: bootstrapAccBoy
-    },
+    wardrobeScope: 'couple',
+    outfits: { girl: bootstrapOutfitGirl, boy: bootstrapOutfitBoy },
+    accessories: { girl: bootstrapAccGirl, boy: bootstrapAccBoy },
 
     characters: {
-      girl: {
-        role: 'girl',
-        u: 0.475, v: 0.608,
-        targetU: 0.475, targetV: 0.608,
-        facing: 1,
-        pose: 'idle', // 'idle' | 'walk' | 'sit_chair' | 'sleep_1' | 'sleep_2' | 'bath' | 'out'
-        inRoom: true,
-        walkPhase: 0,
-        pendingSpot: null,
-        pendingCoupleAction: null,
-        bubbleText: '',
-        bubblePinned: false,
-        bubbleExpiresAt: 0,
-        bubbleId: '',
-        typingUntil: 0,
-        hopOffset: 0,
-        hopVel: 0,
-        lastActiveAt: 0,
-        sessionId: ''
-      },
-      boy: {
-        role: 'boy',
-        u: 0.575, v: 0.585,
-        targetU: 0.575, targetV: 0.585,
-        facing: -1,
-        pose: 'idle',
-        inRoom: true,
-        walkPhase: 0,
-        pendingSpot: null,
-        pendingCoupleAction: null,
-        bubbleText: '',
-        bubblePinned: false,
-        bubbleExpiresAt: 0,
-        bubbleId: '',
-        typingUntil: 0,
-        hopOffset: 0,
-        hopVel: 0,
-        lastActiveAt: 0,
-        sessionId: ''
-      }
+      girl: makeCharState('girl', 0.475, 0.608, 1),
+      boy: makeCharState('boy', 0.575, 0.585, -1)
+    },
+
+    grabSession: {
+      active: false,
+      clickToDrop: false,
+      lastBroadcastAt: 0
     },
 
     activeInteraction: null,
@@ -303,6 +325,14 @@
     return /^[\p{Extended_Pictographic}\uFE0F\u200D\s♥♡]+$/u.test(trimmed);
   }
 
+  function isBedSitPose(pose) {
+    return pose === 'sit_bed_1' || pose === 'sit_bed_2';
+  }
+
+  function isAnySitPose(pose) {
+    return pose === 'sit_chair' || isBedSitPose(pose);
+  }
+
   function persistLocalMeta() {
     localStorage.setItem(roomKey('name_girl'), state.names.girl);
     localStorage.setItem(roomKey('name_boy'), state.names.boy);
@@ -350,7 +380,11 @@
       };
 
       if (kind === 'move') tone(520, 680, 0.06, 0.04, 'sine');
-      else if (kind === 'bubble') {
+      else if (kind === 'grab') {
+        tone(420, 760, 0.11, 0.055, 'triangle', 0);
+      } else if (kind === 'drop') {
+        tone(620, 380, 0.09, 0.05, 'sine', 0);
+      } else if (kind === 'bubble') {
         tone(580, 880, 0.09, 0.06, 'sine');
         tone(880, 1120, 0.08, 0.038, 'sine', 0.055);
       } else if (kind === 'love') {
@@ -439,6 +473,12 @@
         closeTopLayer(dialog);
       });
 
+      if (dialog.id === 'arcade-dialog') {
+        dialog.addEventListener('close', () => {
+          window.CoupleArcade?.notifyClosed?.();
+        });
+      }
+
       if (!hasClosedBy && dialog.getAttribute('closedby') === 'any') {
         dialog.addEventListener('click', event => {
           if (event.target !== dialog) return;
@@ -504,7 +544,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6. Canvas & Multi-Outfit Pose/Interaction Sprite Registry
+  // 6. Canvas & Multi-Outfit Pose/Action/Interaction Sprite Registry
   // --------------------------------------------------------------------------
   const canvas = document.getElementById('room-canvas');
   const ctx = canvas.getContext('2d');
@@ -531,27 +571,24 @@
       if (poseKey === 'idle') return `assets/char_${role}.png`;
       if (poseKey === 'sit') return `assets/char_${role}_sit.png`;
       if (poseKey === 'sleep') return `assets/char_${role}_sleep.png`;
-      return `assets/${role}_daily_${poseKey}.png`; // walk1, walk2
+      return `assets/${role}_daily_${poseKey}.png`; // walk1, walk2, rest, study, eat, workout1, workout2, lifted
     }
     return `assets/${role}_${o}_${poseKey}.png`;
   }
 
   function coupleSpriteUrl(outfit, type) {
-    const o = validOutfit(outfit);
-    return `assets/couple_${o}_${type}.png`;
+    return `assets/couple_${validOutfit(outfit)}_${type}.png`;
   }
 
   function getCharSprite(role, outfit, poseKey) {
     const primary = loadImg(charSpriteUrl(role, outfit, poseKey));
     if (isReady(primary)) return primary;
 
-    // Zero-flicker fallback chain while loading a new outfit
-    if (poseKey === 'walk1' || poseKey === 'walk2') {
-      const sameOutfitIdle = loadImg(charSpriteUrl(role, outfit, 'idle'));
-      if (isReady(sameOutfitIdle)) return sameOutfitIdle;
-    }
-    const dailySamePose = loadImg(charSpriteUrl(role, 'daily', poseKey));
-    if (isReady(dailySamePose)) return dailySamePose;
+    const sameOutfitIdle = loadImg(charSpriteUrl(role, outfit, 'idle'));
+    if (isReady(sameOutfitIdle)) return sameOutfitIdle;
+
+    const dailySame = loadImg(charSpriteUrl(role, 'daily', poseKey));
+    if (isReady(dailySame)) return dailySame;
 
     const dailyIdle = loadImg(charSpriteUrl(role, 'daily', 'idle'));
     return isReady(dailyIdle) ? dailyIdle : null;
@@ -566,14 +603,11 @@
 
   function preloadOutfitAssets(outfit) {
     const o = validOutfit(outfit);
+    const poses = ['idle', 'walk1', 'walk2', 'sit', 'sleep', 'rest', 'study', 'eat', 'workout1', 'workout2', 'lifted'];
     ['girl', 'boy'].forEach(role => {
-      ['idle', 'walk1', 'walk2', 'sit', 'sleep'].forEach(pose => {
-        loadImg(charSpriteUrl(role, o, pose));
-      });
+      poses.forEach(p => loadImg(charSpriteUrl(role, o, p)));
     });
-    ['hug', 'kiss', 'pat', 'shower'].forEach(type => {
-      loadImg(coupleSpriteUrl(o, type));
-    });
+    ['hug', 'kiss', 'pat', 'shower'].forEach(t => loadImg(coupleSpriteUrl(o, t)));
   }
 
   const roomImg = loadImg('assets/room_iso.png');
@@ -581,7 +615,6 @@
   preloadOutfitAssets(state.outfits.girl);
   preloadOutfitAssets(state.outfits.boy);
 
-  // Warm-preload remaining wardrobe sets right after initial render so wardrobe switching is instant
   setTimeout(() => {
     OUTFIT_KEYS.forEach(preloadOutfitAssets);
   }, 450);
@@ -595,6 +628,8 @@
     canvas.width = Math.round(vw * dpr);
     canvas.height = Math.round(vh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     const topReserve = vw <= 920 ? 64 : 68;
     const botReserve = vw <= 560 ? 132 : 146;
@@ -603,10 +638,10 @@
 
     const fitScale = Math.min(availW / ROOM_NATIVE_W, availH / ROOM_NATIVE_H) * 1.03;
     roomRect.scale = fitScale;
-    roomRect.w = ROOM_NATIVE_W * fitScale;
-    roomRect.h = ROOM_NATIVE_H * fitScale;
-    roomRect.x = (vw - roomRect.w) * 0.5;
-    roomRect.y = topReserve + (availH - roomRect.h) * 0.5;
+    roomRect.w = Math.round(ROOM_NATIVE_W * fitScale);
+    roomRect.h = Math.round(ROOM_NATIVE_H * fitScale);
+    roomRect.x = Math.round((vw - roomRect.w) * 0.5);
+    roomRect.y = Math.round(topReserve + (availH - roomRect.h) * 0.5);
   }
 
   window.addEventListener('resize', resizeCanvas);
@@ -630,12 +665,7 @@
   // 7. Particles, Step Dust, LoL Click Ripples & Visual FX
   // --------------------------------------------------------------------------
   function spawnClickRipple(u, v, color = '#10b981') {
-    state.clickRipples.push({
-      u, v,
-      color,
-      bornAt: performance.now(),
-      duration: 620
-    });
+    state.clickRipples.push({ u, v, color, bornAt: performance.now(), duration: 620 });
   }
 
   function spawnStepDust(u, v) {
@@ -665,28 +695,15 @@
   }
 
   function spawnFloatingBadge(u, v, text) {
-    state.floatingBadges.push({
-      u, v: v - 0.17,
-      text,
-      bornAt: performance.now(),
-      duration: 1500
-    });
+    state.floatingBadges.push({ u, v: v - 0.17, text, bornAt: performance.now(), duration: 1500 });
   }
 
   // --------------------------------------------------------------------------
-  // 8. Character Commands, Furniture Actions, Wardrobe & Couple Interactions
+  // 8. Character Commands, Status Behaviors, Bed Sitting & Partner Grab-Carry
   // --------------------------------------------------------------------------
-  function getMe() {
-    return state.characters[state.myRole];
-  }
-
-  function getPartnerRole() {
-    return state.myRole === 'girl' ? 'boy' : 'girl';
-  }
-
-  function getPartner() {
-    return state.characters[getPartnerRole()];
-  }
+  function getMe() { return state.characters[state.myRole]; }
+  function getPartnerRole() { return state.myRole === 'girl' ? 'boy' : 'girl'; }
+  function getPartner() { return state.characters[getPartnerRole()]; }
 
   function isPartnerLiveOnline() {
     const p = getPartner();
@@ -696,18 +713,217 @@
   function dismissGuideOnce() {
     if (state.hasMovedOnce) return;
     state.hasMovedOnce = true;
-    const guide = document.getElementById('control-guide-toast');
-    if (guide) guide.classList.add('fade-out');
+    document.getElementById('control-guide-toast')?.classList.add('fade-out');
   }
 
   function hideContextMenus() {
     document.getElementById('partner-context-menu')?.classList.add('hidden');
     document.getElementById('door-context-menu')?.classList.add('hidden');
+    document.getElementById('bed-context-menu')?.classList.add('hidden');
+  }
+
+  function openMenuAt(menuId, sx, sy) {
+    hideContextMenus();
+    const menu = document.getElementById(menuId);
+    if (!menu) return;
+    const clampedX = Math.max(150, Math.min(window.innerWidth - 150, sx));
+    const clampedY = Math.max(115, sy - 14);
+    menu.style.left = `${clampedX}px`;
+    menu.style.top = `${clampedY}px`;
+    menu.classList.remove('hidden');
+    playSfx('switch');
   }
 
   function cancelCombinedInteractionIfMine() {
     if (state.activeInteraction && COMBINED_INTERACTIONS.has(state.activeInteraction.type)) {
       state.activeInteraction = null;
+    }
+  }
+
+  // Live Activity Status ('none' | 'rest' | 'study' | 'workout' | 'eat')
+  function setMyActivityStatus(statusKey) {
+    const next = validStatus(statusKey);
+    const me = getMe();
+    // Clicking already-active non-none chip toggles back to 'none'
+    const resolved = (next !== 'none' && me.activity === next) ? 'none' : next;
+
+    hideContextMenus();
+    cancelCombinedInteractionIfMine();
+    if (!me.inRoom) enterRoom();
+
+    me.activity = resolved;
+    me.activitySince = resolved === 'none' ? 0 : Date.now();
+
+    if (resolved !== 'none') {
+      const meta = STATUS_META[resolved];
+      if (resolved === 'study') state.pcOn = true;
+
+      // Walk to natural room spot for this activity if currently sitting/sleeping or far
+      const dest = clampToFloor(meta.spotU + (state.myRole === 'boy' ? 0.042 : 0), meta.spotV);
+      if (me.pose.startsWith('sleep') || isAnySitPose(me.pose) || Math.hypot(dest.u - me.u, dest.v - me.v) > 0.04) {
+        me.pose = 'walk';
+        me.pendingSpot = null;
+        me.pendingCoupleAction = null;
+        me.targetU = dest.u;
+        me.targetV = dest.v;
+        me.facing = dest.u >= me.u ? 1 : -1;
+      } else {
+        me.pose = 'idle';
+      }
+
+      playSfx('dress');
+      spawnParticles(me.u, me.v, ['✨'], 6, 0.05);
+      showToast(`내 상태를 [${meta.badge}]으로 설정했어요`);
+      addTimelineEntry(state.myRole, `${state.names[state.myRole]}님이 [${meta.badge}] 상태를 시작했어요`);
+    } else {
+      playSfx('switch');
+      showToast('자유 활동 상태로 전환했어요');
+    }
+
+    syncStatusChipsUI();
+    updateDockActiveStates();
+    publishMyCharacter(true);
+    bumpAndPublishMeta();
+  }
+
+  function syncStatusChipsUI() {
+    const cur = getMe().activity || 'none';
+    document.querySelectorAll('[data-my-status]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.myStatus === cur);
+    });
+  }
+
+  // Pick Up & Move Partner Character (Drag or Menu Carry)
+  function startGrabbingPartner(clickToDrop = false) {
+    const partner = getPartner();
+    if (!partner.inRoom) return;
+    hideContextMenus();
+    dismissGuideOnce();
+    cancelCombinedInteractionIfMine();
+
+    state.grabSession.active = true;
+    state.grabSession.clickToDrop = clickToDrop;
+    partner.grabbedBy = state.myRole;
+    partner.pose = 'idle';
+    partner.pendingSpot = null;
+    partner.grabPrevU = partner.u;
+    document.body.classList.add('is-grabbing-partner');
+
+    playSfx('grab');
+    spawnParticles(partner.u, partner.v, ['💦', '✨'], 5, 0.04);
+
+    if (!partner.bubblePinned) {
+      const lines = ['앗! 어디 데려가~!', '꺄아 내려줘 ㅎㅎ', '둥실둥실 어디 가?!'];
+      partner.bubbleText = lines[Math.floor(Math.random() * lines.length)];
+      partner.bubbleExpiresAt = Date.now() + 3600;
+      partner.bubbleId = 'grab_' + Date.now();
+      renderSpeechBubbleDOM(partner.role);
+    }
+
+    publishRealtimeEvent({
+      kind: 'grab',
+      id: 'gr_' + Date.now(),
+      target: partner.role,
+      by: state.myRole,
+      phase: 'lift',
+      u: Number(partner.u.toFixed(4)),
+      v: Number(partner.v.toFixed(4))
+    });
+  }
+
+  function moveGrabbedPartnerTo(rawU, rawV) {
+    const partner = getPartner();
+    if (!state.grabSession.active) return;
+
+    const clampedU = Math.max(0.24, Math.min(0.86, rawU));
+    const clampedV = Math.max(0.45, Math.min(0.77, rawV));
+    const velU = clampedU - partner.u;
+    partner.grabTilt = Math.max(-0.38, Math.min(0.38, partner.grabTilt * 0.65 - velU * 8.5));
+    partner.u = clampedU;
+    partner.v = clampedV;
+    partner.targetU = clampedU;
+    partner.targetV = clampedV;
+
+    const now = performance.now();
+    if (now - state.grabSession.lastBroadcastAt > 55) {
+      state.grabSession.lastBroadcastAt = now;
+      publishRealtimeEvent({
+        kind: 'grab',
+        id: 'gm_' + Math.random().toString(36).slice(2, 7),
+        target: partner.role,
+        by: state.myRole,
+        phase: 'move',
+        u: Number(partner.u.toFixed(4)),
+        v: Number(partner.v.toFixed(4)),
+        tilt: Number(partner.grabTilt.toFixed(3))
+      });
+    }
+  }
+
+  function finishDroppingPartner(rawU, rawV) {
+    if (!state.grabSession.active) return;
+    const partner = getPartner();
+    const me = getMe();
+
+    state.grabSession.active = false;
+    state.grabSession.clickToDrop = false;
+    partner.grabbedBy = '';
+    partner.grabTilt = 0;
+    document.body.classList.remove('is-grabbing-partner');
+
+    // Smart furniture landing detection!
+    let landPose = 'idle';
+    let landPt = clampToFloor(rawU, rawV);
+
+    const chairSpot = HOTSPOTS.find(h => h.id === 'gaming_chair');
+    if (Math.hypot(rawU - chairSpot.hitU, rawV - chairSpot.hitV) < 0.068 && me.pose !== 'sit_chair') {
+      landPose = 'sit_chair';
+      landPt = { u: chairSpot.seatU, v: chairSpot.seatV };
+      showToast(`${state.names[partner.role]}님을 책상 의자에 쏙 앉혔어요!`);
+    } else if (rawU >= 0.46 && rawU <= 0.69 && rawV >= 0.63 && rawV <= 0.78) {
+      // Dropped on the Bed! Sit on bed edge if closer to indoor floor edge, else lie on pillow!
+      if (rawV < 0.705) {
+        const bs = me.pose === 'sit_bed_1' ? BED_SIT_SPOTS.sit_bed_2 : BED_SIT_SPOTS.sit_bed_1;
+        landPose = bs.pose;
+        landPt = { u: bs.seatU, v: bs.seatV };
+        showToast(`${state.names[partner.role]}님을 침대 끝에 나란히 앉혔어요 ♥`);
+      } else {
+        const b1 = HOTSPOTS.find(h => h.id === 'bed_1');
+        const b2 = HOTSPOTS.find(h => h.id === 'bed_2');
+        const chosen = me.pose === 'sleep_1' ? b2 : b1;
+        landPose = chosen.pose;
+        landPt = { u: chosen.seatU, v: chosen.seatV };
+        showToast(`${state.names[partner.role]}님을 침대 베개에 포근하게 눕혔어요 ♥`);
+      }
+    }
+
+    partner.u = landPt.u;
+    partner.v = landPt.v;
+    partner.targetU = landPt.u;
+    partner.targetV = landPt.v;
+    partner.pose = landPose;
+    if (landPose === 'idle') partner.hopVel = 0.0042;
+
+    playSfx('drop');
+    spawnClickRipple(landPt.u, landPt.v, '#ff4d6d');
+
+    publishRealtimeEvent({
+      kind: 'grab',
+      id: 'gd_' + Date.now(),
+      target: partner.role,
+      by: state.myRole,
+      phase: 'drop',
+      u: Number(partner.u.toFixed(4)),
+      v: Number(partner.v.toFixed(4)),
+      pose: landPose
+    });
+
+    // Also update retained partner position if partner is offline so their new spot persists
+    if (!isPartnerLiveOnline() && mqttClient && mqttClient.connected) {
+      mqttClient.publish(`${topicBase()}/char/${partner.role}`, JSON.stringify(serializeChar(partner, partner.sessionId || 'carried')), {
+        qos: 0,
+        retain: true
+      });
     }
   }
 
@@ -738,23 +954,26 @@
     updateDockActiveStates();
   }
 
-  function openDoorMenuAt(sx, sy) {
-    hideContextMenus();
-    const menu = document.getElementById('door-context-menu');
-    if (!menu) return;
-    const clampedX = Math.max(140, Math.min(window.innerWidth - 140, sx));
-    const clampedY = Math.max(110, sy - 12);
-    menu.style.left = `${clampedX}px`;
-    menu.style.top = `${clampedY}px`;
-    menu.classList.remove('hidden');
-    playSfx('switch');
-  }
-
   function commandGoToHotspot(spot, sx = 0, sy = 0) {
     const me = getMe();
     dismissGuideOnce();
     hideContextMenus();
 
+    if (spot.id === 'pc_desk') {
+      state.pcOn = true;
+      bumpAndPublishMeta();
+      openMusicDialog();
+      return;
+    }
+    if (spot.id === 'tv_switch') {
+      if (!state.tvOn) {
+        state.tvOn = true;
+        bumpAndPublishMeta();
+      }
+      playSfx('switch');
+      window.CoupleArcade?.open?.();
+      return;
+    }
     if (spot.id === 'fridge') {
       openFridgeDialog();
       return;
@@ -766,28 +985,29 @@
       bumpAndPublishMeta();
       return;
     }
-    if (spot.id === 'tv_switch') {
-      state.tvOn = !state.tvOn;
-      playSfx('switch');
-      showToast(state.tvOn ? '닌텐도 스위치 & TV를 켰어요' : 'TV를 껐어요');
-      bumpAndPublishMeta();
-      return;
-    }
     if (spot.id === 'middle_door') {
-      if (!me.inRoom) {
-        enterRoom();
-      } else if (sx && sy) {
-        openDoorMenuAt(sx, sy);
-      } else {
-        startWalkToExitDoor();
-      }
+      if (!me.inRoom) enterRoom();
+      else if (sx && sy) openMenuAt('door-context-menu', sx, sy);
+      else startWalkToExitDoor();
+      return;
+    }
+    if ((spot.id === 'bed_1' || spot.id === 'bed_2') && sx && sy) {
+      openMenuAt('bed-context-menu', sx, sy);
       return;
     }
 
-    cancelCombinedInteractionIfMine();
+    startWalkToFurnitureSpot(spot);
+  }
 
-    if (!me.inRoom) {
-      enterRoom();
+  function startWalkToFurnitureSpot(spot) {
+    const me = getMe();
+    cancelCombinedInteractionIfMine();
+    if (!me.inRoom) enterRoom();
+
+    // Clear conflicting standing-only activity when sitting/sleeping on furniture
+    if (spot.pose?.startsWith('sleep') && me.activity !== 'none') {
+      me.activity = 'none';
+      syncStatusChipsUI();
     }
 
     if (spot.id === 'gaming_chair') {
@@ -813,7 +1033,7 @@
     if (Math.abs(spot.walkU - me.u) > 0.004) {
       me.facing = spot.walkU >= me.u ? 1 : -1;
     }
-    spawnClickRipple(spot.hitU, spot.hitV, '#3182f6');
+    spawnClickRipple(spot.seatU ?? spot.walkU, spot.seatV ?? spot.walkV, '#3182f6');
     playSfx('move');
     publishMyCharacter(true);
   }
@@ -828,9 +1048,27 @@
       commandMoveToFloor(standPt.u, standPt.v);
       return;
     }
-
     const chairSpot = HOTSPOTS.find(h => h.id === 'gaming_chair');
-    commandGoToHotspot(chairSpot);
+    startWalkToFurnitureSpot(chairSpot);
+  }
+
+  function toggleSitOnBed() {
+    const me = getMe();
+    const partner = getPartner();
+    hideContextMenus();
+    if (!me.inRoom) enterRoom();
+
+    if (isBedSitPose(me.pose)) {
+      const standPt = clampToFloor(0.485, 0.655);
+      commandMoveToFloor(standPt.u, standPt.v);
+      return;
+    }
+
+    let chosen = state.myRole === 'girl' ? BED_SIT_SPOTS.sit_bed_1 : BED_SIT_SPOTS.sit_bed_2;
+    if (partner.pose === chosen.pose) {
+      chosen = chosen === BED_SIT_SPOTS.sit_bed_1 ? BED_SIT_SPOTS.sit_bed_2 : BED_SIT_SPOTS.sit_bed_1;
+    }
+    startWalkToFurnitureSpot(chosen);
   }
 
   function toggleLieOnBed() {
@@ -851,7 +1089,7 @@
     if (partner.pose === chosen.pose) {
       chosen = chosen === bed1 ? bed2 : bed1;
     }
-    commandGoToHotspot(chosen);
+    startWalkToFurnitureSpot(chosen);
   }
 
   function startWalkToExitDoor() {
@@ -876,13 +1114,7 @@
     if (!me.inRoom) enterRoom();
     me.pose = 'walk';
     me.pendingCoupleAction = null;
-    me.pendingSpot = {
-      id: 'washroom',
-      seatU: 0.562,
-      seatV: 0.476,
-      pose: 'bath',
-      facing: -1
-    };
+    me.pendingSpot = { id: 'washroom', seatU: 0.562, seatV: 0.476, pose: 'bath', facing: -1 };
     me.targetU = MIDDLE_DOOR_WALK.u;
     me.targetV = MIDDLE_DOOR_WALK.v;
     me.facing = MIDDLE_DOOR_WALK.u >= me.u ? 1 : -1;
@@ -892,12 +1124,8 @@
   }
 
   function toggleDoorEnterExit() {
-    const me = getMe();
-    if (!me.inRoom) {
-      enterRoom();
-    } else {
-      startWalkToExitDoor();
-    }
+    if (!getMe().inRoom) enterRoom();
+    else startWalkToExitDoor();
   }
 
   function enterRoom() {
@@ -929,12 +1157,11 @@
     publishMyCharacter(true);
   }
 
-  // Wardrobe & Styling Actions
+  // Wardrobe & Styling
   function updateOutfitChipUI() {
     const chip = document.getElementById('current-outfit-chip');
     if (!chip) return;
-    const myOutfit = validOutfit(state.outfits[state.myRole]);
-    chip.textContent = OUTFIT_META[myOutfit].chip;
+    chip.textContent = OUTFIT_META[validOutfit(state.outfits[state.myRole])].chip;
   }
 
   function syncWardrobeModalUI() {
@@ -958,9 +1185,7 @@
 
   function openWardrobeDialog() {
     hideContextMenus();
-    preloadOutfitAssets('pajama');
-    preloadOutfitAssets('hoodie');
-    preloadOutfitAssets('date');
+    OUTFIT_KEYS.forEach(preloadOutfitAssets);
     syncWardrobeModalUI();
     document.getElementById('wardrobe-dialog')?.showModal();
   }
@@ -977,10 +1202,7 @@
       state.outfits[state.myRole] = outfit;
     }
 
-    // Update active interaction outfit immediately if one is playing
-    if (state.activeInteraction) {
-      state.activeInteraction.outfit = outfit;
-    }
+    if (state.activeInteraction) state.activeInteraction.outfit = outfit;
 
     playSfx('dress');
     updateOutfitChipUI();
@@ -1026,17 +1248,14 @@
       if (!me.pose.startsWith('sleep')) me.hopVel = 0.0026;
       spawnParticles(me.u, me.v, ['✨'], 5, 0.04);
     }
-
-    if (acc !== 'none') {
-      showToast(`✨ [${ACC_META[acc]}] 포인트를 착용했어요`);
-    }
+    if (acc !== 'none') showToast(`✨ [${ACC_META[acc]}] 포인트를 착용했어요`);
     publishMyCharacter(true);
     bumpAndPublishMeta();
   }
 
   // Natural Couple Skinship / Dedicated 2-Person Interactions
   function getFloorMeetingPointForPartner(partner) {
-    if (partner.pose.startsWith('sleep')) {
+    if (partner.pose.startsWith('sleep') || isBedSitPose(partner.pose)) {
       return { u: 0.486, v: 0.692 };
     }
     if (partner.pose === 'sit_chair') {
@@ -1051,9 +1270,7 @@
     hideContextMenus();
     dismissGuideOnce();
 
-    if (!me.inRoom) {
-      enterRoom();
-    }
+    if (!me.inRoom) enterRoom();
 
     if (!partner.inRoom) {
       playSfx('love');
@@ -1063,9 +1280,8 @@
       return;
     }
 
-    // If actor is currently sitting/lying down, stand up onto nearby floor to approach partner naturally
-    if (me.pose.startsWith('sleep') || me.pose === 'sit_chair') {
-      const wakePt = me.pose === 'sit_chair' ? { u: 0.418, v: 0.564 } : { u: 0.486, v: 0.692 };
+    if (me.pose.startsWith('sleep') || isAnySitPose(me.pose)) {
+      const wakePt = getFloorMeetingPointForPartner(me);
       me.u = wakePt.u;
       me.v = wakePt.v;
       me.targetU = wakePt.u;
@@ -1099,35 +1315,23 @@
     const target = state.characters[targetRole];
     const now = Date.now();
 
-    // Ensure clean floor anchor for the 2-person couple illustration
-    const actorFloor = (actor.pose.startsWith('sleep') || actor.pose === 'sit_chair')
+    const actorFloor = (actor.pose.startsWith('sleep') || isAnySitPose(actor.pose))
       ? getFloorMeetingPointForPartner(actor)
       : { u: actor.u, v: actor.v };
-    const targetFloor = (target.pose.startsWith('sleep') || target.pose === 'sit_chair')
+    const targetFloor = (target.pose.startsWith('sleep') || isAnySitPose(target.pose))
       ? getFloorMeetingPointForPartner(target)
       : { u: target.u, v: target.v };
 
-    const anchor = clampToFloor(
-      (actorFloor.u + targetFloor.u) * 0.5,
-      (actorFloor.v + targetFloor.v) * 0.5
-    );
+    const anchor = clampToFloor((actorFloor.u + targetFloor.u) * 0.5, (actorFloor.v + targetFloor.v) * 0.5);
 
-    // If partner is offline/companion and was sitting/sleeping, gently stand them together for a natural embrace
     if (COMBINED_INTERACTIONS.has(type) && !isPartnerLiveOnline()) {
-      if (target.pose.startsWith('sleep') || target.pose === 'sit_chair') {
+      if (target.pose.startsWith('sleep') || isAnySitPose(target.pose)) {
         target.pose = 'idle';
         target.u = clampToFloor(anchor.u + 0.032, anchor.v).u;
         target.v = anchor.v;
         target.targetU = target.u;
         target.targetV = target.v;
       }
-    }
-
-    if (!actor.pose.startsWith('sleep') && actor.pose !== 'sit_chair') {
-      actor.facing = target.u >= actor.u ? 1 : -1;
-    }
-    if (!target.pose.startsWith('sleep') && target.pose !== 'sit_chair') {
-      target.facing = actor.u >= target.u ? 1 : -1;
     }
 
     const outfit = validOutfit(state.outfits[actorRole] || state.outfits.girl);
@@ -1139,36 +1343,31 @@
     let logText = '';
 
     if (type === 'hug') {
-      duration = 3400;
-      loveDelta = 12;
+      duration = 3400; loveDelta = 12;
       playSfx('love');
       spawnFloatingBadge(anchor.u, anchor.v, '꼬옥 안아주기 ♥');
       spawnParticles(anchor.u, anchor.v, ['💗', '💕', '✨'], 12, 0.07);
       logText = `${state.names[actorRole]}님이 ${state.names[targetRole]}님을 따뜻하게 안아줬어요 ♥`;
     } else if (type === 'kiss') {
-      duration = 3100;
-      loveDelta = 15;
+      duration = 3100; loveDelta = 15;
       playSfx('kiss');
       spawnFloatingBadge(anchor.u, anchor.v, '달콤하게 쪽! ♥');
       spawnParticles(anchor.u, anchor.v, ['❤️', '💖', '💕', '✨'], 14, 0.08);
       logText = `${state.names[actorRole]}님이 ${state.names[targetRole]}님에게 달콤하게 뽀뽀했어요 ♥`;
     } else if (type === 'pat') {
-      duration = 3000;
-      loveDelta = 10;
+      duration = 3000; loveDelta = 10;
       playSfx('love');
       spawnFloatingBadge(anchor.u, anchor.v, '다정하게 쓰담쓰담 ✨');
       spawnParticles(anchor.u, anchor.v, ['✨', '💛', '💗'], 11, 0.06);
       logText = `${state.names[actorRole]}님이 ${state.names[targetRole]}님의 머리를 다정하게 쓰다듬어줬어요`;
     } else if (type === 'shower') {
-      duration = 3400;
-      loveDelta = 15;
+      duration = 3400; loveDelta = 15;
       playSfx('love');
       spawnFloatingBadge(anchor.u, anchor.v - 0.02, '우리 둘이 하트포즈 ♥');
       spawnParticles(anchor.u, anchor.v, ['❤️', '💖', '💗', '✨', '🌸'], 18, 0.12);
       logText = `${state.names[actorRole]}님과 ${state.names[targetRole]}님이 함께 큰 하트 포즈를 만들었어요 ♥`;
     } else if (type === 'poke') {
-      duration = 1300;
-      loveDelta = 5;
+      duration = 1300; loveDelta = 5;
       if (!target.pose.startsWith('sleep')) target.hopVel = 0.0052;
       playSfx('bubble');
       spawnFloatingBadge(target.u, target.v - 0.02, '볼 콕! ♥');
@@ -1238,20 +1437,19 @@
           reply = '좋아! 침대로 갈게 ♥';
           const bed1 = HOTSPOTS.find(h => h.id === 'bed_1');
           const bed2 = HOTSPOTS.find(h => h.id === 'bed_2');
-          const me = getMe();
-          const spot = me.pose === 'sleep_1' ? bed2 : bed1;
+          const spot = getMe().pose === 'sleep_1' ? bed2 : bed1;
           partner.pose = 'walk';
           partner.pendingSpot = spot;
           partner.targetU = spot.walkU;
           partner.targetV = spot.walkV;
-        } else if (userMsg.includes('옷') || userMsg.includes('파자마') || userMsg.includes('커플룩')) {
-          reply = '우리 커플룩 맞춰 입으니까 너무 귀엽다 ♥';
+        } else if (userMsg.includes('게임') || userMsg.includes('오목') || userMsg.includes('배구')) {
+          reply = '좋아! TV 눌러서 같이 게임하자 🎮';
+        } else if (userMsg.includes('노래') || userMsg.includes('음악')) {
+          reply = '컴퓨터로 좋아하는 노래 같이 듣자 🎵';
         } else if (userMsg.includes('보고') || userMsg.includes('사랑')) {
           reply = '나도 너무 보고 싶고 사랑해 ♥';
         } else if (userMsg.includes('밥')) {
           reply = '맛있는 거 꼭 챙겨 먹자!';
-        } else if (userMsg.includes('뭐해')) {
-          reply = '방에서 네 생각 하고 있었지 ♥';
         } else {
           const pool = ['응응! 듣고 있어 ♥', '맞아맞아 ㅎㅎ', '우리 오늘도 행복하자 ♥'];
           reply = pool[Math.floor(Math.random() * pool.length)];
@@ -1340,21 +1538,20 @@
   function addTimelineEntry(role, text, skipPublish = false) {
     const now = new Date();
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const entry = {
+    state.timeline.unshift({
       id: 'tl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       role,
       authorName: state.names[role],
       text,
       time: timeStr
-    };
-    state.timeline.unshift(entry);
+    });
     if (state.timeline.length > 50) state.timeline.length = 50;
     renderTimelineList();
     if (!skipPublish) bumpAndPublishMeta();
   }
 
   // --------------------------------------------------------------------------
-  // 10. Pointer / Mouse / Touch Input on Isometric Room Canvas (LoL Controls)
+  // 10. Pointer / Drag-Grab / LoL Floor & Furniture Input
   // --------------------------------------------------------------------------
   function findHotspotAt(u, v) {
     let best = null;
@@ -1380,12 +1577,14 @@
       return Math.hypot(sx - pos.x, sy - pos.y) < slpW * 0.42;
     }
     return (
-      sx >= pos.x - charW * 0.65 &&
-      sx <= pos.x + charW * 0.65 &&
-      sy >= pos.y - charH * 1.02 &&
-      sy <= pos.y + 10
+      sx >= pos.x - charW * 0.68 &&
+      sx <= pos.x + charW * 0.68 &&
+      sy >= pos.y - charH * 1.04 &&
+      sy <= pos.y + 12
     );
   }
+
+  let partnerPress = null; // { startX, startY, pointerId }
 
   canvas.addEventListener('contextmenu', e => {
     e.preventDefault();
@@ -1394,13 +1593,17 @@
     const sy = e.clientY - rect.top;
     const { u, v } = screenToUv(sx, sy);
 
+    if (state.grabSession.active) {
+      finishDroppingPartner(u, v);
+      return;
+    }
     if (isPointOnPartner(sx, sy)) {
-      openPartnerMenuAt(sx, sy);
+      openMenuAt('partner-context-menu', sx, sy);
       return;
     }
     const spot = findHotspotAt(u, v);
     if (spot && spot.pose) {
-      commandGoToHotspot(spot, sx, sy);
+      startWalkToFurnitureSpot(spot);
       return;
     }
     commandMoveToFloor(u, v);
@@ -1413,8 +1616,15 @@
     const sy = e.clientY - rect.top;
     const { u, v } = screenToUv(sx, sy);
 
+    // If in click-to-drop carry mode, drop partner here!
+    if (state.grabSession.active && state.grabSession.clickToDrop) {
+      finishDroppingPartner(u, v);
+      return;
+    }
+
     if (isPointOnPartner(sx, sy)) {
-      openPartnerMenuAt(sx, sy);
+      partnerPress = { startX: sx, startY: sy, pointerId: e.pointerId };
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       return;
     }
 
@@ -1433,12 +1643,25 @@
     const sy = e.clientY - rect.top;
     const { u, v } = screenToUv(sx, sy);
 
+    // Check drag threshold to lift partner!
+    if (partnerPress && !state.grabSession.active) {
+      if (Math.hypot(sx - partnerPress.startX, sy - partnerPress.startY) >= 7) {
+        startGrabbingPartner(false);
+      }
+    }
+
+    if (state.grabSession.active) {
+      document.getElementById('furniture-hint')?.classList.add('hidden');
+      moveGrabbedPartnerTo(u, v);
+      return;
+    }
+
     const hintEl = document.getElementById('furniture-hint');
     if (isPointOnPartner(sx, sy)) {
       state.hoveredPartner = true;
       state.hoveredHotspot = null;
       if (hintEl) {
-        hintEl.textContent = `${state.names[getPartnerRole()]}님과 스킨십하기`;
+        hintEl.textContent = `${state.names[getPartnerRole()]}님 (클릭: 스킨십 / 드래그: 들어서 옮기기)`;
         hintEl.style.left = `${sx}px`;
         hintEl.style.top = `${sy}px`;
         hintEl.classList.remove('hidden');
@@ -1459,29 +1682,38 @@
     }
   });
 
+  canvas.addEventListener('pointerup', e => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const { u, v } = screenToUv(sx, sy);
+
+    if (partnerPress) {
+      try { canvas.releasePointerCapture(partnerPress.pointerId); } catch (_) {}
+      const wasDragging = state.grabSession.active && !state.grabSession.clickToDrop;
+      partnerPress = null;
+
+      if (wasDragging) {
+        finishDroppingPartner(u, v);
+      } else if (!state.grabSession.active) {
+        openMenuAt('partner-context-menu', sx, sy);
+      }
+    }
+  });
+
   canvas.addEventListener('pointerleave', () => {
     state.hoveredHotspot = null;
     state.hoveredPartner = false;
     document.getElementById('furniture-hint')?.classList.add('hidden');
   });
 
-  function openPartnerMenuAt(sx, sy) {
-    hideContextMenus();
-    const menu = document.getElementById('partner-context-menu');
-    if (!menu) return;
-    const clampedX = Math.max(150, Math.min(window.innerWidth - 150, sx));
-    const clampedY = Math.max(120, sy - 20);
-    menu.style.left = `${clampedX}px`;
-    menu.style.top = `${clampedY}px`;
-    menu.classList.remove('hidden');
-    playSfx('switch');
-  }
-
   // --------------------------------------------------------------------------
-  // 11. 60fps Game Loop (Multi-Frame Walking, Dedicated Couple Poses & Outfits)
+  // 11. 60fps Game Loop & Realistic Isometric Screen Projection
   // --------------------------------------------------------------------------
   let lastFrameTime = performance.now();
   let bedHeartTimer = 0;
+  let musicNoteTimer = 0;
+  let statusFxTimer = 0;
   let walkStreamTimer = 0;
 
   function updatePhysics(dt, nowMs) {
@@ -1490,6 +1722,11 @@
     ['girl', 'boy'].forEach(role => {
       const ch = state.characters[role];
       if (!ch.inRoom) return;
+
+      if (ch.grabbedBy) {
+        ch.grabTilt *= Math.pow(0.88, dt / 16.67);
+        return;
+      }
 
       if (ch.hopOffset > 0 || ch.hopVel !== 0) {
         ch.hopOffset += ch.hopVel * (dt / 16.67);
@@ -1551,15 +1788,11 @@
           const prevStepIdx = Math.floor(ch.walkPhase / Math.PI);
           ch.u += (du / dist) * speed * dtSec;
           ch.v += (dv / dist) * speed * dtSec;
-          ch.walkPhase += dtSec * 16.5; // ~5.2 crisp footsteps per second
+          ch.walkPhase += dtSec * 16.5;
           const nextStepIdx = Math.floor(ch.walkPhase / Math.PI);
 
           if (Math.abs(du) > 0.002) ch.facing = du >= 0 ? 1 : -1;
-
-          // Emit a subtle soft non-emoji floor dust ripple on each foot plant
-          if (nextStepIdx !== prevStepIdx) {
-            spawnStepDust(ch.u, ch.v);
-          }
+          if (nextStepIdx !== prevStepIdx) spawnStepDust(ch.u, ch.v);
 
           if (role === state.myRole) {
             walkStreamTimer += dt;
@@ -1572,7 +1805,7 @@
       }
     });
 
-    // Ambient Zzz or Co-sleeping Hearts when lying on the bed
+    // Ambient Zzz / Bed hearts
     bedHeartTimer += dtSec;
     if (bedHeartTimer > 1.55) {
       bedHeartTimer = 0;
@@ -1580,13 +1813,30 @@
       const b = state.characters.boy;
       const gSleep = g.inRoom && g.pose.startsWith('sleep');
       const bSleep = b.inRoom && b.pose.startsWith('sleep');
-      if (gSleep && bSleep) {
-        spawnParticles(0.51, 0.72, ['💗', '💤'], 2, 0.04);
-      } else if (gSleep) {
-        spawnParticles(0.47, 0.71, ['💤'], 1, 0.01);
-      } else if (bSleep) {
-        spawnParticles(0.53, 0.75, ['💤'], 1, 0.01);
+      if (gSleep && bSleep) spawnParticles(0.51, 0.72, ['💗', '💤'], 2, 0.04);
+      else if (gSleep) spawnParticles(0.47, 0.71, ['💤'], 1, 0.01);
+      else if (bSleep) spawnParticles(0.53, 0.75, ['💤'], 1, 0.01);
+    }
+
+    // Floating musical notes from PC speakers when music is playing!
+    if (window.CoupleMusic?.isPlaying?.()) {
+      musicNoteTimer += dtSec;
+      if (musicNoteTimer > 1.1) {
+        musicNoteTimer = 0;
+        spawnParticles(0.325, 0.365, ['♪', '♫'], 1, 0.04);
       }
+    }
+
+    // Subtle activity ambient FX (warm steam for rest, sparkle for study/workout)
+    statusFxTimer += dtSec;
+    if (statusFxTimer > 2.1) {
+      statusFxTimer = 0;
+      ['girl', 'boy'].forEach(role => {
+        const ch = state.characters[role];
+        if (!ch.inRoom || ch.pose !== 'idle' || ch.grabbedBy) return;
+        if (ch.activity === 'workout') spawnParticles(ch.u, ch.v - 0.03, ['✨'], 1, 0.03);
+        else if (ch.activity === 'eat') spawnParticles(ch.u, ch.v - 0.04, ['♪'], 1, 0.02);
+      });
     }
 
     if (state.activeInteraction && Date.now() - state.activeInteraction.startedAt > state.activeInteraction.duration) {
@@ -1626,14 +1876,234 @@
     ctx.restore();
   }
 
-  // Vector Head Accessories (matching anime dark-brown ink outline #382a2c)
+  // Exact 2D Isometric Affine Screen Renderer (projects logical WxH canvas onto 3D screen bezel quad!)
+  function drawInIsoQuad(quad, logicalW, logicalH, drawFn) {
+    const tl = uvToScreen(quad[0].u, quad[0].v);
+    const tr = uvToScreen(quad[1].u, quad[1].v);
+    const bl = uvToScreen(quad[3].u, quad[3].v);
+
+    ctx.save();
+    tracePolyPath(quad);
+    ctx.clip();
+    ctx.transform(
+      (tr.x - tl.x) / logicalW,
+      (tr.y - tl.y) / logicalW,
+      (bl.x - tl.x) / logicalH,
+      (bl.y - tl.y) / logicalH,
+      tl.x,
+      tl.y
+    );
+    drawFn(logicalW, logicalH);
+
+    // Realistic subtle diagonal glass reflection sheen
+    const sheen = ctx.createLinearGradient(0, 0, logicalW, logicalH);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.13)');
+    sheen.addColorStop(0.35, 'rgba(255,255,255,0.03)');
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, logicalW, logicalH);
+    ctx.restore();
+  }
+
+  function drawRealisticScreens(nowMs) {
+    const musicSnap = window.CoupleMusic?.getSnapshot?.();
+    const musicOn = Boolean(musicSnap?.playing);
+    const someoneStudying = (state.characters.girl.inRoom && state.characters.girl.activity === 'study') ||
+                            (state.characters.boy.inRoom && state.characters.boy.activity === 'study');
+    const someoneAtChair = !isCombinedInteractionActive() && (
+      (state.characters.girl.inRoom && state.characters.girl.pose === 'sit_chair') ||
+      (state.characters.boy.inRoom && state.characters.boy.pose === 'sit_chair')
+    );
+    const pcVisible = state.pcOn || musicOn || someoneStudying || someoneAtChair;
+
+    // 1. Triple PC Monitors (Left, Center Ultrawide, Right)
+    if (pcVisible) {
+      // Soft desk surface reflection glow on keyboard mat
+      const deskPos = uvToScreen(0.308, 0.405);
+      const dRad = roomRect.w * 0.085;
+      const dg = ctx.createRadialGradient(deskPos.x, deskPos.y, 2, deskPos.x, deskPos.y, dRad);
+      dg.addColorStop(0, musicOn ? 'rgba(168, 85, 247, 0.16)' : 'rgba(56, 189, 248, 0.14)');
+      dg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = dg;
+      ctx.beginPath();
+      ctx.arc(deskPos.x, deskPos.y, dRad, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Left Angled Monitor: Playlist / Notes Sidebar
+      drawInIsoQuad(MON_LEFT_QUAD, 60, 100, (w, h) => {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = musicOn ? (musicSnap.track.colorA || '#6366f1') : '#1e293b';
+        ctx.fillRect(5, 8, w - 10, 18);
+        for (let i = 0; i < 5; i++) {
+          ctx.fillStyle = i === 1 && musicOn ? '#38bdf8' : 'rgba(255,255,255,0.22)';
+          ctx.fillRect(6, 33 + i * 12, w - 14, 6);
+        }
+      });
+
+      // Center Ultrawide Monitor: Live Audio Spectrum Visualizer or Study Workspace
+      drawInIsoQuad(MON_CENTER_QUAD, 160, 92, (w, h) => {
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        if (musicOn) {
+          bg.addColorStop(0, musicSnap.track.colorA || '#312e81');
+          bg.addColorStop(1, musicSnap.track.colorB || '#be185d');
+        } else if (someoneStudying) {
+          bg.addColorStop(0, '#0f172a');
+          bg.addColorStop(1, '#1e3a5f');
+        } else {
+          bg.addColorStop(0, '#1e293b');
+          bg.addColorStop(1, '#334155');
+        }
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Top macOS/Window bar
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+        ctx.fillRect(0, 0, w, 12);
+        ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(7, 6, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(14, 6, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(21, 6, 2.2, 0, Math.PI * 2); ctx.fill();
+
+        if (musicOn) {
+          // Animated 12-bar Rhythmic Equalizer
+          const barCount = 12;
+          const bw = 7.5;
+          const startX = 18;
+          for (let i = 0; i < barCount; i++) {
+            const wave = Math.sin(nowMs * 0.008 + i * 0.75) * 0.5 + 0.5;
+            const wave2 = Math.cos(nowMs * 0.013 - i * 0.4) * 0.5 + 0.5;
+            const bh = 8 + (wave * 0.65 + wave2 * 0.35) * 44;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.fillRect(startX + i * (bw + 3.2), h - 16 - bh, bw, bh);
+          }
+          // Progress bar
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.fillRect(18, h - 9, w - 36, 3);
+          const prog = ((nowMs * 0.02) % 100) / 100;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(18, h - 9, (w - 36) * prog, 3);
+        } else if (someoneStudying) {
+          // Clean Study Document & Focus Ring
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.fillRect(14, 20, 86, 60);
+          ctx.fillStyle = '#94a3b8';
+          for (let r = 0; r < 5; r++) ctx.fillRect(20, 27 + r * 9, 64 - (r % 2) * 18, 4);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(128, 50, 17, 0, Math.PI * 1.65);
+          ctx.stroke();
+        } else {
+          // Cozy Idle Couple Wallpaper + Dock
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.48, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.fillRect(w * 0.28, h - 12, w * 0.44, 6);
+        }
+      });
+
+      // Right Side Monitor: Chat / Widget Panel
+      drawInIsoQuad(MON_RIGHT_QUAD, 76, 86, (w, h) => {
+        ctx.fillStyle = '#162032';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255, 77, 109, 0.78)';
+        ctx.fillRect(8, 14, 42, 12);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.78)';
+        ctx.fillRect(24, 32, 44, 12);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.fillRect(8, 52, w - 16, 20);
+      });
+    }
+
+    // 2. Wall-Mounted TV Screen (Exact Bezel Projection + Live Game Preview!)
+    if (state.tvOn) {
+      // Subtle ambient wall bounce glow behind TV
+      const tvCenter = uvToScreen(0.751, 0.442);
+      const tRad = roomRect.w * 0.11;
+      const tg = ctx.createRadialGradient(tvCenter.x, tvCenter.y, 4, tvCenter.x, tvCenter.y, tRad);
+      tg.addColorStop(0, 'rgba(56, 189, 248, 0.20)');
+      tg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.arc(tvCenter.x, tvCenter.y, tRad, 0, Math.PI * 2);
+      ctx.fill();
+
+      const activeGame = window.CoupleArcade?.getActiveGame?.() || 'gomoku';
+
+      drawInIsoQuad(TV_SCREEN_QUAD, 160, 100, (w, h) => {
+        if (activeGame === 'volleyball') {
+          // Live Mini Beach Volleyball Preview on Wall TV!
+          const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+          sky.addColorStop(0, '#38bdf8');
+          sky.addColorStop(1, '#bae6fd');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(0, h * 0.78, w, h * 0.22);
+          // Net
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(w * 0.5 - 1.5, h * 0.46, 3, h * 0.34);
+          // Animated bouncing mini players & volleyball
+          const p1x = w * 0.26 + Math.sin(nowMs * 0.004) * 14;
+          const p2x = w * 0.74 + Math.cos(nowMs * 0.004) * 14;
+          ctx.fillStyle = '#ff4d6d';
+          ctx.beginPath(); ctx.arc(p1x, h * 0.72, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#3182f6';
+          ctx.beginPath(); ctx.arc(p2x, h * 0.72, 9, 0, Math.PI * 2); ctx.fill();
+
+          const bt = (Math.sin(nowMs * 0.0045) + 1) * 0.5;
+          const bx = w * 0.24 + bt * (w * 0.52);
+          const by = h * 0.62 - Math.sin(bt * Math.PI) * 38;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(bx, by, 6.5, 0, Math.PI * 2); ctx.fill();
+        } else if (activeGame === 'gomoku') {
+          // Live Mini Gomoku Board on Wall TV
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#deb887';
+          ctx.fillRect(36, 8, 88, 84);
+          ctx.strokeStyle = 'rgba(72,45,18,0.45)';
+          ctx.lineWidth = 1;
+          for (let i = 1; i <= 5; i++) {
+            ctx.beginPath(); ctx.moveTo(36 + i * 14.5, 12); ctx.lineTo(36 + i * 14.5, 88); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(40, 8 + i * 14); ctx.lineTo(120, 8 + i * 14); ctx.stroke();
+          }
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(80, 50, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(94, 50, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(80, 36, 5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Quoridor Strategic Maze Preview on Wall TV
+          ctx.fillStyle = '#1c1917';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#44403c';
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 5; c++) {
+              ctx.fillRect(34 + c * 19, 12 + r * 19, 15, 15);
+            }
+          }
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(53, 28, 34, 3);
+          ctx.fillRect(88, 31, 3, 34);
+          ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(80, 20, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#3182f6'; ctx.beginPath(); ctx.arc(80, 76, 5.5, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    }
+  }
+
+  // Vector Head Accessories
   function drawHeadAccessory(acc, poseMode, w, h) {
     if (!acc || acc === 'none') return;
+    // Built-in study sprite already wears cute round study glasses!
+    if (acc === 'glasses' && poseMode === 'study') return;
+
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     const ink = '#382a2c';
-    const isSide = poseMode !== 'idle'; // walk & sit sprites face 3/4 left
+    const isSide = (poseMode === 'walk' || poseMode === 'sit');
     const faceShiftX = isSide ? -w * 0.045 : 0;
 
     if (acc === 'ribbon') {
@@ -1646,28 +2116,20 @@
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1.6;
 
-      // Left wing
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.quadraticCurveTo(-s * 1.15, -s * 0.75, -s * 1.05, s * 0.15);
       ctx.quadraticCurveTo(-s * 0.95, s * 0.85, 0, 0);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
-      // Right wing
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.quadraticCurveTo(s * 1.15, -s * 0.75, s * 1.05, s * 0.15);
       ctx.quadraticCurveTo(s * 0.95, s * 0.85, 0, 0);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
-      // Center knot
       ctx.fillStyle = '#ff758f';
-      ctx.beginPath();
-      ctx.arc(0, 0, s * 0.30, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, s * 0.30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     } else if (acc === 'cat') {
       const earW = Math.max(8, w * 0.14);
       const earH = earW * 1.05;
@@ -1684,8 +2146,7 @@
         ctx.lineTo(0, -earH * 0.78);
         ctx.lineTo(earW * 0.55, earH * 0.25);
         ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.fill(); ctx.stroke();
 
         ctx.fillStyle = '#ff9ebb';
         ctx.beginPath();
@@ -1710,14 +2171,10 @@
         const ang = (i * Math.PI * 2) / 5 - Math.PI * 0.5;
         ctx.beginPath();
         ctx.arc(Math.cos(ang) * r * 0.82, Math.sin(ang) * r * 0.82, r * 0.62, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fill(); ctx.stroke();
       }
       ctx.fillStyle = '#ffd166';
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.46, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     } else if (acc === 'crown') {
       const cw = Math.max(13, w * 0.24);
       const chH = cw * 0.66;
@@ -1734,13 +2191,9 @@
       ctx.lineTo(cw * 0.56, -chH * 0.85);
       ctx.lineTo(cw * 0.48, 0);
       ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
+      ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ff4d6d';
-      ctx.beginPath();
-      ctx.arc(0, -chH * 0.34, cw * 0.09, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -chH * 0.34, cw * 0.09, 0, Math.PI * 2); ctx.fill();
     } else if (acc === 'glasses') {
       const ey = -h * 0.678;
       const lensR = Math.max(5.5, w * 0.105);
@@ -1749,18 +2202,8 @@
       ctx.strokeStyle = '#2b2d42';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.lineWidth = 1.75;
-
-      ctx.beginPath();
-      ctx.arc(cx - gap, ey, lensR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(cx + gap, ey, lensR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Bridge
+      ctx.beginPath(); ctx.arc(cx - gap, ey, lensR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + gap, ey, lensR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(cx - gap + lensR, ey);
       ctx.quadraticCurveTo(cx, ey - 2.2, cx + gap - lensR, ey);
@@ -1774,6 +2217,7 @@
     const inter = state.activeInteraction;
     if (!inter || !COMBINED_INTERACTIONS.has(inter.type)) return false;
     if (!state.characters.girl.inRoom || !state.characters.boy.inRoom) return false;
+    if (state.characters.girl.grabbedBy || state.characters.boy.grabbedBy) return false;
     return Boolean(getCoupleSprite(inter.outfit, inter.type));
   }
 
@@ -1785,7 +2229,6 @@
     const elapsedMs = Math.max(0, Date.now() - inter.startedAt);
     const progress = Math.min(1, elapsedMs / inter.duration);
 
-    // Smooth elastic pop-in & gentle affectionate sway
     let popScale = 1;
     if (elapsedMs < 240) {
       const t = elapsedMs / 240;
@@ -1797,21 +2240,17 @@
 
     const sway = Math.sin(nowMs * 0.0052) * 0.022;
     const breatheY = 1 + Math.sin(nowMs * 0.0065) * 0.012;
-
     const depthScale = 0.88 + inter.v * 0.22;
-    // Overhead arm-heart sprite is slightly taller because arms arch above heads
     const heightFactor = inter.type === 'shower' ? 0.246 : 0.224;
     const baseH = roomRect.h * heightFactor * depthScale;
     const baseW = baseH * (sprite.naturalWidth / sprite.naturalHeight);
 
     ctx.save();
-    // Warm soft floor contact shadow
     ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.36)' : 'rgba(25, 31, 40, 0.17)';
     ctx.beginPath();
     ctx.ellipse(pos.x, pos.y - 2, baseW * 0.38, baseW * 0.13, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Subtle pulsing rose aura ring on the wooden floor
     const ringPulse = 1 + Math.sin(nowMs * 0.008) * 0.06;
     ctx.strokeStyle = 'rgba(255, 77, 109, 0.48)';
     ctx.fillStyle = 'rgba(255, 77, 109, 0.09)';
@@ -1828,13 +2267,54 @@
     ctx.restore();
   }
 
+  function drawIsometricWorkoutMat(x, y, w, role) {
+    ctx.save();
+    ctx.translate(x, y - 3);
+    ctx.rotate(-0.46); // aligns with isometric wooden floor planks!
+    const mw = w * 1.18;
+    const mh = w * 0.46;
+    ctx.fillStyle = role === 'girl' ? 'rgba(255, 143, 171, 0.55)' : 'rgba(96, 165, 250, 0.52)';
+    ctx.strokeStyle = role === 'girl' ? 'rgba(214, 51, 92, 0.65)' : 'rgba(37, 99, 235, 0.65)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-mw * 0.5, -mh * 0.5, mw, mh, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawCharacter(ch, nowMs) {
     if (!ch.inRoom) return;
     const outfit = validOutfit(state.outfits[ch.role]);
     const acc = validAcc(state.accessories[ch.role]);
     const pos = uvToScreen(ch.u, ch.v);
 
-    // 1. Dedicated Isometric Sleeping Sprite on Bed (Outfit-aware!)
+    // 0. Lifted / Carried in Mid-Air by Partner!
+    if (ch.grabbedBy) {
+      const liftImg = getCharSprite(ch.role, outfit, 'lifted');
+      if (!liftImg) return;
+
+      const depthScale = 0.88 + ch.v * 0.22;
+      const baseH = roomRect.h * 0.215 * depthScale;
+      const baseW = baseH * (liftImg.naturalWidth / liftImg.naturalHeight);
+      const liftPx = roomRect.h * 0.048 + Math.sin(nowMs * 0.014) * 3.5;
+      const wiggle = ch.grabTilt + Math.sin(nowMs * 0.018) * 0.045;
+
+      ctx.save();
+      // Small ground shadow below dangling feet
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.13)';
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y + 4, baseW * 0.25, baseW * 0.09, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(pos.x, pos.y - liftPx - baseH * 0.85);
+      ctx.rotate(wiggle);
+      ctx.drawImage(liftImg, -baseW * 0.5, -baseH * 0.15, baseW, baseH);
+      ctx.restore();
+      return;
+    }
+
+    // 1. Dedicated Isometric Sleeping Sprite on Bed
     if (ch.pose === 'sleep_1' || ch.pose === 'sleep_2') {
       const sleepImg = getCharSprite(ch.role, outfit, 'sleep');
       if (!sleepImg) return;
@@ -1859,16 +2339,23 @@
       return;
     }
 
-    // 2. Dedicated 3/4 Isometric Sitting Sprite in Desk Chair (Outfit-aware!)
-    if (ch.pose === 'sit_chair') {
+    // 2. Sitting in Desk Chair OR Sitting on Edge of Bed!
+    if (isAnySitPose(ch.pose)) {
       const sitImg = getCharSprite(ch.role, outfit, 'sit');
       if (!sitImg) return;
 
-      const sitH = roomRect.h * 0.215;
+      const sitH = roomRect.h * (isBedSitPose(ch.pose) ? 0.208 : 0.215);
       const sitW = sitH * (sitImg.naturalWidth / sitImg.naturalHeight);
-      const breathe = 1 + Math.sin(nowMs * 0.0032) * 0.008;
+      const breathe = 1 + Math.sin(nowMs * 0.0032 + (ch.role === 'boy' ? 1.0 : 0)) * 0.008;
 
       ctx.save();
+      if (isBedSitPose(ch.pose)) {
+        // Subtle floor shadow under dangling slippers by bed rail
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(pos.x - sitW * 0.14, pos.y - 1, sitW * 0.32, sitW * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.translate(pos.x, pos.y);
       ctx.scale(1, breathe);
       ctx.drawImage(sitImg, -sitW * 0.5, -sitH, sitW, sitH);
@@ -1877,19 +2364,41 @@
       return;
     }
 
-    // 3. Standing Idle & Multi-Frame Real Stride Walking (walk1 <-> walk2)
+    // 3. Standing / Walking / Live Activity Status Pose ('rest' | 'study' | 'eat' | 'workout1'/'workout2')
     let poseKey = 'idle';
+    let activityLift = 0;
+
     if (ch.pose === 'walk') {
       const stepIdx = Math.floor(ch.walkPhase / Math.PI) % 2;
       poseKey = stepIdx === 0 ? 'walk1' : 'walk2';
+    } else if (ch.activity && ch.activity !== 'none') {
+      if (ch.activity === 'workout') {
+        const repCycle = (nowMs * 0.0038) % (Math.PI * 2);
+        const isUp = Math.sin(repCycle) > 0;
+        poseKey = isUp ? 'workout2' : 'workout1';
+        activityLift = isUp ? 3.5 : 0;
+      } else if (ch.activity === 'eat') {
+        poseKey = 'eat';
+        activityLift = Math.abs(Math.sin(nowMs * 0.007)) * 2.2;
+      } else if (ch.activity === 'study') {
+        poseKey = 'study';
+      } else if (ch.activity === 'rest') {
+        poseKey = 'rest';
+      }
     }
 
     const sprite = getCharSprite(ch.role, outfit, poseKey);
     if (!sprite) return;
 
     const depthScale = 0.88 + ch.v * 0.22;
-    const baseH = roomRect.h * 0.215 * depthScale;
+    // workout2 has dumbbells pressed above the head, so 1.11x height keeps head/torso size locked with workout1
+    const hMult = poseKey === 'workout2' ? 1.11 : 1.0;
+    const baseH = roomRect.h * 0.215 * depthScale * hMult;
     const baseW = baseH * (sprite.naturalWidth / sprite.naturalHeight);
+
+    if (ch.pose !== 'walk' && ch.activity === 'workout') {
+      drawIsometricWorkoutMat(pos.x, pos.y, roomRect.h * 0.115 * depthScale, ch.role);
+    }
 
     let pokeOffsetX = 0;
     const inter = state.activeInteraction;
@@ -1903,38 +2412,27 @@
     const hopPx = ch.hopOffset * roomRect.h;
     const strideSin = ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase)) : 0;
     const walkBob = ch.pose === 'walk' ? strideSin * (baseH * 0.032) : 0;
-    const totalLift = walkBob + hopPx;
+    const totalLift = walkBob + hopPx + activityLift;
 
     ctx.save();
-    // Floor contact shadow
     ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.34)' : 'rgba(25, 31, 40, 0.16)';
     ctx.beginPath();
     const shadowScale = Math.max(0.68, 1 - totalLift / (baseH * 0.55));
-    ctx.ellipse(pos.x + pokeOffsetX, pos.y - 2, baseW * 0.36 * shadowScale, baseW * 0.135 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(pos.x + pokeOffsetX, pos.y - 2, baseW * 0.34 * shadowScale, baseW * 0.13 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Active player subtle indicator ring
     if (ch.role === state.myRole) {
       ctx.strokeStyle = ch.role === 'girl' ? 'rgba(255, 77, 109, 0.46)' : 'rgba(49, 130, 246, 0.46)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(pos.x + pokeOffsetX, pos.y - 2, baseW * 0.41, baseW * 0.16, 0, 0, Math.PI * 2);
+      ctx.ellipse(pos.x + pokeOffsetX, pos.y - 2, baseW * 0.39, baseW * 0.155, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     const idleWave = Math.sin(nowMs * 0.0034 + (ch.role === 'boy' ? 1.4 : 0));
-    const scaleY = ch.pose === 'walk'
-      ? (1 + (strideSin - 0.5) * 0.016)
-      : (1 + idleWave * 0.010);
-    const scaleMagX = ch.pose === 'walk'
-      ? (1 - (strideSin - 0.5) * 0.012)
-      : (1 - idleWave * 0.006);
-
-    // Note: All walk1/walk2 sprites natively face LEFT (ch.facing === -1).
-    // Front idle sprites stay unflipped so shirt buttons & left-chest heart embroidery remain true!
-    const flipX = ch.pose === 'walk'
-      ? (ch.facing === -1 ? 1 : -1)
-      : 1;
+    const scaleY = ch.pose === 'walk' ? (1 + (strideSin - 0.5) * 0.016) : (1 + idleWave * 0.010);
+    const scaleMagX = ch.pose === 'walk' ? (1 - (strideSin - 0.5) * 0.012) : (1 - idleWave * 0.006);
+    const flipX = ch.pose === 'walk' ? (ch.facing === -1 ? 1 : -1) : 1;
     const walkLean = ch.pose === 'walk' ? (ch.facing * 0.022) : 0;
 
     ctx.translate(pos.x + pokeOffsetX, pos.y - totalLift);
@@ -1942,41 +2440,30 @@
     ctx.scale(flipX * scaleMagX, scaleY);
 
     ctx.drawImage(sprite, -baseW * 0.5, -baseH, baseW, baseH);
-    drawHeadAccessory(acc, ch.pose === 'walk' ? 'walk' : 'idle', baseW, baseH);
+
+    // Draw warm rising steam wisps above mug when resting!
+    if (poseKey === 'rest') {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1.6;
+      for (let s = 0; s < 2; s++) {
+        const phase = ((nowMs * 0.0018) + s * 0.5) % 1;
+        const sx = (s === 0 ? -4 : 4) + Math.sin(phase * Math.PI * 2) * 2.5;
+        const sy = -baseH * 0.44 - phase * 14;
+        ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.75;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    if (poseKey !== 'workout2') {
+      drawHeadAccessory(acc, ch.pose === 'walk' ? 'walk' : poseKey, baseW, baseH);
+    }
     ctx.restore();
   }
 
-  function drawRoomLightingAndGadgets(nowMs) {
-    if (state.tvOn) {
-      ctx.save();
-      tracePolyPath(TV_SCREEN_POLY);
-      const pulse = 0.78 + Math.sin(nowMs * 0.004) * 0.12;
-      const tvCenter = uvToScreen(0.750, 0.472);
-      const grad = ctx.createLinearGradient(tvCenter.x - 30, tvCenter.y - 30, tvCenter.x + 30, tvCenter.y + 30);
-      grad.addColorStop(0, `rgba(56, 189, 248, ${pulse})`);
-      grad.addColorStop(0.5, `rgba(129, 140, 248, ${pulse})`);
-      grad.addColorStop(1, `rgba(244, 114, 182, ${pulse})`);
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    const someoneAtPC = !isCombinedInteractionActive() && (
-      (state.characters.girl.inRoom && state.characters.girl.pose === 'sit_chair') ||
-      (state.characters.boy.inRoom && state.characters.boy.pose === 'sit_chair')
-    );
-    if (someoneAtPC || state.lighting === 'night') {
-      const pcPos = uvToScreen(0.312, 0.382);
-      const rad = roomRect.w * 0.13;
-      const g = ctx.createRadialGradient(pcPos.x, pcPos.y, 4, pcPos.x, pcPos.y, rad);
-      g.addColorStop(0, 'rgba(96, 165, 250, 0.28)');
-      g.addColorStop(1, 'rgba(96, 165, 250, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(pcPos.x, pcPos.y, rad, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
+  function drawRoomAmbientLighting() {
     if (state.lighting === 'sunset') {
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
@@ -2106,7 +2593,9 @@
     const poseLabels = {
       idle: '',
       walk: '',
-      sit_chair: '· 착석',
+      sit_chair: '· 의자 착석',
+      sit_bed_1: '· 침대 착석',
+      sit_bed_2: '· 침대 착석',
       sleep_1: '· 침대',
       sleep_2: '· 침대',
       bath: '· 세면실',
@@ -2121,16 +2610,13 @@
       const hudEl = document.getElementById(`char-hud-${role}`);
       const typingEl = document.getElementById(`typing-${role}`);
       const poseEl = document.getElementById(`pose-badge-${role}`);
+      const statusPillEl = document.getElementById(`status-pill-${role}`);
       const presenceDot = document.getElementById(`presence-${role}`);
 
       if (presenceDot) {
-        if (!ch.inRoom) {
-          presenceDot.dataset.status = 'out';
-        } else if (role === state.myRole || (ch.sessionId && now - ch.lastActiveAt < 25000)) {
-          presenceDot.dataset.status = 'online';
-        } else {
-          presenceDot.dataset.status = 'away';
-        }
+        if (!ch.inRoom) presenceDot.dataset.status = 'out';
+        else if (role === state.myRole || (ch.sessionId && now - ch.lastActiveAt < 25000)) presenceDot.dataset.status = 'online';
+        else presenceDot.dataset.status = 'away';
       }
 
       if (!hudEl) return;
@@ -2140,12 +2626,9 @@
       }
       hudEl.classList.remove('hidden');
 
-      let headX = 0;
-      let headY = 0;
-      let footOffset = 0;
+      let headX = 0, headY = 0, footOffset = 0;
 
       if (combinedActive && inter) {
-        // Align each person's name tag & speech bubble neatly over their own side in the 2-person illustration!
         const cPos = uvToScreen(inter.u, inter.v);
         const depthScale = 0.88 + inter.v * 0.22;
         const heightFactor = inter.type === 'shower' ? 0.246 : 0.224;
@@ -2160,10 +2643,11 @@
         const depthScale = 0.88 + ch.v * 0.22;
         const baseH = roomRect.h * 0.215 * depthScale;
         const pos = uvToScreen(ch.u, ch.v);
+        const liftOffset = ch.grabbedBy ? roomRect.h * 0.048 : 0;
 
         headX = pos.x;
-        headY = pos.y - baseH - ch.hopOffset * roomRect.h;
-        footOffset = baseH + 4;
+        headY = pos.y - baseH - ch.hopOffset * roomRect.h - liftOffset;
+        footOffset = baseH + 4 + liftOffset;
 
         if (ch.pose === 'sleep_1' || ch.pose === 'sleep_2') {
           const slpW = roomRect.w * 0.225;
@@ -2171,8 +2655,8 @@
           headX = pos.x - slpW * 0.26;
           headY = pos.y - slpH * 0.18;
           footOffset = slpH * 0.56;
-        } else if (ch.pose === 'sit_chair') {
-          const sitH = roomRect.h * 0.215;
+        } else if (isAnySitPose(ch.pose)) {
+          const sitH = roomRect.h * (isBedSitPose(ch.pose) ? 0.208 : 0.215);
           headY = pos.y - sitH;
           footOffset = sitH + 2;
         }
@@ -2183,6 +2667,21 @@
 
       hudEl.style.transform = `translate3d(${Math.round(safeX)}px, ${Math.round(safeY)}px, 0)`;
       hudEl.style.setProperty('--foot-offset', `${Math.round(footOffset)}px`);
+
+      // Overhead Live Activity Status Pill
+      if (statusPillEl) {
+        if (ch.grabbedBy) {
+          statusPillEl.textContent = '✋ 들려서 이동 중!';
+          statusPillEl.classList.remove('hidden');
+        } else if (!combinedActive && ch.activity && ch.activity !== 'none' && STATUS_META[ch.activity]) {
+          const mins = ch.activitySince ? Math.max(1, Math.floor((now - ch.activitySince) / 60000)) : 0;
+          const timeTag = mins >= 1 ? ` · ${mins}분째` : '';
+          statusPillEl.textContent = `${STATUS_META[ch.activity].badge}${timeTag}`;
+          statusPillEl.classList.remove('hidden');
+        } else {
+          statusPillEl.classList.add('hidden');
+        }
+      }
 
       if (poseEl) {
         const lbl = combinedActive ? '' : (poseLabels[ch.pose] || '');
@@ -2203,16 +2702,21 @@
 
     updatePhysics(dt, nowMs);
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
     if (isReady(roomImg)) {
       ctx.save();
       ctx.shadowColor = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.55)' : 'rgba(15, 23, 42, 0.09)';
-      ctx.shadowBlur = 36;
-      ctx.shadowOffsetY = 14;
+      ctx.shadowBlur = 34;
+      ctx.shadowOffsetY = 12;
       ctx.drawImage(roomImg, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
       ctx.restore();
     }
+
+    // Draw isometric TV & Triple-Monitor screens directly onto the monitors BEFORE characters!
+    drawRealisticScreens(nowMs);
 
     drawHotspotHoverRing(nowMs);
     drawStepDustsAndRipples(nowMs);
@@ -2223,13 +2727,13 @@
       const ordered = [state.characters.girl, state.characters.boy].sort((a, b) => a.v - b.v);
       ordered.forEach(ch => drawCharacter(ch, nowMs));
 
-      if ((state.characters.girl.inRoom && state.characters.girl.pose === 'sit_chair') ||
-          (state.characters.boy.inRoom && state.characters.boy.pose === 'sit_chair')) {
+      if ((state.characters.girl.inRoom && state.characters.girl.pose === 'sit_chair' && !state.characters.girl.grabbedBy) ||
+          (state.characters.boy.inRoom && state.characters.boy.pose === 'sit_chair' && !state.characters.boy.grabbedBy)) {
         drawClippedRoomOverlay(CHAIR_BACKREST_POLY);
       }
     }
 
-    drawRoomLightingAndGadgets(nowMs);
+    drawRoomAmbientLighting();
     drawParticlesAndBadges(nowMs);
     syncCharacterDOMOverlays();
 
@@ -2237,7 +2741,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 12. Real-Time Weather (User's KMA API Key + Open-Meteo Hybrid)
+  // 12. Real-Time Weather (KMA API Key + Open-Meteo Hybrid)
   // --------------------------------------------------------------------------
   function dfsXyConv(lat, lon) {
     const RE = 6371.00877, GRID = 5.0, SLAT1 = 30.0, SLAT2 = 60.0, OLON = 126.0, OLAT = 38.0, XO = 43, YO = 136;
@@ -2322,11 +2826,8 @@
     };
 
     let data = null;
-    try {
-      data = await tryFetch(kmaUrl, 3200);
-    } catch (_) {
-      data = await tryFetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(kmaUrl)}`, 4500);
-    }
+    try { data = await tryFetch(kmaUrl, 3200); }
+    catch (_) { data = await tryFetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(kmaUrl)}`, 4500); }
 
     const items = data?.response?.body?.items?.item;
     if (!Array.isArray(items) || !items.length) throw new Error('Empty KMA');
@@ -2454,8 +2955,76 @@
   }
 
   // --------------------------------------------------------------------------
-  // 13. Couple Date Calendar, D-Day & Fridge Sticky Notes UI
+  // 13. HUD, Music Studio Modal, Calendar & Sticky Notes UI
   // --------------------------------------------------------------------------
+  function openMusicDialog() {
+    hideContextMenus();
+    renderMusicDialogUI();
+    document.getElementById('music-dialog')?.showModal();
+  }
+
+  function renderMusicDialogUI() {
+    const snap = window.CoupleMusic?.getSnapshot?.();
+    if (!snap) return;
+
+    const eqEl = document.getElementById('music-eq-bars');
+    const titleEl = document.getElementById('music-now-title');
+    const subEl = document.getElementById('music-now-sub');
+    const playBtn = document.getElementById('music-toggle-play-btn');
+    const muteBtn = document.getElementById('music-local-mute-btn');
+    const volSlider = document.getElementById('music-vol-slider');
+    const sideLbl = document.getElementById('music-side-label');
+    const sideDot = document.getElementById('music-playing-dot');
+    const listWrap = document.getElementById('music-tracks-list');
+
+    if (eqEl) eqEl.classList.toggle('is-playing', snap.playing && !snap.localMuted);
+    if (titleEl) titleEl.textContent = snap.track.title;
+    if (subEl) {
+      subEl.textContent = !snap.playing
+        ? '일시정지됨 · 채널을 선택해 연인과 동시에 들어보세요'
+        : (snap.localMuted ? '방에 음악이 흐르는 중 (내 기기만 음소거됨)' : `지금 함께 듣는 중 · ${snap.track.subtitle}`);
+    }
+    if (playBtn) playBtn.textContent = snap.playing ? '일시정지' : '함께 재생';
+    if (muteBtn) muteBtn.textContent = snap.localMuted ? '🔇 내 배경음 꺼짐 (켜기)' : '🔊 내 배경음 켜짐';
+    if (volSlider) volSlider.value = String(Math.round(snap.localVolume * 100));
+
+    if (sideLbl) sideLbl.textContent = snap.playing ? snap.track.title.slice(0, 7) : '같이 음악';
+    if (sideDot) sideDot.classList.toggle('hidden', !snap.playing);
+
+    if (listWrap) {
+      listWrap.textContent = '';
+      snap.tracks.forEach(tr => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        const isCurrent = snap.trackId === tr.id && snap.playing;
+        card.className = 'music-track-card' + (isCurrent ? ' active' : '');
+
+        const info = document.createElement('div');
+        info.className = 'music-track-info';
+        const st = document.createElement('strong');
+        st.textContent = tr.title;
+        const sp = document.createElement('span');
+        sp.textContent = tr.subtitle;
+        info.append(st, sp);
+
+        const badge = document.createElement('span');
+        badge.className = 'music-track-badge';
+        badge.textContent = isCurrent ? '재생 중' : '선곡';
+
+        card.append(info, badge);
+        card.addEventListener('click', () => {
+          state.pcOn = true;
+          const next = window.CoupleMusic.selectTrack(tr.id);
+          publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
+          bumpAndPublishMeta();
+          addTimelineEntry(state.myRole, `🎵 컴퓨터에서 [${tr.title}] 배경음악을 틀었어요`, true);
+          showToast(`🎵 [${tr.title}] 음악을 연인과 함께 듣습니다`);
+        });
+        listWrap.appendChild(card);
+      });
+    }
+  }
+
   function computeDdayCount() {
     if (!state.annivDate) return 1;
     const start = new Date(state.annivDate + 'T00:00:00');
@@ -2467,13 +3036,9 @@
   function updateSyncStatusBadge() {
     const el = document.getElementById('hud-sync-label');
     if (!el) return;
-    if (isPartnerLiveOnline()) {
-      el.textContent = '지금 함께 접속 중 ♥';
-    } else if (state.netConnected) {
-      el.textContent = '실시간 방 연결됨';
-    } else {
-      el.textContent = '실시간 연결 중...';
-    }
+    if (isPartnerLiveOnline()) el.textContent = '지금 함께 접속 중 ♥';
+    else if (state.netConnected) el.textContent = '실시간 방 연결됨';
+    else el.textContent = '실시간 연결 중...';
   }
 
   function updateTopHudTexts() {
@@ -2511,6 +3076,7 @@
     }
 
     updateOutfitChipUI();
+    syncStatusChipsUI();
     updateSyncStatusBadge();
   }
 
@@ -2523,6 +3089,7 @@
   function updateDockActiveStates() {
     const me = getMe();
     document.getElementById('act-chair-btn')?.classList.toggle('is-active', me.pose === 'sit_chair');
+    document.getElementById('act-bed-sit-btn')?.classList.toggle('is-active', isBedSitPose(me.pose));
     document.getElementById('act-bed-btn')?.classList.toggle('is-active', me.pose === 'sleep_1' || me.pose === 'sleep_2');
 
     const doorBtn = document.getElementById('act-door-btn');
@@ -2590,9 +3157,7 @@
       const py = month === 0 ? year - 1 : year;
       appendCell(py, pm, prevLast - i, true);
     }
-    for (let d = 1; d <= lastDate; d++) {
-      appendCell(year, month, d, false);
-    }
+    for (let d = 1; d <= lastDate; d++) appendCell(year, month, d, false);
 
     const selObj = new Date(state.calSelectedDate + 'T00:00:00');
     const wk = ['일', '월', '화', '수', '목', '금', '토'][selObj.getDay()];
@@ -2626,7 +3191,6 @@
         delBtn.type = 'button';
         delBtn.className = 'del-mini-btn';
         delBtn.textContent = '✕';
-        delBtn.title = '일정 삭제';
         delBtn.addEventListener('click', () => {
           state.dateEvents = state.dateEvents.filter(x => x.id !== ev.id);
           renderCalendarModal();
@@ -2706,7 +3270,7 @@
     if (!state.timeline.length) {
       const empty = document.createElement('p');
       empty.className = 'helper-caption';
-      empty.textContent = '아직 기록이 없어요. 말풍선을 보내거나 안아주기·옷장 코디를 해보세요!';
+      empty.textContent = '아직 기록이 없어요. 말풍선·스킨십·미니게임·음악을 함께 즐겨보세요!';
       feed.appendChild(empty);
       return;
     }
@@ -2745,7 +3309,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 14. Bulletproof Realtime Multiplayer Engine (MQTT over WSS + BroadcastChannel)
+  // 14. Realtime Multiplayer Engine (MQTT over WSS + BroadcastChannel)
   // --------------------------------------------------------------------------
   let mqttClient = null;
   let brokerIdx = 0;
@@ -2754,10 +3318,10 @@
   let handshakeTimer = null;
 
   function topicBase(code = state.roomCode) {
-    return `coupleroom/v4/${code}`;
+    return `coupleroom/v5/${code}`;
   }
 
-  function serializeChar(ch) {
+  function serializeChar(ch, overrideSessionId = clientSessionId) {
     return {
       role: ch.role,
       u: Number(ch.u.toFixed(4)),
@@ -2766,6 +3330,8 @@
       targetV: Number(ch.targetV.toFixed(4)),
       facing: ch.facing,
       pose: ch.pose,
+      activity: ch.activity || 'none',
+      activitySince: ch.activitySince || 0,
       inRoom: ch.inRoom,
       outfit: state.outfits[ch.role],
       accessory: state.accessories[ch.role],
@@ -2775,7 +3341,7 @@
       bubbleId: ch.bubbleId || '',
       typingUntil: ch.typingUntil || 0,
       lastActiveAt: Date.now(),
-      sessionId: clientSessionId
+      sessionId: overrideSessionId
     };
   }
 
@@ -2790,6 +3356,8 @@
       lighting: state.lighting,
       lampOn: state.lampOn,
       tvOn: state.tvOn,
+      pcOn: state.pcOn,
+      music: window.CoupleMusic?.serialize?.() || null,
       loveScore: state.loveScore,
       dateEvents: state.dateEvents,
       stickyNotes: state.stickyNotes,
@@ -2799,6 +3367,7 @@
 
   function publishMyCharacter(retain = true) {
     const me = getMe();
+    if (me.grabbedBy) return; // Don't fight partner while currently being carried!
     me.lastActiveAt = Date.now();
     me.sessionId = clientSessionId;
     const payload = serializeChar(me);
@@ -2830,16 +3399,16 @@
     }
   }
 
-  function publishRealtimeEvent(evPayload) {
+  function publishRealtimeEvent(evPayload, highFreq = false) {
     evPayload.senderSession = clientSessionId;
-    lastHandledEventId = evPayload.id || '';
+    if (evPayload.id) lastHandledEventId = evPayload.id;
 
     if (bcChannel) {
       try { bcChannel.postMessage({ type: 'event', payload: evPayload }); } catch (_) {}
     }
     if (mqttClient && mqttClient.connected) {
       mqttClient.publish(`${topicBase()}/event`, JSON.stringify(evPayload), {
-        qos: 1,
+        qos: highFreq ? 0 : 1,
         retain: false
       });
     }
@@ -2848,9 +3417,7 @@
   function applyRemoteMeta(data) {
     if (!data || typeof data !== 'object') return;
     const incomingTs = Number(data.metaUpdatedAt || 0);
-    if (incomingTs < state.metaUpdatedAt && data.updatedBy !== clientSessionId) {
-      return;
-    }
+    if (incomingTs < state.metaUpdatedAt && data.updatedBy !== clientSessionId) return;
 
     state.metaUpdatedAt = Math.max(state.metaUpdatedAt, incomingTs);
     if (data.names) {
@@ -2859,14 +3426,8 @@
     }
     if (data.annivDate) state.annivDate = data.annivDate;
     if (data.outfits) {
-      if (data.outfits.girl) {
-        state.outfits.girl = validOutfit(data.outfits.girl);
-        preloadOutfitAssets(state.outfits.girl);
-      }
-      if (data.outfits.boy) {
-        state.outfits.boy = validOutfit(data.outfits.boy);
-        preloadOutfitAssets(state.outfits.boy);
-      }
+      if (data.outfits.girl) { state.outfits.girl = validOutfit(data.outfits.girl); preloadOutfitAssets(state.outfits.girl); }
+      if (data.outfits.boy) { state.outfits.boy = validOutfit(data.outfits.boy); preloadOutfitAssets(state.outfits.boy); }
     }
     if (data.accessories) {
       if (data.accessories.girl) state.accessories.girl = validAcc(data.accessories.girl);
@@ -2874,46 +3435,30 @@
     }
     if (typeof data.lampOn === 'boolean') state.lampOn = data.lampOn;
     if (typeof data.tvOn === 'boolean') state.tvOn = data.tvOn;
+    if (typeof data.pcOn === 'boolean') state.pcOn = data.pcOn;
+    if (data.music && data.updatedBy !== clientSessionId) {
+      window.CoupleMusic?.setRoomMusic?.(data.music, true);
+    }
     if (typeof data.loveScore === 'number') {
       state.loveScore = data.loveScore;
       updateLoveMeterUI();
     }
-    if (data.lighting && data.lighting !== state.lighting) {
-      applyLightingMode(data.lighting, false);
-    }
+    if (data.lighting && data.lighting !== state.lighting) applyLightingMode(data.lighting, false);
     if (Array.isArray(data.dateEvents)) state.dateEvents = data.dateEvents;
-    if (Array.isArray(data.stickyNotes)) {
-      state.stickyNotes = data.stickyNotes;
-      renderStickyNotes();
-    }
-    if (Array.isArray(data.timeline) && data.timeline.length) {
-      state.timeline = data.timeline;
-      renderTimelineList();
-    }
+    if (Array.isArray(data.stickyNotes)) { state.stickyNotes = data.stickyNotes; renderStickyNotes(); }
+    if (Array.isArray(data.timeline) && data.timeline.length) { state.timeline = data.timeline; renderTimelineList(); }
 
     persistLocalMeta();
     updateTopHudTexts();
 
-    const wDlg = document.getElementById('wardrobe-dialog');
-    if (wDlg && wDlg.open) syncWardrobeModalUI();
-
-    const dlg = document.getElementById('profile-dialog');
-    if (dlg && dlg.open) {
-      const gIn = document.getElementById('input-name-girl');
-      const bIn = document.getElementById('input-name-boy');
-      const aIn = document.getElementById('input-anniv-date');
-      if (document.activeElement !== gIn) gIn.value = state.names.girl;
-      if (document.activeElement !== bIn) bIn.value = state.names.boy;
-      if (document.activeElement !== aIn) aIn.value = state.annivDate;
-    }
-    const calDlg = document.getElementById('calendar-dialog');
-    if (calDlg && calDlg.open) renderCalendarModal();
+    if (document.getElementById('wardrobe-dialog')?.open) syncWardrobeModalUI();
+    if (document.getElementById('music-dialog')?.open) renderMusicDialogUI();
+    if (document.getElementById('calendar-dialog')?.open) renderCalendarModal();
   }
 
   function applyRemoteCharacter(role, remote) {
     if (!remote || (role !== 'girl' && role !== 'boy')) return;
 
-    // Auto-assign opposite role if user opened bare URL and sees this role actively controlled by partner
     if (!state.initialSyncComplete && !state.roleLockedByUser && role === state.myRole) {
       const isLiveOther = remote.sessionId && remote.sessionId !== clientSessionId && (Date.now() - (remote.lastActiveAt || 0) < 25000);
       if (isLiveOther) {
@@ -2935,11 +3480,9 @@
         if (typeof remote.u === 'number') { me.u = remote.u; me.targetU = remote.u; }
         if (typeof remote.v === 'number') { me.v = remote.v; me.targetV = remote.v; }
         if (remote.pose && remote.pose !== 'walk') me.pose = remote.pose;
+        if (remote.activity) { me.activity = validStatus(remote.activity); me.activitySince = remote.activitySince || 0; }
         me.inRoom = remote.inRoom !== false;
-        if (remote.outfit) {
-          state.outfits[role] = validOutfit(remote.outfit);
-          preloadOutfitAssets(state.outfits[role]);
-        }
+        if (remote.outfit) { state.outfits[role] = validOutfit(remote.outfit); preloadOutfitAssets(state.outfits[role]); }
         if (remote.accessory) state.accessories[role] = validAcc(remote.accessory);
         if (remote.bubblePinned && remote.bubbleText) {
           me.bubbleText = remote.bubbleText;
@@ -2947,22 +3490,23 @@
           me.bubbleExpiresAt = remote.bubbleExpiresAt || (Date.now() + 86400000);
           me.bubbleId = remote.bubbleId || 'restored';
         }
-        updateOutfitChipUI();
+        updateTopHudTexts();
         updateDockActiveStates();
       }
       return;
     }
 
     const p = state.characters[role];
+    if (p.grabbedBy === state.myRole) return; // Ignore stale remote walk packets while I'm holding them
+
     const prevBubbleId = p.bubbleId;
     p.inRoom = remote.inRoom !== false;
     if (remote.facing) p.facing = remote.facing;
-    if (remote.outfit) {
-      state.outfits[role] = validOutfit(remote.outfit);
-      preloadOutfitAssets(state.outfits[role]);
-    }
-    if (remote.accessory) {
-      state.accessories[role] = validAcc(remote.accessory);
+    if (remote.outfit) { state.outfits[role] = validOutfit(remote.outfit); preloadOutfitAssets(state.outfits[role]); }
+    if (remote.accessory) state.accessories[role] = validAcc(remote.accessory);
+    if (remote.activity !== undefined) {
+      p.activity = validStatus(remote.activity);
+      p.activitySince = remote.activitySince || 0;
     }
 
     p.bubbleText = remote.bubbleText || '';
@@ -2970,8 +3514,10 @@
     p.bubbleExpiresAt = remote.bubbleExpiresAt || 0;
     p.bubbleId = remote.bubbleId || '';
     p.typingUntil = remote.typingUntil || 0;
-    p.lastActiveAt = remote.lastActiveAt || 0;
-    p.sessionId = remote.sessionId || '';
+    if (remote.sessionId !== 'carried') {
+      p.lastActiveAt = remote.lastActiveAt || 0;
+      p.sessionId = remote.sessionId || '';
+    }
 
     if (p.bubbleId && p.bubbleId !== prevBubbleId && p.bubbleText && (p.bubblePinned || Date.now() < p.bubbleExpiresAt)) {
       playSfx('bubble');
@@ -2981,7 +3527,7 @@
     const rTargetV = typeof remote.targetV === 'number' ? remote.targetV : (remote.v ?? p.v);
     const rPose = remote.pose === 'sit_gaming' ? 'sit_chair' : (remote.pose || 'idle');
 
-    if (rPose === 'sit_chair' || rPose.startsWith('sleep_') || rPose === 'bath' || rPose === 'out') {
+    if (isAnySitPose(rPose) || rPose.startsWith('sleep_') || rPose === 'bath' || rPose === 'out') {
       p.u = remote.u ?? rTargetU;
       p.v = remote.v ?? rTargetV;
       p.targetU = p.u;
@@ -3008,14 +3554,54 @@
     if (ev.id && ev.id === lastHandledEventId) return;
     if (ev.id) lastHandledEventId = ev.id;
 
+    if (ev.kind === 'arcade') {
+      state.tvOn = true;
+      window.CoupleArcade?.onPacket?.(ev.pkt);
+      return;
+    }
+
+    if (ev.kind === 'music' && ev.music) {
+      state.pcOn = true;
+      window.CoupleMusic?.setRoomMusic?.(ev.music, true);
+      return;
+    }
+
+    if (ev.kind === 'grab' && ev.target) {
+      const ch = state.characters[ev.target];
+      if (!ch) return;
+      if (ev.phase === 'lift') {
+        ch.grabbedBy = ev.by || 'partner';
+        ch.pose = 'idle';
+        ch.u = ev.u; ch.v = ev.v; ch.targetU = ev.u; ch.targetV = ev.v;
+        playSfx('grab');
+        if (ev.target === state.myRole) {
+          showToast(`✋ ${state.names[ev.by] || '연인'}님이 내 캐릭터를 번쩍 들었어요!`);
+        }
+      } else if (ev.phase === 'move') {
+        ch.grabbedBy = ev.by || 'partner';
+        ch.u = ev.u; ch.v = ev.v; ch.targetU = ev.u; ch.targetV = ev.v;
+        ch.grabTilt = ev.tilt || 0;
+      } else if (ev.phase === 'drop') {
+        ch.grabbedBy = '';
+        ch.grabTilt = 0;
+        ch.u = ev.u; ch.v = ev.v; ch.targetU = ev.u; ch.targetV = ev.v;
+        ch.pose = ev.pose || 'idle';
+        if (ch.pose === 'idle') ch.hopVel = 0.004;
+        playSfx('drop');
+        if (ev.target === state.myRole) {
+          updateDockActiveStates();
+          publishMyCharacter(true);
+        }
+      }
+      return;
+    }
+
     if (ev.kind === 'interaction') {
       if (typeof ev.loveScore === 'number') {
         state.loveScore = ev.loveScore;
         updateLoveMeterUI();
       }
-      if (ev.outfit && ev.actor) {
-        state.outfits[ev.actor] = validOutfit(ev.outfit);
-      }
+      if (ev.outfit && ev.actor) state.outfits[ev.actor] = validOutfit(ev.outfit);
       executeCoupleInteraction(ev.type, ev.actor, false);
       if (typeof ev.u === 'number' && typeof ev.v === 'number' && state.activeInteraction) {
         state.activeInteraction.u = ev.u;
@@ -3034,8 +3620,7 @@
       updateOutfitChipUI();
       const actorCh = state.characters[ev.actor || 'girl'];
       if (actorCh?.inRoom) spawnParticles(actorCh.u, actorCh.v, ['✨', '💗'], 7, 0.06);
-      const wDlg = document.getElementById('wardrobe-dialog');
-      if (wDlg && wDlg.open) syncWardrobeModalUI();
+      if (document.getElementById('wardrobe-dialog')?.open) syncWardrobeModalUI();
     } else if (ev.kind === 'chat' && ev.role && ev.role !== state.myRole) {
       const p = state.characters[ev.role];
       p.bubbleText = ev.text;
@@ -3057,11 +3642,9 @@
     document.getElementById('display-room-code').textContent = code.toUpperCase();
     document.getElementById('custom-room-input').value = code;
 
-    if (bcChannel) {
-      try { bcChannel.close(); } catch (_) {}
-    }
+    if (bcChannel) { try { bcChannel.close(); } catch (_) {} }
     if ('BroadcastChannel' in window) {
-      bcChannel = new BroadcastChannel('coupleroom_v4_' + code);
+      bcChannel = new BroadcastChannel('coupleroom_v5_' + code);
       bcChannel.onmessage = e => {
         const msg = e.data;
         if (!msg) return;
@@ -3070,9 +3653,7 @@
         else if (msg.type === 'event') applyRemoteEvent(msg.payload);
         else if (msg.type === 'who_is_here') {
           publishMyCharacter(false);
-          if (state.metaUpdatedAt > 0) {
-            bcChannel.postMessage({ type: 'meta', payload: serializeMeta() });
-          }
+          if (state.metaUpdatedAt > 0) bcChannel.postMessage({ type: 'meta', payload: serializeMeta() });
         }
       };
       bcChannel.postMessage({ type: 'who_is_here' });
@@ -3082,15 +3663,11 @@
       try { mqttClient.end(true); } catch (_) {}
       mqttClient = null;
     }
-
-    if (typeof window.mqtt === 'undefined') {
-      console.warn('MQTT library missing');
-      return;
-    }
+    if (typeof window.mqtt === 'undefined') return;
 
     const brokerUrl = MQTT_BROKERS[brokerIdx % MQTT_BROKERS.length];
     mqttClient = window.mqtt.connect(brokerUrl, {
-      clientId: `cr4_${clientSessionId}_${Math.random().toString(36).slice(2, 6)}`,
+      clientId: `cr5_${clientSessionId}_${Math.random().toString(36).slice(2, 6)}`,
       clean: true,
       connectTimeout: 5000,
       reconnectPeriod: 2500,
@@ -3101,12 +3678,7 @@
       state.netConnected = true;
       updateSyncStatusBadge();
       const base = topicBase(code);
-      mqttClient.subscribe([
-        `${base}/meta`,
-        `${base}/char/girl`,
-        `${base}/char/boy`,
-        `${base}/event`
-      ], { qos: 1 }, () => {
+      mqttClient.subscribe([`${base}/meta`, `${base}/char/girl`, `${base}/char/boy`, `${base}/event`], { qos: 1 }, () => {
         clearTimeout(handshakeTimer);
         handshakeTimer = setTimeout(() => {
           state.initialSyncComplete = true;
@@ -3125,31 +3697,16 @@
         const str = new TextDecoder().decode(buf);
         if (!str) return;
         data = JSON.parse(str);
-      } catch (_) {
-        return;
-      }
+      } catch (_) { return; }
 
-      if (topic.endsWith('/meta')) {
-        applyRemoteMeta(data);
-      } else if (topic.endsWith('/char/girl')) {
-        applyRemoteCharacter('girl', data);
-      } else if (topic.endsWith('/char/boy')) {
-        applyRemoteCharacter('boy', data);
-      } else if (topic.endsWith('/event')) {
-        applyRemoteEvent(data);
-      }
+      if (topic.endsWith('/meta')) applyRemoteMeta(data);
+      else if (topic.endsWith('/char/girl')) applyRemoteCharacter('girl', data);
+      else if (topic.endsWith('/char/boy')) applyRemoteCharacter('boy', data);
+      else if (topic.endsWith('/event')) applyRemoteEvent(data);
     });
 
-    mqttClient.on('error', () => {
-      state.netConnected = false;
-      updateSyncStatusBadge();
-      brokerIdx++;
-    });
-
-    mqttClient.on('offline', () => {
-      state.netConnected = false;
-      updateSyncStatusBadge();
-    });
+    mqttClient.on('error', () => { state.netConnected = false; updateSyncStatusBadge(); brokerIdx++; });
+    mqttClient.on('offline', () => { state.netConnected = false; updateSyncStatusBadge(); });
   }
 
   setInterval(() => {
@@ -3160,7 +3717,7 @@
   }, 9000);
 
   // --------------------------------------------------------------------------
-  // 15. UI Event Bindings & Instant Profile / Wardrobe Auto-Save
+  // 15. UI Event Bindings, Music & Arcade Initialization
   // --------------------------------------------------------------------------
   function applyLightingMode(mode, shouldSync = true) {
     state.lighting = mode;
@@ -3235,7 +3792,108 @@
   }
 
   function bindEvents() {
-    // Wardrobe Triggers & Controls
+    // Music Studio Controls
+    window.CoupleMusic?.onChange?.(() => renderMusicDialogUI());
+
+    document.getElementById('open-music-side-btn')?.addEventListener('click', () => {
+      state.pcOn = true;
+      openMusicDialog();
+    });
+
+    document.getElementById('music-toggle-play-btn')?.addEventListener('click', () => {
+      state.pcOn = true;
+      const next = window.CoupleMusic.togglePlay();
+      publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
+      bumpAndPublishMeta();
+    });
+
+    document.getElementById('music-local-mute-btn')?.addEventListener('click', () => {
+      const muted = window.CoupleMusic.toggleLocalMute();
+      showToast(muted ? '🔇 내 기기에서 배경음을 껐어요' : '🔊 내 기기에서 배경음을 켰어요');
+    });
+
+    document.getElementById('music-vol-slider')?.addEventListener('input', e => {
+      window.CoupleMusic.setLocalVolume(Number(e.target.value) / 100);
+    });
+
+    document.getElementById('pc-power-toggle-btn')?.addEventListener('click', () => {
+      state.pcOn = !state.pcOn;
+      if (!state.pcOn && window.CoupleMusic?.isPlaying?.()) {
+        const next = window.CoupleMusic.togglePlay();
+        publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
+      }
+      playSfx('switch');
+      bumpAndPublishMeta();
+      showToast(state.pcOn ? '트리플 모니터 화면을 켰어요' : '트리플 모니터 화면을 껐어요');
+    });
+
+    document.getElementById('music-custom-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('music-custom-url');
+      const url = inp.value.trim();
+      if (!url) return;
+      state.pcOn = true;
+      const next = window.CoupleMusic.selectTrack('custom', url);
+      publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
+      bumpAndPublishMeta();
+      showToast('🎵 커스텀 오디오 스트림을 함께 재생합니다');
+    });
+
+    // TV Mini-Game Arcade Controls
+    window.CoupleArcade?.init?.({
+      getMyRole: () => state.myRole,
+      getNames: () => state.names,
+      isPartnerOnline: () => isPartnerLiveOnline(),
+      sendPacket: pkt => {
+        const highFreq = pkt.g === 'volleyball' && (pkt.act === 'state' || pkt.act === 'inp');
+        publishRealtimeEvent({
+          kind: 'arcade',
+          id: highFreq ? '' : ('ar_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+          pkt
+        }, highFreq);
+      },
+      getCharImg: (role, poseKey) => getCharSprite(role, state.outfits[role], poseKey),
+      playSfx,
+      showToast,
+      onWin: (gameName, winnerRole) => {
+        state.loveScore = Math.min(100, state.loveScore + 10);
+        updateLoveMeterUI();
+        addTimelineEntry(winnerRole, `🎮 TV [${gameName}] 대결에서 ${state.names[winnerRole]}님이 승리했어요! 🏆`);
+      }
+    });
+
+    document.getElementById('open-arcade-side-btn')?.addEventListener('click', () => {
+      if (!state.tvOn) {
+        state.tvOn = true;
+        bumpAndPublishMeta();
+      }
+      playSfx('switch');
+      window.CoupleArcade?.open?.();
+    });
+
+    document.getElementById('arcade-tv-off-btn')?.addEventListener('click', () => {
+      state.tvOn = false;
+      playSfx('switch');
+      bumpAndPublishMeta();
+      closeTopLayer(document.getElementById('arcade-dialog'));
+      showToast('TV 전원을 껐어요');
+    });
+
+    // Live Activity Status Chips ('none' | 'rest' | 'study' | 'workout' | 'eat')
+    document.querySelectorAll('[data-my-status]').forEach(btn => {
+      btn.addEventListener('click', () => setMyActivityStatus(btn.dataset.myStatus));
+    });
+
+    // Partner Grab Menu & Bed Sit/Sleep Context Menu
+    document.getElementById('partner-grab-menu-btn')?.addEventListener('click', () => {
+      startGrabbingPartner(true);
+      showToast('마우스를 움직여 원하는 곳(바닥·침대·의자)을 클릭하면 내려놓습니다!');
+    });
+
+    document.getElementById('bed-menu-sit-btn')?.addEventListener('click', toggleSitOnBed);
+    document.getElementById('bed-menu-sleep-btn')?.addEventListener('click', toggleLieOnBed);
+
+    // Wardrobe Triggers
     document.getElementById('act-wardrobe-btn')?.addEventListener('click', openWardrobeDialog);
     document.getElementById('open-wardrobe-side-btn')?.addEventListener('click', openWardrobeDialog);
 
@@ -3278,7 +3936,6 @@
     });
 
     document.getElementById('profile-dialog').addEventListener('close', flushProfileInputsIfOpen);
-
     document.getElementById('quick-share-btn').addEventListener('click', copyInviteLink);
     document.getElementById('copy-invite-link-btn').addEventListener('click', copyInviteLink);
 
@@ -3358,15 +4015,14 @@
       showToast(`[${state.names.girl} ♥ ${state.names.boy}] 프로필이 실시간 저장되었어요`);
     });
 
-    // Chat Composer & Typing Indicator
+    // Chat Composer
     const chatInput = document.getElementById('chat-input');
     const pinCheck = document.getElementById('pin-bubble-check');
     let lastTypingBroadcast = 0;
 
     chatInput.addEventListener('input', () => {
       const now = Date.now();
-      const me = getMe();
-      me.typingUntil = chatInput.value.trim() ? now + 2600 : 0;
+      getMe().typingUntil = chatInput.value.trim() ? now + 2600 : 0;
       if (now - lastTypingBroadcast > 900) {
         lastTypingBroadcast = now;
         publishMyCharacter(false);
@@ -3388,8 +4044,9 @@
       btn.addEventListener('click', () => sendSpeechBubble(btn.dataset.phrase, false));
     });
 
-    // Dock Furniture, Middle Door & Couple Action Buttons
+    // Dock Furniture, Bed Sit/Sleep, Middle Door & Couple Action Buttons
     document.getElementById('act-chair-btn').addEventListener('click', toggleSitChair);
+    document.getElementById('act-bed-sit-btn')?.addEventListener('click', toggleSitOnBed);
     document.getElementById('act-bed-btn').addEventListener('click', toggleLieOnBed);
     document.getElementById('act-door-btn').addEventListener('click', toggleDoorEnterExit);
 
@@ -3399,12 +4056,11 @@
     document.querySelectorAll('[data-couple]').forEach(btn => {
       btn.addEventListener('click', () => requestCoupleInteraction(btn.dataset.couple));
     });
-
     document.querySelectorAll('[data-couple-action]').forEach(btn => {
       btn.addEventListener('click', () => requestCoupleInteraction(btn.dataset.coupleAction));
     });
 
-    // Calendar Controls
+    // Calendar & Fridge Forms
     document.getElementById('cal-prev-btn').addEventListener('click', () => {
       state.calCursor.setMonth(state.calCursor.getMonth() - 1);
       renderCalendarModal();
@@ -3451,7 +4107,6 @@
       showToast('새 데이트 일정이 함께 등록되었어요');
     });
 
-    // Fridge Sticky Notes Form
     document.querySelectorAll('#sticky-color-picks .color-dot').forEach(dot => {
       dot.addEventListener('click', () => {
         document.querySelectorAll('#sticky-color-picks .color-dot').forEach(d => d.classList.remove('active'));
@@ -3486,6 +4141,10 @@
           chatInput.focus();
         }
       } else if (e.key === 'Escape') {
+        if (state.grabSession.active) {
+          const p = getPartner();
+          finishDroppingPartner(p.u, p.v);
+        }
         hideContextMenus();
       }
     });
@@ -3502,6 +4161,7 @@
   updateLoveMeterUI();
   renderStickyNotes();
   renderTimelineList();
+  renderMusicDialogUI();
   initWeatherWithGeo();
   connectRealtimeRoom(state.roomCode);
   requestAnimationFrame(renderFrame);

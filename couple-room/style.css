@@ -1928,3 +1928,353 @@ input[type="time"] {
     font-size: 11px;
   }
 }
+
+/* ==========================================================================
+   v5 Upgrades: Live Activity Status Pill, Shared PC Music Studio & TV Arcade
+   ========================================================================== */
+
+body.is-grabbing-partner #room-canvas {
+  cursor: grabbing !important;
+}
+
+.activity-status-pill {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(25, 31, 40, 0.88);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(8px);
+  transition: bottom 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.char-hud:has(.speech-bubble:not(.hidden)) .activity-status-pill {
+  bottom: 60px;
+}
+
+.status-chip.active {
+  background: var(--accent-blue);
+  color: #ffffff;
+  border-color: var(--accent-blue);
+  font-weight: 700;
+}
+
+.live-eq-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+  animation: eq-pulse 1.3s infinite ease-in-out;
+}
+
+@keyframes eq-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.28); opacity: 0.7; }
+}
+
+/* Computer Music Studio Modal */
+.music-hero-box {
+  padding: 15px 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(236, 72, 153, 0.12));
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.music-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.music-eq-bars {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--accent-blue);
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.music-eq-bars span {
+  width: 3.5px;
+  height: 8px;
+  border-radius: 2px;
+  background: #ffffff;
+  transition: height 150ms ease;
+}
+
+.music-eq-bars.is-playing span:nth-child(1) { animation: bar-dance 0.65s infinite ease-in-out; }
+.music-eq-bars.is-playing span:nth-child(2) { animation: bar-dance 0.52s infinite ease-in-out 0.15s; }
+.music-eq-bars.is-playing span:nth-child(3) { animation: bar-dance 0.74s infinite ease-in-out 0.08s; }
+.music-eq-bars.is-playing span:nth-child(4) { animation: bar-dance 0.58s infinite ease-in-out 0.22s; }
+
+@keyframes bar-dance {
+  0%, 100% { height: 6px; }
+  50% { height: 18px; }
+}
+
+.music-now-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.music-now-meta strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-now-meta span {
+  font-size: 11.5px;
+  color: var(--ink-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vol-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.vol-slider-wrap input[type="range"] {
+  width: 96px;
+  accent-color: var(--accent-blue);
+}
+
+.music-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.music-track-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1.5px solid transparent;
+  text-align: left;
+}
+
+.music-track-card:hover {
+  border-color: var(--border-strong);
+}
+
+.music-track-card.active {
+  background: var(--accent-blue-soft);
+  border-color: var(--accent-blue);
+}
+
+.music-track-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.music-track-info strong {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.music-track-info span {
+  font-size: 11.5px;
+  color: var(--ink-tertiary);
+}
+
+.music-track-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--surface-solid);
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.music-track-card.active .music-track-badge {
+  background: var(--accent-blue);
+  color: #ffffff;
+}
+
+/* TV Mini-Game Arcade Console Modal */
+.arcade-dialog-body {
+  gap: 10px;
+  padding-top: 14px;
+}
+
+.arcade-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.arcade-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  gap: 3px;
+}
+
+.arcade-tab {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.arcade-tab.active {
+  background: var(--surface-solid);
+  color: var(--accent-blue);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.arcade-score-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.score-pill {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.score-pill.girl-score {
+  background: var(--accent-rose-soft);
+  color: #d6335c;
+}
+
+.score-pill.boy-score {
+  background: var(--accent-blue-soft);
+  color: var(--accent-blue);
+}
+
+.vs-sep {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--ink-tertiary);
+}
+
+.arcade-mode-chip {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-hairline);
+}
+
+.arcade-mode-chip.is-live {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.arcade-status-banner {
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: var(--surface-subtle);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-align: center;
+}
+
+.arcade-stage-wrap {
+  width: 100%;
+  height: min(410px, 50dvh);
+  border-radius: 16px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#arcade-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.arcade-sub-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.arcade-sub-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--border-hairline);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  user-select: none;
+}
+
+.arcade-sub-btn.active {
+  background: var(--accent-blue);
+  color: #ffffff;
+  border-color: var(--accent-blue);
+}
+
+.arcade-sub-btn.spike-btn {
+  background: var(--accent-rose);
+  color: #ffffff;
+  border-color: var(--accent-rose);
+}
