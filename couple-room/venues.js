@@ -47,7 +47,7 @@
       icon: '⛲',
       name: '중앙 데이트 광장',
       shortName: '데이트 광장',
-      desc: '물줄기가 솟구치는 분수대와 비둘기 광장! 7곳의 데이트 명소로 이어지는 오픈월드 허브',
+      desc: '물줄기가 솟구치는 분수대와 비둘기 광장! 9곳의 데이트 명소로 이어지는 오픈월드 허브',
       tag: '오픈월드 광장 허브',
       img: 'assets/venue_plaza.jpg',
       isWide: true,
@@ -55,15 +55,17 @@
       charScale: 0.195,
       spawnGirl: { u: 0.46, v: 0.63 },
       spawnBoy:  { u: 0.54, v: 0.63 },
-      bounds: { minU: 0.06, maxU: 0.94, minV: 0.24, maxV: 0.94 },
+      bounds: { minU: 0.06, maxU: 0.94, minV: 0.20, maxV: 0.94 },
       hotspots: [
-        { id: 'portal_rink',      label: '⛸️ 겨울 스케이트장으로 입장',     hitU: 0.145, hitV: 0.365, hitR: 0.075, portalTo: 'rink',      badge: '⛸️ 스케이트장' },
-        { id: 'portal_amusement', label: '🎡 별빛 놀이동산으로 입장',       hitU: 0.195, hitV: 0.215, hitR: 0.075, portalTo: 'amusement', badge: '🎡 놀이동산' },
-        { id: 'portal_zoo',       label: '🦁 사파리 & 힐링 동물원 입장',    hitU: 0.365, hitV: 0.235, hitR: 0.072, portalTo: 'zoo',       badge: '🦁 사파리 동물원' },
-        { id: 'portal_park',      label: '🌳 벚꽃 호수공원으로 산책 가기',  hitU: 0.545, hitV: 0.195, hitR: 0.072, portalTo: 'park',      badge: '🌳 호수공원' },
-        { id: 'portal_aquarium',  label: '🐠 심해 아쿠아리움으로 입장',     hitU: 0.825, hitV: 0.305, hitR: 0.080, portalTo: 'aquarium',  badge: '🐠 아쿠아리움' },
-        { id: 'portal_cafe',      label: '☕ 감성 테라스 카페로 들어가기',   hitU: 0.845, hitV: 0.545, hitR: 0.078, portalTo: 'cafe',      badge: '☕ 감성 카페' },
-        { id: 'portal_boardcafe', label: '🎲 보드게임 카페로 들어가기',      hitU: 0.855, hitV: 0.775, hitR: 0.078, portalTo: 'boardcafe', badge: '🎲 보드게임 카페' },
+        { id: 'portal_rink',      label: '⛸️ 겨울 스케이트장으로 입장',        hitU: 0.145, hitV: 0.365, hitR: 0.070, portalTo: 'rink',      badge: '⛸️ 스케이트장' },
+        { id: 'portal_amusement', label: '🎡 별빛 놀이동산으로 입장',          hitU: 0.195, hitV: 0.215, hitR: 0.070, portalTo: 'amusement', badge: '🎡 놀이동산' },
+        { id: 'portal_zoo',       label: '🦁 사파리 & 힐링 동물원 입장',       hitU: 0.355, hitV: 0.230, hitR: 0.068, portalTo: 'zoo',       badge: '🦁 사파리 동물원' },
+        { id: 'portal_park',      label: '🌳 벚꽃 호수공원으로 산책 가기',     hitU: 0.515, hitV: 0.190, hitR: 0.068, portalTo: 'park',      badge: '🌳 호수공원' },
+        { id: 'portal_pool',      label: '🏊 트로피컬 리조트 수영장 입장',     hitU: 0.680, hitV: 0.205, hitR: 0.070, portalTo: 'pool',      badge: '🏊 리조트 수영장' },
+        { id: 'portal_hotel',     label: '🏨 스카이뷰 호캉스 호텔 스위트 입장', hitU: 0.825, hitV: 0.195, hitR: 0.070, portalTo: 'hotel',     badge: '🏨 스카이뷰 호텔' },
+        { id: 'portal_aquarium',  label: '🐠 심해 아쿠아리움으로 입장',        hitU: 0.835, hitV: 0.345, hitR: 0.074, portalTo: 'aquarium',  badge: '🐠 아쿠아리움' },
+        { id: 'portal_cafe',      label: '☕ 감성 테라스 카페로 들어가기',      hitU: 0.845, hitV: 0.555, hitR: 0.074, portalTo: 'cafe',      badge: '☕ 감성 카페' },
+        { id: 'portal_boardcafe', label: '🎲 보드게임 카페로 들어가기',         hitU: 0.855, hitV: 0.775, hitR: 0.074, portalTo: 'boardcafe', badge: '🎲 보드게임 카페' },
         { id: 'portal_home',      label: '🏠 우리 방으로 돌아가기',          hitU: 0.500, hitV: 0.915, hitR: 0.075, portalTo: 'home',      badge: '🏠 우리 방 귀가' },
         { id: 'plaza_fountain',   label: '🪙 분수대에 행운의 동전 던지기',   hitU: 0.500, hitV: 0.435, hitR: 0.088, walkU: 0.500, walkV: 0.555, action: 'wish_coin' },
         { id: 'plaza_crepe',      label: '🍓 핑크 푸드트럭 딸기 크레페',     hitU: 0.145, hitV: 0.650, hitR: 0.075, walkU: 0.215, walkV: 0.690, action: 'crepe' },
@@ -186,6 +188,60 @@
         { id: 'zoo_feed_panda',   label: '🎋 판다·유자온천 카피바라' },
         { id: 'zoo_feed_lagoon',  label: '🐟 펭귄·홍학 간식주기' },
         { id: 'photobooth',       label: '📸 동물원 인생네컷' }
+      ]
+    },
+    hotel: {
+      id: 'hotel',
+      icon: '🏨',
+      name: '스카이뷰 호캉스 호텔 스위트',
+      shortName: '호캉스 호텔',
+      desc: '반짝이는 도심 야경 펜트하우스! 장미꽃잎 자쿠지 스파 입욕, 킹사이즈 호텔 침대, 샴페인 룸서비스를 즐겨요',
+      tag: '야경 자쿠지 스파 & 호캉스',
+      img: 'assets/venue_hotel.jpg?v=12',
+      isWide: true,
+      defaultZoom: 1.32,
+      charScale: 0.202,
+      spawnGirl: { u: 0.43, v: 0.76 },
+      spawnBoy:  { u: 0.53, v: 0.76 },
+      bounds: { minU: 0.12, maxU: 0.84, minV: 0.61, maxV: 0.94 },
+      hotspots: [
+        { id: 'hotel_jacuzzi', label: '🛁 야경 장미꽃잎 자쿠지 스파 입욕하기!', hitU: 0.208, hitV: 0.545, hitR: 0.105, action: 'toggle_jacuzzi' },
+        { id: 'hotel_bed',     label: '🛏️ 킹사이즈 호텔 침대에 앉기',          hitU: 0.625, hitV: 0.510, hitR: 0.112, seats: [{ u: 0.585, v: 0.525, pose: 'sit_bed_1' }, { u: 0.662, v: 0.540, pose: 'sit_bed_2' }] },
+        { id: 'hotel_dining',  label: '🥂 캔들라이트 라운지 체어 착석',         hitU: 0.895, hitV: 0.745, hitR: 0.095, seats: [{ u: 0.935, v: 0.678, pose: 'sit_chair' }, { u: 0.908, v: 0.865, pose: 'sit_chair' }] }
+      ],
+      quickActions: [
+        { id: 'toggle_jacuzzi',  label: '🛁 자쿠지 스파 입욕' },
+        { id: 'hotel_bed_sleep', label: '🛌 호텔 침대 눕기' },
+        { id: 'hotel_champagne', label: '🥂 샴페인 & 룸서비스' },
+        { id: 'hotel_roses',     label: '🌹 로맨틱 장미꽃비' },
+        { id: 'photobooth',      label: '📸 호캉스 인생네컷' }
+      ]
+    },
+    pool: {
+      id: 'pool',
+      icon: '🏊',
+      name: '트로피컬 리조트 인피니티 수영장',
+      shortName: '리조트 수영장',
+      desc: '에메랄드빛 수영장 물속에 직접 들어가 튜브를 끼고 수영해요! 워터슬라이드와 물장구 대결, 티키바 칵테일까지!',
+      tag: '실제 물속 수영·튜브 & 슬라이드',
+      img: 'assets/venue_pool.jpg?v=12',
+      isWide: true,
+      defaultZoom: 1.34,
+      charScale: 0.196,
+      spawnGirl: { u: 0.44, v: 0.87 },
+      spawnBoy:  { u: 0.56, v: 0.87 },
+      bounds: { minU: 0.08, maxU: 0.92, minV: 0.44, maxV: 0.94 },
+      hotspots: [
+        { id: 'pool_slide',   label: '🛝 핑크 워터슬라이드 타고 풍덩 입수!', hitU: 0.695, hitV: 0.475, hitR: 0.082, action: 'pool_waterslide' },
+        { id: 'pool_sunbeds', label: '🏖️ 파라솔 스트라이프 썬베드 휴식',     hitU: 0.155, hitV: 0.555, hitR: 0.085, seats: [{ u: 0.178, v: 0.525, pose: 'sit_bed_1' }, { u: 0.122, v: 0.592, pose: 'sit_bed_2' }] },
+        { id: 'pool_tikibar', label: '🍹 트로피컬 티키바 생과일 칵테일 주문', hitU: 0.848, hitV: 0.545, hitR: 0.085, walkU: 0.815, walkV: 0.625, action: 'pool_cocktail' }
+      ],
+      quickActions: [
+        { id: 'pool_jump_in',    label: '🏊 수영장 풍덩 입수!' },
+        { id: 'pool_cycle_tube', label: '🦩 커플 튜브 끼기' },
+        { id: 'pool_waterslide', label: '🛝 워터슬라이드!' },
+        { id: 'pool_splash',     label: '💦 물장구 어택' },
+        { id: 'pool_cocktail',   label: '🍹 트로피컬 칵테일' }
       ]
     },
     park: {
@@ -381,6 +437,22 @@
   let activeDiceBanner = { text: '', expiresAt: 0 };
   const ambientMotifs = [];
 
+  // Luxury Sky Hotel & Tropical Resort Swimming Pool State!
+  const hotelJacuzzi = { girl: false, boy: false };
+  let hotelPlatterUntil = 0;
+  const poolTubes = { girl: 0, boy: 0 }; // 0: none, 1: flamingo, 2: donut, 3: ducky
+  const poolSlides = { girl: 0, boy: 0 }; // timestamp of active slide whoosh
+  let poolSplashArcs = [];
+
+  function isPointInPoolWater(u, v) {
+    if (currentVenue !== 'pool') return false;
+    if (v < 0.432 || v > 0.802) return false;
+    const t = (v - 0.422) / (0.808 - 0.422);
+    const leftU = 0.368 - t * 0.213 + 0.014;
+    const rightU = 0.632 + t * 0.213 - 0.014;
+    return u >= leftU && u <= rightU;
+  }
+
   // Photo Booth
   let photoFrameColor = '#ffe4ec';
   let photoPoseSeed = 0;
@@ -503,6 +575,32 @@
 
   // Returns { u, v, ride, label } when a character is rendered INSIDE a theme-park ride OR underwater inside the Aquarium tank!
   function getCharacterRideOverrideUV(role) {
+    if (currentVenue === 'hotel' && hotelJacuzzi[role]) {
+      return {
+        u: role === 'girl' ? 0.175 : 0.246,
+        v: role === 'girl' ? 0.560 : 0.540,
+        ride: 'hotel_jacuzzi',
+        label: '· 🛁 호텔 자쿠지 스파'
+      };
+    }
+
+    if (currentVenue === 'pool' && poolSlides[role] > 0) {
+      const elapsed = performance.now() - poolSlides[role];
+      if (elapsed < 720) {
+        const t = elapsed / 720;
+        const ease = t * t * (3 - 2 * t);
+        const su = 0.718 + (0.638 - 0.718) * ease;
+        const sv = 0.405 + (0.538 - 0.405) * ease - Math.sin(t * Math.PI) * 0.018;
+        return {
+          u: su,
+          v: sv,
+          ride: 'pool_slide',
+          label: '· 🛝 슬라이드 활강!'
+        };
+      }
+      poolSlides[role] = 0;
+    }
+
     if (currentVenue === 'aquarium' && tankDive[role]?.active) {
       const d = tankDive[role];
       const creature = d.ridingIdx >= 0 ? bigCreatures[d.ridingIdx] : null;
@@ -1734,16 +1832,148 @@
     ctx.restore();
   }
 
+  function drawHotelSuiteAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Twinkling Night City Skyline Lights across Curved Penthouse Windows
+    for (let i = 0; i < 16; i++) {
+      const wu = i < 13 ? (0.095 + i * 0.030) : (0.855 + (i - 13) * 0.024);
+      const wv = 0.25 + ((i * 0.037) % 0.14);
+      const wp = uv2s(wu, wv);
+      const tw = (Math.sin(nowMs * 0.0036 + i * 1.9) + 1) * 0.5;
+      ctx.fillStyle = i % 2 === 0
+        ? `rgba(254, 240, 138, ${(0.25 + tw * 0.65).toFixed(2)})`
+        : `rgba(125, 211, 252, ${(0.20 + tw * 0.55).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(wp.x, wp.y, 1.4 + tw * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Steaming Rose-Petal Sunken Marble Jacuzzi Tub + Immersed Couple Bathers!
+    const jacCenter = uv2s(0.208, 0.552);
+    for (let b = 0; b < 5; b++) {
+      const ph = ((nowMs * 0.0012 + b * 0.2) % 1);
+      const bp = uv2s(0.14 + b * 0.035, 0.565 - ph * 0.055);
+      ctx.fillStyle = `rgba(255, 255, 255, ${((1 - ph) * 0.42).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(bp.x + Math.sin(ph * 6 + b) * 4, bp.y, 3 + ph * 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ['girl', 'boy'].forEach(role => {
+      if (!hotelJacuzzi[role]) return;
+      const ju = role === 'girl' ? 0.175 : 0.246;
+      const jv = role === 'girl' ? 0.560 : 0.540;
+      const jp = uv2s(ju, jv);
+      const bob = Math.sin(nowMs * 0.003 + (role === 'boy' ? 1.2 : 0)) * 2.0;
+
+      const ch = bridge?.getCharacters?.()?.[role];
+      const spr = ch?.animalForm
+        ? bridge?.getAnimalImg?.(role, 'idle')
+        : bridge?.getCharImg?.(role, 'emote_love');
+      if (isImgReady(spr)) {
+        const dh = roomRect.h * (ch?.animalForm ? 0.098 : 0.165);
+        const dw = dh * (spr.naturalWidth / spr.naturalHeight);
+        // Clip lower 52% of body so they are shoulder-deep in warm sparkling Jacuzzi water!
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(jp.x - dw, jp.y - dh * 1.2, dw * 2, dh * (ch?.animalForm ? 0.72 : 0.54));
+        ctx.clip();
+        ctx.drawImage(spr, jp.x - dw * 0.5, jp.y - dh + bob, dw, dh);
+        ctx.restore();
+
+        // Sparkling Jacuzzi water ripple ring around shoulders
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(jp.x, jp.y - dh * (ch?.animalForm ? 0.28 : 0.46) + bob, dw * 0.36, dw * 0.10, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    });
+
+    // 3. Warm Candlelight Flicker & Champagne Platter on Room-Service Table (0.900, 0.728)
+    const candle = uv2s(0.900, 0.725);
+    const flicker = 0.8 + Math.sin(nowMs * 0.014) * 0.2;
+    ctx.fillStyle = `rgba(251, 191, 36, ${(0.24 * flicker).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(candle.x, candle.y, roomRect.w * 0.026, 0, Math.PI * 2); ctx.fill();
+
+    if (Date.now() < hotelPlatterUntil) {
+      const tp = uv2s(0.848, 0.715);
+      ctx.font = `${Math.round(roomRect.h * 0.036)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('🥩🥂🍓', tp.x, tp.y);
+    }
+
+    drawBannerPill(ctx, jacCenter.x, jacCenter.y - roomRect.h * 0.085, '🛁 야경 자쿠지 스파', 'rgba(15, 23, 42, 0.78)', 11);
+    ctx.restore();
+  }
+
+  function drawResortPoolAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Shimmering Turquoise Pool & Azure Ocean Horizon Glints
+    for (let i = 0; i < 12; i++) {
+      const pu = 0.28 + ((i * 0.043) % 0.44);
+      const pv = 0.47 + ((i * 0.039) % 0.28);
+      const pp = uv2s(pu, pv);
+      const tw = (Math.sin(nowMs * 0.0042 + i * 1.6) + 1) * 0.5;
+      ctx.fillStyle = `rgba(255, 255, 255, ${(tw * 0.68).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(pp.x, pp.y, 7 * tw, 2.0 * tw, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Active Pink Water Slide Riders Whooshing Down Chute!
+    ['girl', 'boy'].forEach(role => {
+      const ov = getCharacterRideOverrideUV(role);
+      if (!ov || ov.ride !== 'pool_slide') return;
+      const sp = uv2s(ov.u, ov.v);
+      const ch = bridge?.getCharacters?.()?.[role];
+      const spr = ch?.animalForm
+        ? bridge?.getAnimalImg?.(role, 'walk2')
+        : bridge?.getCharImg?.(role, 'emote_laugh');
+      if (isImgReady(spr)) {
+        const dh = roomRect.h * (ch?.animalForm ? 0.098 : 0.155);
+        const dw = dh * (spr.naturalWidth / spr.naturalHeight);
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(0.28);
+        ctx.drawImage(spr, -dw * 0.5, -dh * 0.85, dw, dh);
+        ctx.restore();
+      }
+    });
+
+    // 3. Water Splash Fight Arcs!
+    poolSplashArcs = poolSplashArcs.filter(a => nowMs - a.bornAt < 560);
+    poolSplashArcs.forEach(a => {
+      const t = (nowMs - a.bornAt) / 560;
+      const p0 = uv2s(a.u0, a.v0);
+      const p1 = uv2s(a.u1, a.v1);
+      for (let d = 0; d < 5; d++) {
+        const dt = Math.max(0, Math.min(1, t - d * 0.06));
+        const dx = p0.x + (p1.x - p0.x) * dt;
+        const dy = p0.y + (p1.y - p0.y) * dt - Math.sin(dt * Math.PI) * 44;
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.90)';
+        ctx.beginPath(); ctx.arc(dx, dy, 4.2 - d * 0.5, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+
+    const slideLbl = uv2s(0.705, 0.375);
+    drawBannerPill(ctx, slideLbl.x, slideLbl.y + Math.sin(nowMs * 0.004) * 2.5, '🛝 워터슬라이드', 'rgba(236, 72, 153, 0.88)', 11);
+    ctx.restore();
+  }
+
   function drawVenueWorldUnderCharacters(ctx, roomRect, nowMs) {
     const def = getDef();
     const bgImg = getImg(def.img);
 
     if (isImgReady(bgImg)) {
-      ctx.save();
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.25)';
-      ctx.shadowBlur = 32;
+      // Lightweight zero-blur drop frame (eliminates expensive 32px Gaussian blur over 1.4M pixels!)
+      ctx.fillStyle = 'rgba(8, 12, 24, 0.24)';
+      ctx.fillRect(roomRect.x + 4, roomRect.y + 8, roomRect.w, roomRect.h);
       ctx.drawImage(bgImg, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
-      ctx.restore();
     }
 
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
@@ -1856,6 +2086,14 @@
     // 4. SAFARI & HEALING ZOO: 6 Living Animated Animals Across 3 Scenic Habitats!
     if (currentVenue === 'zoo') {
       drawLivingZooHabitats(ctx, roomRect, nowMs);
+    }
+
+    // 4B. LUXURY SKY HOTEL SUITE & TROPICAL RESORT INFINITY POOL!
+    if (currentVenue === 'hotel') {
+      drawHotelSuiteAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'pool') {
+      drawResortPoolAmbience(ctx, roomRect, nowMs);
     }
 
     // 5. ICE RINK
@@ -2582,6 +2820,104 @@
     if (actionId === 'zoo_feed_panda')   { feedZooHabitat('panda'); return; }
     if (actionId === 'zoo_feed_lagoon')  { feedZooHabitat('lagoon'); return; }
 
+    // Hotel Suite Actions
+    if (actionId === 'toggle_jacuzzi') {
+      const next = !hotelJacuzzi[meRole];
+      const both = Boolean(handInHand || !bridge.isPartnerOnline());
+      hotelJacuzzi[meRole] = next;
+      if (both) hotelJacuzzi[meRole === 'girl' ? 'boy' : 'girl'] = next;
+      bridge.playSfx(next ? 'bubble' : 'switch');
+      if (next) {
+        bridge.spawnParticles(0.21, 0.52, ['🛁', '🌹', '🫧', '💗'], 10, 0.08);
+        bridge.sendSpeechBubble('🛁 따뜻한 야경 장미 스파 최고다.. 피로가 사르르 녹아 ♥', false, true);
+        bridge.boostLove(10);
+      }
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'hotel_jacuzzi', role: meRole, both, active: next });
+      renderVenueActionBarUI();
+      return;
+    }
+    if (actionId === 'hotel_bed_sleep') {
+      const spot = meRole === 'girl'
+        ? { id: 'hotel_sleep_g', walkU: 0.585, walkV: 0.56, seatU: 0.585, seatV: 0.505, pose: 'sleep_1', facing: 1 }
+        : { id: 'hotel_sleep_b', walkU: 0.655, walkV: 0.58, seatU: 0.655, seatV: 0.525, pose: 'sleep_2', facing: -1 };
+      hotelJacuzzi[meRole] = false;
+      bridge.walkToCustomSeat(spot);
+      bridge.sendSpeechBubble('🛌 호텔 침구 진짜 폭신폭신해.. 이리 와서 같이 눕자 ♥', false, true);
+      return;
+    }
+    if (actionId === 'hotel_champagne') {
+      hotelPlatterUntil = Date.now() + 90000;
+      bridge.setActivity('eat');
+      bridge.playSfx('love');
+      bridge.spawnParticles(0.85, 0.68, ['🥂', '✨', '🥩', '💗'], 11, 0.08);
+      bridge.sendSpeechBubble('🥂 도심 야경 보면서 샴페인 건배! 우리 호캉스 너무 행복해 ♥', false, true);
+      bridge.boostLove(12);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'hotel_champagne' });
+      return;
+    }
+    if (actionId === 'hotel_roses') {
+      bridge.playSfx('love');
+      bridge.spawnParticles(0.50, 0.35, ['🌹', '💗', '✨'], 18, 0.36);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'hotel_roses' });
+      bridge.showToast('🌹 펜트하우스 가득 로맨틱 장미꽃잎이 흩날려요 ♥');
+      return;
+    }
+
+    // Tropical Resort Pool Actions
+    if (actionId === 'pool_jump_in') {
+      const pu = meRole === 'girl' ? 0.45 : 0.55;
+      const pv = 0.61;
+      bridge.walkToFloorPoint(pu, pv);
+      if (poolTubes[meRole] === 0) poolTubes[meRole] = meRole === 'girl' ? 1 : 3;
+      bridge.playSfx('bubble');
+      bridge.spawnParticles(pu, pv, ['💦', '🌊', '🦩'], 10, 0.07);
+      bridge.sendSpeechBubble('🏊 풍덩!! 물 엄청 시원해! 수영장으로 들어와 ♥', false, true);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'pool_tube', role: meRole, tube: poolTubes[meRole] });
+      renderVenueActionBarUI();
+      return;
+    }
+    if (actionId === 'pool_cycle_tube') {
+      poolTubes[meRole] = (poolTubes[meRole] + 1) % 4;
+      const namesTube = ['튜브 벗기', '🦩 핑크 플라밍고 튜브', '🍩 딸기 도넛 튜브', '🦆 노란 오리 튜브'];
+      bridge.playSfx('bubble');
+      bridge.showToast(`${namesTube[poolTubes[meRole]]} 선택! (수영장 물속에 들어가면 착용됩니다)`);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'pool_tube', role: meRole, tube: poolTubes[meRole] });
+      renderVenueActionBarUI();
+      return;
+    }
+    if (actionId === 'pool_waterslide') {
+      poolSlides[meRole] = performance.now();
+      bridge.playSfx('love');
+      bridge.sendSpeechBubble('🛝 꺄아아~!! 워터슬라이드 내려간다 풍덩!! 💦', false, true);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'pool_slide', role: meRole });
+      setTimeout(() => {
+        bridge.walkToFloorPoint(meRole === 'girl' ? 0.54 : 0.59, 0.58);
+        bridge.playSfx('bubble');
+        bridge.spawnParticles(0.62, 0.55, ['💦', '🌊', '🫧', '✨'], 14, 0.08);
+      }, 700);
+      return;
+    }
+    if (actionId === 'pool_splash') {
+      const pRole = meRole === 'girl' ? 'boy' : 'girl';
+      const partner = bridge.getCharacters()[pRole];
+      poolSplashArcs.push({ u0: me.u, v0: me.v - 0.05, u1: partner.u, v1: partner.v - 0.05, bornAt: performance.now() });
+      bridge.playSfx('bubble');
+      bridge.spawnParticles(partner.u, partner.v, ['💦', '😆', '💗'], 9, 0.06);
+      bridge.sendSpeechBubble('💦 에잇 시원한 물장구 받아라~!! ㅎㅎ', false, true);
+      bridge.boostLove(8);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'pool_splash', u0: me.u, v0: me.v - 0.05, u1: partner.u, v1: partner.v - 0.05 });
+      return;
+    }
+    if (actionId === 'pool_cocktail') {
+      const drinks = ['🍹 시원한 파인애플 피나콜라다 건배!', '🥭 달콤한 생망고 스무디 최고야 ♥', '🥥 야자수 코코넛 & 블루하와이 칵테일!'];
+      bridge.setActivity('rest');
+      bridge.playSfx('love');
+      bridge.spawnParticles(me.u, me.v, ['🍹', '🍍', '🌺'], 8, 0.05);
+      bridge.sendSpeechBubble(drinks[Math.floor(Math.random() * drinks.length)], false, true);
+      bridge.boostLove(7);
+      return;
+    }
+
     if (actionId === 'skate_boost' || actionId === 'sprint_boost') {
       boostUntil[meRole] = Date.now() + 5500;
       bridge.playSfx('dress');
@@ -2816,6 +3152,10 @@
     activeThemeRide.boy  = { type: '', until: 0 };
     tankDive.girl.active = false; tankDive.girl.ridingIdx = -1;
     tankDive.boy.active  = false; tankDive.boy.ridingIdx  = -1;
+    hotelJacuzzi.girl = false;
+    hotelJacuzzi.boy  = false;
+    poolSlides.girl = 0;
+    poolSlides.boy  = 0;
 
     ambientMotifs.length = 0;
     iceTrails.length = 0;
@@ -3254,9 +3594,17 @@
     getMovementSpeedForRole,
     getCharacterRideOverrideUV,
     isRoleDivingInTank: (role) => Boolean(currentVenue === 'aquarium' && tankDive[role]?.active),
+    isPointInPoolWater,
+    getPoolTubeType: (role) => poolTubes[role] || 0,
     steerUnderwaterDiver,
 
     disembarkRide(role) {
+      if (currentVenue === 'hotel' && hotelJacuzzi[role]) {
+        hotelJacuzzi[role] = false;
+        bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'hotel_jacuzzi', role, both: false, active: false });
+        renderVenueActionBarUI();
+        return true;
+      }
       const rType = getThemeRideActiveType(role);
       if (!rType) return false;
       activeThemeRide[role] = { type: '', until: 0 };
@@ -3387,6 +3735,23 @@
           renderVenueActionBarUI();
         } else if (pkt.fx === 'zoo_feed') {
           feedZooHabitat(pkt.zone, pkt.u, pkt.v, false);
+        } else if (pkt.fx === 'hotel_jacuzzi') {
+          hotelJacuzzi[pkt.role] = Boolean(pkt.active);
+          if (pkt.both) {
+            hotelJacuzzi.girl = Boolean(pkt.active);
+            hotelJacuzzi.boy = Boolean(pkt.active);
+          }
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'hotel_champagne') {
+          hotelPlatterUntil = Date.now() + 90000;
+        } else if (pkt.fx === 'hotel_roses') {
+          bridge?.spawnParticles?.(0.50, 0.35, ['🌹', '💗', '✨'], 18, 0.36);
+        } else if (pkt.fx === 'pool_tube' && pkt.role) {
+          poolTubes[pkt.role] = pkt.tube || 0;
+        } else if (pkt.fx === 'pool_slide' && pkt.role) {
+          poolSlides[pkt.role] = performance.now();
+        } else if (pkt.fx === 'pool_splash') {
+          poolSplashArcs.push({ u0: pkt.u0, v0: pkt.v0, u1: pkt.u1, v1: pkt.v1, bornAt: performance.now() });
         } else if (pkt.fx === 'lake_crumb') {
           feedLakeDucksAt(pkt.u, pkt.v, false);
         } else if (pkt.fx === 'jelly_color') {

@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body data-lighting="day">
   <div class="app-shell" id="app-shell">
@@ -120,7 +120,7 @@
           </div>
         </div>
         <div class="kakao-header-actions">
-          <button type="button" class="kakao-size-btn" id="kakao-size-btn" title="채팅창 높이 작게/보통 전환">↕ 크기</button>
+          <button type="button" class="kakao-size-btn" id="kakao-size-btn" title="채팅창 길이 작게 / 보통 / 길게 전환 (하단 핸들 드래그로 자유 조절)">↕ 크기</button>
           <button type="button" class="kakao-collapse-btn" id="kakao-collapse-btn" title="채팅창 왼쪽으로 접기">
             ◀ 접기
           </button>
@@ -149,6 +149,9 @@
         >
         <button type="submit" class="kakao-send-btn" id="kakao-send-btn">전송</button>
       </form>
+      <div class="kakao-resize-handle" id="kakao-resize-handle" title="위아래로 드래그하여 카톡창 길이를 원하는 만큼 늘리거나 줄이세요" aria-label="카톡창 높이 조절 핸들">
+        <span></span>
+      </div>
     </aside>
 
     <!-- Sub-HUD Floating Micro Controls (Right Side) -->
@@ -1269,7 +1272,7 @@
       <div class="dialog-header">
         <div>
           <h1 id="worldmap-dialog-title">🗺️ 우리 데이트 월드맵 &amp; 광장 이동</h1>
-          <p class="dialog-subtitle">넓은 오픈월드 데이트 광장과 6가지 데이트 코스로 함께 외출해 자유롭게 걸어다녀 보세요</p>
+          <p class="dialog-subtitle">넓은 오픈월드 데이트 광장과 호캉스 호텔·인피니티 수영장·놀이공원·동물원 등 9가지 데이트 코스로 함께 떠나보세요</p>
         </div>
         <button type="button" class="dialog-close-btn" data-close-dialog="worldmap-dialog" aria-label="닫기">✕</button>
       </div>
@@ -1329,8 +1332,8 @@
     <div class="dialog-sheet wide-sheet">
       <div class="dialog-header">
         <div>
-          <h2 id="mount-dialog-title">🦄 커플 라이딩 &amp; 동물 변신 보관함</h2>
-          <p class="dialog-sub">메이플 감성 라이딩을 타고 빠르게 이동하거나, 귀여운 아기 사막여우·흰토끼로 변신해보세요! (단축키 R: 라이딩)</p>
+          <h2 id="mount-dialog-title">🦄 커플 라이딩 14종 &amp; 동물 변신 보관함</h2>
+          <p class="dialog-sub">메카 로봇·청룡·화룡·백호·오픈카와 초고속 [샤샤삭] 어검·번개순보 라이딩을 타보세요! (단축키 R: 라이딩 승하차)</p>
         </div>
         <button type="button" class="dialog-close-btn" data-close-dialog="mount-dialog" aria-label="닫기">✕</button>
       </div>
@@ -1366,12 +1369,12 @@
 
   <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle, Venues & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
-  <script src="music.js?v=11" defer></script>
+  <script src="music.js?v=12" defer></script>
   <script src="youtube_sync.js" defer></script>
   <script src="ai_hub.js" defer></script>
   <script src="arcade.js" defer></script>
-  <script src="doodle.js" defer></script>
-  <script src="venues.js?v=11" defer></script>
-  <script src="script.js?v=11" defer></script>
+  <script src="doodle.js?v=12" defer></script>
+  <script src="venues.js?v=12" defer></script>
+  <script src="script.js?v=12" defer></script>
 </body>
 </html>

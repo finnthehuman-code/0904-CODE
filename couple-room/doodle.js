@@ -35,16 +35,18 @@
   let currentEphemStroke = null;
   let pendingEphemPts = [];
   let lastEphemFlushAt = 0;
+  let ephemCanvasHadPixels = false;
 
   function resizeEphemCanvas() {
     if (!ephemCanvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     ephemCanvas.width = Math.round(vw * dpr);
     ephemCanvas.height = Math.round(vh * dpr);
     ephemCtx = ephemCanvas.getContext('2d');
     ephemCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ephemCanvasHadPixels = true;
   }
 
   function setScreenPenMode(active) {
@@ -137,9 +139,15 @@
 
   function renderEphemeralFrame() {
     if (!ephemCtx || !ephemCanvas) return;
+    if (!ephemStrokes.size) {
+      if (ephemCanvasHadPixels) {
+        ephemCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        ephemCanvasHadPixels = false;
+      }
+      return;
+    }
     ephemCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-    if (!ephemStrokes.size) return;
+    ephemCanvasHadPixels = true;
     const now = Date.now();
 
     for (const [id, st] of ephemStrokes.entries()) {

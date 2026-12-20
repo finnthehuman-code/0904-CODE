@@ -661,17 +661,28 @@
     ['hug', 'kiss', 'pat', 'shower'].forEach(t => loadImg(coupleSpriteUrl(o, t)));
   }
 
-  // MapleStory-Style Illustrated Mount Catalog & Cute Animal Pet Sprites (Boy: Fennec Fox, Girl: White Bunny)
+  // MapleStory-Style 3-Layer Anatomical Mount Catalog (14 Mounts incl. Robot, Dragons, Tiger, Car & Shashasak Flash-Step!)
   const MOUNT_CATALOG = {
-    cloud:    { id: 'cloud',    name: '솜사탕 무지개 구름', icon: '☁️', desc: '폭신폭신 하늘을 떠다니는 파스텔 구름',   img: 'assets/mount_cloud.png',    speedMult: 1.65, widthH: 0.188, seatX:  0.02, seatY: 0.62, hoverPx: 11, floatAmp: 5.5, style: 'hover' },
-    scooter:  { id: 'scooter',  name: '민트 베스파 스쿠터', icon: '🛵', desc: '바람을 가르며 달리는 레트로 민트 스쿠터', img: 'assets/mount_scooter.png',  speedMult: 1.82, widthH: 0.205, seatX:  0.14, seatY: 0.65, hoverPx:  0, floatAmp: 1.4, style: 'wheel' },
-    chick:    { id: 'chick',    name: '통통 아기 삐약이',   icon: '🐥', desc: '뒤뚱뒤뚱 통통 튀는 귀여운 왕병아리',     img: 'assets/mount_chick.png',    speedMult: 1.55, widthH: 0.185, seatX:  0.15, seatY: 0.62, hoverPx:  0, floatAmp: 5.0, style: 'hop'   },
-    moon:     { id: 'moon',     name: '별빛 초승달 요람',   icon: '🌙', desc: '반짝이는 별이 매달린 황금 초승달 그네',   img: 'assets/mount_moon.png',     speedMult: 1.68, widthH: 0.208, seatX: -0.04, seatY: 0.39, hoverPx: 13, floatAmp: 6.5, style: 'hover' },
-    capybara: { id: 'capybara', name: '귤 카피바라 라이딩', icon: '🍊', desc: '머리에 귤을 올린 평온한 힐링 카피바라',   img: 'assets/mount_capybara.png', speedMult: 1.50, widthH: 0.198, seatX:  0.13, seatY: 0.72, hoverPx:  0, floatAmp: 3.0, style: 'trot'  },
-    unicorn:  { id: 'unicorn',  name: '파스텔 날개 유니콘', icon: '🦄', desc: '무지개 갈기를 휘날리는 가장 빠른 페가수스', img: 'assets/mount_unicorn.png', speedMult: 1.88, widthH: 0.214, seatX:  0.08, seatY: 0.60, hoverPx:  4, floatAmp: 5.5, style: 'gallop' }
+    flash_lightning: { id: 'flash_lightning', name: '샤샤삭 번개 순보',   icon: '⚡', desc: '5중 번개 잔상을 남기며 순간이동하듯 달리는 최고속 순보!', img: '',                          speedMult: 2.25, widthH: 0.215, seatX:  0.00, seatY: 0.00, hoverPx:  6, floatAmp: 3.5, style: 'flash',  rideMode: 'flash',       shashasak: true,  trailColor: '#38bdf8' },
+    sword:           { id: 'sword',           name: '샤샤삭 천상 어검술', icon: '🗡️', desc: '푸른 룬 어검 위에 서서 꽃잎과 검기 잔상을 가르며 비행!',  img: 'assets/mount_sword.png',      speedMult: 2.15, widthH: 0.092, seatX:  0.04, seatY: 0.56, hoverPx: 16, floatAmp: 6.5, style: 'hover',  rideMode: 'surf',        shashasak: true,  trailColor: '#f472b6' },
+    flash_aurora:    { id: 'flash_aurora',    name: '샤샤삭 오로라 윙',   icon: '🌌', desc: '별빛 홀로그램 날개와 무지개 분신 잔상을 남기는 유성 질주', img: '',                          speedMult: 2.10, widthH: 0.215, seatX:  0.00, seatY: 0.00, hoverPx: 12, floatAmp: 6.0, style: 'hover',  rideMode: 'flash_wings', shashasak: true,  trailColor: '#c084fc' },
+    firedragon:      { id: 'firedragon',      name: '홍련의 화염 드래곤', icon: '🔥', desc: '불꽃 날개와 화염 잔상을 휘날리는 카리스마 레드 와이번',   img: 'assets/mount_firedragon.png', speedMult: 1.98, widthH: 0.242, seatX:  0.01, seatY: 0.53, hoverPx: 12, floatAmp: 7.5, style: 'gallop', rideMode: 'straddle',    shashasak: true,  trailColor: '#fb7185' },
+    dragon:          { id: 'dragon',          name: '천공의 청룡 드래곤', icon: '🐉', desc: '황금 안장에 올라타 창공을 가르는 신비로운 푸른 하늘용',   img: 'assets/mount_dragon.png',     speedMult: 1.96, widthH: 0.246, seatX: -0.02, seatY: 0.46, hoverPx: 13, floatAmp: 7.5, style: 'gallop', rideMode: 'straddle',    shashasak: true,  trailColor: '#38bdf8' },
+    robot:           { id: 'robot',           name: '슈팅스타 메카 로봇', icon: '🤖', desc: '오픈 조종석(콕핏) 안에 직접 탑승해 제트 부스터로 비행!',  img: 'assets/mount_robot.png',      speedMult: 1.96, widthH: 0.248, seatX: -0.02, seatY: 0.67, hoverPx:  9, floatAmp: 5.0, style: 'hover',  rideMode: 'cockpit',     fgTopRatio: 0.35, shashasak: true,  trailColor: '#38bdf8' },
+    car:             { id: 'car',             name: '로즈핑크 오픈카',    icon: '🏎️', desc: '유리 윈드실드 뒤 운전석에 쏙 앉아 달리는 감성 스포츠카',  img: 'assets/mount_car.png',        speedMult: 1.94, widthH: 0.145, seatX:  0.14, seatY: 0.55, hoverPx:  0, floatAmp: 1.2, style: 'wheel',  rideMode: 'car_cockpit', shashasak: false, trailColor: '#f9a8d4' },
+    tiger:           { id: 'tiger',           name: '뇌전 신수 백호',     icon: '🐯', desc: '푸른 번개 스파크를 일으키며 대지를 질주하는 영험한 백호', img: 'assets/mount_tiger.png',      speedMult: 1.92, widthH: 0.172, seatX:  0.01, seatY: 0.70, hoverPx:  0, floatAmp: 5.0, style: 'gallop', rideMode: 'straddle',    shashasak: true,  trailColor: '#60a5fa' },
+    unicorn:         { id: 'unicorn',         name: '파스텔 날개 유니콘', icon: '🦄', desc: '무지개 갈기를 휘날리며 달리는 로맨틱 페가수스',           img: 'assets/mount_unicorn.png',    speedMult: 1.88, widthH: 0.214, seatX:  0.06, seatY: 0.56, hoverPx:  5, floatAmp: 5.5, style: 'gallop', rideMode: 'straddle',    shashasak: false, trailColor: '#f9a8d4' },
+    scooter:         { id: 'scooter',         name: '민트 베스파 스쿠터', icon: '🛵', desc: '핸들 뒤 발판에 다리를 쏙 넣고 달리는 레트로 스쿠터',      img: 'assets/mount_scooter.png',    speedMult: 1.82, widthH: 0.205, seatX:  0.15, seatY: 0.58, hoverPx:  0, floatAmp: 1.3, style: 'wheel',  rideMode: 'shield',      shashasak: false, trailColor: '#6ee7b7' },
+    moon:            { id: 'moon',            name: '별빛 초승달 요람',   icon: '🌙', desc: '반짝이는 별이 매달린 황금 초승달 쿠션 안에 쏙 앉아요',    img: 'assets/mount_moon.png',       speedMult: 1.68, widthH: 0.210, seatX: -0.04, seatY: 0.37, hoverPx: 13, floatAmp: 6.5, style: 'hover',  rideMode: 'cockpit',     fgTopRatio: 0.63, shashasak: false, trailColor: '#fde047' },
+    cloud:           { id: 'cloud',           name: '솜사탕 무지개 구름', icon: '☁️', desc: '폭신폭신 구름 쿠션 속에 파묻혀 하늘을 둥실 떠다녀요',     img: 'assets/mount_cloud.png',      speedMult: 1.65, widthH: 0.186, seatX:  0.02, seatY: 0.56, hoverPx: 11, floatAmp: 5.5, style: 'hover',  rideMode: 'cockpit',     fgTopRatio: 0.56, shashasak: false, trailColor: '#f9a8d4' },
+    chick:           { id: 'chick',           name: '통통 아기 삐약이',   icon: '🐥', desc: '파란 리본 안장에 올라타 통통 튀며 산책하는 왕병아리',     img: 'assets/mount_chick.png',      speedMult: 1.55, widthH: 0.185, seatX:  0.15, seatY: 0.58, hoverPx:  0, floatAmp: 5.0, style: 'hop',    rideMode: 'straddle',    shashasak: false, trailColor: '#fde047' },
+    capybara:        { id: 'capybara',        name: '귤 카피바라 라이딩', icon: '🍊', desc: '머리에 귤을 올린 세상 평온한 힐링 카피바라 안장 탑승',    img: 'assets/mount_capybara.png',   speedMult: 1.50, widthH: 0.198, seatX:  0.13, seatY: 0.69, hoverPx:  0, floatAmp: 3.0, style: 'trot',   rideMode: 'straddle',    shashasak: false, trailColor: '#fdba74' }
   };
 
-  let lastChosenMountId = 'cloud';
+  let lastChosenMountId = 'robot';
+  const mountAfterimages = { girl: [], boy: [] };
+  const lastAfterimageAt = { girl: 0, boy: 0 };
+  const prevCharUV = { girl: { u: 0.46, v: 0.56 }, boy: { u: 0.54, v: 0.52 } };
 
   function getAnimalSprite(role, frame = 'idle') {
     const species = role === 'boy' ? 'fox' : 'bunny';
@@ -685,7 +696,7 @@
     ['fox', 'bunny'].forEach(sp => {
       ['idle', 'walk1', 'walk2', 'sleep'].forEach(fr => loadImg(`assets/pet_${sp}_${fr}.png`));
     });
-    Object.values(MOUNT_CATALOG).forEach(m => loadImg(m.img));
+    Object.values(MOUNT_CATALOG).forEach(m => { if (m.img) loadImg(m.img); });
   }
 
   const roomImg = loadImg('assets/room_iso.png?v=6');
@@ -701,7 +712,8 @@
   const roomRect = { x: 0, y: 0, w: 809, h: 711, scale: 1 };
 
   function resizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    // Cap DPR at 1.75 for crisp Retina rendering with 50% lower GPU pixel fill-rate!
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     canvas.width = Math.round(vw * dpr);
@@ -1857,31 +1869,51 @@
     }
   }
 
+  const speechDomCache = { girl: null, boy: null };
+
   function renderSpeechBubbleDOM(role) {
     const ch = state.characters[role];
-    const bubbleEl = document.getElementById(`bubble-${role}`);
-    const textEl = document.getElementById(`bubble-text-${role}`);
-    const pinEl = document.getElementById(`pin-tag-${role}`);
-    if (!bubbleEl || !textEl || !pinEl) return;
+    let dom = speechDomCache[role];
+    if (!dom) {
+      const bubbleEl = document.getElementById(`bubble-${role}`);
+      const textEl = document.getElementById(`bubble-text-${role}`);
+      const pinEl = document.getElementById(`pin-tag-${role}`);
+      if (!bubbleEl || !textEl || !pinEl) return;
+      dom = { bubbleEl, textEl, pinEl, hidden: null, lastId: '', lastText: '', lastPinned: null };
+      speechDomCache[role] = dom;
+    }
 
     const now = Date.now();
-    if (!ch.inRoom || !ch.bubbleText || (!ch.bubblePinned && now > ch.bubbleExpiresAt)) {
-      bubbleEl.classList.add('hidden');
+    const shouldHide = !ch.inRoom || !ch.bubbleText || (!ch.bubblePinned && now > ch.bubbleExpiresAt);
+    if (shouldHide) {
+      if (dom.hidden !== true) {
+        dom.bubbleEl.classList.add('hidden');
+        dom.hidden = true;
+      }
       return;
     }
 
-    textEl.textContent = ch.bubbleText;
-    pinEl.classList.toggle('hidden', !ch.bubblePinned);
-    bubbleEl.classList.toggle('emoji-only', !ch.bubblePinned && isPureEmoji(ch.bubbleText));
+    if (dom.lastId === ch.bubbleId && dom.lastText === ch.bubbleText && dom.lastPinned === Boolean(ch.bubblePinned) && dom.hidden === false) {
+      return;
+    }
 
-    if (bubbleEl.dataset.lastId !== ch.bubbleId) {
-      bubbleEl.dataset.lastId = ch.bubbleId;
-      bubbleEl.classList.remove('hidden');
-      bubbleEl.style.animation = 'none';
-      void bubbleEl.offsetWidth;
-      bubbleEl.style.animation = '';
-    } else {
-      bubbleEl.classList.remove('hidden');
+    dom.lastText = ch.bubbleText;
+    dom.lastPinned = Boolean(ch.bubblePinned);
+    dom.textEl.textContent = ch.bubbleText;
+    dom.pinEl.classList.toggle('hidden', !ch.bubblePinned);
+    dom.bubbleEl.classList.toggle('emoji-only', !ch.bubblePinned && isPureEmoji(ch.bubbleText));
+
+    if (dom.lastId !== ch.bubbleId) {
+      dom.lastId = ch.bubbleId;
+      dom.bubbleEl.dataset.lastId = ch.bubbleId;
+      dom.bubbleEl.classList.remove('hidden');
+      dom.hidden = false;
+      dom.bubbleEl.style.animation = 'none';
+      void dom.bubbleEl.offsetWidth;
+      dom.bubbleEl.style.animation = '';
+    } else if (dom.hidden !== false) {
+      dom.bubbleEl.classList.remove('hidden');
+      dom.hidden = false;
     }
   }
 
@@ -2049,6 +2081,8 @@
         if (u <= 0.37) bgHint = '🌿 클릭하여 기린·아기코끼리에게 먹이 주기';
         else if (u <= 0.66) bgHint = '🎋 클릭하여 판다 & 유자온천 카피바라에게 간식 주기';
         else bgHint = '🐟 클릭하여 펭귄·홍학 라군에 간식 던져주기';
+      } else if (curVenue === 'pool' && window.CoupleVenues?.isPointInPoolWater?.(u, v)) {
+        bgHint = '🏊 클릭하여 에메랄드빛 수영장 물속으로 들어가 수영하기!';
       } else if (curVenue === 'park' && u >= 0.45 && v <= 0.28) {
         bgHint = '🍞 클릭하여 헤엄치는 오리 가족에게 먹이 주기';
       }
@@ -2387,6 +2421,30 @@
     state.clickRipples = state.clickRipples.filter(r => nowMs - r.bornAt < r.duration);
     state.stepDusts = state.stepDusts.filter(d => nowMs - d.bornAt < d.duration);
     state.floatingBadges = state.floatingBadges.filter(b => nowMs - b.bornAt < b.duration);
+
+    // Record lightweight "샤샤삭" high-speed afterimage trail ghosts only when moving on a trail mount!
+    ['girl', 'boy'].forEach(role => {
+      const ch = state.characters[role];
+      const trails = mountAfterimages[role];
+      for (let i = trails.length - 1; i >= 0; i--) {
+        if (nowMs - trails[i].bornAt > 280) trails.splice(i, 1);
+      }
+      const mDef = ch.mountId ? MOUNT_CATALOG[ch.mountId] : null;
+      const prev = prevCharUV[role];
+      const moved = Math.hypot(ch.u - prev.u, ch.v - prev.v);
+      if (ch.inRoom && mDef?.shashasak && moved > 0.003 && moved < 0.20) {
+        if (nowMs - lastAfterimageAt[role] >= 34) {
+          lastAfterimageAt[role] = nowMs;
+          trails.push({ u: prev.u, v: prev.v, facing: ch.facing, bornAt: nowMs });
+          if (trails.length > 5) trails.shift();
+        }
+        prev.u = ch.u;
+        prev.v = ch.v;
+      } else if (moved >= 0.003) {
+        prev.u = ch.u;
+        prev.v = ch.v;
+      }
+    });
   }
 
   function tracePolyPath(poly) {
@@ -2855,9 +2913,102 @@
     ctx.restore();
   }
 
+  // Draw Shashasak (샤샤삭) Multi-Ghost Afterimages & High-Speed Anime Wind-Slash Streaks!
+  function drawShashasakTrailGhosts(ch, mountDef, nowMs, depthScale, ghostSprite, ghostH) {
+    const trails = mountAfterimages[ch.role];
+    if (!trails || !trails.length) return;
+
+    ctx.save();
+    const col = mountDef.trailColor || '#38bdf8';
+    trails.forEach((tr, idx) => {
+      const age = (nowMs - tr.bornAt) / 280;
+      if (age >= 1) return;
+      const alpha = (1 - age) * 0.34;
+      const tp = uvToScreen(tr.u, tr.v);
+      const lift = mountDef.hoverPx || 0;
+
+      // Crisp anime diagonal speed-slash streak ("샤샤삭!")
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = alpha * 1.4;
+      ctx.lineWidth = 2.2 - age * 1.2;
+      ctx.beginPath();
+      const dir = tr.facing === 1 ? -1 : 1;
+      const sy = tp.y - lift - ghostH * (0.25 + (idx % 3) * 0.24);
+      ctx.moveTo(tp.x, sy);
+      ctx.lineTo(tp.x + dir * (22 + idx * 7), sy);
+      ctx.stroke();
+
+      // Translucent ghost clone silhouette
+      if (ghostSprite) {
+        const gw = ghostH * (ghostSprite.naturalWidth / ghostSprite.naturalHeight);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(tp.x, tp.y - lift);
+        const flipG = ch.animalForm ? (tr.facing === 1 ? -1 : 1) : (tr.facing === 1 ? -1 : 1);
+        ctx.scale(flipG, 1);
+        ctx.drawImage(ghostSprite, -gw * 0.5, -ghostH, gw, ghostH);
+        ctx.restore();
+      }
+    });
+    ctx.restore();
+  }
+
+  // Draw Cute Glossy Resort Swim Tube & Shimmering Pool Water Ripples around Immersed Swimmer!
+  function drawPoolSwimTubeAndRipples(x, waterSurfaceY, bodyW, tubeType, nowMs) {
+    ctx.save();
+    const rx = bodyW * 0.54;
+    const ry = rx * 0.36;
+
+    if (tubeType === 1) {
+      // 🦩 Pastel Pink Flamingo Tube
+      ctx.fillStyle = '#ff8fab';
+      ctx.strokeStyle = '#be185d';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(x, waterSurfaceY, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath(); ctx.ellipse(x - rx * 0.3, waterSurfaceY - ry * 0.3, rx * 0.35, ry * 0.22, -0.2, 0, Math.PI * 2); ctx.fill();
+      // Cute Flamingo neck & head at front
+      ctx.strokeStyle = '#ff4d6d';
+      ctx.lineWidth = Math.max(4.5, bodyW * 0.10);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - rx * 0.72, waterSurfaceY - 2);
+      ctx.quadraticCurveTo(x - rx * 0.98, waterSurfaceY - ry * 2.1, x - rx * 0.62, waterSurfaceY - ry * 2.3);
+      ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(x - rx * 0.52, waterSurfaceY - ry * 2.2, 2.2, 0, Math.PI * 2); ctx.fill();
+    } else if (tubeType === 2) {
+      // 🍩 Strawberry Iced Donut Tube
+      ctx.fillStyle = '#fcd34d';
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(x, waterSurfaceY + 2, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath(); ctx.ellipse(x, waterSurfaceY, rx * 0.94, ry * 0.86, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (tubeType === 3) {
+      // 🦆 Sunny Yellow Ducky Tube
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(x, waterSurfaceY, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(x - rx * 0.72, waterSurfaceY - ry * 1.1, rx * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.ellipse(x - rx * 0.96, waterSurfaceY - ry * 1.05, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Concentric sparkling pool water surface ripples
+    const ripPulse = (nowMs * 0.0022) % 1;
+    ctx.strokeStyle = `rgba(224, 242, 254, ${(0.82 - ripPulse * 0.55).toFixed(2)})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(x, waterSurfaceY + 2, rx * (1.05 + ripPulse * 0.35), ry * (1.05 + ripPulse * 0.35), 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawCharacter(ch, nowMs) {
     if (!ch.inRoom) return;
-    // Skip standing ground sprite when character is boarded inside theme-park ride or underwater inside Aquarium tank!
     if (window.CoupleVenues?.getCharacterRideOverrideUV?.(ch.role)) return;
     const outfit = validOutfit(state.outfits[ch.role]);
     const acc = validAcc(state.accessories[ch.role]);
@@ -2866,6 +3017,8 @@
     const venueDef = window.CoupleVenues?.getDef?.();
     const inHome = !venueDef || venueDef.id === 'home';
     const isIceRink = venueDef?.id === 'rink';
+    const inPoolWater = Boolean(window.CoupleVenues?.isPointInPoolWater?.(ch.u, ch.v));
+    const poolTube = inPoolWater ? (window.CoupleVenues?.getPoolTubeType?.(ch.role) || 0) : 0;
     const depthScale = inHome ? (0.88 + ch.v * 0.22) : (0.76 + ch.v * 0.34);
 
     // 0. Lifted / Carried in Mid-Air by Partner!
@@ -2891,84 +3044,221 @@
       return;
     }
 
-    // 0B. MapleStory-Style Illustrated Mount Riding (Works for both Human & Fox/Bunny forms!)
+    // 0B. MapleStory-Style 3-Layer Anatomical Mount Riding & "샤샤삭" Flash-Step System!
     const mountDef = (ch.mountId && !ch.pose.startsWith('sleep') && !isAnySitPose(ch.pose)) ? MOUNT_CATALOG[ch.mountId] : null;
     if (mountDef) {
+      const spinMod = window.CoupleVenues?.getSpinJumpTransform?.(ch.role, nowMs);
+      const jumpLift = ch.hopOffset * roomRect.h + (spinMod ? spinMod.liftPx : 0);
+      const flipM = ch.facing === 1 ? -1 : 1; // +1 = facing LEFT, -1 = facing RIGHT
+
+      // Mode 1: Pure "샤샤삭" Aura / Flash-Step / Hologram-Wing Dash (No bulky vehicle)
+      if (mountDef.rideMode === 'flash' || mountDef.rideMode === 'flash_wings') {
+        const isMoving = ch.pose === 'walk';
+        const charScale = ch.animalForm ? 0.114 : (inHome ? 0.205 : 0.192);
+        const rH = roomRect.h * charScale * depthScale;
+        const stepKey = isMoving ? (Math.floor(ch.walkPhase / (Math.PI * 0.7)) % 2 === 0 ? 'walk1' : 'walk2') : 'idle';
+        const rImg = ch.animalForm ? getAnimalSprite(ch.role, stepKey) : getCharSprite(ch.role, outfit, stepKey);
+        if (!rImg) return;
+        const rW = rH * (rImg.naturalWidth / rImg.naturalHeight);
+
+        drawShashasakTrailGhosts(ch, mountDef, nowMs, depthScale, rImg, rH);
+
+        const floatLift = mountDef.hoverPx + Math.sin(nowMs * 0.006) * mountDef.floatAmp + jumpLift;
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+        ctx.beginPath(); ctx.ellipse(pos.x, pos.y - 1, rW * 0.34, rW * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.translate(pos.x, pos.y - floatLift);
+        ctx.rotate(isMoving ? ch.facing * 0.13 : 0);
+
+        // Hologram Starlight Wings behind back for flash_aurora!
+        if (mountDef.rideMode === 'flash_wings') {
+          const flap = 0.85 + Math.sin(nowMs * 0.014) * 0.18;
+          ctx.save();
+          ctx.fillStyle = 'rgba(192, 132, 252, 0.38)';
+          ctx.strokeStyle = 'rgba(244, 114, 182, 0.85)';
+          ctx.lineWidth = 1.8;
+          [-1, 1].forEach(s => {
+            ctx.beginPath();
+            ctx.moveTo(0, -rH * 0.52);
+            ctx.quadraticCurveTo(s * rW * 0.85 * flap, -rH * 0.88, s * rW * 0.65 * flap, -rH * 0.38);
+            ctx.quadraticCurveTo(s * rW * 0.35, -rH * 0.25, 0, -rH * 0.44);
+            ctx.fill(); ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        const humanFlip = ch.animalForm ? flipM : (isMoving ? (ch.facing === -1 ? 1 : -1) : 1);
+        ctx.save();
+        ctx.scale(humanFlip, 1);
+        ctx.drawImage(rImg, -rW * 0.5, -rH, rW, rH);
+        if (!ch.animalForm) drawHeadAccessory(acc, isMoving ? 'walk' : 'idle', rW, rH);
+        ctx.restore();
+
+        // Crackling lightning arcs around body for flash_lightning!
+        if (mountDef.id === 'flash_lightning') {
+          ctx.strokeStyle = (Math.floor(nowMs / 55) % 2 === 0) ? '#38bdf8' : '#fde047';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          const lx = Math.sin(nowMs * 0.05) * rW * 0.32;
+          ctx.moveTo(-rW * 0.35, -rH * 0.72);
+          ctx.lineTo(lx, -rH * 0.48);
+          ctx.lineTo(rW * 0.36, -rH * 0.24);
+          ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+
+      // Mode 2..5: Illustrated Vehicle / Creature / Spirit-Sword Mounts!
       const mImg = loadImg(mountDef.img);
       if (isReady(mImg)) {
         const mH = roomRect.h * mountDef.widthH * depthScale;
         const mW = mH * (mImg.naturalWidth / mImg.naturalHeight);
-        const spinMod = window.CoupleVenues?.getSpinJumpTransform?.(ch.role, nowMs);
-        const jumpLift = ch.hopOffset * roomRect.h + (spinMod ? spinMod.liftPx : 0);
+        const isMoving = ch.pose === 'walk';
+
+        if (mountDef.shashasak) {
+          drawShashasakTrailGhosts(ch, mountDef, nowMs, depthScale, mImg, mH);
+        }
 
         let motionLift = mountDef.hoverPx;
         let motionTilt = 0;
+        let riderLagBounce = 0;
         if (mountDef.style === 'hover') {
-          motionLift += Math.sin(nowMs * 0.0038 + (ch.role === 'boy' ? 1.3 : 0)) * mountDef.floatAmp;
-          if (ch.pose === 'walk') motionTilt = ch.facing * 0.04;
+          const wv = Math.sin(nowMs * 0.0038 + (ch.role === 'boy' ? 1.3 : 0));
+          motionLift += wv * mountDef.floatAmp;
+          riderLagBounce = Math.sin(nowMs * 0.0038 - 0.35 + (ch.role === 'boy' ? 1.3 : 0)) * 1.8;
+          if (isMoving) motionTilt = ch.facing * (mountDef.rideMode === 'surf' ? 0.07 : 0.045);
         } else if (mountDef.style === 'wheel') {
-          motionLift += ch.pose === 'walk' ? Math.sin(nowMs * 0.045) * 1.4 : 0;
-          if (ch.pose === 'walk') motionTilt = ch.facing * 0.035;
+          motionLift += isMoving ? Math.sin(nowMs * 0.045) * 1.2 : 0;
+          if (isMoving) motionTilt = ch.facing * 0.028;
         } else if (mountDef.style === 'hop') {
-          motionLift += ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase * 1.15)) * 11 : Math.sin(nowMs * 0.004) * 1.5;
+          motionLift += isMoving ? Math.abs(Math.sin(ch.walkPhase * 1.15)) * 10 : Math.sin(nowMs * 0.004) * 1.5;
+          riderLagBounce = isMoving ? Math.abs(Math.sin(ch.walkPhase * 1.15 - 0.3)) * 2.5 : 0;
         } else if (mountDef.style === 'trot') {
-          motionLift += ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase * 1.1)) * 4.5 : 0;
+          motionLift += isMoving ? Math.abs(Math.sin(ch.walkPhase * 1.1)) * 4.2 : 0;
+          riderLagBounce = isMoving ? Math.sin(ch.walkPhase * 1.1 - 0.3) * 1.6 : 0;
         } else if (mountDef.style === 'gallop') {
-          motionLift += (ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase)) * 11 : Math.sin(nowMs * 0.004) * 2.5);
-          if (ch.pose === 'walk') motionTilt = ch.facing * Math.sin(ch.walkPhase) * 0.06;
+          motionLift += (isMoving ? Math.abs(Math.sin(ch.walkPhase)) * 11 : Math.sin(nowMs * 0.0036) * 3.0);
+          riderLagBounce = isMoving ? Math.sin(ch.walkPhase - 0.32) * 2.4 : 0;
+          if (isMoving) motionTilt = ch.facing * Math.sin(ch.walkPhase) * 0.055;
         }
 
         const totalMountLift = motionLift + jumpLift;
-        // All mount PNGs natively face LEFT
-        const flipM = ch.facing === 1 ? -1 : 1;
 
         ctx.save();
         ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.34)' : 'rgba(25, 31, 40, 0.17)';
-        const shScale = Math.max(0.66, 1 - totalMountLift / (mH * 0.9));
+        const shScale = Math.max(0.64, 1 - totalMountLift / (mH * 1.1 + 30));
         ctx.beginPath();
-        ctx.ellipse(pos.x, pos.y - 1, mW * 0.38 * shScale, mW * 0.13 * shScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(pos.x, pos.y - 1, mW * 0.38 * shScale, mW * 0.12 * shScale, 0, 0, Math.PI * 2);
         ctx.fill();
 
         if (ch.role === state.myRole) {
           ctx.strokeStyle = ch.role === 'girl' ? 'rgba(255, 77, 109, 0.46)' : 'rgba(49, 130, 246, 0.46)';
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.ellipse(pos.x, pos.y - 1, mW * 0.43, mW * 0.155, 0, 0, Math.PI * 2);
+          ctx.ellipse(pos.x, pos.y - 1, mW * 0.43, mW * 0.15, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
 
         ctx.translate(pos.x, pos.y - totalMountLift);
         ctx.rotate(motionTilt);
 
-        // Draw Mount Vehicle / Creature
+        // Local Mount Coordinate Space (Natively Facing LEFT: -X is front, +X is rear!)
         ctx.save();
         ctx.scale(flipM, 1);
+
+        // Layer 1: Base Mount Sprite
         ctx.drawImage(mImg, -mW * 0.5, -mH, mW, mH);
 
-        // Draw Rider Seated on Saddle / Cushion!
+        // Layer 2: Anatomically Aligned 3/4 Rider (Faces the EXACT direction of the mount!)
         const seatLocalX = mountDef.seatX * mW;
-        const seatLocalY = -mountDef.seatY * mH;
+        const seatLocalY = -mountDef.seatY * mH - riderLagBounce;
+        const rMode = mountDef.rideMode || 'straddle';
+
         if (ch.animalForm) {
-          const petImg = getAnimalSprite(ch.role, 'idle');
+          const petPose = (rMode === 'surf' && isMoving) ? 'walk2' : 'idle';
+          const petImg = getAnimalSprite(ch.role, petPose);
           if (petImg) {
-            const rH = roomRect.h * 0.096 * depthScale;
+            const rH = roomRect.h * 0.094 * depthScale;
             const rW = rH * (petImg.naturalWidth / petImg.naturalHeight);
-            ctx.drawImage(petImg, seatLocalX - rW * 0.5, seatLocalY - rH * 0.86, rW, rH);
+            ctx.drawImage(petImg, seatLocalX - rW * 0.5, seatLocalY - rH * 0.88, rW, rH);
           }
         } else {
-          const hasEmote = Boolean(ch.emote && EMOTE_META[ch.emote] && Date.now() < ch.emoteUntil);
-          const rSprite = getCharSprite(ch.role, outfit, hasEmote ? `emote_${ch.emote}` : 'bedsit');
+          // Use 'sit' (3/4 left-facing seated pose!) for seated mounts, or standing pose for 'surf' Spirit Sword!
+          const riderPose = rMode === 'surf' ? (isMoving ? 'walk1' : 'idle') : 'sit';
+          const rSprite = getCharSprite(ch.role, outfit, riderPose);
           if (rSprite) {
-            const rH = roomRect.h * 0.148 * depthScale;
+            const rScale = rMode === 'surf' ? 0.178 : (rMode === 'car_cockpit' ? 0.145 : 0.158);
+            const rH = roomRect.h * rScale * depthScale;
             const rW = rH * (rSprite.naturalWidth / rSprite.naturalHeight);
+
             ctx.save();
-            ctx.translate(seatLocalX, seatLocalY + rH * 0.12);
-            ctx.scale(flipM, 1); // keep human portrait un-mirrored
-            ctx.drawImage(rSprite, -rW * 0.5, -rH, rW, rH);
-            drawHeadAccessory(acc, 'idle', rW, rH);
+            if (rMode === 'surf') {
+              // Standing heroically atop the Floating Spirit Sword!
+              ctx.translate(seatLocalX, seatLocalY + rH * 0.04);
+              if (!isMoving) ctx.scale(1, 1);
+              ctx.rotate(isMoving ? -0.06 : 0);
+              ctx.drawImage(rSprite, -rW * 0.5, -rH, rW, rH);
+              drawHeadAccessory(acc, isMoving ? 'walk' : 'idle', rW, rH);
+            } else if (rMode === 'straddle') {
+              // Straddle Saddle: occlude FAR lower leg (x < -rW*0.03, y > -rH*0.31) behind creature's neck/back, keep NEAR leg in stirrup!
+              ctx.translate(seatLocalX, seatLocalY + rH * 0.28);
+              ctx.rotate(isMoving ? -0.045 : 0);
+              ctx.beginPath();
+              ctx.moveTo(-rW, -rH * 1.25);
+              ctx.lineTo(rW, -rH * 1.25);
+              ctx.lineTo(rW, rH * 0.2);
+              ctx.lineTo(-rW * 0.03, rH * 0.2);
+              ctx.lineTo(-rW * 0.03, -rH * 0.31);
+              ctx.lineTo(-rW, -rH * 0.31);
+              ctx.closePath();
+              ctx.clip();
+              ctx.drawImage(rSprite, -rW * 0.5, -rH, rW, rH);
+              drawHeadAccessory(acc, 'sit', rW, rH);
+            } else if (rMode === 'cockpit' || rMode === 'car_cockpit') {
+              // Tucked INSIDE Cockpit / Car Cabin / Cloud / Crescent Moon (clip shins below seat basin!)
+              const anchorY = seatLocalY + rH * 0.26;
+              ctx.beginPath();
+              ctx.rect(seatLocalX - rW, anchorY - rH * 1.25, rW * 2, rH * 0.96);
+              ctx.clip();
+              ctx.translate(seatLocalX, anchorY);
+              ctx.drawImage(rSprite, -rW * 0.5, -rH, rW, rH);
+              drawHeadAccessory(acc, 'sit', rW, rH);
+            } else if (rMode === 'shield') {
+              // Scooter: seated on saddle, feet clipped cleanly at Vespa floorboard!
+              const anchorY = seatLocalY + rH * 0.27;
+              ctx.beginPath();
+              ctx.rect(seatLocalX - rW, anchorY - rH * 1.25, rW * 2, rH * 1.14);
+              ctx.clip();
+              ctx.translate(seatLocalX, anchorY);
+              ctx.rotate(isMoving ? -0.035 : 0);
+              ctx.drawImage(rSprite, -rW * 0.5, -rH, rW, rH);
+              drawHeadAccessory(acc, 'sit', rW, rH);
+            }
             ctx.restore();
           }
         }
+
+        // Layer 3: Foreground Cockpit Canopy / Car Door & Windshield / Scooter Handlebar Shield Occlusion!
+        const nw = mImg.naturalWidth;
+        const nh = mImg.naturalHeight;
+        if (rMode === 'cockpit') {
+          const topR = mountDef.fgTopRatio || 0.45;
+          ctx.drawImage(
+            mImg,
+            0, Math.round(nh * topR), nw, Math.round(nh * (1 - topR)),
+            -mW * 0.5, -mH * (1 - topR), mW, mH * (1 - topR)
+          );
+        } else if (rMode === 'car_cockpit') {
+          // Overdraw front hood + clear glass windshield (left 54%) AND lower pink car door panel (bottom 52%)!
+          ctx.drawImage(mImg, 0, 0, Math.round(nw * 0.54), nh, -mW * 0.5, -mH, mW * 0.54, mH);
+          ctx.drawImage(mImg, 0, Math.round(nh * 0.48), nw, Math.round(nh * 0.52), -mW * 0.5, -mH * 0.52, mW, mH * 0.52);
+        } else if (rMode === 'shield') {
+          // Overdraw Vespa front handlebar & mint leg-shield (left 46%) over rider's knees/toes!
+          ctx.drawImage(mImg, 0, 0, Math.round(nw * 0.46), nh, -mW * 0.5, -mH, mW * 0.46, mH);
+        }
+
         ctx.restore();
         ctx.restore();
         return;
@@ -2986,16 +3276,14 @@
         petFrame = 'sleep';
       } else if (ch.pose === 'walk') {
         if (isFox) {
-          // Boy Fennec Fox: nimble 4-legged trot & bounding pounce!
           const step = Math.floor(ch.walkPhase / (Math.PI * 0.82)) % 2;
           petFrame = step === 0 ? 'walk1' : 'walk2';
-          speciesHopPx = Math.abs(Math.sin(ch.walkPhase * 1.15)) * (roomRect.h * 0.015);
+          speciesHopPx = inPoolWater ? 0 : Math.abs(Math.sin(ch.walkPhase * 1.15)) * (roomRect.h * 0.015);
           speciesTilt = ch.facing * 0.045;
         } else {
-          // Girl White Bunny: adorable boing-boing 깡총깡총 parabolic hop!
           const hopWave = Math.abs(Math.sin(ch.walkPhase * 0.88));
           petFrame = hopWave < 0.36 ? 'walk1' : 'walk2';
-          speciesHopPx = hopWave * (roomRect.h * 0.032);
+          speciesHopPx = inPoolWater ? 0 : hopWave * (roomRect.h * 0.032);
           speciesTilt = ch.facing * (hopWave - 0.35) * 0.10;
         }
       }
@@ -3007,21 +3295,27 @@
       const petH = roomRect.h * petScale * depthScale;
       const petW = petH * (petImg.naturalWidth / petImg.naturalHeight);
       const spinMod = window.CoupleVenues?.getSpinJumpTransform?.(ch.role, nowMs);
-      const totalLift = speciesHopPx + ch.hopOffset * roomRect.h + (spinMod ? spinMod.liftPx : 0);
+      const poolSink = inPoolWater ? -petH * 0.28 + Math.sin(nowMs * 0.004) * 2.5 : 0;
+      const totalLift = speciesHopPx + ch.hopOffset * roomRect.h + (spinMod ? spinMod.liftPx : 0) + poolSink;
 
-      // All pet_* sprites natively face LEFT
       const flipPet = ch.facing === 1 ? -1 : 1;
       const breathe = 1 + Math.sin(nowMs * 0.0046 + (isFox ? 1.2 : 0)) * 0.020;
       const scaleX = (spinMod ? spinMod.scaleXMult : 1) * (2 - breathe);
 
       ctx.save();
-      ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.32)' : 'rgba(25, 31, 40, 0.16)';
-      const shS = Math.max(0.62, 1 - totalLift / (petH * 0.85));
-      ctx.beginPath();
-      ctx.ellipse(pos.x, pos.y - 1, petW * 0.36 * shS, petW * 0.13 * shS, 0, 0, Math.PI * 2);
-      ctx.fill();
+      if (!inPoolWater) {
+        ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.32)' : 'rgba(25, 31, 40, 0.16)';
+        const shS = Math.max(0.62, 1 - totalLift / (petH * 0.85));
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y - 1, petW * 0.36 * shS, petW * 0.13 * shS, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.rect(pos.x - petW * 1.5, pos.y - petH * 1.8, petW * 3, petH * 1.72);
+        ctx.clip();
+      }
 
-      if (ch.role === state.myRole) {
+      if (ch.role === state.myRole && !inPoolWater) {
         ctx.strokeStyle = ch.role === 'girl' ? 'rgba(255, 77, 109, 0.48)' : 'rgba(49, 130, 246, 0.48)';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
@@ -3034,7 +3328,7 @@
       ctx.scale(flipPet * scaleX, breathe);
       ctx.drawImage(petImg, -petW * 0.5, -petH, petW, petH);
 
-      if (!ch.pose.startsWith('sleep')) {
+      if (!ch.pose.startsWith('sleep') && !inPoolWater) {
         window.CoupleVenues?.drawEquippedIceSkates?.(
           ctx,
           petW * 0.82,
@@ -3044,6 +3338,10 @@
         );
       }
       ctx.restore();
+
+      if (inPoolWater) {
+        drawPoolSwimTubeAndRipples(pos.x, pos.y - petH * 0.08, petW * 0.92, poolTube, nowMs);
+      }
       return;
     }
 
@@ -3166,21 +3464,29 @@
     const hopPx = ch.hopOffset * roomRect.h + (spinMod ? spinMod.liftPx : 0);
     const strideSin = ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase)) : 0;
     const walkBob = ch.pose === 'walk' ? strideSin * (baseH * (isIceRink ? 0.010 : 0.032)) : 0;
-    const totalLift = walkBob + hopPx + activityLift;
+    const poolSink = inPoolWater ? (-baseH * 0.26 + Math.sin(nowMs * 0.0038 + (ch.role === 'boy' ? 1.1 : 0)) * 2.8) : 0;
+    const totalLift = walkBob + hopPx + activityLift + poolSink;
 
     ctx.save();
-    ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.34)' : 'rgba(25, 31, 40, 0.16)';
-    ctx.beginPath();
-    const shadowScale = Math.max(0.68, 1 - totalLift / (baseH * 0.55));
-    ctx.ellipse(pos.x + pokeOffsetX, pos.y - 2, baseW * 0.34 * shadowScale, baseW * 0.13 * shadowScale, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (ch.role === state.myRole) {
-      ctx.strokeStyle = ch.role === 'girl' ? 'rgba(255, 77, 109, 0.46)' : 'rgba(49, 130, 246, 0.46)';
-      ctx.lineWidth = 2;
+    if (!inPoolWater) {
+      ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.34)' : 'rgba(25, 31, 40, 0.16)';
       ctx.beginPath();
-      ctx.ellipse(pos.x + pokeOffsetX, pos.y - 2, baseW * 0.39, baseW * 0.155, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      const shadowScale = Math.max(0.68, 1 - totalLift / (baseH * 0.55));
+      ctx.ellipse(pos.x + pokeOffsetX, pos.y - 2, baseW * 0.34 * shadowScale, baseW * 0.13 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (ch.role === state.myRole) {
+        ctx.strokeStyle = ch.role === 'girl' ? 'rgba(255, 77, 109, 0.46)' : 'rgba(49, 130, 246, 0.46)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(pos.x + pokeOffsetX, pos.y - 2, baseW * 0.39, baseW * 0.155, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      // Clip legs below waist level so character naturally wades/floats inside the infinity pool!
+      ctx.beginPath();
+      ctx.rect(pos.x + pokeOffsetX - baseW * 1.5, pos.y - baseH * 1.8, baseW * 3, baseH * 1.72);
+      ctx.clip();
     }
 
     const idleWave = Math.sin(nowMs * 0.0034 + (ch.role === 'boy' ? 1.4 : 0));
@@ -3195,13 +3501,15 @@
     ctx.scale(flipX * scaleMagX, scaleY);
 
     ctx.drawImage(sprite, -baseW * 0.5, -baseH, baseW, baseH);
-    window.CoupleVenues?.drawEquippedIceSkates?.(
-      ctx,
-      baseW,
-      baseH,
-      Boolean(window.CoupleVenues?.isRoleSpeedBoosted?.(ch.role)),
-      nowMs
-    );
+    if (!inPoolWater) {
+      window.CoupleVenues?.drawEquippedIceSkates?.(
+        ctx,
+        baseW,
+        baseH,
+        Boolean(window.CoupleVenues?.isRoleSpeedBoosted?.(ch.role)),
+        nowMs
+      );
+    }
 
     // Draw warm rising steam wisps above mug when resting!
     if (poseKey === 'rest') {
@@ -3223,163 +3531,164 @@
       drawHeadAccessory(acc, ch.pose === 'walk' ? 'walk' : poseKey, baseW, baseH);
     }
     ctx.restore();
+
+    if (inPoolWater) {
+      drawPoolSwimTubeAndRipples(pos.x + pokeOffsetX, pos.y - baseH * 0.08, baseW * 0.90, poolTube, nowMs);
+    }
   }
 
-  // Offscreen Alpha-Masked Isometric Room Lighting Buffer (0.0px bleed outside room walls!)
-  const roomLightCanvas = document.createElement('canvas');
-  roomLightCanvas.width = 486;
-  roomLightCanvas.height = 427;
-  const roomLightCtx = roomLightCanvas.getContext('2d');
+  // Dirty-Cached Offscreen Alpha-Masked Isometric Room Lighting Buffers (0.0ms per frame when lighting is steady!)
+  function createLightBuf() {
+    const c = document.createElement('canvas');
+    c.width = 486;
+    c.height = 427;
+    return c;
+  }
+  const roomDimBuf = createLightBuf();
+  const roomWarmMultBuf = createLightBuf();
+  const roomWarmScreenBuf = createLightBuf();
+  let cachedDimKey = '';
+  let cachedWarmKey = '';
+  let cachedHasDimLayer = false;
 
   function drawRoomAmbientLighting(nowMs) {
     if (!isReady(roomImg)) return;
-    const lw = roomLightCanvas.width;
-    const lh = roomLightCanvas.height;
+    const lw = 486;
+    const lh = 427;
     const bright = Math.max(0, Math.min(100, Number(state.roomBrightness ?? 100)));
-    const sliderDim = (100 - bright) / 100; // 0.0 (100% bright) .. 1.0 (0% dark)
+    const sliderDim = (100 - bright) / 100;
     const modeBaseDim = state.lighting === 'night' ? 0.24 : (state.lighting === 'sunset' ? 0.06 : 0);
     const totalDim = Math.min(0.84, sliderDim * 0.80 + modeBaseDim * (1 - sliderDim * 0.65));
 
-    // 1. Interior Room Dimming & Active Light Source Cutouts (Strictly masked to room_iso alpha!)
-    if (totalDim > 0.008 || state.lighting === 'sunset') {
-      roomLightCtx.save();
-      roomLightCtx.globalCompositeOperation = 'source-over';
-      roomLightCtx.clearRect(0, 0, lw, lh);
+    const ytActive = Boolean(window.CoupleYouTube?.isActive?.());
+    const tvLit = Boolean(state.tvOn || ytActive);
+    const pcLit = Boolean(state.pcOn || window.CoupleMusic?.isPlaying?.());
+    const wIntBase = Math.max(0.2, Math.min(1, state.warmMoodIntensity || 0.82));
+    const dimKey = `${state.lighting}|${Math.round(bright)}|${state.warmMoodOn ? 1 : 0}|${Math.round(wIntBase * 100)}|${tvLit ? 1 : 0}|${pcLit ? 1 : 0}`;
 
-      if (state.lighting === 'sunset') {
-        roomLightCtx.fillStyle = 'rgba(255, 168, 102, 0.16)';
-        roomLightCtx.fillRect(0, 0, lw, lh);
+    // 1. Re-bake Interior Room Dimming & Cutouts ONLY when lighting parameters change!
+    if (dimKey !== cachedDimKey) {
+      cachedDimKey = dimKey;
+      cachedHasDimLayer = (totalDim > 0.008 || state.lighting === 'sunset');
+      if (cachedHasDimLayer) {
+        const dCtx = roomDimBuf.getContext('2d');
+        dCtx.save();
+        dCtx.globalCompositeOperation = 'source-over';
+        dCtx.clearRect(0, 0, lw, lh);
+
+        if (state.lighting === 'sunset') {
+          dCtx.fillStyle = 'rgba(255, 168, 102, 0.16)';
+          dCtx.fillRect(0, 0, lw, lh);
+        }
+
+        if (totalDim > 0.008) {
+          dCtx.fillStyle = `rgba(9, 14, 28, ${totalDim.toFixed(3)})`;
+          dCtx.fillRect(0, 0, lw, lh);
+          dCtx.globalCompositeOperation = 'destination-out';
+
+          if (state.warmMoodOn) {
+            const lx = 0.615 * lw, ly = 0.485 * lh, lr = 0.44 * lw;
+            const lg = dCtx.createRadialGradient(lx, ly, 4, lx, ly, lr);
+            lg.addColorStop(0, `rgba(0,0,0,${(0.76 * wIntBase).toFixed(3)})`);
+            lg.addColorStop(0.55, `rgba(0,0,0,${(0.38 * wIntBase).toFixed(3)})`);
+            lg.addColorStop(1, 'rgba(0,0,0,0)');
+            dCtx.fillStyle = lg;
+            dCtx.beginPath(); dCtx.arc(lx, ly, lr, 0, Math.PI * 2); dCtx.fill();
+
+            const dx = 0.355 * lw, dy = 0.515 * lh, dr = 0.30 * lw;
+            const dg = dCtx.createRadialGradient(dx, dy, 4, dx, dy, dr);
+            dg.addColorStop(0, `rgba(0,0,0,${(0.42 * wIntBase).toFixed(3)})`);
+            dg.addColorStop(1, 'rgba(0,0,0,0)');
+            dCtx.fillStyle = dg;
+            dCtx.beginPath(); dCtx.arc(dx, dy, dr, 0, Math.PI * 2); dCtx.fill();
+          }
+
+          if (tvLit) {
+            const tx = 0.751 * lw, ty = 0.442 * lh, tr = 0.16 * lw;
+            const tg = dCtx.createRadialGradient(tx, ty, 3, tx, ty, tr);
+            tg.addColorStop(0, 'rgba(0,0,0,0.72)');
+            tg.addColorStop(1, 'rgba(0,0,0,0)');
+            dCtx.fillStyle = tg;
+            dCtx.beginPath(); dCtx.arc(tx, ty, tr, 0, Math.PI * 2); dCtx.fill();
+          }
+
+          if (pcLit) {
+            const px = 0.302 * lw, py = 0.348 * lh, pr = 0.15 * lw;
+            const pg = dCtx.createRadialGradient(px, py, 3, px, py, pr);
+            pg.addColorStop(0, 'rgba(0,0,0,0.70)');
+            pg.addColorStop(1, 'rgba(0,0,0,0)');
+            dCtx.fillStyle = pg;
+            dCtx.beginPath(); dCtx.arc(px, py, pr, 0, Math.PI * 2); dCtx.fill();
+          }
+        }
+
+        dCtx.globalCompositeOperation = 'destination-in';
+        dCtx.drawImage(roomImg, 0, 0, lw, lh);
+        dCtx.restore();
       }
-
-      if (totalDim > 0.008) {
-        roomLightCtx.fillStyle = `rgba(9, 14, 28, ${totalDim.toFixed(3)})`;
-        roomLightCtx.fillRect(0, 0, lw, lh);
-
-        // Punch realistic light pools out of room darkness around active light sources!
-        roomLightCtx.globalCompositeOperation = 'destination-out';
-
-        if (state.warmMoodOn) {
-          const wInt = state.warmMoodIntensity || 0.82;
-          // Standing lamp + bed warm light cutout
-          const lx = 0.615 * lw, ly = 0.485 * lh, lr = 0.44 * lw;
-          const lg = roomLightCtx.createRadialGradient(lx, ly, 4, lx, ly, lr);
-          lg.addColorStop(0, `rgba(0,0,0,${(0.76 * wInt).toFixed(3)})`);
-          lg.addColorStop(0.55, `rgba(0,0,0,${(0.38 * wInt).toFixed(3)})`);
-          lg.addColorStop(1, 'rgba(0,0,0,0)');
-          roomLightCtx.fillStyle = lg;
-          roomLightCtx.beginPath();
-          roomLightCtx.arc(lx, ly, lr, 0, Math.PI * 2);
-          roomLightCtx.fill();
-
-          // Desk & room center soft indirect cutout
-          const dx = 0.355 * lw, dy = 0.515 * lh, dr = 0.30 * lw;
-          const dg = roomLightCtx.createRadialGradient(dx, dy, 4, dx, dy, dr);
-          dg.addColorStop(0, `rgba(0,0,0,${(0.42 * wInt).toFixed(3)})`);
-          dg.addColorStop(1, 'rgba(0,0,0,0)');
-          roomLightCtx.fillStyle = dg;
-          roomLightCtx.beginPath();
-          roomLightCtx.arc(dx, dy, dr, 0, Math.PI * 2);
-          roomLightCtx.fill();
-        }
-
-        const ytActive = Boolean(window.CoupleYouTube?.isActive?.());
-        if (state.tvOn || ytActive) {
-          const tx = 0.751 * lw, ty = 0.442 * lh, tr = 0.16 * lw;
-          const tg = roomLightCtx.createRadialGradient(tx, ty, 3, tx, ty, tr);
-          tg.addColorStop(0, 'rgba(0,0,0,0.72)');
-          tg.addColorStop(1, 'rgba(0,0,0,0)');
-          roomLightCtx.fillStyle = tg;
-          roomLightCtx.beginPath();
-          roomLightCtx.arc(tx, ty, tr, 0, Math.PI * 2);
-          roomLightCtx.fill();
-        }
-
-        if (state.pcOn || window.CoupleMusic?.isPlaying?.()) {
-          const px = 0.302 * lw, py = 0.348 * lh, pr = 0.15 * lw;
-          const pg = roomLightCtx.createRadialGradient(px, py, 3, px, py, pr);
-          pg.addColorStop(0, 'rgba(0,0,0,0.70)');
-          pg.addColorStop(1, 'rgba(0,0,0,0)');
-          roomLightCtx.fillStyle = pg;
-          roomLightCtx.beginPath();
-          roomLightCtx.arc(px, py, pr, 0, Math.PI * 2);
-          roomLightCtx.fill();
-        }
-      }
-
-      // Clip strictly to isometric room silhouette!
-      roomLightCtx.globalCompositeOperation = 'destination-in';
-      roomLightCtx.drawImage(roomImg, 0, 0, lw, lh);
-      roomLightCtx.restore();
-
-      ctx.drawImage(roomLightCanvas, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
     }
 
-    // 2. Warm 2700K Indoor Yellow Mood Light (실내 노란빛 무드등 — visible at ANY room brightness!)
+    if (cachedHasDimLayer) {
+      ctx.drawImage(roomDimBuf, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+    }
+
+    // 2. Warm 2700K Indoor Yellow Mood Light (Cached Multiply + Screen masks!)
     if (state.warmMoodOn) {
-      const shimmer = 1 + Math.sin((nowMs || 0) * 0.0026) * 0.02;
-      const wInt = Math.max(0.2, Math.min(1, state.warmMoodIntensity || 0.82)) * shimmer;
+      const warmKey = `${Math.round(wIntBase * 100)}`;
+      if (warmKey !== cachedWarmKey) {
+        cachedWarmKey = warmKey;
+        const mCtx = roomWarmMultBuf.getContext('2d');
+        mCtx.save();
+        mCtx.globalCompositeOperation = 'source-over';
+        mCtx.clearRect(0, 0, lw, lh);
+        mCtx.fillStyle = `rgba(255, 214, 132, ${(0.34 * wIntBase).toFixed(3)})`;
+        mCtx.fillRect(0, 0, lw, lh);
+        mCtx.globalCompositeOperation = 'destination-in';
+        mCtx.drawImage(roomImg, 0, 0, lw, lh);
+        mCtx.restore();
 
-      // 2A. Warm Golden-Amber Color Wash (Multiply pass warms white walls & wood floor even at 100% brightness!)
-      roomLightCtx.save();
-      roomLightCtx.globalCompositeOperation = 'source-over';
-      roomLightCtx.clearRect(0, 0, lw, lh);
-      roomLightCtx.fillStyle = `rgba(255, 214, 132, ${(0.34 * wInt).toFixed(3)})`;
-      roomLightCtx.fillRect(0, 0, lw, lh);
-      roomLightCtx.globalCompositeOperation = 'destination-in';
-      roomLightCtx.drawImage(roomImg, 0, 0, lw, lh);
-      roomLightCtx.restore();
+        const sCtx = roomWarmScreenBuf.getContext('2d');
+        sCtx.save();
+        sCtx.globalCompositeOperation = 'source-over';
+        sCtx.clearRect(0, 0, lw, lh);
+        sCtx.fillStyle = `rgba(255, 196, 76, ${(0.14 * wIntBase).toFixed(3)})`;
+        sCtx.fillRect(0, 0, lw, lh);
 
+        const lx = 0.636 * lw, ly = 0.430 * lh, lr = 0.46 * lw;
+        const cone = sCtx.createRadialGradient(lx, ly - 0.04 * lh, 2, lx - 0.04 * lw, ly + 0.07 * lh, lr);
+        cone.addColorStop(0, `rgba(255, 234, 148, ${(0.72 * wIntBase).toFixed(3)})`);
+        cone.addColorStop(0.32, `rgba(255, 198, 82, ${(0.40 * wIntBase).toFixed(3)})`);
+        cone.addColorStop(0.68, `rgba(255, 172, 52, ${(0.16 * wIntBase).toFixed(3)})`);
+        cone.addColorStop(1, 'rgba(255, 160, 40, 0)');
+        sCtx.fillStyle = cone;
+        sCtx.beginPath(); sCtx.arc(lx - 0.04 * lw, ly + 0.07 * lh, lr, 0, Math.PI * 2); sCtx.fill();
+
+        const bx = 0.415 * lw, by = 0.565 * lh, br = 0.34 * lw;
+        const bounce = sCtx.createRadialGradient(bx, by, 4, bx, by, br);
+        bounce.addColorStop(0, `rgba(255, 206, 98, ${(0.28 * wIntBase).toFixed(3)})`);
+        bounce.addColorStop(1, 'rgba(255, 180, 64, 0)');
+        sCtx.fillStyle = bounce;
+        sCtx.beginPath(); sCtx.arc(bx, by, br, 0, Math.PI * 2); sCtx.fill();
+
+        sCtx.globalCompositeOperation = 'destination-in';
+        sCtx.drawImage(roomImg, 0, 0, lw, lh);
+        sCtx.restore();
+      }
+
+      const shimmer = 1 + Math.sin((nowMs || 0) * 0.0026) * 0.025;
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
-      ctx.drawImage(roomLightCanvas, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
-      ctx.restore();
-
-      // 2B. Luminous 2700K Golden Lamp Cones (Screen pass illuminates floor lamp, bed, characters & desk!)
-      roomLightCtx.save();
-      roomLightCtx.globalCompositeOperation = 'source-over';
-      roomLightCtx.clearRect(0, 0, lw, lh);
-
-      // Soft room-wide golden glow
-      roomLightCtx.fillStyle = `rgba(255, 196, 76, ${(0.14 * wInt).toFixed(3)})`;
-      roomLightCtx.fillRect(0, 0, lw, lh);
-
-      // Primary floor lamp downward golden cone
-      const lx = 0.636 * lw, ly = 0.430 * lh, lr = 0.46 * lw;
-      const cone = roomLightCtx.createRadialGradient(lx, ly - 0.04 * lh, 2, lx - 0.04 * lw, ly + 0.07 * lh, lr);
-      cone.addColorStop(0, `rgba(255, 234, 148, ${(0.72 * wInt).toFixed(3)})`);
-      cone.addColorStop(0.32, `rgba(255, 198, 82, ${(0.40 * wInt).toFixed(3)})`);
-      cone.addColorStop(0.68, `rgba(255, 172, 52, ${(0.16 * wInt).toFixed(3)})`);
-      cone.addColorStop(1, 'rgba(255, 160, 40, 0)');
-      roomLightCtx.fillStyle = cone;
-      roomLightCtx.beginPath();
-      roomLightCtx.arc(lx - 0.04 * lw, ly + 0.07 * lh, lr, 0, Math.PI * 2);
-      roomLightCtx.fill();
-
-      // Secondary warm bedside & desk indirect glow
-      const bx = 0.415 * lw, by = 0.565 * lh, br = 0.34 * lw;
-      const bounce = roomLightCtx.createRadialGradient(bx, by, 4, bx, by, br);
-      bounce.addColorStop(0, `rgba(255, 206, 98, ${(0.28 * wInt).toFixed(3)})`);
-      bounce.addColorStop(1, 'rgba(255, 180, 64, 0)');
-      roomLightCtx.fillStyle = bounce;
-      roomLightCtx.beginPath();
-      roomLightCtx.arc(bx, by, br, 0, Math.PI * 2);
-      roomLightCtx.fill();
-
-      roomLightCtx.globalCompositeOperation = 'destination-in';
-      roomLightCtx.drawImage(roomImg, 0, 0, lw, lh);
-      roomLightCtx.restore();
-
-      ctx.save();
+      ctx.drawImage(roomWarmMultBuf, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
       ctx.globalCompositeOperation = 'screen';
-      ctx.drawImage(roomLightCanvas, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+      ctx.globalAlpha = Math.min(1, shimmer);
+      ctx.drawImage(roomWarmScreenBuf, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
       ctx.restore();
 
-      // 2C. Crisp Glowing Warm Bulb Core inside Standing Lamp Shade
       const bulbPos = uvToScreen(0.635, 0.382);
       const bRad = roomRect.w * 0.036;
       const bg = ctx.createRadialGradient(bulbPos.x, bulbPos.y, 1, bulbPos.x, bulbPos.y, bRad);
-      bg.addColorStop(0, `rgba(255, 248, 205, ${(0.88 * wInt).toFixed(3)})`);
-      bg.addColorStop(0.45, `rgba(255, 204, 88, ${(0.42 * wInt).toFixed(3)})`);
+      bg.addColorStop(0, `rgba(255, 248, 205, ${(0.88 * wIntBase).toFixed(3)})`);
+      bg.addColorStop(0.45, `rgba(255, 204, 88, ${(0.42 * wIntBase).toFixed(3)})`);
       bg.addColorStop(1, 'rgba(255, 190, 60, 0)');
       ctx.save();
       ctx.fillStyle = bg;
@@ -3487,50 +3796,71 @@
     });
   }
 
+  const hudOverlayCache = { girl: null, boy: null };
+  const POSE_BADGE_LABELS = {
+    idle: '',
+    walk: '',
+    sit_chair: '· 의자 착석',
+    sit_bed_1: '· 침대 착석',
+    sit_bed_2: '· 침대 착석',
+    sleep_1: '· 침대',
+    sleep_2: '· 침대',
+    bath: '· 세면실',
+    out: '· 외출 중'
+  };
+
   function syncCharacterDOMOverlays() {
     const now = Date.now();
-    const poseLabels = {
-      idle: '',
-      walk: '',
-      sit_chair: '· 의자 착석',
-      sit_bed_1: '· 침대 착석',
-      sit_bed_2: '· 침대 착석',
-      sleep_1: '· 침대',
-      sleep_2: '· 침대',
-      bath: '· 세면실',
-      out: '· 외출 중'
-    };
-
     const combinedActive = isCombinedInteractionActive();
     const inter = state.activeInteraction;
+    const curVenueId = window.CoupleVenues?.getCurrentVenue?.() || 'home';
 
     ['girl', 'boy'].forEach(role => {
       const ch = state.characters[role];
-      const hudEl = document.getElementById(`char-hud-${role}`);
-      const typingEl = document.getElementById(`typing-${role}`);
-      const poseEl = document.getElementById(`pose-badge-${role}`);
-      const statusPillEl = document.getElementById(`status-pill-${role}`);
-      const presenceDot = document.getElementById(`presence-${role}`);
-
-      if (presenceDot) {
-        if (!ch.inRoom) presenceDot.dataset.status = 'out';
-        else if (role === state.myRole || (ch.sessionId && now - ch.lastActiveAt < 25000)) presenceDot.dataset.status = 'online';
-        else presenceDot.dataset.status = 'away';
+      let dom = hudOverlayCache[role];
+      if (!dom) {
+        dom = {
+          hudEl: document.getElementById(`char-hud-${role}`),
+          typingEl: document.getElementById(`typing-${role}`),
+          poseEl: document.getElementById(`pose-badge-${role}`),
+          statusPillEl: document.getElementById(`status-pill-${role}`),
+          presenceDot: document.getElementById(`presence-${role}`),
+          x: -9999, y: -9999, foot: -9999, hidden: null,
+          presence: '', statusTxt: null, statusHidden: null,
+          poseTxt: null, typing: null
+        };
+        hudOverlayCache[role] = dom;
       }
 
-      if (!hudEl) return;
+      if (dom.presenceDot) {
+        const nextPres = !ch.inRoom
+          ? 'out'
+          : ((role === state.myRole || (ch.sessionId && now - ch.lastActiveAt < 25000)) ? 'online' : 'away');
+        if (dom.presence !== nextPres) {
+          dom.presence = nextPres;
+          dom.presenceDot.dataset.status = nextPres;
+        }
+      }
+
+      if (!dom.hudEl) return;
       if (!ch.inRoom) {
-        hudEl.classList.add('hidden');
+        if (dom.hidden !== true) {
+          dom.hudEl.classList.add('hidden');
+          dom.hidden = true;
+        }
         return;
       }
-      hudEl.classList.remove('hidden');
+      if (dom.hidden !== false) {
+        dom.hudEl.classList.remove('hidden');
+        dom.hidden = false;
+      }
 
       let headX = 0, headY = 0, footOffset = 0;
       const rideOverride = window.CoupleVenues?.getCharacterRideOverrideUV?.(role);
 
       if (rideOverride) {
         const rPos = uvToScreen(rideOverride.u, rideOverride.v);
-        const rH = roomRect.h * (rideOverride.ride === 'ferris' || rideOverride.ride === 'balloon' ? 0.062 : 0.125);
+        const rH = roomRect.h * (rideOverride.ride === 'ferris' || rideOverride.ride === 'balloon' ? 0.062 : (rideOverride.ride === 'pool_slide' ? 0.145 : 0.125));
         headX = rPos.x;
         headY = rPos.y - rH;
         footOffset = rH + 14;
@@ -3552,17 +3882,25 @@
         const mountDef = (ch.mountId && !ch.pose.startsWith('sleep') && !isAnySitPose(ch.pose)) ? MOUNT_CATALOG[ch.mountId] : null;
         let charScaleFactor = inHome ? 0.215 : (venueDef.charScale || 0.195);
         if (mountDef) {
-          charScaleFactor = mountDef.widthH * mountDef.seatY + (ch.animalForm ? 0.088 : 0.135);
+          if (mountDef.rideMode === 'flash' || mountDef.rideMode === 'flash_wings') {
+            charScaleFactor = ch.animalForm ? 0.114 : (inHome ? 0.205 : 0.192);
+          } else if (mountDef.rideMode === 'surf') {
+            charScaleFactor = mountDef.widthH * mountDef.seatY + (ch.animalForm ? 0.106 : 0.182);
+          } else {
+            charScaleFactor = mountDef.widthH * mountDef.seatY + (ch.animalForm ? 0.096 : 0.148);
+          }
         } else if (ch.animalForm) {
           charScaleFactor = inHome ? 0.118 : 0.112;
         }
         const baseH = roomRect.h * charScaleFactor * depthScale + (mountDef ? mountDef.hoverPx : 0);
         const pos = uvToScreen(ch.u, ch.v);
         const liftOffset = ch.grabbedBy ? roomRect.h * 0.048 : 0;
+        const inPool = !mountDef && Boolean(window.CoupleVenues?.isPointInPoolWater?.(ch.u, ch.v));
+        const poolSinkPx = inPool ? (baseH * 0.25) : 0;
 
         headX = pos.x;
-        headY = pos.y - baseH - ch.hopOffset * roomRect.h - liftOffset;
-        footOffset = baseH + 4 + liftOffset;
+        headY = pos.y - baseH + poolSinkPx - ch.hopOffset * roomRect.h - liftOffset;
+        footOffset = Math.max(24, baseH - poolSinkPx * 0.65 + 4 + liftOffset);
 
         if (!ch.animalForm && (ch.pose === 'sleep_1' || ch.pose === 'sleep_2')) {
           const slpW = roomRect.w * 0.225;
@@ -3577,48 +3915,71 @@
         }
       }
 
-      const safeX = Math.max(115, Math.min(window.innerWidth - 115, headX));
-      const safeY = Math.max(92, headY);
+      const rx = Math.round(Math.max(115, Math.min(window.innerWidth - 115, headX)));
+      const ry = Math.round(Math.max(92, headY));
+      const rf = Math.round(footOffset);
 
-      hudEl.style.transform = `translate3d(${Math.round(safeX)}px, ${Math.round(safeY)}px, 0)`;
-      hudEl.style.setProperty('--foot-offset', `${Math.round(footOffset)}px`);
+      if (dom.x !== rx || dom.y !== ry) {
+        dom.x = rx;
+        dom.y = ry;
+        dom.hudEl.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      }
+      if (dom.foot !== rf) {
+        dom.foot = rf;
+        dom.hudEl.style.setProperty('--foot-offset', `${rf}px`);
+      }
 
-      // Overhead Live Activity Status Pill
-      if (statusPillEl) {
+      // Diff-checked Overhead Live Activity Status Pill
+      if (dom.statusPillEl) {
+        let nextStatusTxt = '';
         if (ch.grabbedBy) {
-          statusPillEl.textContent = '✋ 들려서 이동 중!';
-          statusPillEl.classList.remove('hidden');
+          nextStatusTxt = '✋ 들려서 이동 중!';
         } else if (!combinedActive && ch.activity && ch.activity !== 'none' && STATUS_META[ch.activity]) {
           const mins = ch.activitySince ? Math.max(1, Math.floor((now - ch.activitySince) / 60000)) : 0;
           const timeTag = mins >= 1 ? ` · ${mins}분째` : '';
-          statusPillEl.textContent = `${STATUS_META[ch.activity].badge}${timeTag}`;
-          statusPillEl.classList.remove('hidden');
-        } else {
-          statusPillEl.classList.add('hidden');
+          nextStatusTxt = `${STATUS_META[ch.activity].badge}${timeTag}`;
+        }
+        const hideStatus = !nextStatusTxt;
+        if (!hideStatus && dom.statusTxt !== nextStatusTxt) {
+          dom.statusTxt = nextStatusTxt;
+          dom.statusPillEl.textContent = nextStatusTxt;
+        }
+        if (dom.statusHidden !== hideStatus) {
+          dom.statusHidden = hideStatus;
+          dom.statusPillEl.classList.toggle('hidden', hideStatus);
         }
       }
 
-      if (poseEl) {
+      if (dom.poseEl) {
         const emoteTag = (!combinedActive && ch.emote && EMOTE_META[ch.emote] && now < ch.emoteUntil)
           ? EMOTE_META[ch.emote].label
           : '';
         const rideTag = rideOverride ? (rideOverride.label || '· 탑승 중') : '';
         const mountTag = (!rideTag && ch.mountId && MOUNT_CATALOG[ch.mountId])
-          ? `· ${MOUNT_CATALOG[ch.mountId].icon} 라이딩`
+          ? `· ${MOUNT_CATALOG[ch.mountId].icon} ${MOUNT_CATALOG[ch.mountId].shashasak ? '샤샤삭' : '라이딩'}`
+          : '';
+        const poolTag = (!rideTag && !mountTag && curVenueId === 'pool' && window.CoupleVenues?.isPointInPoolWater?.(ch.u, ch.v))
+          ? '· 🏊 수영 중'
           : '';
         const animalTag = (!rideTag && !mountTag && ch.animalForm)
           ? (role === 'boy' ? '· 🦊 사막여우' : '· 🐰 아기토끼')
           : '';
-        const skateTag = (!rideTag && !mountTag && window.CoupleVenues?.getCurrentVenue?.() === 'rink' && !poseLabels[ch.pose])
+        const skateTag = (!rideTag && !mountTag && curVenueId === 'rink' && !POSE_BADGE_LABELS[ch.pose])
           ? (window.CoupleVenues.isRoleSpeedBoosted(role) ? '· ⚡ 부스터!' : '· ⛸️ 스케이트')
           : '';
-        const lbl = combinedActive ? '' : (rideTag || emoteTag || mountTag || poseLabels[ch.pose] || animalTag || skateTag || '');
-        poseEl.textContent = lbl;
-        poseEl.classList.toggle('hidden', !lbl);
+        const lbl = combinedActive ? '' : (rideTag || emoteTag || mountTag || poolTag || POSE_BADGE_LABELS[ch.pose] || animalTag || skateTag || '');
+        if (dom.poseTxt !== lbl) {
+          dom.poseTxt = lbl;
+          dom.poseEl.textContent = lbl;
+          dom.poseEl.classList.toggle('hidden', !lbl);
+        }
       }
 
       const isTyping = now < ch.typingUntil;
-      if (typingEl) typingEl.classList.toggle('hidden', !isTyping);
+      if (dom.typingEl && dom.typing !== isTyping) {
+        dom.typing = isTyping;
+        dom.typingEl.classList.toggle('hidden', !isTyping);
+      }
 
       renderSpeechBubbleDOM(role);
     });
@@ -3655,12 +4016,12 @@
 
     if (inHome) {
       if (isReady(roomImg)) {
-        ctx.save();
-        ctx.shadowColor = (state.lighting === 'night' || state.roomBrightness < 55) ? 'rgba(0, 0, 0, 0.55)' : 'rgba(15, 23, 42, 0.09)';
-        ctx.shadowBlur = 34;
-        ctx.shadowOffsetY = 12;
+        // Zero-blur ambient ground contact shadow + crisp direct blit (eliminates 34px full-room Gaussian blur!)
+        ctx.fillStyle = (state.lighting === 'night' || state.roomBrightness < 55) ? 'rgba(0, 0, 0, 0.34)' : 'rgba(15, 23, 42, 0.06)';
+        ctx.beginPath();
+        ctx.ellipse(roomRect.x + roomRect.w * 0.5, roomRect.y + roomRect.h * 0.79, roomRect.w * 0.44, roomRect.h * 0.21, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.drawImage(roomImg, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
-        ctx.restore();
       }
       drawRealisticScreens(nowMs);
     } else {
@@ -4463,15 +4824,22 @@
       card.className = 'mount-card' + (isCur ? ' active' : '');
 
       const badge = document.createElement('span');
-      badge.className = 'mount-speed-badge';
-      badge.textContent = `⚡ ${m.speedMult.toFixed(2)}x`;
+      badge.className = 'mount-speed-badge' + (m.shashasak ? ' is-flash' : '');
+      badge.textContent = m.shashasak ? `⚡ 샤샤삭 ${m.speedMult.toFixed(2)}x` : `⚡ ${m.speedMult.toFixed(2)}x`;
 
       const imgWrap = document.createElement('div');
       imgWrap.className = 'mount-card-img-wrap';
-      const im = document.createElement('img');
-      im.src = m.img;
-      im.alt = m.name;
-      imgWrap.appendChild(im);
+      if (m.img) {
+        const im = document.createElement('img');
+        im.src = m.img;
+        im.alt = m.name;
+        imgWrap.appendChild(im);
+      } else {
+        const hero = document.createElement('span');
+        hero.className = 'mount-card-emoji-hero';
+        hero.textContent = m.icon;
+        imgWrap.appendChild(hero);
+      }
 
       const st = document.createElement('strong');
       st.textContent = `${m.icon} ${m.name}`;
@@ -5283,18 +5651,72 @@
         : `${nextSnap.asmr.icon} [${nextSnap.asmr.title}] ASMR을 함께 듣습니다`);
     });
 
-    // Left Collapsible & Compact-Resizable KakaoTalk Couple Chat Drawer Controls
-    const savedKakaoCompact = localStorage.getItem('couple_kakao_compact') === '1';
-    if (savedKakaoCompact) {
-      document.getElementById('kakao-chat-drawer')?.classList.add('is-compact');
+    // Left Collapsible & Freely Resizable KakaoTalk Couple Chat Drawer Controls (3 Presets + Free Drag-Resize!)
+    const kakaoDrawer = document.getElementById('kakao-chat-drawer');
+    const savedKakaoCustomH = Number(localStorage.getItem('couple_kakao_custom_h') || 0);
+    const savedKakaoPreset = localStorage.getItem('couple_kakao_preset')
+      || (localStorage.getItem('couple_kakao_compact') === '1' ? 'compact' : 'normal');
+    if (kakaoDrawer) {
+      if (savedKakaoCustomH >= 240) {
+        const maxH = Math.max(280, window.innerHeight - 118);
+        kakaoDrawer.style.height = `${Math.min(maxH, savedKakaoCustomH)}px`;
+      } else if (savedKakaoPreset === 'tall') {
+        kakaoDrawer.classList.add('is-tall');
+      } else if (savedKakaoPreset === 'compact') {
+        kakaoDrawer.classList.add('is-compact');
+      }
     }
+
     document.getElementById('kakao-size-btn')?.addEventListener('click', () => {
       const drawer = document.getElementById('kakao-chat-drawer');
       if (!drawer) return;
-      const compact = drawer.classList.toggle('is-compact');
-      localStorage.setItem('couple_kakao_compact', compact ? '1' : '0');
+      drawer.style.height = '';
+      localStorage.removeItem('couple_kakao_custom_h');
+      let nextMode = 'tall';
+      if (drawer.classList.contains('is-tall')) {
+        nextMode = 'compact';
+      } else if (drawer.classList.contains('is-compact')) {
+        nextMode = 'normal';
+      }
+      drawer.classList.toggle('is-tall', nextMode === 'tall');
+      drawer.classList.toggle('is-compact', nextMode === 'compact');
+      localStorage.setItem('couple_kakao_preset', nextMode);
+      localStorage.setItem('couple_kakao_compact', nextMode === 'compact' ? '1' : '0');
+      const modeLabel = nextMode === 'tall' ? '길게 확장 (전체 높이)' : (nextMode === 'compact' ? '컴팩트 크기' : '기본 적당 크기');
+      showToast(`💬 카톡창 크기: ${modeLabel} (하단 바를 드래그해 자유 조절도 가능해요!)`);
       playSfx('switch');
     });
+
+    const kakaoResizeHandle = document.getElementById('kakao-resize-handle');
+    if (kakaoResizeHandle && kakaoDrawer) {
+      let dragResize = null;
+      kakaoResizeHandle.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        const rect = kakaoDrawer.getBoundingClientRect();
+        dragResize = { pointerId: e.pointerId, startY: e.clientY, startH: rect.height };
+        kakaoDrawer.classList.remove('is-tall', 'is-compact');
+        kakaoDrawer.classList.add('is-dragging-resize');
+        try { kakaoResizeHandle.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      kakaoResizeHandle.addEventListener('pointermove', e => {
+        if (!dragResize || e.pointerId !== dragResize.pointerId) return;
+        const maxH = Math.max(280, window.innerHeight - 118);
+        const nextH = Math.round(Math.max(245, Math.min(maxH, dragResize.startH + (e.clientY - dragResize.startY))));
+        kakaoDrawer.style.height = `${nextH}px`;
+      });
+      const finishKakaoResize = e => {
+        if (!dragResize || (e.pointerId !== undefined && e.pointerId !== dragResize.pointerId)) return;
+        kakaoDrawer.classList.remove('is-dragging-resize');
+        const finalH = Math.round(kakaoDrawer.getBoundingClientRect().height);
+        if (finalH >= 245) {
+          localStorage.setItem('couple_kakao_custom_h', String(finalH));
+        }
+        try { kakaoResizeHandle.releasePointerCapture(dragResize.pointerId); } catch (_) {}
+        dragResize = null;
+      };
+      kakaoResizeHandle.addEventListener('pointerup', finishKakaoResize);
+      kakaoResizeHandle.addEventListener('pointercancel', finishKakaoResize);
+    }
 
     document.getElementById('kakao-collapse-btn')?.addEventListener('click', () => {
       playSfx('switch');
