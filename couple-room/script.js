@@ -105,8 +105,8 @@
   const MIDDLE_DOOR_WALK = { u: 0.560, v: 0.484 };
 
   const BED_SIT_SPOTS = {
-    sit_bed_1: { id: 'sit_bed_1', walkU: 0.482, walkV: 0.706, seatU: 0.526, seatV: 0.730, pose: 'sit_bed_1', facing: -1 },
-    sit_bed_2: { id: 'sit_bed_2', walkU: 0.548, walkV: 0.672, seatU: 0.588, seatV: 0.694, pose: 'sit_bed_2', facing: -1 }
+    sit_bed_1: { id: 'sit_bed_1', walkU: 0.495, walkV: 0.708, seatU: 0.572, seatV: 0.734, pose: 'sit_bed_1', facing: -1 },
+    sit_bed_2: { id: 'sit_bed_2', walkU: 0.562, walkV: 0.668, seatU: 0.648, seatV: 0.694, pose: 'sit_bed_2', facing: -1 }
   };
 
   const HOTSPOTS = [
@@ -119,8 +119,8 @@
       id: 'gaming_chair',
       label: '책상 의자에 앉기',
       hitU: 0.356, hitV: 0.495, hitR: 0.055,
-      walkU: 0.374, walkV: 0.546,
-      seatU: 0.352, seatV: 0.546,
+      walkU: 0.378, walkV: 0.552,
+      seatU: 0.358, seatV: 0.562,
       pose: 'sit_chair', facing: -1
     },
     {
@@ -567,13 +567,14 @@
 
   function charSpriteUrl(role, outfit, poseKey) {
     const o = validOutfit(outfit);
+    const bust = (poseKey === 'study' || poseKey === 'bedsit') ? '?v=6' : '';
     if (o === 'daily') {
       if (poseKey === 'idle') return `assets/char_${role}.png`;
       if (poseKey === 'sit') return `assets/char_${role}_sit.png`;
       if (poseKey === 'sleep') return `assets/char_${role}_sleep.png`;
-      return `assets/${role}_daily_${poseKey}.png`; // walk1, walk2, rest, study, eat, workout1, workout2, lifted
+      return `assets/${role}_daily_${poseKey}.png${bust}`;
     }
-    return `assets/${role}_${o}_${poseKey}.png`;
+    return `assets/${role}_${o}_${poseKey}.png${bust}`;
   }
 
   function coupleSpriteUrl(outfit, type) {
@@ -603,14 +604,14 @@
 
   function preloadOutfitAssets(outfit) {
     const o = validOutfit(outfit);
-    const poses = ['idle', 'walk1', 'walk2', 'sit', 'sleep', 'rest', 'study', 'eat', 'workout1', 'workout2', 'lifted'];
+    const poses = ['idle', 'walk1', 'walk2', 'sit', 'bedsit', 'sleep', 'rest', 'study', 'eat', 'workout1', 'workout2', 'lifted'];
     ['girl', 'boy'].forEach(role => {
       poses.forEach(p => loadImg(charSpriteUrl(role, o, p)));
     });
     ['hug', 'kiss', 'pat', 'shower'].forEach(t => loadImg(coupleSpriteUrl(o, t)));
   }
 
-  const roomImg = loadImg('assets/room_iso.png');
+  const roomImg = loadImg('assets/room_iso.png?v=6');
   preloadOutfitAssets('daily');
   preloadOutfitAssets(state.outfits.girl);
   preloadOutfitAssets(state.outfits.boy);
@@ -2096,8 +2097,6 @@
   // Vector Head Accessories
   function drawHeadAccessory(acc, poseMode, w, h) {
     if (!acc || acc === 'none') return;
-    // Built-in study sprite already wears cute round study glasses!
-    if (acc === 'glasses' && poseMode === 'study') return;
 
     ctx.save();
     ctx.lineJoin = 'round';
@@ -2339,23 +2338,39 @@
       return;
     }
 
-    // 2. Sitting in Desk Chair OR Sitting on Edge of Bed!
-    if (isAnySitPose(ch.pose)) {
+    // 2A. Cozy Cross-Legged Sitting ON TOP of Bed Mattress!
+    if (isBedSitPose(ch.pose)) {
+      const bedSitImg = getCharSprite(ch.role, outfit, 'bedsit');
+      if (!bedSitImg) return;
+
+      const sitH = roomRect.h * 0.178;
+      const sitW = sitH * (bedSitImg.naturalWidth / bedSitImg.naturalHeight);
+      const breathe = 1 + Math.sin(nowMs * 0.0032 + (ch.role === 'boy' ? 1.0 : 0)) * 0.008;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y - 3, sitW * 0.42, sitW * 0.15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(pos.x, pos.y);
+      ctx.scale(1, breathe);
+      ctx.drawImage(bedSitImg, -sitW * 0.5, -sitH, sitW, sitH);
+      drawHeadAccessory(acc, 'idle', sitW, sitH);
+      ctx.restore();
+      return;
+    }
+
+    // 2B. Sitting Cleanly in Desk Chair (no clipping overlay!)
+    if (ch.pose === 'sit_chair') {
       const sitImg = getCharSprite(ch.role, outfit, 'sit');
       if (!sitImg) return;
 
-      const sitH = roomRect.h * (isBedSitPose(ch.pose) ? 0.208 : 0.215);
+      const sitH = roomRect.h * 0.212;
       const sitW = sitH * (sitImg.naturalWidth / sitImg.naturalHeight);
       const breathe = 1 + Math.sin(nowMs * 0.0032 + (ch.role === 'boy' ? 1.0 : 0)) * 0.008;
 
       ctx.save();
-      if (isBedSitPose(ch.pose)) {
-        // Subtle floor shadow under dangling slippers by bed rail
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
-        ctx.beginPath();
-        ctx.ellipse(pos.x - sitW * 0.14, pos.y - 1, sitW * 0.32, sitW * 0.12, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
       ctx.translate(pos.x, pos.y);
       ctx.scale(1, breathe);
       ctx.drawImage(sitImg, -sitW * 0.5, -sitH, sitW, sitH);
@@ -2656,7 +2671,7 @@
           headY = pos.y - slpH * 0.18;
           footOffset = slpH * 0.56;
         } else if (isAnySitPose(ch.pose)) {
-          const sitH = roomRect.h * (isBedSitPose(ch.pose) ? 0.208 : 0.215);
+          const sitH = roomRect.h * (isBedSitPose(ch.pose) ? 0.178 : 0.212);
           headY = pos.y - sitH;
           footOffset = sitH + 2;
         }
@@ -2726,11 +2741,6 @@
     } else {
       const ordered = [state.characters.girl, state.characters.boy].sort((a, b) => a.v - b.v);
       ordered.forEach(ch => drawCharacter(ch, nowMs));
-
-      if ((state.characters.girl.inRoom && state.characters.girl.pose === 'sit_chair' && !state.characters.girl.grabbedBy) ||
-          (state.characters.boy.inRoom && state.characters.boy.pose === 'sit_chair' && !state.characters.boy.grabbedBy)) {
-        drawClippedRoomOverlay(CHAIR_BACKREST_POLY);
-      }
     }
 
     drawRoomAmbientLighting();
@@ -3358,6 +3368,7 @@
       tvOn: state.tvOn,
       pcOn: state.pcOn,
       music: window.CoupleMusic?.serialize?.() || null,
+      aiHub: window.CoupleAIHub?.serializeMeta?.() || null,
       loveScore: state.loveScore,
       dateEvents: state.dateEvents,
       stickyNotes: state.stickyNotes,
@@ -3438,6 +3449,9 @@
     if (typeof data.pcOn === 'boolean') state.pcOn = data.pcOn;
     if (data.music && data.updatedBy !== clientSessionId) {
       window.CoupleMusic?.setRoomMusic?.(data.music, true);
+    }
+    if (data.aiHub) {
+      window.CoupleAIHub?.applyRemoteMeta?.(data.aiHub);
     }
     if (typeof data.loveScore === 'number') {
       state.loveScore = data.loveScore;
@@ -3557,6 +3571,11 @@
     if (ev.kind === 'arcade') {
       state.tvOn = true;
       window.CoupleArcade?.onPacket?.(ev.pkt);
+      return;
+    }
+
+    if (ev.kind === 'ai_hub' && ev.pkt) {
+      window.CoupleAIHub?.onPacket?.(ev.pkt);
       return;
     }
 
@@ -3839,13 +3858,81 @@
       showToast('🎵 커스텀 오디오 스트림을 함께 재생합니다');
     });
 
-    // TV Mini-Game Arcade Controls
+    // Gemini AI Couple Chat & AI JP/EN Vocabulary Hub
+    window.CoupleAIHub?.init?.({
+      getMyRole: () => state.myRole,
+      getNames: () => state.names,
+      getRoomCode: () => state.roomCode,
+      isPartnerOnline: () => isPartnerLiveOnline(),
+      getContextSummary: () => {
+        const dday = computeDdayCount();
+        const wTemp = document.getElementById('hud-weather-temp')?.textContent || '';
+        const wDesc = document.getElementById('hud-weather-desc')?.textContent || '';
+        const nextEv = document.getElementById('hud-next-date')?.textContent || '';
+        return `커플 이름: ${state.names.girl} & ${state.names.boy}, 만난 지 D+${dday}일, 현재 날씨: ${wTemp} ${wDesc}, 예정 일정: ${nextEv}`;
+      },
+      sendPacket: pkt => {
+        publishRealtimeEvent({
+          kind: 'ai_hub',
+          id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          pkt
+        });
+      },
+      syncMeta: () => bumpAndPublishMeta(),
+      playSfx,
+      showToast,
+      onGeminiRoomReply: (replyText) => {
+        const preview = replyText.replace(/\s+/g, ' ').slice(0, 38);
+        showToast(`✨ Gemini 답변 도착: "${preview}${replyText.length > 38 ? '...' : ''}"`);
+      },
+      onQuizMilestone: (streak) => {
+        state.loveScore = Math.min(100, state.loveScore + 8);
+        updateLoveMeterUI();
+        addTimelineEntry(state.myRole, `📚 영·일 AI 단어장 퀴즈에서 ${streak}연속 정답을 달성했어요! 🔥`);
+      }
+    });
+
+    document.getElementById('open-gemini-side-btn')?.addEventListener('click', () => {
+      hideContextMenus();
+      window.CoupleAIHub?.openGeminiChat?.();
+    });
+    document.getElementById('open-gemini-composer-btn')?.addEventListener('click', () => {
+      hideContextMenus();
+      window.CoupleAIHub?.openGeminiChat?.();
+    });
+    document.getElementById('open-vocab-side-btn')?.addEventListener('click', () => {
+      hideContextMenus();
+      window.CoupleAIHub?.openVocabBook?.();
+    });
+
+    // Live Multiplayer Game Invite Floating Banner
+    let pendingInvitedGame = 'gomoku';
+    const inviteBanner = document.getElementById('game-invite-banner');
+    document.getElementById('game-invite-join-btn')?.addEventListener('click', () => {
+      inviteBanner?.classList.add('hidden');
+      state.tvOn = true;
+      bumpAndPublishMeta();
+      window.CoupleArcade?.open?.(pendingInvitedGame);
+    });
+    document.getElementById('game-invite-close-btn')?.addEventListener('click', () => {
+      inviteBanner?.classList.add('hidden');
+    });
+
+    // TV Mini-Game Arcade Controls (Pure 2P Live Multiplayer)
+    const gameTitleKo = {
+      gomoku: '오목',
+      volleyball: '피카츄 커플 배구',
+      quoridor: '쿼리도',
+      airhockey: '네온 에어하키',
+      alkkagi: '커플 알까기',
+      telepathy: '커플 텔레파시'
+    };
+
     window.CoupleArcade?.init?.({
       getMyRole: () => state.myRole,
       getNames: () => state.names,
       isPartnerOnline: () => isPartnerLiveOnline(),
-      sendPacket: pkt => {
-        const highFreq = pkt.g === 'volleyball' && (pkt.act === 'state' || pkt.act === 'inp');
+      sendPacket: (pkt, highFreq = false) => {
         publishRealtimeEvent({
           kind: 'arcade',
           id: highFreq ? '' : ('ar_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
@@ -3855,10 +3942,19 @@
       getCharImg: (role, poseKey) => getCharSprite(role, state.outfits[role], poseKey),
       playSfx,
       showToast,
+      onGameInvite: (gameKey, fromRole) => {
+        pendingInvitedGame = gameKey || 'gomoku';
+        const txtEl = document.getElementById('game-invite-text');
+        if (txtEl) {
+          txtEl.textContent = `🎮 ${state.names[fromRole] || '연인'}님이 TV [${gameTitleKo[pendingInvitedGame] || '미니게임'}] 실시간 대전에 초대했어요!`;
+        }
+        inviteBanner?.classList.remove('hidden');
+        playSfx('love');
+      },
       onWin: (gameName, winnerRole) => {
         state.loveScore = Math.min(100, state.loveScore + 10);
         updateLoveMeterUI();
-        addTimelineEntry(winnerRole, `🎮 TV [${gameName}] 대결에서 ${state.names[winnerRole]}님이 승리했어요! 🏆`);
+        addTimelineEntry(winnerRole, `🎮 TV 실시간 멀티 [${gameName}]에서 ${state.names[winnerRole]}님이 승리했어요! 🏆`);
       }
     });
 
@@ -3995,6 +4091,7 @@
       const url = new URL(window.location.href);
       url.searchParams.set('room', cleaned);
       window.history.replaceState({}, '', url.toString());
+      window.CoupleAIHub?.reloadForRoom?.();
       connectRealtimeRoom(cleaned);
       showToast(`[${cleaned.toUpperCase()}] 커플 방으로 연결되었어요`);
     };
@@ -4033,8 +4130,16 @@
       e.preventDefault();
       const val = chatInput.value.trim();
       if (!val) return;
-      sendSpeechBubble(val, pinCheck.checked);
       chatInput.value = '';
+      if (val.startsWith('/ai ') || val.startsWith('@제미나이 ')) {
+        const q = val.replace(/^(\/ai\s+|@제미나이\s+)/, '').trim();
+        if (q) {
+          sendSpeechBubble(`✨ ${q}`, false, true);
+          window.CoupleAIHub?.openGeminiChat?.(q);
+          return;
+        }
+      }
+      sendSpeechBubble(val, pinCheck.checked);
     });
 
     document.querySelectorAll('.emoji-chip').forEach(btn => {

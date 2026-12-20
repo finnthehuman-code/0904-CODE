@@ -1,18 +1,29 @@
 /* ==========================================================================
-   Couple Room Real-Time TV Arcade Console (arcade.js)
+   Couple Room Pure Real-Time 2-Player Multiplayer TV Arcade (arcade.js v2)
+   100% Live Multiplayer Only (Zero AI Bots!) — 6 Real-Time Couple Games:
    1. 오목 (15x15 Gomoku)
-   2. 피카츄 커플 배구 (Real-Time 60fps Chibi Physics Spike Volleyball)
-   3. 쿼리도 (Official 9x9 Quoridor with BFS Pathfinding & Wall Placement)
-   Supports Live Cross-Device Multiplayer (WSS MQTT + BroadcastChannel) + Smart AI
+   2. 피카츄 배구 (2P Physics Spike Volleyball)
+   3. 쿼리도 (9x9 Strategic Maze & Wall Board Game)
+   4. 에어하키 (2P Mouse/Touch Neon Air Hockey)
+   5. 알까기 (2P Slingshot Physics Stone Flicking)
+   6. 커플 텔레파시 (2P Simultaneous Couple Balance Match)
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  let bridge = null; // { getMyRole, getNames, isPartnerOnline, sendPacket, getCharImg, playSfx, showToast, onWin }
-  let currentGame = 'gomoku'; // 'gomoku' | 'volleyball' | 'quoridor'
+  const GAME_TITLES = {
+    gomoku: '오목',
+    volleyball: '피카츄 커플 배구',
+    quoridor: '쿼리도',
+    airhockey: '네온 에어하키',
+    alkkagi: '커플 알까기',
+    telepathy: '커플 텔레파시'
+  };
+
+  let bridge = null;
+  let currentGame = 'gomoku';
   let isOpen = false;
-  let forceAiMode = false;
   let scores = { girl: 0, boy: 0 };
 
   let canvas = null;
@@ -20,17 +31,24 @@
   let statusBannerEl = null;
   let scoreGirlEl = null;
   let scoreBoyEl = null;
-  let modeBadgeEl = null;
+  let liveBadgeEl = null;
   let subControlsEl = null;
   let hoverPos = { x: -1, y: -1 };
+  let syncTick = 0;
+
+  function myRole() { return bridge?.getMyRole?.() || 'girl'; }
+  function oppRole() { return myRole() === 'girl' ? 'boy' : 'girl'; }
+  function getNames() { return bridge?.getNames?.() || { girl: '예솔', boy: '용관' }; }
+  function isPartnerLive() { return Boolean(bridge?.isPartnerOnline?.()); }
+  function sendNet(payload, highFreq = false) { bridge?.sendPacket?.(payload, highFreq); }
 
   // ==========================================================================
-  // GAME 1: GOMOKU (15x15 오목)
+  // 1. GOMOKU (15x15 실시간 오목)
   // ==========================================================================
   const GM_SIZE = 15;
   let gm = {
     board: Array.from({ length: GM_SIZE }, () => Array(GM_SIZE).fill(null)),
-    turn: 'girl', // girl = Black, boy = White
+    turn: 'girl',
     lastMove: null,
     winner: null,
     winLine: null
@@ -85,91 +103,16 @@
     }
 
     updateHeaderUI();
-    if (!fromRemote) {
-      sendNet({ g: 'gomoku', act: 'move', r, c, role });
-      if (!gm.winner && shouldUseAI() && gm.turn !== myRole()) {
-        setTimeout(runGomokuAI, 420);
-      }
-    }
+    if (!fromRemote) sendNet({ g: 'gomoku', act: 'move', r, c, role });
     return true;
-  }
-
-  function evalLineScore(count, openEnds) {
-    if (count >= 5) return 100000;
-    if (count === 4 && openEnds === 2) return 15000;
-    if (count === 4 && openEnds === 1) return 3200;
-    if (count === 3 && openEnds === 2) return 2400;
-    if (count === 3 && openEnds === 1) return 300;
-    if (count === 2 && openEnds === 2) return 180;
-    if (count === 2 && openEnds === 1) return 35;
-    return count * 8;
-  }
-
-  function scoreGomokuCell(r, c, role) {
-    const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
-    let total = 0;
-    for (const [dr, dc] of dirs) {
-      let count = 1, openEnds = 0;
-      for (let s = 1; s < 5; s++) {
-        const nr = r + dr * s, nc = c + dc * s;
-        if (nr < 0 || nr >= GM_SIZE || nc < 0 || nc >= GM_SIZE) break;
-        if (gm.board[nr][nc] === role) count++;
-        else { if (gm.board[nr][nc] === null) openEnds++; break; }
-      }
-      for (let s = 1; s < 5; s++) {
-        const nr = r - dr * s, nc = c - dc * s;
-        if (nr < 0 || nr >= GM_SIZE || nc < 0 || nc >= GM_SIZE) break;
-        if (gm.board[nr][nc] === role) count++;
-        else { if (gm.board[nr][nc] === null) openEnds++; break; }
-      }
-      total += evalLineScore(count, openEnds);
-    }
-    return total;
-  }
-
-  function runGomokuAI() {
-    if (!isOpen || currentGame !== 'gomoku' || gm.winner) return;
-    const aiRole = myRole() === 'girl' ? 'boy' : 'girl';
-    if (gm.turn !== aiRole) return;
-    const humanRole = myRole();
-
-    let bestScore = -1;
-    let bestMoves = [];
-    let anyStone = false;
-
-    for (let r = 0; r < GM_SIZE; r++) {
-      for (let c = 0; c < GM_SIZE; c++) {
-        if (gm.board[r][c] !== null) { anyStone = true; continue; }
-        const centerBias = 14 - (Math.abs(r - 7) + Math.abs(c - 7));
-        const atk = scoreGomokuCell(r, c, aiRole) * 1.08;
-        const def = scoreGomokuCell(r, c, humanRole);
-        const s = atk + def + centerBias;
-        if (s > bestScore + 1) {
-          bestScore = s;
-          bestMoves = [[r, c]];
-        } else if (Math.abs(s - bestScore) <= 1) {
-          bestMoves.push([r, c]);
-        }
-      }
-    }
-
-    if (!anyStone) {
-      placeGomokuStone(7, 7, aiRole, false);
-      return;
-    }
-    if (bestMoves.length) {
-      const [br, bc] = bestMoves[Math.floor(Math.random() * bestMoves.length)];
-      placeGomokuStone(br, bc, aiRole, false);
-    }
   }
 
   function gmLayout() {
     const w = canvas.clientWidth || 560;
-    const h = canvas.clientHeight || 420;
-    const side = Math.min(w - 28, h - 24);
+    const h = canvas.clientHeight || 410;
+    const side = Math.min(w - 28, h - 20);
     const pad = 22;
-    const gridSpan = side - pad * 2;
-    const cell = gridSpan / (GM_SIZE - 1);
+    const cell = (side - pad * 2) / (GM_SIZE - 1);
     const ox = (w - side) * 0.5 + pad;
     const oy = (h - side) * 0.5 + pad;
     return { w, h, side, ox, oy, cell, boardX: (w - side) * 0.5, boardY: (h - side) * 0.5 };
@@ -179,7 +122,6 @@
     const L = gmLayout();
     ctx.clearRect(0, 0, L.w, L.h);
 
-    // Warm wood board
     const bg = ctx.createLinearGradient(L.boardX, L.boardY, L.boardX + L.side, L.boardY + L.side);
     bg.addColorStop(0, '#eac48e');
     bg.addColorStop(1, '#d6a467');
@@ -192,26 +134,15 @@
     ctx.lineWidth = 1;
     for (let i = 0; i < GM_SIZE; i++) {
       const p = i * L.cell;
-      ctx.beginPath();
-      ctx.moveTo(L.ox, L.oy + p);
-      ctx.lineTo(L.ox + (GM_SIZE - 1) * L.cell, L.oy + p);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(L.ox + p, L.oy);
-      ctx.lineTo(L.ox + p, L.oy + (GM_SIZE - 1) * L.cell);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(L.ox, L.oy + p); ctx.lineTo(L.ox + (GM_SIZE - 1) * L.cell, L.oy + p); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(L.ox + p, L.oy); ctx.lineTo(L.ox + p, L.oy + (GM_SIZE - 1) * L.cell); ctx.stroke();
     }
 
-    // Star points (화점)
     ctx.fillStyle = '#4a2e12';
     [[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]].forEach(([sr, sc]) => {
-      ctx.beginPath();
-      ctx.arc(L.ox + sc * L.cell, L.oy + sr * L.cell, 3.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(L.ox + sc * L.cell, L.oy + sr * L.cell, 3.2, 0, Math.PI * 2); ctx.fill();
     });
 
-    // Hover preview stone
     if (!gm.winner && gm.turn === myRole() && hoverPos.x >= 0) {
       const hc = Math.round((hoverPos.x - L.ox) / L.cell);
       const hr = Math.round((hoverPos.y - L.oy) / L.cell);
@@ -219,63 +150,43 @@
         ctx.save();
         ctx.globalAlpha = 0.42;
         ctx.fillStyle = myRole() === 'girl' ? '#1e293b' : '#ffffff';
-        ctx.beginPath();
-        ctx.arc(L.ox + hc * L.cell, L.oy + hr * L.cell, L.cell * 0.42, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(L.ox + hc * L.cell, L.oy + hr * L.cell, L.cell * 0.42, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
     }
 
-    // Stones
     for (let r = 0; r < GM_SIZE; r++) {
       for (let c = 0; c < GM_SIZE; c++) {
         const owner = gm.board[r][c];
         if (!owner) continue;
-        const sx = L.ox + c * L.cell;
-        const sy = L.oy + r * L.cell;
-        const rad = L.cell * 0.43;
+        const sx = L.ox + c * L.cell, sy = L.oy + r * L.cell, rad = L.cell * 0.43;
 
         ctx.save();
         ctx.fillStyle = 'rgba(0,0,0,0.22)';
-        ctx.beginPath();
-        ctx.arc(sx + 1.4, sy + 2, rad, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 1.4, sy + 2, rad, 0, Math.PI * 2); ctx.fill();
 
         const sg = ctx.createRadialGradient(sx - rad * 0.3, sy - rad * 0.3, rad * 0.1, sx, sy, rad);
-        if (owner === 'girl') {
-          sg.addColorStop(0, '#475569');
-          sg.addColorStop(1, '#0f172a');
-        } else {
-          sg.addColorStop(0, '#ffffff');
-          sg.addColorStop(1, '#cbd5e1');
-        }
+        if (owner === 'girl') { sg.addColorStop(0, '#475569'); sg.addColorStop(1, '#0f172a'); }
+        else { sg.addColorStop(0, '#ffffff'); sg.addColorStop(1, '#cbd5e1'); }
         ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
 
-        ctx.strokeStyle = owner === 'girl' ? 'rgba(255,77,109,0.7)' : 'rgba(49,130,246,0.65)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        ctx.strokeStyle = owner === 'girl' ? 'rgba(255,77,109,0.75)' : 'rgba(49,130,246,0.7)';
+        ctx.lineWidth = 1.5; ctx.stroke();
 
         if (gm.lastMove && gm.lastMove.r === r && gm.lastMove.c === c) {
           ctx.fillStyle = owner === 'girl' ? '#ff4d6d' : '#3182f6';
-          ctx.beginPath();
-          ctx.arc(sx, sy, 3.6, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(sx, sy, 3.6, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
     }
 
-    // Winning 5-in-a-row highlight line
     if (gm.winLine && gm.winLine.length >= 2) {
       const [r0, c0] = gm.winLine[0];
       const [r1, c1] = gm.winLine[gm.winLine.length - 1];
       ctx.save();
-      ctx.strokeStyle = '#ff4d6d';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(L.ox + c0 * L.cell, L.oy + r0 * L.cell);
       ctx.lineTo(L.ox + c1 * L.cell, L.oy + r1 * L.cell);
@@ -285,16 +196,16 @@
   }
 
   // ==========================================================================
-  // GAME 2: QUORIDOR (9x9 쿼리도)
+  // 2. QUORIDOR (9x9 실시간 쿼리도)
   // ==========================================================================
   const Q_SIZE = 9;
   let qr = {
     pawns: { girl: { r: 0, c: 4 }, boy: { r: 8, c: 4 } },
     wallsLeft: { girl: 10, boy: 10 },
-    hWalls: new Set(), // "r,c" blocks between row r and r+1 across cols c and c+1 (0 <= r,c <= 7)
-    vWalls: new Set(), // "r,c" blocks between col c and c+1 across rows r and r+1 (0 <= r,c <= 7)
+    hWalls: new Set(),
+    vWalls: new Set(),
     turn: 'girl',
-    mode: 'move', // 'move' | 'wall_h' | 'wall_v'
+    mode: 'move',
     winner: null
   };
 
@@ -313,18 +224,10 @@
 
   function isStepBlocked(r1, c1, r2, c2, hSet = qr.hWalls, vSet = qr.vWalls) {
     if (r2 < 0 || r2 >= Q_SIZE || c2 < 0 || c2 >= Q_SIZE) return true;
-    if (r2 === r1 + 1 && c2 === c1) {
-      return hSet.has(`${r1},${c1}`) || (c1 > 0 && hSet.has(`${r1},${c1 - 1}`));
-    }
-    if (r2 === r1 - 1 && c2 === c1) {
-      return hSet.has(`${r2},${c1}`) || (c1 > 0 && hSet.has(`${r2},${c1 - 1}`));
-    }
-    if (c2 === c1 + 1 && r2 === r1) {
-      return vSet.has(`${r1},${c1}`) || (r1 > 0 && vSet.has(`${r1 - 1},${c1}`));
-    }
-    if (c2 === c1 - 1 && r2 === r1) {
-      return vSet.has(`${r1},${c2}`) || (r1 > 0 && vSet.has(`${r1 - 1},${c2}`));
-    }
+    if (r2 === r1 + 1 && c2 === c1) return hSet.has(`${r1},${c1}`) || (c1 > 0 && hSet.has(`${r1},${c1 - 1}`));
+    if (r2 === r1 - 1 && c2 === c1) return hSet.has(`${r2},${c1}`) || (c1 > 0 && hSet.has(`${r2},${c1 - 1}`));
+    if (c2 === c1 + 1 && r2 === r1) return vSet.has(`${r1},${c1}`) || (r1 > 0 && vSet.has(`${r1 - 1},${c1}`));
+    if (c2 === c1 - 1 && r2 === r1) return vSet.has(`${r1},${c2}`) || (r1 > 0 && vSet.has(`${r1 - 1},${c2}`));
     return true;
   }
 
@@ -332,18 +235,14 @@
     const me = qr.pawns[role];
     const opp = qr.pawns[role === 'girl' ? 'boy' : 'girl'];
     const moves = [];
-    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-
-    for (const [dr, dc] of dirs) {
+    for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
       const nr = me.r + dr, nc = me.c + dc;
       if (isStepBlocked(me.r, me.c, nr, nc)) continue;
       if (nr === opp.r && nc === opp.c) {
-        // Face-to-face jump!
         const jr = nr + dr, jc = nc + dc;
         if (!isStepBlocked(nr, nc, jr, jc)) {
           moves.push({ r: jr, c: jc });
         } else {
-          // Diagonal sidestep jump around opponent
           const sideDirs = dr !== 0 ? [[0, -1], [0, 1]] : [[-1, 0], [1, 0]];
           for (const [sdr, sdc] of sideDirs) {
             const sr = nr + sdr, sc = nc + sdc;
@@ -357,60 +256,37 @@
     return moves;
   }
 
-  function bfsQuoridorShortestPath(startR, startC, goalRow, hSet, vSet) {
-    const dist = Array.from({ length: Q_SIZE }, () => Array(Q_SIZE).fill(-1));
-    const parent = Array.from({ length: Q_SIZE }, () => Array(Q_SIZE).fill(null));
+  function hasPathToGoal(startR, startC, goalRow, hSet, vSet) {
+    const vis = Array.from({ length: Q_SIZE }, () => Array(Q_SIZE).fill(false));
     const q = [[startR, startC]];
-    dist[startR][startC] = 0;
-
+    vis[startR][startC] = true;
     while (q.length > 0) {
       const [r, c] = q.shift();
-      if (r === goalRow) {
-        let cur = [r, c];
-        let firstStep = cur;
-        while (parent[cur[0]][cur[1]]) {
-          const p = parent[cur[0]][cur[1]];
-          if (p[0] === startR && p[1] === startC) { firstStep = cur; break; }
-          cur = p;
-        }
-        return { dist: dist[r][c], nextR: firstStep[0], nextC: firstStep[1] };
-      }
+      if (r === goalRow) return true;
       for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nr = r + dr, nc = c + dc;
-        if (nr < 0 || nr >= Q_SIZE || nc < 0 || nc >= Q_SIZE) continue;
-        if (dist[nr][nc] !== -1) continue;
-        if (isStepBlocked(r, c, nr, nc, hSet, vSet)) continue;
-        dist[nr][nc] = dist[r][c] + 1;
-        parent[nr][nc] = [r, c];
-        q.push([nr, nc]);
+        if (nr >= 0 && nr < Q_SIZE && nc >= 0 && nc < Q_SIZE && !vis[nr][nc] && !isStepBlocked(r, c, nr, nc, hSet, vSet)) {
+          vis[nr][nc] = true;
+          q.push([nr, nc]);
+        }
       }
     }
-    return null;
+    return false;
   }
 
   function canPlaceQuoridorWall(orient, wr, wc, role) {
-    if (wr < 0 || wr > 7 || wc < 0 || wc > 7) return false;
-    if (qr.wallsLeft[role] <= 0) return false;
+    if (wr < 0 || wr > 7 || wc < 0 || wc > 7 || qr.wallsLeft[role] <= 0) return false;
     const key = `${wr},${wc}`;
-
     if (orient === 'h') {
-      if (qr.hWalls.has(key) || qr.vWalls.has(key)) return false;
-      if (qr.hWalls.has(`${wr},${wc - 1}`) || qr.hWalls.has(`${wr},${wc + 1}`)) return false;
-      const testH = new Set(qr.hWalls);
-      testH.add(key);
-      return Boolean(
-        bfsQuoridorShortestPath(qr.pawns.girl.r, qr.pawns.girl.c, 8, testH, qr.vWalls) &&
-        bfsQuoridorShortestPath(qr.pawns.boy.r, qr.pawns.boy.c, 0, testH, qr.vWalls)
-      );
+      if (qr.hWalls.has(key) || qr.vWalls.has(key) || qr.hWalls.has(`${wr},${wc - 1}`) || qr.hWalls.has(`${wr},${wc + 1}`)) return false;
+      const testH = new Set(qr.hWalls); testH.add(key);
+      return hasPathToGoal(qr.pawns.girl.r, qr.pawns.girl.c, 8, testH, qr.vWalls) &&
+             hasPathToGoal(qr.pawns.boy.r, qr.pawns.boy.c, 0, testH, qr.vWalls);
     } else {
-      if (qr.vWalls.has(key) || qr.hWalls.has(key)) return false;
-      if (qr.vWalls.has(`${wr - 1},${wc}`) || qr.vWalls.has(`${wr + 1},${wc}`)) return false;
-      const testV = new Set(qr.vWalls);
-      testV.add(key);
-      return Boolean(
-        bfsQuoridorShortestPath(qr.pawns.girl.r, qr.pawns.girl.c, 8, qr.hWalls, testV) &&
-        bfsQuoridorShortestPath(qr.pawns.boy.r, qr.pawns.boy.c, 0, qr.hWalls, testV)
-      );
+      if (qr.vWalls.has(key) || qr.hWalls.has(key) || qr.vWalls.has(`${wr - 1},${wc}`) || qr.vWalls.has(`${wr + 1},${wc}`)) return false;
+      const testV = new Set(qr.vWalls); testV.add(key);
+      return hasPathToGoal(qr.pawns.girl.r, qr.pawns.girl.c, 8, qr.hWalls, testV) &&
+             hasPathToGoal(qr.pawns.boy.r, qr.pawns.boy.c, 0, qr.hWalls, testV);
     }
   }
 
@@ -421,8 +297,7 @@
     if (action.kind === 'move') {
       qr.pawns[role] = { r: action.r, c: action.c };
       bridge?.playSfx('move');
-      const goalRow = role === 'girl' ? 8 : 0;
-      if (action.r === goalRow) {
+      if (action.r === (role === 'girl' ? 8 : 0)) {
         qr.winner = role;
         scores[role]++;
         bridge?.playSfx('love');
@@ -441,73 +316,14 @@
 
     renderSubControls();
     updateHeaderUI();
-
-    if (!fromRemote) {
-      sendNet({ g: 'quoridor', act: 'step', data: action });
-      if (!qr.winner && shouldUseAI() && qr.turn !== myRole()) {
-        setTimeout(runQuoridorAI, 460);
-      }
-    }
+    if (!fromRemote) sendNet({ g: 'quoridor', act: 'step', data: action });
     return true;
-  }
-
-  function runQuoridorAI() {
-    if (!isOpen || currentGame !== 'quoridor' || qr.winner) return;
-    const ai = myRole() === 'girl' ? 'boy' : 'girl';
-    const human = myRole();
-    if (qr.turn !== ai) return;
-
-    const aiGoal = ai === 'girl' ? 8 : 0;
-    const huGoal = human === 'girl' ? 8 : 0;
-    const aiPath = bfsQuoridorShortestPath(qr.pawns[ai].r, qr.pawns[ai].c, aiGoal, qr.hWalls, qr.vWalls);
-    const huPath = bfsQuoridorShortestPath(qr.pawns[human].r, qr.pawns[human].c, huGoal, qr.hWalls, qr.vWalls);
-
-    // Consider placing a tactical blocking wall if human is ahead or close to winning
-    if (qr.wallsLeft[ai] > 0 && huPath && aiPath && (huPath.dist <= aiPath.dist || huPath.dist <= 3) && Math.random() < 0.68) {
-      let bestGain = 0;
-      let bestWall = null;
-      const hr = qr.pawns[human].r, hc = qr.pawns[human].c;
-
-      for (let wr = Math.max(0, hr - 2); wr <= Math.min(7, hr + 1); wr++) {
-        for (let wc = Math.max(0, hc - 2); wc <= Math.min(7, hc + 1); wc++) {
-          for (const orient of ['h', 'v']) {
-            if (!canPlaceQuoridorWall(orient, wr, wc, ai)) continue;
-            const testH = new Set(qr.hWalls), testV = new Set(qr.vWalls);
-            if (orient === 'h') testH.add(`${wr},${wc}`); else testV.add(`${wr},${wc}`);
-            const nHu = bfsQuoridorShortestPath(hr, hc, huGoal, testH, testV);
-            const nAi = bfsQuoridorShortestPath(qr.pawns[ai].r, qr.pawns[ai].c, aiGoal, testH, testV);
-            if (!nHu || !nAi) continue;
-            const gain = (nHu.dist - huPath.dist) - (nAi.dist - aiPath.dist);
-            if (gain > bestGain) {
-              bestGain = gain;
-              bestWall = { orient, r: wr, c: wc };
-            }
-          }
-        }
-      }
-      if (bestWall && bestGain >= 1) {
-        applyQuoridorAction({ kind: 'wall', role: ai, ...bestWall }, false);
-        return;
-      }
-    }
-
-    // Move pawn along shortest path (with jump awareness)
-    const validMoves = getValidQuoridorPawnMoves(ai);
-    if (!validMoves.length) return;
-    let bestM = validMoves[0];
-    let bestD = Infinity;
-    for (const m of validMoves) {
-      const p = bfsQuoridorShortestPath(m.r, m.c, aiGoal, qr.hWalls, qr.vWalls);
-      const d = p ? p.dist : 999;
-      if (d < bestD) { bestD = d; bestM = m; }
-    }
-    applyQuoridorAction({ kind: 'move', role: ai, r: bestM.r, c: bestM.c }, false);
   }
 
   function qrLayout() {
     const w = canvas.clientWidth || 560;
-    const h = canvas.clientHeight || 420;
-    const side = Math.min(w - 28, h - 24);
+    const h = canvas.clientHeight || 410;
+    const side = Math.min(w - 28, h - 20);
     const pad = 16;
     const inner = side - pad * 2;
     const gap = Math.max(6, Math.round(inner * 0.022));
@@ -522,14 +338,11 @@
     ctx.clearRect(0, 0, L.w, L.h);
 
     ctx.fillStyle = '#2b211b';
-    ctx.beginPath();
-    ctx.roundRect(L.boardX, L.boardY, L.side, L.side, 18);
-    ctx.fill();
+    ctx.beginPath(); ctx.roundRect(L.boardX, L.boardY, L.side, L.side, 18); ctx.fill();
 
-    // Goal row tint strips
-    ctx.fillStyle = 'rgba(49, 130, 246, 0.22)';
+    ctx.fillStyle = 'rgba(49, 130, 246, 0.25)';
     ctx.fillRect(L.ox - 4, L.oy - 6, L.side - 24, 4);
-    ctx.fillStyle = 'rgba(255, 77, 109, 0.24)';
+    ctx.fillStyle = 'rgba(255, 77, 109, 0.26)';
     ctx.fillRect(L.ox - 4, L.oy + Q_SIZE * L.tile + (Q_SIZE - 1) * L.gap + 2, L.side - 24, 4);
 
     const validMoves = (!qr.winner && qr.turn === myRole() && qr.mode === 'move')
@@ -538,116 +351,69 @@
 
     for (let r = 0; r < Q_SIZE; r++) {
       for (let c = 0; c < Q_SIZE; c++) {
-        const tx = L.ox + c * L.step;
-        const ty = L.oy + r * L.step;
-        const isValidDest = validMoves.some(m => m.r === r && m.c === c);
-
-        ctx.fillStyle = isValidDest ? '#5c4b32' : '#43342b';
-        ctx.beginPath();
-        ctx.roundRect(tx, ty, L.tile, L.tile, 6);
-        ctx.fill();
-
-        if (isValidDest) {
-          ctx.strokeStyle = '#34d399';
-          ctx.lineWidth = 2;
-          ctx.stroke();
+        const tx = L.ox + c * L.step, ty = L.oy + r * L.step;
+        const isValid = validMoves.some(m => m.r === r && m.c === c);
+        ctx.fillStyle = isValid ? '#5c4b32' : '#43342b';
+        ctx.beginPath(); ctx.roundRect(tx, ty, L.tile, L.tile, 6); ctx.fill();
+        if (isValid) {
+          ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.stroke();
           ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
-          ctx.beginPath();
-          ctx.arc(tx + L.tile * 0.5, ty + L.tile * 0.5, L.tile * 0.16, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(tx + L.tile * 0.5, ty + L.tile * 0.5, L.tile * 0.16, 0, Math.PI * 2); ctx.fill();
         }
       }
     }
 
-    // Placed Horizontal & Vertical Wooden Walls
     const drawWallBar = (orient, wr, wc, color) => {
       ctx.fillStyle = color;
       ctx.beginPath();
-      if (orient === 'h') {
-        const wx = L.ox + wc * L.step;
-        const wy = L.oy + wr * L.step + L.tile + 0.5;
-        ctx.roundRect(wx, wy, L.tile * 2 + L.gap, L.gap - 1, 3);
-      } else {
-        const wx = L.ox + wc * L.step + L.tile + 0.5;
-        const wy = L.oy + wr * L.step;
-        ctx.roundRect(wx, wy, L.gap - 1, L.tile * 2 + L.gap, 3);
-      }
+      if (orient === 'h') ctx.roundRect(L.ox + wc * L.step, L.oy + wr * L.step + L.tile + 0.5, L.tile * 2 + L.gap, L.gap - 1, 3);
+      else ctx.roundRect(L.ox + wc * L.step + L.tile + 0.5, L.oy + wr * L.step, L.gap - 1, L.tile * 2 + L.gap, 3);
       ctx.fill();
     };
 
-    qr.hWalls.forEach(k => {
-      const [wr, wc] = k.split(',').map(Number);
-      drawWallBar('h', wr, wc, '#f59e0b');
-    });
-    qr.vWalls.forEach(k => {
-      const [wr, wc] = k.split(',').map(Number);
-      drawWallBar('v', wr, wc, '#f59e0b');
-    });
+    qr.hWalls.forEach(k => { const [wr, wc] = k.split(',').map(Number); drawWallBar('h', wr, wc, '#f59e0b'); });
+    qr.vWalls.forEach(k => { const [wr, wc] = k.split(',').map(Number); drawWallBar('v', wr, wc, '#f59e0b'); });
 
-    // Hover preview for Wall placement
     if (!qr.winner && qr.turn === myRole() && (qr.mode === 'wall_h' || qr.mode === 'wall_v') && hoverPos.x >= 0) {
       const orient = qr.mode === 'wall_h' ? 'h' : 'v';
       const wc = Math.max(0, Math.min(7, Math.floor((hoverPos.x - L.ox) / L.step)));
       const wr = Math.max(0, Math.min(7, Math.floor((hoverPos.y - L.oy) / L.step)));
-      const ok = canPlaceQuoridorWall(orient, wr, wc, myRole());
-      drawWallBar(orient, wr, wc, ok ? 'rgba(52, 211, 153, 0.85)' : 'rgba(239, 68, 68, 0.78)');
+      drawWallBar(orient, wr, wc, canPlaceQuoridorWall(orient, wr, wc, myRole()) ? 'rgba(52, 211, 153, 0.85)' : 'rgba(239, 68, 68, 0.78)');
     }
 
-    // Draw Girl & Boy Pawns
+    const names = getNames();
     ['girl', 'boy'].forEach(role => {
       const p = qr.pawns[role];
       const cx = L.ox + p.c * L.step + L.tile * 0.5;
       const cy = L.oy + p.r * L.step + L.tile * 0.5;
       const rad = L.tile * 0.36;
-
       ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.beginPath();
-      ctx.arc(cx, cy + 2.5, rad, 0, Math.PI * 2);
-      ctx.fill();
-
       ctx.fillStyle = role === 'girl' ? '#ff4d6d' : '#3182f6';
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.stroke();
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 10.5px "Pretendard Variable", Pretendard, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const nm = (bridge?.getNames?.()?.[role] || (role === 'girl' ? '여' : '남')).slice(0, 2);
-      ctx.fillText(nm, cx, cy + 0.5);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText((names[role] || '').slice(0, 2), cx, cy + 0.5);
       ctx.restore();
     });
   }
 
   // ==========================================================================
-  // GAME 3: PIKACHU COUPLE VOLLEYBALL (피카츄 배구 스타일 실시간 물리 배구!)
+  // 3. PIKACHU COUPLE VOLLEYBALL (실시간 2P 물리 스파이크 배구)
   // ==========================================================================
-  const VB_W = 600;
-  const VB_H = 360;
-  const VB_GROUND = 318;
-  const VB_NET_X = 300;
-  const VB_NET_TOP = 196;
-  const VB_WIN_PTS = 7;
-
+  const VB_W = 600, VB_H = 360, VB_GROUND = 318, VB_NET_X = 300, VB_NET_TOP = 196, VB_WIN_PTS = 7;
   let vb = {
-    p1: { x: 130, y: VB_GROUND, vx: 0, vy: 0, spikeTimer: 0 }, // Girl (Left)
-    p2: { x: 470, y: VB_GROUND, vx: 0, vy: 0, spikeTimer: 0 }, // Boy (Right)
+    p1: { x: 130, y: VB_GROUND, vx: 0, vy: 0, spikeTimer: 0 },
+    p2: { x: 470, y: VB_GROUND, vx: 0, vy: 0, spikeTimer: 0 },
     ball: { x: 140, y: 110, vx: 0, vy: 0, rot: 0, smashed: false, trail: [] },
     pts: { girl: 0, boy: 0 },
-    roundFreeze: 45,
-    serving: 'girl',
+    roundFreeze: 40,
     winner: null
   };
 
   const keys = { left: false, right: false, up: false, down: false, spike: false };
   const remoteKeys = { left: false, right: false, up: false, down: false, spike: false };
-  let vbSyncTick = 0;
 
   function resetVolleyball(broadcast = false) {
     vb.pts = { girl: 0, boy: 0 };
@@ -658,68 +424,19 @@
   }
 
   function resetVolleyballRally(server) {
-    vb.serving = server;
     vb.p1 = { x: 130, y: VB_GROUND, vx: 0, vy: 0, spikeTimer: 0 };
     vb.p2 = { x: 470, y: VB_GROUND, vx: 0, vy: 0, spikeTimer: 0 };
-    vb.ball = {
-      x: server === 'girl' ? 130 : 470,
-      y: 115,
-      vx: 0,
-      vy: 0,
-      rot: 0,
-      smashed: false,
-      trail: []
-    };
-    vb.roundFreeze = 42;
-  }
-
-  function computeAIKeysForRole(role) {
-    const me = role === 'girl' ? vb.p1 : vb.p2;
-    const isLeft = role === 'girl';
-    const b = vb.ball;
-
-    // Predict ball landing X
-    let simX = b.x, simY = b.y, simVx = b.vx, simVy = b.vy;
-    for (let i = 0; i < 55; i++) {
-      simX += simVx;
-      simY += simVy;
-      simVy += 0.36;
-      if (simX < 24) { simX = 24; simVx = -simVx; }
-      if (simX > VB_W - 24) { simX = VB_W - 24; simVx = -simVx; }
-      if (simY >= VB_GROUND - 45) break;
-    }
-
-    const homeX = isLeft ? 140 : 460;
-    const onMySide = isLeft ? (simX < VB_NET_X + 10) : (simX > VB_NET_X - 10);
-    const targetX = onMySide
-      ? (isLeft ? Math.max(42, Math.min(VB_NET_X - 34, simX - 8)) : Math.max(VB_NET_X + 34, Math.min(VB_W - 42, simX + 8)))
-      : homeX;
-
-    const out = { left: false, right: false, up: false, down: false, spike: false };
-    if (me.x < targetX - 10) out.right = true;
-    else if (me.x > targetX + 10) out.left = true;
-
-    const distBall = Math.hypot(b.x - me.x, b.y - (me.y - 46));
-    if (onMySide && b.y < 235 && Math.abs(b.x - me.x) < 62 && me.y >= VB_GROUND - 1) {
-      out.up = true;
-    }
-    if (distBall < 64 && me.y < VB_GROUND - 18) {
-      out.spike = true;
-      if (isLeft) out.right = true; else out.left = true;
-    }
-    return out;
+    vb.ball = { x: server === 'girl' ? 130 : 470, y: 115, vx: 0, vy: 0, rot: 0, smashed: false, trail: [] };
+    vb.roundFreeze = 40;
   }
 
   function stepVolleyballPhysics() {
     if (vb.winner) return;
 
-    const amHost = shouldUseAI() || myRole() === 'girl';
-    if (!amHost) {
-      // Send my real-time input stream to host
-      vbSyncTick++;
-      if (vbSyncTick % 2 === 0) {
-        sendNet({ g: 'volleyball', act: 'inp', k: keys });
-      }
+    // Girl role is authoritative physics host; Boy streams real-time key inputs
+    if (myRole() !== 'girl') {
+      syncTick++;
+      if (syncTick % 2 === 0) sendNet({ g: 'volleyball', act: 'inp', k: keys }, true);
       return;
     }
 
@@ -728,82 +445,51 @@
       return;
     }
 
-    const gInput = myRole() === 'girl' ? keys : (shouldUseAI() ? computeAIKeysForRole('girl') : remoteKeys);
-    const bInput = myRole() === 'boy' ? keys : (shouldUseAI() ? computeAIKeysForRole('boy') : remoteKeys);
-
     const stepPlayer = (p, inp, minX, maxX) => {
-      const moveSpd = 5.4;
-      if (inp.left) p.vx = -moveSpd;
-      else if (inp.right) p.vx = moveSpd;
+      if (inp.left) p.vx = -5.5;
+      else if (inp.right) p.vx = 5.5;
       else p.vx *= 0.72;
 
-      if (inp.up && p.y >= VB_GROUND - 1) {
-        p.vy = -10.6;
-        bridge?.playSfx('move');
-      }
+      if (inp.up && p.y >= VB_GROUND - 1) { p.vy = -10.6; bridge?.playSfx('move'); }
       p.x = Math.max(minX, Math.min(maxX, p.x + p.vx));
       p.y += p.vy;
-      if (p.y < VB_GROUND) {
-        p.vy += 0.48;
-      } else {
-        p.y = VB_GROUND;
-        p.vy = 0;
-      }
+      if (p.y < VB_GROUND) p.vy += 0.48;
+      else { p.y = VB_GROUND; p.vy = 0; }
       if (p.spikeTimer > 0) p.spikeTimer--;
       if (inp.spike && p.spikeTimer === 0) p.spikeTimer = 14;
     };
 
-    stepPlayer(vb.p1, gInput, 36, VB_NET_X - 30);
-    stepPlayer(vb.p2, bInput, VB_NET_X + 30, VB_W - 36);
+    stepPlayer(vb.p1, keys, 36, VB_NET_X - 30);
+    stepPlayer(vb.p2, remoteKeys, VB_NET_X + 30, VB_W - 36);
 
-    // Ball physics
     const b = vb.ball;
-    b.x += b.vx;
-    b.y += b.vy;
-    b.vy += 0.34;
-    b.rot += b.vx * 0.04;
+    b.x += b.vx; b.y += b.vy; b.vy += 0.34; b.rot += b.vx * 0.04;
+    if (b.smashed) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 7) b.trail.shift(); }
+    else if (b.trail.length) b.trail.shift();
 
-    if (b.smashed) {
-      b.trail.push({ x: b.x, y: b.y });
-      if (b.trail.length > 7) b.trail.shift();
-    } else if (b.trail.length) {
-      b.trail.shift();
-    }
-
-    // Side & ceiling walls
     const br = 22;
     if (b.x < br) { b.x = br; b.vx = Math.abs(b.vx) * 0.92; }
     if (b.x > VB_W - br) { b.x = VB_W - br; b.vx = -Math.abs(b.vx) * 0.92; }
     if (b.y < br) { b.y = br; b.vy = Math.abs(b.vy) * 0.85; }
 
-    // Center Net collision
     if (b.y + br > VB_NET_TOP && Math.abs(b.x - VB_NET_X) < br + 5) {
-      if (b.y < VB_NET_TOP + 10) {
-        b.y = VB_NET_TOP - br;
-        b.vy = -Math.abs(b.vy) * 0.78 - 2;
-      } else {
+      if (b.y < VB_NET_TOP + 10) { b.y = VB_NET_TOP - br; b.vy = -Math.abs(b.vy) * 0.78 - 2; }
+      else {
         b.vx = b.x < VB_NET_X ? -Math.abs(b.vx) * 0.85 - 2 : Math.abs(b.vx) * 0.85 + 2;
         b.x = b.x < VB_NET_X ? VB_NET_X - br - 6 : VB_NET_X + br + 6;
       }
       b.smashed = false;
     }
 
-    // Player head/body hit & Power Spike!
     const collidePlayer = (p, inp, isLeft) => {
-      const hitX = p.x;
-      const hitY = p.y - 44;
-      const dx = b.x - hitX;
-      const dy = b.y - hitY;
+      const dx = b.x - p.x, dy = b.y - (p.y - 44);
       const dist = Math.hypot(dx, dy);
       const minD = br + 27;
-
       if (dist < minD && dist > 0.01) {
         const nx = dx / dist, ny = dy / dist;
-        b.x = hitX + nx * (minD + 2);
-        b.y = hitY + ny * (minD + 2);
-
+        b.x = p.x + nx * (minD + 2);
+        b.y = (p.y - 44) + ny * (minD + 2);
         if (inp.spike || p.spikeTimer > 0) {
-          // Pikachu Power Spike!
           const dirSign = isLeft ? 1 : -1;
           b.vx = dirSign * ((inp.left || inp.right) ? 11.8 : 9.4);
           b.vy = inp.down ? 7.5 : (inp.up ? -9.5 : 2.2);
@@ -819,16 +505,14 @@
       }
     };
 
-    collidePlayer(vb.p1, gInput, true);
-    collidePlayer(vb.p2, bInput, false);
+    collidePlayer(vb.p1, keys, true);
+    collidePlayer(vb.p2, remoteKeys, false);
 
-    // Floor touch = Point scored!
     if (b.y + br >= VB_GROUND) {
       const scorer = b.x < VB_NET_X ? 'boy' : 'girl';
       vb.pts[scorer]++;
       b.smashed = false;
       bridge?.playSfx('love');
-
       if (vb.pts[scorer] >= VB_WIN_PTS) {
         vb.winner = scorer;
         scores[scorer]++;
@@ -839,196 +523,634 @@
       updateHeaderUI();
     }
 
-    if (!shouldUseAI()) {
-      vbSyncTick++;
-      if (vbSyncTick % 2 === 0) {
-        sendNet({
-          g: 'volleyball',
-          act: 'state',
-          s: {
-            p1: [Math.round(vb.p1.x), Math.round(vb.p1.y), vb.p1.spikeTimer],
-            p2: [Math.round(vb.p2.x), Math.round(vb.p2.y), vb.p2.spikeTimer],
-            b: [Math.round(vb.ball.x), Math.round(vb.ball.y), Number(vb.ball.rot.toFixed(2)), vb.ball.smashed ? 1 : 0],
-            pts: vb.pts,
-            win: vb.winner
-          }
-        });
-      }
+    syncTick++;
+    if (syncTick % 2 === 0) {
+      sendNet({
+        g: 'volleyball',
+        act: 'state',
+        s: {
+          p1: [Math.round(vb.p1.x), Math.round(vb.p1.y), vb.p1.spikeTimer],
+          p2: [Math.round(vb.p2.x), Math.round(vb.p2.y), vb.p2.spikeTimer],
+          b: [Math.round(vb.ball.x), Math.round(vb.ball.y), Number(vb.ball.rot.toFixed(2)), vb.ball.smashed ? 1 : 0],
+          pts: vb.pts,
+          win: vb.winner
+        }
+      }, true);
     }
   }
 
   function drawVolleyball() {
-    const cw = canvas.clientWidth || 560;
-    const ch = canvas.clientHeight || 420;
+    const cw = canvas.clientWidth || 560, ch = canvas.clientHeight || 410;
     ctx.clearRect(0, 0, cw, ch);
-
     const scale = Math.min(cw / VB_W, ch / VB_H);
-    const ox = (cw - VB_W * scale) * 0.5;
-    const oy = (ch - VB_H * scale) * 0.5;
-
     ctx.save();
-    ctx.translate(ox, oy);
+    ctx.translate((cw - VB_W * scale) * 0.5, (ch - VB_H * scale) * 0.5);
     ctx.scale(scale, scale);
 
-    // Sunny beach sky + warm court
     const sky = ctx.createLinearGradient(0, 0, 0, VB_GROUND);
-    sky.addColorStop(0, '#bae6fd');
-    sky.addColorStop(1, '#f0f9ff');
-    ctx.fillStyle = sky;
-    ctx.beginPath();
-    ctx.roundRect(0, 0, VB_W, VB_H, 16);
-    ctx.fill();
+    sky.addColorStop(0, '#bae6fd'); sky.addColorStop(1, '#f0f9ff');
+    ctx.fillStyle = sky; ctx.beginPath(); ctx.roundRect(0, 0, VB_W, VB_H, 16); ctx.fill();
 
-    // Soft clouds
-    ctx.fillStyle = 'rgba(255,255,255,0.82)';
-    [[110, 62, 34], [136, 58, 26], [450, 74, 30], [478, 70, 24]].forEach(([cx, cy, r]) => {
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Sand / Court floor
     const sand = ctx.createLinearGradient(0, VB_GROUND - 14, 0, VB_H);
-    sand.addColorStop(0, '#fde68a');
-    sand.addColorStop(1, '#f59e0b');
-    ctx.fillStyle = sand;
-    ctx.fillRect(0, VB_GROUND - 6, VB_W, VB_H - VB_GROUND + 6);
+    sand.addColorStop(0, '#fde68a'); sand.addColorStop(1, '#f59e0b');
+    ctx.fillStyle = sand; ctx.fillRect(0, VB_GROUND - 6, VB_W, VB_H - VB_GROUND + 6);
 
-    // Big translucent court score numbers
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.13)';
     ctx.font = '900 54px "Pretendard Variable", Pretendard, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`${vb.pts.girl}`, 150, 108);
-    ctx.fillText(`${vb.pts.boy}`, 450, 108);
+    ctx.fillText(`${vb.pts.girl}`, 150, 106);
+    ctx.fillText(`${vb.pts.boy}`, 450, 106);
 
-    // Net pole & mesh
     ctx.fillStyle = '#475569';
-    ctx.roundRect(VB_NET_X - 4, VB_NET_TOP, 8, VB_GROUND - VB_NET_TOP + 2, 4);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(VB_NET_X - 5, VB_NET_TOP, 10, 10);
+    ctx.beginPath(); ctx.roundRect(VB_NET_X - 4, VB_NET_TOP, 8, VB_GROUND - VB_NET_TOP + 2, 4); ctx.fill();
 
-    // Player shadows & chibi sprites
     const drawVBPlayer = (p, role, facingRight) => {
       ctx.fillStyle = 'rgba(15,23,42,0.18)';
-      ctx.beginPath();
-      ctx.ellipse(p.x, VB_GROUND + 2, 24, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-
+      ctx.beginPath(); ctx.ellipse(p.x, VB_GROUND + 2, 24, 7, 0, 0, Math.PI * 2); ctx.fill();
       const pose = p.y < VB_GROUND - 8 ? 'lifted' : (Math.abs(p.vx) > 0.8 ? 'walk1' : 'idle');
       const img = bridge?.getCharImg?.(role, pose);
       if (img && img.complete && img.naturalWidth) {
-        const h = 84;
-        const w = h * (img.naturalWidth / img.naturalHeight);
+        const h = 84, w = h * (img.naturalWidth / img.naturalHeight);
         ctx.save();
         ctx.translate(p.x, p.y);
-        if (p.spikeTimer > 0) {
-          ctx.rotate(facingRight ? 0.25 : -0.25);
-        }
-        // walk1 faces left natively
-        const flip = pose === 'walk1' ? (facingRight ? -1 : 1) : 1;
-        ctx.scale(flip, 1);
+        if (p.spikeTimer > 0) ctx.rotate(facingRight ? 0.25 : -0.25);
+        ctx.scale(pose === 'walk1' ? (facingRight ? -1 : 1) : 1, 1);
         ctx.drawImage(img, -w * 0.5, -h, w, h);
         ctx.restore();
       }
     };
-
     drawVBPlayer(vb.p1, 'girl', true);
     drawVBPlayer(vb.p2, 'boy', false);
 
-    // Ball shadow
     const b = vb.ball;
-    const shScale = Math.max(0.35, 1 - (VB_GROUND - b.y) / 340);
-    ctx.fillStyle = 'rgba(15,23,42,0.20)';
-    ctx.beginPath();
-    ctx.ellipse(b.x, VB_GROUND + 2, 20 * shScale, 6 * shScale, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Fiery spike trail
     b.trail.forEach((pt, idx) => {
       const ratio = (idx + 1) / b.trail.length;
       ctx.fillStyle = `rgba(255, 77, 109, ${ratio * 0.42})`;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 18 * ratio, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 18 * ratio, 0, Math.PI * 2); ctx.fill();
     });
 
-    // Beach Volleyball
     ctx.save();
     ctx.translate(b.x, b.y);
     ctx.rotate(b.rot);
-    const bg = ctx.createRadialGradient(-6, -6, 3, 0, 0, 22);
-    bg.addColorStop(0, '#ffffff');
-    bg.addColorStop(0.55, b.smashed ? '#ff4d6d' : '#facc15');
-    bg.addColorStop(1, b.smashed ? '#be123c' : '#eab308');
-    ctx.fillStyle = bg;
-    ctx.beginPath();
-    ctx.arc(0, 0, 21, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Volleyball seam arcs
-    ctx.beginPath();
-    ctx.arc(0, 0, 14, -0.6, 1.4);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, 14, 2.1, 4.0);
-    ctx.stroke();
+    ctx.fillStyle = b.smashed ? '#ff4d6d' : '#facc15';
+    ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
 
     ctx.restore();
   }
 
   // ==========================================================================
-  // SHARED INPUT, NETWORKING & LOOP
+  // 4. NEON AIR HOCKEY (신작! 실시간 2P 마우스/터치 네온 에어하키)
   // ==========================================================================
-  function myRole() {
-    return bridge?.getMyRole?.() || 'girl';
+  const AH_W = 600, AH_H = 350, AH_GOAL_H = 124, AH_WIN = 7;
+  let ah = {
+    girl: { x: 95, y: 175, vx: 0, vy: 0 },
+    boy:  { x: 505, y: 175, vx: 0, vy: 0 },
+    puck: { x: 300, y: 175, vx: 0, vy: 0 },
+    pts:  { girl: 0, boy: 0 },
+    winner: null
+  };
+
+  function resetAirHockey(broadcast = false) {
+    ah.pts = { girl: 0, boy: 0 };
+    ah.winner = null;
+    resetAirHockeyPuck(0);
+    updateHeaderUI();
+    if (broadcast) sendNet({ g: 'airhockey', act: 'reset' });
   }
 
-  function shouldUseAI() {
-    return forceAiMode || !bridge?.isPartnerOnline?.();
+  function resetAirHockeyPuck(dir = 0) {
+    ah.puck = { x: 300 + dir * 45, y: 175, vx: 0, vy: 0 };
+    ah.girl = { x: 95, y: 175, vx: 0, vy: 0 };
+    ah.boy = { x: 505, y: 175, vx: 0, vy: 0 };
   }
 
-  function sendNet(payload) {
-    bridge?.sendPacket?.(payload);
+  function ahScreenToTable(sx, sy) {
+    const cw = canvas.clientWidth || 560, ch = canvas.clientHeight || 410;
+    const sc = Math.min(cw / AH_W, ch / AH_H);
+    const ox = (cw - AH_W * sc) * 0.5, oy = (ch - AH_H * sc) * 0.5;
+    return { x: (sx - ox) / sc, y: (sy - oy) / sc };
+  }
+
+  function updateMyAirHockeyMallet(tx, ty) {
+    const r = myRole();
+    const m = ah[r];
+    const minX = r === 'girl' ? 28 : AH_W * 0.5 + 24;
+    const maxX = r === 'girl' ? AH_W * 0.5 - 24 : AH_W - 28;
+    const nx = Math.max(minX, Math.min(maxX, tx));
+    const ny = Math.max(28, Math.min(AH_H - 28, ty));
+    m.vx = nx - m.x;
+    m.vy = ny - m.y;
+    m.x = nx;
+    m.y = ny;
+
+    if (r === 'boy') {
+      syncTick++;
+      if (syncTick % 2 === 0) {
+        sendNet({ g: 'airhockey', act: 'mallet', x: Math.round(m.x), y: Math.round(m.y), vx: Number(m.vx.toFixed(1)), vy: Number(m.vy.toFixed(1)) }, true);
+      }
+    }
+  }
+
+  function stepAirHockeyPhysics() {
+    if (ah.winner || myRole() !== 'girl') return;
+
+    const p = ah.puck;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.992;
+    p.vy *= 0.992;
+
+    const pr = 15, mr = 25;
+    const goalTop = (AH_H - AH_GOAL_H) * 0.5;
+    const goalBot = goalTop + AH_GOAL_H;
+
+    // Top & bottom cushions
+    if (p.y < pr + 10) { p.y = pr + 10; p.vy = Math.abs(p.vy) * 0.94; }
+    if (p.y > AH_H - pr - 10) { p.y = AH_H - pr - 10; p.vy = -Math.abs(p.vy) * 0.94; }
+
+    // Left & right walls / Goals!
+    if (p.x < pr + 10) {
+      if (p.y > goalTop && p.y < goalBot) {
+        ah.pts.boy++;
+        bridge?.playSfx('love');
+        if (ah.pts.boy >= AH_WIN) { ah.winner = 'boy'; scores.boy++; bridge?.onWin?.('네온 에어하키', 'boy'); }
+        else resetAirHockeyPuck(-1);
+        updateHeaderUI();
+      } else {
+        p.x = pr + 10; p.vx = Math.abs(p.vx) * 0.94;
+      }
+    } else if (p.x > AH_W - pr - 10) {
+      if (p.y > goalTop && p.y < goalBot) {
+        ah.pts.girl++;
+        bridge?.playSfx('love');
+        if (ah.pts.girl >= AH_WIN) { ah.winner = 'girl'; scores.girl++; bridge?.onWin?.('네온 에어하키', 'girl'); }
+        else resetAirHockeyPuck(1);
+        updateHeaderUI();
+      } else {
+        p.x = AH_W - pr - 10; p.vx = -Math.abs(p.vx) * 0.94;
+      }
+    }
+
+    // Mallet collisions
+    ['girl', 'boy'].forEach(role => {
+      const m = ah[role];
+      const dx = p.x - m.x, dy = p.y - m.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < pr + mr && dist > 0.01) {
+        const nx = dx / dist, ny = dy / dist;
+        p.x = m.x + nx * (pr + mr + 2);
+        p.y = m.y + ny * (pr + mr + 2);
+        const speed = Math.min(15.5, Math.max(5.5, Math.hypot(p.vx, p.vy) * 0.85 + Math.hypot(m.vx, m.vy) * 0.7));
+        p.vx = nx * speed + m.vx * 0.35;
+        p.vy = ny * speed + m.vy * 0.35;
+        bridge?.playSfx('switch');
+      }
+      m.vx *= 0.6;
+      m.vy *= 0.6;
+    });
+
+    syncTick++;
+    if (syncTick % 2 === 0) {
+      sendNet({
+        g: 'airhockey',
+        act: 'state',
+        s: {
+          gx: Math.round(ah.girl.x), gy: Math.round(ah.girl.y),
+          px: Math.round(p.x), py: Math.round(p.y),
+          pts: ah.pts, win: ah.winner
+        }
+      }, true);
+    }
+  }
+
+  function drawAirHockey() {
+    const cw = canvas.clientWidth || 560, ch = canvas.clientHeight || 410;
+    ctx.clearRect(0, 0, cw, ch);
+    const sc = Math.min(cw / AH_W, ch / AH_H);
+    ctx.save();
+    ctx.translate((cw - AH_W * sc) * 0.5, (ch - AH_H * sc) * 0.5);
+    ctx.scale(sc, sc);
+
+    // Dark neon rink
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.roundRect(0, 0, AH_W, AH_H, 22); ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(8, 8, AH_W - 16, AH_H - 16, 16); ctx.stroke();
+
+    // Center line & circle
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(AH_W * 0.5, 10); ctx.lineTo(AH_W * 0.5, AH_H - 10); ctx.stroke();
+    ctx.beginPath(); ctx.arc(AH_W * 0.5, AH_H * 0.5, 48, 0, Math.PI * 2); ctx.stroke();
+
+    // Goal slots
+    const gTop = (AH_H - AH_GOAL_H) * 0.5;
+    ctx.fillStyle = '#ff4d6d'; ctx.fillRect(4, gTop, 8, AH_GOAL_H);
+    ctx.fillStyle = '#3182f6'; ctx.fillRect(AH_W - 12, gTop, 8, AH_GOAL_H);
+
+    // Scores
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.font = '900 52px "Pretendard Variable", Pretendard, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(`${ah.pts.girl}`, 155, AH_H * 0.5);
+    ctx.fillText(`${ah.pts.boy}`, 445, AH_H * 0.5);
+
+    // Mallets
+    const drawMallet = (m, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(m.x, m.y, 25, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(m.x, m.y, 10, 0, Math.PI * 2); ctx.stroke();
+    };
+    drawMallet(ah.girl, '#ff4d6d');
+    drawMallet(ah.boy, '#3182f6');
+
+    // Puck
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.arc(ah.puck.x, ah.puck.y, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ==========================================================================
+  // 5. ALKKAGI (신작! 실시간 2P 슬링샷 물리 커플 알까기)
+  // ==========================================================================
+  const AK_SIDE = 360;
+  let ak = {
+    stones: [],
+    turn: 'girl',
+    moving: false,
+    dragIdx: -1,
+    dragCur: { x: 0, y: 0 },
+    winner: null
+  };
+
+  function makeInitialAlkkagiStones() {
+    const xs = [66, 123, 180, 237, 294];
+    const list = [];
+    xs.forEach((x, i) => list.push({ id: 'g' + i, role: 'girl', x, y: 62, vx: 0, vy: 0, alive: true }));
+    xs.forEach((x, i) => list.push({ id: 'b' + i, role: 'boy',  x, y: 298, vx: 0, vy: 0, alive: true }));
+    return list;
+  }
+
+  function resetAlkkagi(broadcast = false) {
+    ak.stones = makeInitialAlkkagiStones();
+    ak.turn = 'girl';
+    ak.moving = false;
+    ak.dragIdx = -1;
+    ak.winner = null;
+    updateHeaderUI();
+    if (broadcast) sendNet({ g: 'alkkagi', act: 'reset' });
+  }
+  ak.stones = makeInitialAlkkagiStones();
+
+  function akScreenToBoard(sx, sy) {
+    const cw = canvas.clientWidth || 560, ch = canvas.clientHeight || 410;
+    const sc = Math.min((cw - 24) / AK_SIDE, (ch - 20) / AK_SIDE);
+    const ox = (cw - AK_SIDE * sc) * 0.5, oy = (ch - AK_SIDE * sc) * 0.5;
+    return { x: (sx - ox) / sc, y: (sy - oy) / sc, sc, ox, oy };
+  }
+
+  function stepAlkkagiPhysics() {
+    if (!ak.moving) return;
+    const R = 15;
+    let anyMoving = false;
+
+    for (const s of ak.stones) {
+      if (!s.alive) continue;
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vx *= 0.962;
+      s.vy *= 0.962;
+      if (Math.hypot(s.vx, s.vy) < 0.08) {
+        s.vx = 0; s.vy = 0;
+      } else {
+        anyMoving = true;
+      }
+      if (s.x < -4 || s.x > AK_SIDE + 4 || s.y < -4 || s.y > AK_SIDE + 4) {
+        s.alive = false;
+        s.vx = 0; s.vy = 0;
+        bridge?.playSfx('door');
+      }
+    }
+
+    // Pairwise elastic circle collisions
+    for (let i = 0; i < ak.stones.length; i++) {
+      const a = ak.stones[i];
+      if (!a.alive) continue;
+      for (let j = i + 1; j < ak.stones.length; j++) {
+        const b = ak.stones[j];
+        if (!b.alive) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < R * 2 && dist > 0.001) {
+          const nx = dx / dist, ny = dy / dist;
+          const overlap = (R * 2 - dist) * 0.5;
+          a.x -= nx * overlap; a.y -= ny * overlap;
+          b.x += nx * overlap; b.y += ny * overlap;
+
+          const dvx = a.vx - b.vx, dvy = a.vy - b.vy;
+          const imp = dvx * nx + dvy * ny;
+          if (imp > 0) {
+            a.vx -= imp * nx * 0.95; a.vy -= imp * ny * 0.95;
+            b.vx += imp * nx * 0.95; b.vy += imp * ny * 0.95;
+            bridge?.playSfx('switch');
+          }
+        }
+      }
+    }
+
+    if (!anyMoving) {
+      ak.moving = false;
+      const gAlive = ak.stones.filter(s => s.role === 'girl' && s.alive).length;
+      const bAlive = ak.stones.filter(s => s.role === 'boy' && s.alive).length;
+      if (gAlive === 0 || bAlive === 0) {
+        ak.winner = gAlive > 0 ? 'girl' : 'boy';
+        scores[ak.winner]++;
+        bridge?.playSfx('love');
+        if (ak.turn === myRole()) bridge?.onWin?.('커플 알까기', ak.winner);
+      } else {
+        ak.turn = ak.turn === 'girl' ? 'boy' : 'girl';
+      }
+      updateHeaderUI();
+    }
+  }
+
+  function drawAlkkagi() {
+    const cw = canvas.clientWidth || 560, ch = canvas.clientHeight || 410;
+    ctx.clearRect(0, 0, cw, ch);
+    const sc = Math.min((cw - 24) / AK_SIDE, (ch - 20) / AK_SIDE);
+    ctx.save();
+    ctx.translate((cw - AK_SIDE * sc) * 0.5, (ch - AK_SIDE * sc) * 0.5);
+    ctx.scale(sc, sc);
+
+    // Table drop zone & wood board
+    ctx.fillStyle = '#dab07a';
+    ctx.beginPath(); ctx.roundRect(0, 0, AK_SIDE, AK_SIDE, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(72,45,18,0.4)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 9; i++) {
+      const p = i * (AK_SIDE / 9);
+      ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(AK_SIDE, p); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, AK_SIDE); ctx.stroke();
+    }
+
+    // Slingshot aim vector
+    if (ak.dragIdx >= 0 && ak.stones[ak.dragIdx]) {
+      const st = ak.stones[ak.dragIdx];
+      const dx = st.x - ak.dragCur.x, dy = st.y - ak.dragCur.y;
+      const pull = Math.min(85, Math.hypot(dx, dy));
+      if (pull > 6) {
+        const ang = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 3; ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x + Math.cos(ang) * pull * 1.35, st.y + Math.sin(ang) * pull * 1.35);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Stones
+    ak.stones.forEach(s => {
+      if (!s.alive) return;
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath(); ctx.arc(s.x + 1.5, s.y + 2, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = s.role === 'girl' ? '#1e293b' : '#ffffff';
+      ctx.beginPath(); ctx.arc(s.x, s.y, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = s.role === 'girl' ? '#ff4d6d' : '#3182f6';
+      ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  // ==========================================================================
+  // 6. COUPLE TELEPATHY (신작! 실시간 동시 선택 커플 밸런스 텔레파시)
+  // ==========================================================================
+  const TELEPATHY_QUESTIONS = [
+    { q: '주말 데이트 여행지를 고른다면?', a: '🌊 탁 트인 바다 여행', b: '🌲 조용한 숲속 감성 숙소' },
+    { q: '야식 메뉴 텔레파시!', a: '🍗 바삭한 치킨', b: '🍜 매콤한 떡볶이·라면' },
+    { q: '더 선호하는 데이트 시간대는?', a: '☀️ 햇살 좋은 낮 카페·산책', b: '🌙 반짝이는 밤 야경·드라이브' },
+    { q: '기념일 선물 스타일은?', a: '🎁 몰래 준비한 깜짝 서프라이즈', b: '🛍️ 같이 가서 갖고 싶은 거 사주기' },
+    { q: '비 오는 날 우리 데이트는?', a: '🏠 방에서 팝콘 먹으며 넷플릭스', b: '☔ 우산 하나 같이 쓰고 맛집 투어' },
+    { q: '사진 촬영 스타일은?', a: '📸 인생샷 건질 때까지 100장!', b: '👀 눈으로 담고 편하게 수다 떨기' },
+    { q: '중국집 데이트 세기의 난제!', a: '🥢 윤기 좌르르 짜장면', b: '🌶️ 얼큰 시원한 짬뽕' }
+  ];
+
+  let tp = {
+    round: 0,
+    totalRounds: 5,
+    deckIndices: [0, 1, 2, 3, 4],
+    picks: { girl: null, boy: null }, // 'A' | 'B'
+    matches: 0,
+    revealed: false,
+    finished: false
+  };
+
+  function resetTelepathy(broadcast = false) {
+    const indices = TELEPATHY_QUESTIONS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 5);
+    tp = { round: 0, totalRounds: 5, deckIndices: indices, picks: { girl: null, boy: null }, matches: 0, revealed: false, finished: false };
+    renderSubControls();
+    updateHeaderUI();
+    if (broadcast) sendNet({ g: 'telepathy', act: 'reset', deck: indices });
+  }
+
+  function pickTelepathyOption(choice, role, fromRemote = false) {
+    if (tp.finished || tp.revealed || tp.picks[role]) return;
+    tp.picks[role] = choice;
+    bridge?.playSfx('switch');
+
+    if (!fromRemote) sendNet({ g: 'telepathy', act: 'pick', role, choice });
+
+    if (tp.picks.girl && tp.picks.boy) {
+      tp.revealed = true;
+      const matched = tp.picks.girl === tp.picks.boy;
+      if (matched) {
+        tp.matches++;
+        bridge?.playSfx('love');
+      }
+      setTimeout(() => {
+        if (tp.round + 1 >= tp.totalRounds) {
+          tp.finished = true;
+          if (tp.matches >= 4) {
+            scores.girl++; scores.boy++;
+            if (myRole() === 'girl') bridge?.onWin?.(`커플 텔레파시 (${tp.matches * 20}% 일치!)`, 'girl');
+          }
+        } else {
+          tp.round++;
+          tp.picks = { girl: null, boy: null };
+          tp.revealed = false;
+        }
+        renderSubControls();
+        updateHeaderUI();
+      }, 1900);
+    }
+    renderSubControls();
+    updateHeaderUI();
+  }
+
+  function drawTelepathy() {
+    const w = canvas.clientWidth || 560, h = canvas.clientHeight || 410;
+    ctx.clearRect(0, 0, w, h);
+
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#fff1f2');
+    grad.addColorStop(1, '#eff6ff');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.roundRect(10, 8, w - 20, h - 16, 18); ctx.fill();
+
+    const names = getNames();
+    ctx.textAlign = 'center';
+
+    if (tp.finished) {
+      const pct = tp.matches * 20;
+      ctx.fillStyle = '#ff4d6d';
+      ctx.font = '900 44px "Pretendard Variable", Pretendard, sans-serif';
+      ctx.fillText(`💘 텔레파시 ${pct}%!`, w * 0.5, h * 0.40);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '700 16px "Pretendard Variable", Pretendard, sans-serif';
+      ctx.fillText(`5문제 중 ${tp.matches}문제가 완벽하게 통했어요! ([새 게임]으로 다시 도전)`, w * 0.5, h * 0.56);
+      return;
+    }
+
+    const qObj = TELEPATHY_QUESTIONS[tp.deckIndices[tp.round] % TELEPATHY_QUESTIONS.length];
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '800 13px "Pretendard Variable", Pretendard, sans-serif';
+    ctx.fillText(`ROUND ${tp.round + 1} / ${tp.totalRounds} · 통할 확률 테스트`, w * 0.5, 46);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 20px "Pretendard Variable", Pretendard, sans-serif';
+    ctx.fillText(qObj.q, w * 0.5, 86);
+
+    // Two big choice cards
+    const cardW = Math.min(220, (w - 64) * 0.48), cardH = 140;
+    const y0 = 118;
+    const xA = w * 0.5 - cardW - 10, xB = w * 0.5 + 10;
+
+    const drawOptionCard = (x, label, code) => {
+      const myPicked = tp.picks[myRole()] === code;
+      ctx.fillStyle = myPicked ? '#ffffff' : 'rgba(255,255,255,0.82)';
+      ctx.strokeStyle = myPicked ? '#ff4d6d' : 'rgba(148,163,184,0.4)';
+      ctx.lineWidth = myPicked ? 3 : 1.5;
+      ctx.beginPath(); ctx.roundRect(x, y0, cardW, cardH, 16); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 15.5px "Pretendard Variable", Pretendard, sans-serif';
+      ctx.fillText(label, x + cardW * 0.5, y0 + cardH * 0.45);
+
+      if (tp.revealed) {
+        const who = [];
+        if (tp.picks.girl === code) who.push(`💗 ${names.girl}`);
+        if (tp.picks.boy === code) who.push(`💙 ${names.boy}`);
+        ctx.fillStyle = '#ff4d6d';
+        ctx.font = '800 13px "Pretendard Variable", Pretendard, sans-serif';
+        ctx.fillText(who.join(' · ') || '-', x + cardW * 0.5, y0 + cardH * 0.78);
+      } else if (myPicked) {
+        ctx.fillStyle = '#ff4d6d';
+        ctx.font = '700 12px "Pretendard Variable", Pretendard, sans-serif';
+        ctx.fillText('내 선택 완료 ✓', x + cardW * 0.5, y0 + cardH * 0.78);
+      }
+    };
+
+    drawOptionCard(xA, qObj.a, 'A');
+    drawOptionCard(xB, qObj.b, 'B');
+
+    // Bottom live sync status
+    ctx.font = '700 13.5px "Pretendard Variable", Pretendard, sans-serif';
+    if (tp.revealed) {
+      const ok = tp.picks.girl === tp.picks.boy;
+      ctx.fillStyle = ok ? '#e11d48' : '#475569';
+      ctx.fillText(ok ? '🎉 찌릿! 두 사람 완벽하게 통했어요!! ♥' : '😆 아깝다! 서로 다른 걸 골랐어요!', w * 0.5, y0 + cardH + 38);
+    } else {
+      const gTxt = tp.picks.girl ? `${names.girl} 선택완료 ✓` : `${names.girl} 고민 중...`;
+      const bTxt = tp.picks.boy ? `${names.boy} 선택완료 ✓` : `${names.boy} 고민 중...`;
+      ctx.fillStyle = '#475569';
+      ctx.fillText(`${gTxt}   |   ${bTxt}`, w * 0.5, y0 + cardH + 38);
+    }
+  }
+
+  // ==========================================================================
+  // FULL STATE SNAPSHOT FOR INSTANT LATE-JOIN SYNC (ZERO AI, 100% MULTIPLAYER)
+  // ==========================================================================
+  function exportFullState() {
+    return {
+      currentGame,
+      scores,
+      gm,
+      qr: { pawns: qr.pawns, wallsLeft: qr.wallsLeft, hWalls: [...qr.hWalls], vWalls: [...qr.vWalls], turn: qr.turn, winner: qr.winner },
+      ak: { stones: ak.stones, turn: ak.turn, winner: ak.winner },
+      tp
+    };
+  }
+
+  function importFullState(snap) {
+    if (!snap) return;
+    if (snap.scores) scores = snap.scores;
+    if (snap.gm) gm = snap.gm;
+    if (snap.qr) {
+      qr.pawns = snap.qr.pawns;
+      qr.wallsLeft = snap.qr.wallsLeft;
+      qr.hWalls = new Set(snap.qr.hWalls || []);
+      qr.vWalls = new Set(snap.qr.vWalls || []);
+      qr.turn = snap.qr.turn;
+      qr.winner = snap.qr.winner;
+    }
+    if (snap.ak) {
+      ak.stones = snap.ak.stones;
+      ak.turn = snap.ak.turn;
+      ak.winner = snap.ak.winner;
+    }
+    if (snap.tp) tp = snap.tp;
+    if (snap.currentGame && snap.currentGame !== currentGame) {
+      currentGame = snap.currentGame;
+      document.querySelectorAll('[data-arcade-tab]').forEach(t => {
+        t.classList.toggle('active', t.dataset.arcadeTab === currentGame);
+      });
+    }
+    renderSubControls();
+    updateHeaderUI();
   }
 
   function updateHeaderUI() {
     if (!statusBannerEl) return;
-    const names = bridge?.getNames?.() || { girl: '예솔', boy: '용관' };
+    const names = getNames();
     if (scoreGirlEl) scoreGirlEl.textContent = `${names.girl} ${scores.girl}`;
     if (scoreBoyEl) scoreBoyEl.textContent = `${scores.boy} ${names.boy}`;
 
-    if (modeBadgeEl) {
-      modeBadgeEl.textContent = shouldUseAI()
-        ? 'AI 연인 대결 모드 (클릭해 전환)'
-        : '실시간 연인 대전 연결됨 ♥';
-      modeBadgeEl.classList.toggle('is-live', !shouldUseAI());
+    if (liveBadgeEl) {
+      const online = isPartnerLive();
+      liveBadgeEl.textContent = online ? '🟢 실시간 2인 멀티 연결됨' : '🟡 연인 접속 대기 중';
+      liveBadgeEl.classList.toggle('is-live', online);
     }
 
     if (currentGame === 'gomoku') {
-      if (gm.winner) {
-        statusBannerEl.textContent = `🎉 ${names[gm.winner]}님의 오목 승리! [새 게임]으로 다시 대결해보세요`;
-      } else {
-        const who = gm.turn === myRole() ? '내 차례입니다 · 바둑판에 돌을 놓으세요' : `${names[gm.turn]}님의 차례입니다...`;
-        statusBannerEl.textContent = `${gm.turn === 'girl' ? '⚫ 흑돌' : '⚪ 백돌'} · ${who}`;
-      }
+      statusBannerEl.textContent = gm.winner
+        ? `🎉 ${names[gm.winner]}님의 오목 승리! [새 게임]으로 재대결하세요`
+        : `${gm.turn === 'girl' ? '⚫ 흑돌' : '⚪ 백돌'} · ${gm.turn === myRole() ? '내 차례입니다 (바둑판 클릭)' : `${names[gm.turn]}님이 둘 차례입니다...`}`;
     } else if (currentGame === 'quoridor') {
-      if (qr.winner) {
-        statusBannerEl.textContent = `🎉 ${names[qr.winner]}님이 반대편 골인 라인에 도착해 승리했어요!`;
-      } else {
-        const turnMsg = qr.turn === myRole() ? '내 차례 (말 이동 또는 벽 설치)' : `${names[qr.turn]}님의 차례...`;
-        statusBannerEl.textContent = `${turnMsg} · 남은 벽 [${names.girl} ${qr.wallsLeft.girl} : ${qr.wallsLeft.boy} ${names.boy}]`;
-      }
+      statusBannerEl.textContent = qr.winner
+        ? `🎉 ${names[qr.winner]}님이 반대편 끝줄에 도달해 승리!`
+        : `${qr.turn === myRole() ? '내 차례 (말 이동 또는 벽 설치)' : `${names[qr.turn]}님의 차례...`} · 남은 벽 [${names.girl} ${qr.wallsLeft.girl} : ${qr.wallsLeft.boy} ${names.boy}]`;
     } else if (currentGame === 'volleyball') {
-      if (vb.winner) {
-        statusBannerEl.textContent = `🏆 ${names[vb.winner]}님이 7점 선취로 커플 배구 승리!`;
-      } else {
-        statusBannerEl.textContent = `방향키(또는 아래 버튼) 이동/점프 + Space 파워 스파이크! (7점 선취승)`;
-      }
+      statusBannerEl.textContent = vb.winner
+        ? `🏆 ${names[vb.winner]}님이 7점 선취 배구 승리!`
+        : '실시간 2인 대전 · 방향키(또는 아래 버튼) 이동/점프 + Space 스파이크! (7점 내기)';
+    } else if (currentGame === 'airhockey') {
+      statusBannerEl.textContent = ah.winner
+        ? `🏆 ${names[ah.winner]}님이 7골 선취 에어하키 승리!`
+        : `내 진영(${myRole() === 'girl' ? '왼쪽 핑크' : '오른쪽 블루'})에서 마우스/터치로 채를 움직여 퍽을 쳐내세요! (7점 내기)`;
+    } else if (currentGame === 'alkkagi') {
+      statusBannerEl.textContent = ak.winner
+        ? `🎉 ${names[ak.winner]}님의 알까기 승리!`
+        : `${ak.turn === myRole() ? '내 차례! 내 바둑돌을 마우스로 뒤로 당겼다 놓아 상대 돌을 날리세요' : `${names[ak.turn]}님이 조준하고 있어요...`}`;
+    } else if (currentGame === 'telepathy') {
+      statusBannerEl.textContent = '두 사람이 동시에 하나씩 골라 얼마나 마음이 통하는지 실시간으로 확인하세요!';
     }
   }
 
@@ -1037,30 +1159,25 @@
     subControlsEl.textContent = '';
 
     if (currentGame === 'quoridor') {
-      const modes = [
+      [
         { id: 'move', label: '말 이동하기' },
         { id: 'wall_h', label: '가로 벽 놓기' },
         { id: 'wall_v', label: '세로 벽 놓기' }
-      ];
-      modes.forEach(m => {
+      ].forEach(m => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'arcade-sub-btn' + (qr.mode === m.id ? ' active' : '');
         btn.textContent = m.label;
-        btn.addEventListener('click', () => {
-          qr.mode = m.id;
-          renderSubControls();
-        });
+        btn.addEventListener('click', () => { qr.mode = m.id; renderSubControls(); });
         subControlsEl.appendChild(btn);
       });
     } else if (currentGame === 'volleyball') {
-      const touchDefs = [
+      [
         { k: 'left', label: '◀ 왼쪽' },
         { k: 'right', label: '오른쪽 ▶' },
         { k: 'up', label: '▲ 점프' },
         { k: 'spike', label: '⚡ 스파이크!' }
-      ];
-      touchDefs.forEach(td => {
+      ].forEach(td => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'arcade-sub-btn' + (td.k === 'spike' ? ' spike-btn' : '');
@@ -1072,24 +1189,30 @@
         btn.addEventListener('pointercancel', () => setK(false));
         subControlsEl.appendChild(btn);
       });
+    } else if (currentGame === 'telepathy' && !tp.finished) {
+      const qObj = TELEPATHY_QUESTIONS[tp.deckIndices[tp.round] % TELEPATHY_QUESTIONS.length];
+      [['A', qObj.a], ['B', qObj.b]].forEach(([code, lbl]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'arcade-sub-btn' + (tp.picks[myRole()] === code ? ' active' : '');
+        btn.textContent = lbl;
+        btn.addEventListener('click', () => pickTelepathyOption(code, myRole(), false));
+        subControlsEl.appendChild(btn);
+      });
     }
   }
 
-  function handleCanvasClick(sx, sy) {
+  function handlePointerDown(sx, sy, pointerId) {
     if (currentGame === 'gomoku') {
       if (gm.winner || gm.turn !== myRole()) return;
       const L = gmLayout();
-      const c = Math.round((sx - L.ox) / L.cell);
-      const r = Math.round((sy - L.oy) / L.cell);
-      placeGomokuStone(r, c, myRole(), false);
+      placeGomokuStone(Math.round((sy - L.oy) / L.cell), Math.round((sx - L.ox) / L.cell), myRole(), false);
     } else if (currentGame === 'quoridor') {
       if (qr.winner || qr.turn !== myRole()) return;
       const L = qrLayout();
       if (qr.mode === 'move') {
-        const c = Math.floor((sx - L.ox) / L.step);
-        const r = Math.floor((sy - L.oy) / L.step);
-        const valid = getValidQuoridorPawnMoves(myRole());
-        if (valid.some(m => m.r === r && m.c === c)) {
+        const c = Math.floor((sx - L.ox) / L.step), r = Math.floor((sy - L.oy) / L.step);
+        if (getValidQuoridorPawnMoves(myRole()).some(m => m.r === r && m.c === c)) {
           applyQuoridorAction({ kind: 'move', role: myRole(), r, c }, false);
         }
       } else {
@@ -1099,8 +1222,61 @@
         if (canPlaceQuoridorWall(orient, wr, wc, myRole())) {
           applyQuoridorAction({ kind: 'wall', role: myRole(), orient, r: wr, c: wc }, false);
         } else {
-          bridge?.showToast?.('목표 경로를 완전히 막거나 겹치는 벽은 놓을 수 없어요');
+          bridge?.showToast?.('경로를 완전히 막거나 겹치는 벽은 놓을 수 없어요');
         }
+      }
+    } else if (currentGame === 'airhockey') {
+      const pt = ahScreenToTable(sx, sy);
+      updateMyAirHockeyMallet(pt.x, pt.y);
+    } else if (currentGame === 'alkkagi') {
+      if (ak.winner || ak.moving || ak.turn !== myRole()) return;
+      const pt = akScreenToBoard(sx, sy);
+      const idx = ak.stones.findIndex(s => s.alive && s.role === myRole() && Math.hypot(s.x - pt.x, s.y - pt.y) <= 22);
+      if (idx >= 0) {
+        ak.dragIdx = idx;
+        ak.dragCur = { x: pt.x, y: pt.y };
+        try { canvas.setPointerCapture(pointerId); } catch (_) {}
+      }
+    } else if (currentGame === 'telepathy' && !tp.finished) {
+      const w = canvas.clientWidth || 560;
+      const cardW = Math.min(220, (w - 64) * 0.48);
+      const xA = w * 0.5 - cardW - 10, xB = w * 0.5 + 10;
+      if (sy >= 118 && sy <= 258) {
+        if (sx >= xA && sx <= xA + cardW) pickTelepathyOption('A', myRole(), false);
+        else if (sx >= xB && sx <= xB + cardW) pickTelepathyOption('B', myRole(), false);
+      }
+    }
+  }
+
+  function handlePointerMove(sx, sy) {
+    hoverPos.x = sx;
+    hoverPos.y = sy;
+    if (currentGame === 'airhockey') {
+      const pt = ahScreenToTable(sx, sy);
+      updateMyAirHockeyMallet(pt.x, pt.y);
+    } else if (currentGame === 'alkkagi' && ak.dragIdx >= 0) {
+      const pt = akScreenToBoard(sx, sy);
+      ak.dragCur = { x: pt.x, y: pt.y };
+    }
+  }
+
+  function handlePointerUp(pointerId) {
+    if (currentGame === 'alkkagi' && ak.dragIdx >= 0) {
+      try { canvas.releasePointerCapture(pointerId); } catch (_) {}
+      const st = ak.stones[ak.dragIdx];
+      const dx = st.x - ak.dragCur.x, dy = st.y - ak.dragCur.y;
+      const pull = Math.min(85, Math.hypot(dx, dy));
+      const idx = ak.dragIdx;
+      ak.dragIdx = -1;
+      if (pull > 8) {
+        const ang = Math.atan2(dy, dx);
+        const pwr = pull * 0.21;
+        const vx = Number((Math.cos(ang) * pwr).toFixed(3));
+        const vy = Number((Math.sin(ang) * pwr).toFixed(3));
+        st.vx = vx; st.vy = vy;
+        ak.moving = true;
+        bridge?.playSfx('kiss');
+        sendNet({ g: 'alkkagi', act: 'flick', idx, vx, vy });
       }
     }
   }
@@ -1117,14 +1293,12 @@
 
   function loop() {
     if (isOpen && canvas && ctx) {
-      if (currentGame === 'volleyball') {
-        stepVolleyballPhysics();
-        drawVolleyball();
-      } else if (currentGame === 'gomoku') {
-        drawGomoku();
-      } else if (currentGame === 'quoridor') {
-        drawQuoridor();
-      }
+      if (currentGame === 'volleyball') { stepVolleyballPhysics(); drawVolleyball(); }
+      else if (currentGame === 'airhockey') { stepAirHockeyPhysics(); drawAirHockey(); }
+      else if (currentGame === 'alkkagi') { stepAlkkagiPhysics(); drawAlkkagi(); }
+      else if (currentGame === 'gomoku') drawGomoku();
+      else if (currentGame === 'quoridor') drawQuoridor();
+      else if (currentGame === 'telepathy') drawTelepathy();
     }
     requestAnimationFrame(loop);
   }
@@ -1138,13 +1312,11 @@
       statusBannerEl = document.getElementById('arcade-status-banner');
       scoreGirlEl = document.getElementById('arcade-score-girl');
       scoreBoyEl = document.getElementById('arcade-score-boy');
-      modeBadgeEl = document.getElementById('arcade-mode-btn');
+      liveBadgeEl = document.getElementById('arcade-live-badge');
       subControlsEl = document.getElementById('arcade-sub-controls');
 
       document.querySelectorAll('[data-arcade-tab]').forEach(tab => {
-        tab.addEventListener('click', () => {
-          this.selectGame(tab.dataset.arcadeTab, true);
-        });
+        tab.addEventListener('click', () => this.selectGame(tab.dataset.arcadeTab, true));
       });
 
       document.getElementById('arcade-reset-btn')?.addEventListener('click', () => {
@@ -1152,33 +1324,27 @@
         if (currentGame === 'gomoku') resetGomoku(true);
         else if (currentGame === 'quoridor') resetQuoridor(true);
         else if (currentGame === 'volleyball') resetVolleyball(true);
+        else if (currentGame === 'airhockey') resetAirHockey(true);
+        else if (currentGame === 'alkkagi') resetAlkkagi(true);
+        else if (currentGame === 'telepathy') resetTelepathy(true);
       });
 
       document.getElementById('arcade-invite-btn')?.addEventListener('click', () => {
-        const names = bridge?.getNames?.() || { girl: '예솔', boy: '용관' };
-        const titleMap = { gomoku: '오목', volleyball: '피카츄 커플 배구', quoridor: '쿼리도' };
+        const names = getNames();
         sendNet({ g: currentGame, act: 'invite', from: myRole() });
-        bridge?.showToast?.(`${names[myRole() === 'girl' ? 'boy' : 'girl']}님에게 [${titleMap[currentGame]}] 대결 초대를 보냈어요!`);
+        bridge?.showToast?.(`🎮 ${names[oppRole()]}님 화면에 [${GAME_TITLES[currentGame]}] 실시간 참여 알림을 띄웠어요!`);
       });
 
-      modeBadgeEl?.addEventListener('click', () => {
-        forceAiMode = !forceAiMode;
-        updateHeaderUI();
-      });
-
-      canvas.addEventListener('pointermove', e => {
-        const r = canvas.getBoundingClientRect();
-        hoverPos.x = e.clientX - r.left;
-        hoverPos.y = e.clientY - r.top;
-      });
-      canvas.addEventListener('pointerleave', () => {
-        hoverPos.x = -1;
-        hoverPos.y = -1;
-      });
       canvas.addEventListener('pointerdown', e => {
         const r = canvas.getBoundingClientRect();
-        handleCanvasClick(e.clientX - r.left, e.clientY - r.top);
+        handlePointerDown(e.clientX - r.left, e.clientY - r.top, e.pointerId);
       });
+      canvas.addEventListener('pointermove', e => {
+        const r = canvas.getBoundingClientRect();
+        handlePointerMove(e.clientX - r.left, e.clientY - r.top);
+      });
+      canvas.addEventListener('pointerup', e => handlePointerUp(e.pointerId));
+      canvas.addEventListener('pointerleave', () => { hoverPos.x = -1; hoverPos.y = -1; });
 
       window.addEventListener('keydown', e => {
         if (!isOpen) return;
@@ -1203,9 +1369,8 @@
         if (e.key === ' ' || e.key === 'Enter') keys.spike = false;
       });
 
-      window.addEventListener('resize', () => {
-        if (isOpen) resizeArcadeCanvas();
-      });
+      window.addEventListener('resize', () => { if (isOpen) resizeArcadeCanvas(); });
+      setInterval(() => { if (isOpen) updateHeaderUI(); }, 3000);
 
       requestAnimationFrame(loop);
     },
@@ -1215,6 +1380,7 @@
       if (gameKey) this.selectGame(gameKey, false);
       const dlg = document.getElementById('arcade-dialog');
       if (dlg && !dlg.open) dlg.showModal();
+      sendNet({ act: 'sync_req' });
       setTimeout(() => {
         resizeArcadeCanvas();
         renderSubControls();
@@ -1227,12 +1393,10 @@
       keys.left = keys.right = keys.up = keys.down = keys.spike = false;
     },
 
-    getActiveGame() {
-      return currentGame;
-    },
+    getActiveGame() { return currentGame; },
 
     selectGame(gameKey, broadcast = false) {
-      currentGame = ['gomoku', 'volleyball', 'quoridor'].includes(gameKey) ? gameKey : 'gomoku';
+      currentGame = GAME_TITLES[gameKey] ? gameKey : 'gomoku';
       document.querySelectorAll('[data-arcade-tab]').forEach(t => {
         t.classList.toggle('active', t.dataset.arcadeTab === currentGame);
       });
@@ -1240,25 +1404,27 @@
       renderSubControls();
       updateHeaderUI();
       if (broadcast) sendNet({ g: currentGame, act: 'switch_tab' });
-
-      if (shouldUseAI()) {
-        if (currentGame === 'gomoku' && !gm.winner && gm.turn !== myRole()) setTimeout(runGomokuAI, 400);
-        if (currentGame === 'quoridor' && !qr.winner && qr.turn !== myRole()) setTimeout(runQuoridorAI, 400);
-      }
     },
 
     onPacket(pkt) {
       if (!pkt) return;
+      if (pkt.act === 'sync_req' && isOpen) {
+        sendNet({ act: 'sync_full', snap: exportFullState() });
+        return;
+      }
+      if (pkt.act === 'sync_full' && pkt.snap) {
+        importFullState(pkt.snap);
+        return;
+      }
       if (pkt.act === 'invite') {
-        const names = bridge?.getNames?.() || { girl: '예솔', boy: '용관' };
-        const titleMap = { gomoku: '오목', volleyball: '피카츄 커플 배구', quoridor: '쿼리도' };
-        bridge?.showToast?.(`🎮 ${names[pkt.from] || '연인'}님이 TV [${titleMap[pkt.g] || '미니게임'}]에 초대했어요! TV를 눌러 참여하세요`);
+        bridge?.onGameInvite?.(pkt.g, pkt.from);
         return;
       }
       if (pkt.act === 'switch_tab' && isOpen) {
         this.selectGame(pkt.g, false);
         return;
       }
+
       if (pkt.g === 'gomoku') {
         if (pkt.act === 'reset') resetGomoku(false);
         else if (pkt.act === 'move') placeGomokuStone(pkt.r, pkt.c, pkt.role, true);
@@ -1273,9 +1439,33 @@
           vb.p1.x = s.p1[0]; vb.p1.y = s.p1[1]; vb.p1.spikeTimer = s.p1[2];
           vb.p2.x = s.p2[0]; vb.p2.y = s.p2[1]; vb.p2.spikeTimer = s.p2[2];
           vb.ball.x = s.b[0]; vb.ball.y = s.b[1]; vb.ball.rot = s.b[2]; vb.ball.smashed = Boolean(s.b[3]);
-          vb.pts = s.pts;
-          vb.winner = s.win;
+          vb.pts = s.pts; vb.winner = s.win;
           updateHeaderUI();
+        }
+      } else if (pkt.g === 'airhockey') {
+        if (pkt.act === 'reset') resetAirHockey(false);
+        else if (pkt.act === 'mallet' && myRole() === 'girl') {
+          ah.boy.x = pkt.x; ah.boy.y = pkt.y; ah.boy.vx = pkt.vx; ah.boy.vy = pkt.vy;
+        } else if (pkt.act === 'state' && pkt.s && myRole() !== 'girl') {
+          ah.girl.x = pkt.s.gx; ah.girl.y = pkt.s.gy;
+          ah.puck.x = pkt.s.px; ah.puck.y = pkt.s.py;
+          ah.pts = pkt.s.pts; ah.winner = pkt.s.win;
+          updateHeaderUI();
+        }
+      } else if (pkt.g === 'alkkagi') {
+        if (pkt.act === 'reset') resetAlkkagi(false);
+        else if (pkt.act === 'flick' && ak.stones[pkt.idx]) {
+          ak.stones[pkt.idx].vx = pkt.vx;
+          ak.stones[pkt.idx].vy = pkt.vy;
+          ak.moving = true;
+          bridge?.playSfx('kiss');
+        }
+      } else if (pkt.g === 'telepathy') {
+        if (pkt.act === 'reset') {
+          tp = { round: 0, totalRounds: 5, deckIndices: pkt.deck || [0, 1, 2, 3, 4], picks: { girl: null, boy: null }, matches: 0, revealed: false, finished: false };
+          renderSubControls(); updateHeaderUI();
+        } else if (pkt.act === 'pick') {
+          pickTelepathyOption(pkt.choice, pkt.role, true);
         }
       }
     }
