@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body data-lighting="day">
   <div class="app-shell" id="app-shell">
@@ -81,6 +81,28 @@
       </button>
     </header>
 
+    <!-- Top-Left Compact Music & ASMR Quick Controller -->
+    <section class="topleft-music-bar" id="topleft-music-bar" aria-label="좌측 상단 배경음악 및 음량 빠른 조절">
+      <div class="tl-music-top">
+        <div class="tl-eq-pill" id="tl-music-eq" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <select id="tl-music-select" class="tl-track-select" aria-label="배경음악 곡 선택" title="배경음악 바로 선택"></select>
+        <div class="tl-transport-btns">
+          <button type="button" class="tl-icon-btn" id="tl-music-prev-btn" title="이전 곡">⏮</button>
+          <button type="button" class="tl-icon-btn is-play" id="tl-music-play-btn" title="재생 / 일시정지">▶</button>
+          <button type="button" class="tl-icon-btn" id="tl-music-next-btn" title="다음 곡">⏭</button>
+          <button type="button" class="tl-icon-btn" id="tl-music-open-modal-btn" title="전체 음악 &amp; ASMR 믹서 열기">🎛️</button>
+        </div>
+      </div>
+      <div class="tl-music-bottom">
+        <button type="button" class="tl-mute-btn" id="tl-music-mute-btn" title="내 기기 음소거 켜기/끄기">🔊</button>
+        <input type="range" id="tl-music-vol-slider" class="tl-vol-slider" min="0" max="100" value="42" aria-label="노래 음량 조절">
+        <span class="tl-vol-val" id="tl-music-vol-val">42%</span>
+        <button type="button" class="tl-asmr-chip" id="tl-asmr-quick-btn" title="빗소리·물소리 자연 ASMR 빠른 전환">🎧 ASMR</button>
+      </div>
+    </section>
+
     <!-- Left Collapsible KakaoTalk-Style Real-Time Couple Chat Room -->
     <button type="button" class="kakao-expand-fab hidden" id="kakao-expand-fab" title="왼쪽 카카오톡 스타일 커플 채팅방 열기">
       <span class="kakao-fab-bubble-icon">💬</span>
@@ -97,9 +119,12 @@
             <span id="kakao-online-sub">실시간 커플 채팅방</span>
           </div>
         </div>
-        <button type="button" class="kakao-collapse-btn" id="kakao-collapse-btn" title="채팅창 왼쪽으로 접기">
-          ◀ 접기
-        </button>
+        <div class="kakao-header-actions">
+          <button type="button" class="kakao-size-btn" id="kakao-size-btn" title="채팅창 높이 작게/보통 전환">↕ 크기</button>
+          <button type="button" class="kakao-collapse-btn" id="kakao-collapse-btn" title="채팅창 왼쪽으로 접기">
+            ◀ 접기
+          </button>
+        </div>
       </div>
 
       <div class="kakao-chat-list" id="kakao-chat-list" role="log" aria-live="polite"></div>
@@ -513,6 +538,24 @@
               <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
             </svg>
             <span class="btn-label">옷장</span>
+          </button>
+
+          <button type="button" class="dock-btn" id="act-animal-btn" title="남자는 아기 사막여우, 여자는 아기 토끼로 변신!">
+            <svg class="dock-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 11 4.5 3.5 11 8"/>
+              <path d="M17 11 19.5 3.5 13 8"/>
+              <circle cx="12" cy="14.5" r="6.5"/>
+              <circle cx="9.8" cy="13.5" r="0.8" fill="currentColor"/>
+              <circle cx="14.2" cy="13.5" r="0.8" fill="currentColor"/>
+            </svg>
+            <span class="btn-label" id="animal-btn-label">토끼변신</span>
+          </button>
+
+          <button type="button" class="dock-btn" id="act-mount-btn" title="메이플 감성 커플 라이딩 소환 (단축키 R)">
+            <svg class="dock-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+            <span class="btn-label" id="mount-btn-label">라이딩</span>
           </button>
 
           <button type="button" class="dock-btn" id="act-door-btn" data-action="door">
@@ -1281,14 +1324,54 @@
     </div>
   </dialog>
 
+  <!-- 11. MapleStory-Style Mount Garage & Cute Animal Transform Dialog -->
+  <dialog id="mount-dialog" class="app-dialog" closedby="any" aria-labelledby="mount-dialog-title">
+    <div class="dialog-sheet wide-sheet">
+      <div class="dialog-header">
+        <div>
+          <h2 id="mount-dialog-title">🦄 커플 라이딩 &amp; 동물 변신 보관함</h2>
+          <p class="dialog-sub">메이플 감성 라이딩을 타고 빠르게 이동하거나, 귀여운 아기 사막여우·흰토끼로 변신해보세요! (단축키 R: 라이딩)</p>
+        </div>
+        <button type="button" class="dialog-close-btn" data-close-dialog="mount-dialog" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="mount-dialog-body">
+        <div class="mount-top-controls">
+          <button type="button" class="animal-transform-banner" id="modal-animal-toggle-btn">
+            <div class="animal-banner-thumbs">
+              <img src="assets/pet_bunny_idle.png" alt="아기 토끼" width="38" height="38">
+              <img src="assets/pet_fox_idle.png" alt="아기 사막여우" width="38" height="38">
+            </div>
+            <div class="animal-banner-text">
+              <strong id="modal-animal-title">🐰 아기 토끼 &amp; 🦊 사막여우 미니 변신</strong>
+              <span>여자는 깡총깡총 흰토끼, 남자는 총총 사막여우로 작고 귀엽게 변신해요!</span>
+            </div>
+            <span class="warm-state-pill" id="modal-animal-pill">변신하기</span>
+          </button>
+
+          <label class="mount-couple-toggle">
+            <input type="checkbox" id="mount-couple-sync-check" checked>
+            <span>💑 연인도 커플로 함께 적용</span>
+          </label>
+        </div>
+
+        <div class="mounts-cards-grid" id="mounts-cards-grid"></div>
+
+        <div class="mount-footer-row">
+          <button type="button" class="secondary-btn" id="mount-unmount-btn">🚶 라이딩 내리기 (기본 이동)</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle, Venues & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
-  <script src="music.js" defer></script>
+  <script src="music.js?v=11" defer></script>
   <script src="youtube_sync.js" defer></script>
   <script src="ai_hub.js" defer></script>
   <script src="arcade.js" defer></script>
   <script src="doodle.js" defer></script>
-  <script src="venues.js?v=10" defer></script>
-  <script src="script.js?v=10" defer></script>
+  <script src="venues.js?v=11" defer></script>
+  <script src="script.js?v=11" defer></script>
 </body>
 </html>

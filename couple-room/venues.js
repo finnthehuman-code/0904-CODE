@@ -1,101 +1,97 @@
 /* ==========================================================================
-   Couple Room Open-World Date Plaza & Living Animated Venues Engine (venues.js v2)
-   - 60fps Living Animated Backgrounds across ALL Venues:
-     * Amusement Park: Rotating Giant Ferris Wheel with upright swinging cabins
-       (characters ACTUALLY board & orbit inside the VIP Heart Cabin!), Spinning
-       Merry-Go-Round Carousel with 3D orbiting & bobbing horses (characters
-       ACTUALLY mount & ride!), drifting sky hot-air balloon, chasing bulbs & fireworks!
-     * Aquarium: 5-pane window-mullion-clipped live swimming Whale Shark, Manta Ray,
-       Sea Turtle, pulsing Bioluminescent Jellyfish & 24 Boids Tropical Fish +
-       Click-on-Glass Shrimp Feeding (fish actively swim to your touch spot!)
-     * Ice Rink: Equipped Ice Skates on characters' feet, 1.6x faster ice glide +
-       2.6x Turbo Skate Booster (Shift / Button) with aurora trails & ice inertia,
-       360° Spin Jump (Space), Rink Clock Tower real time, & Couple Star Relay Mini-Game!
-     * Plaza: Multi-tier shooting fountain jets, interactive scattering Plaza Doves,
-       arcing coin toss mini-game, 4-Cut Photo Booth & 6 Town Portals!
-     * Lake Park: Always-swimming Duck Family with water wakes, Click-on-Lake crumb
-       feeding, shimmering water glints & drifting cherry blossom petals!
-     * Cafe & Board-Game Cafe: Swaying sunbeams, espresso steam & pulsing Neon Sign!
+   Couple Date World & Open-World Plaza Engine (venues.js v11)
+   - Central Open-World Town Plaza (중앙 데이트 광장) + 7 HD Date Venues:
+     1. ⛸️ 겨울 별빛 스케이트장 (Equipped Ice Skates, 2.6x Turbo Booster, Blade Trails, Star Relay)
+     2. 🐠 심해 파노라마 아쿠아리움 (12 Animated Marine Species, 5-Pane Mullion Clipping,
+        🤿 Snorkel & Dive Mask Underwater Tank Swimming + Ride Whale Shark/Dolphin/Manta/Turtle!)
+     3. 🎡 별빛 테마파크 놀이동산 (5 High-Detail Illustrated Rides: Rotating Ferris Wheel w/
+        Translucent Glass Cabin Boarding, Royal Illustrated Carousel Horses, Swinging Viking
+        Pirate Ship, Spinning Strawberry Teacups, & Romantic Sky Hot-Air Balloon!)
+     4. 🦁 사파리 & 힐링 동물원 (Live Animated Giraffe, Water-Spraying Baby Elephant,
+        Bamboo-Munching Panda, Yuzu Hot-Spring Soaking Capybara, Penguins & Flamingos!)
+     5. 🌳 벚꽃 호수공원 산책로 (Swimming Duck Family, Click-on-Lake Feeding, Picnic & Breeze)
+     6. ☕ 햇살 디저트 & 테라스 카페 (Swaying Sunbeams, Table Coffee/Cake Orders, Couple Q-Cards)
+     7. 🎲 커플 보드게임 카페 (Pulsing Neon Sign, 3D Dice, Truth/Love Cards, 6 Multiplayer Games)
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  // Exact sub-pixel verified 5 Aquarium Glass Pane Quads (fish pass BEHIND the 4 dark steel mullions!)
+  // Exact 5 Glass Window Panes of venue_aquarium.jpg (4 dark steel mullions occlude everything between panes!)
   const AQUARIUM_PANES = [
-    [{ u: 0.052, v: 0.005 }, { u: 0.253, v: 0.072 }, { u: 0.253, v: 0.625 }, { u: 0.052, v: 0.665 }],
-    [{ u: 0.275, v: 0.082 }, { u: 0.453, v: 0.132 }, { u: 0.453, v: 0.598 }, { u: 0.275, v: 0.620 }],
-    [{ u: 0.471, v: 0.138 }, { u: 0.622, v: 0.172 }, { u: 0.622, v: 0.580 }, { u: 0.471, v: 0.595 }],
-    [{ u: 0.638, v: 0.176 }, { u: 0.776, v: 0.196 }, { u: 0.776, v: 0.575 }, { u: 0.638, v: 0.578 }],
-    [{ u: 0.793, v: 0.198 }, { u: 0.933, v: 0.205 }, { u: 0.933, v: 0.573 }, { u: 0.793, v: 0.574 }]
+    [{ u: 0.0521, v: 0.0085 }, { u: 0.2528, v: 0.0882 }, { u: 0.2528, v: 0.6290 }, { u: 0.0521, v: 0.6770 }],
+    [{ u: 0.2750, v: 0.0970 }, { u: 0.4535, v: 0.1465 }, { u: 0.4535, v: 0.6010 }, { u: 0.2750, v: 0.6250 }],
+    [{ u: 0.4712, v: 0.1510 }, { u: 0.6222, v: 0.1810 }, { u: 0.6222, v: 0.5850 }, { u: 0.4712, v: 0.5990 }],
+    [{ u: 0.6382, v: 0.1845 }, { u: 0.7760, v: 0.2005 }, { u: 0.7760, v: 0.5765 }, { u: 0.6382, v: 0.5835 }],
+    [{ u: 0.7931, v: 0.2025 }, { u: 0.9337, v: 0.2125 }, { u: 0.9337, v: 0.5720 }, { u: 0.7931, v: 0.5760 }]
   ];
 
-  // Exact sub-pixel verified Amusement Park Ride Anchors on venue_amusement.jpg
   const FERRIS_HUB = { u: 0.171, v: 0.136 };
-  const CAROUSEL_STAGE = { u: 0.500, v: 0.452, rxU: 0.098, ryV: 0.025 };
+  const CAROUSEL_STAGE = { u: 0.500, v: 0.454, rxU: 0.088, ryV: 0.024 };
+  const VIKING_PIVOT = { u: 0.152, v: 0.505 };
+  const TEACUP_STAGE = { u: 0.742, v: 0.648, rxU: 0.064, ryV: 0.022 };
 
   const VENUE_DEFS = {
     home: {
       id: 'home',
       icon: '🏠',
-      name: '우리만의 방',
+      name: '우리만의 아늑한 방',
       shortName: '우리 방',
-      desc: '포근한 무드등과 침대·컴퓨터·TV가 있는 우리 둘만의 아지트',
+      desc: '침대·게이밍PC·TV 미니게임·도화지·노란 무드등이 있는 아지트',
       tag: '홈 아지트',
       thumb: 'assets/room_iso.png',
-      isWide: false,
-      defaultZoom: 1.0
+      isWide: false
     },
     plaza: {
       id: 'plaza',
       icon: '⛲',
       name: '중앙 데이트 광장',
       shortName: '데이트 광장',
-      desc: '넓은 오픈월드 광장! 분수대 물줄기·비둘기·인생네컷·6개 데이트 포털을 자유롭게 탐험해요',
+      desc: '물줄기가 솟구치는 분수대와 비둘기 광장! 7곳의 데이트 명소로 이어지는 오픈월드 허브',
       tag: '오픈월드 광장 허브',
       img: 'assets/venue_plaza.jpg',
       isWide: true,
-      defaultZoom: 1.50,
+      defaultZoom: 1.46,
       charScale: 0.195,
-      spawnGirl: { u: 0.44, v: 0.70 },
-      spawnBoy:  { u: 0.56, v: 0.70 },
-      bounds: { minU: 0.05, maxU: 0.95, minV: 0.33, maxV: 0.94 },
-      obstacles: [{ cx: 0.50, cy: 0.445, rx: 0.145, ry: 0.105 }],
+      spawnGirl: { u: 0.46, v: 0.63 },
+      spawnBoy:  { u: 0.54, v: 0.63 },
+      bounds: { minU: 0.06, maxU: 0.94, minV: 0.24, maxV: 0.94 },
       hotspots: [
-        { id: 'plaza_photobooth', label: '📸 인생네컷 포토부스 촬영하기', hitU: 0.215, hitV: 0.265, hitR: 0.058, walkU: 0.220, walkV: 0.365, action: 'photobooth' },
-        { id: 'plaza_crepe',      label: '🍦 달콤 크레페 & 솜사탕 사먹기', hitU: 0.372, hitV: 0.245, hitR: 0.055, walkU: 0.372, walkV: 0.350, action: 'crepe' },
-        { id: 'plaza_fountain',   label: '⛲ 소원의 분수대에 행운 동전 던지기', hitU: 0.500, hitV: 0.425, hitR: 0.085, walkU: 0.500, walkV: 0.565, action: 'wish_coin' },
-        { id: 'plaza_bench_l',    label: '🪑 광장 왼쪽 벤치 앉기',         hitU: 0.105, hitV: 0.455, hitR: 0.055, seats: [{ u: 0.090, v: 0.472, pose: 'sit_chair' }, { u: 0.128, v: 0.458, pose: 'sit_chair' }] },
-        { id: 'plaza_bench_r',    label: '🪑 광장 오른쪽 벤치 앉기',       hitU: 0.892, hitV: 0.455, hitR: 0.055, seats: [{ u: 0.872, v: 0.458, pose: 'sit_chair' }, { u: 0.910, v: 0.472, pose: 'sit_chair' }] },
-        { id: 'portal_cafe',      label: '☕ [포털] 감성 카페로 들어가기',     hitU: 0.108, hitV: 0.275, hitR: 0.046, portalTo: 'cafe',      badge: '☕ 카페' },
-        { id: 'portal_park',      label: '🌳 [포털] 호수공원 산책로로 가기',   hitU: 0.495, hitV: 0.185, hitR: 0.052, portalTo: 'park',      badge: '🌳 호수공원' },
-        { id: 'portal_board',     label: '🎲 [포털] 보드게임 카페 들어가기',   hitU: 0.642, hitV: 0.235, hitR: 0.048, portalTo: 'boardcafe', badge: '🎲 보드게임' },
-        { id: 'portal_amuse',     label: '🎡 [포털] 별빛 놀이동산으로 가기',   hitU: 0.800, hitV: 0.255, hitR: 0.050, portalTo: 'amusement', badge: '🎡 놀이동산' },
-        { id: 'portal_aqua_rink', label: '🐠 [포털] 아쿠아리움 · 스케이트장',  hitU: 0.895, hitV: 0.285, hitR: 0.048, action: 'open_worldmap', badge: '⛸️🐠 이동' },
-        { id: 'portal_home',      label: '🏠 우리 방으로 귀가하기',            hitU: 0.500, hitV: 0.930, hitR: 0.055, portalTo: 'home',      badge: '🏠 우리 방 귀가' }
+        { id: 'portal_rink',      label: '⛸️ 겨울 스케이트장으로 입장',     hitU: 0.145, hitV: 0.365, hitR: 0.075, portalTo: 'rink',      badge: '⛸️ 스케이트장' },
+        { id: 'portal_amusement', label: '🎡 별빛 놀이동산으로 입장',       hitU: 0.195, hitV: 0.215, hitR: 0.075, portalTo: 'amusement', badge: '🎡 놀이동산' },
+        { id: 'portal_zoo',       label: '🦁 사파리 & 힐링 동물원 입장',    hitU: 0.365, hitV: 0.235, hitR: 0.072, portalTo: 'zoo',       badge: '🦁 사파리 동물원' },
+        { id: 'portal_park',      label: '🌳 벚꽃 호수공원으로 산책 가기',  hitU: 0.545, hitV: 0.195, hitR: 0.072, portalTo: 'park',      badge: '🌳 호수공원' },
+        { id: 'portal_aquarium',  label: '🐠 심해 아쿠아리움으로 입장',     hitU: 0.825, hitV: 0.305, hitR: 0.080, portalTo: 'aquarium',  badge: '🐠 아쿠아리움' },
+        { id: 'portal_cafe',      label: '☕ 감성 테라스 카페로 들어가기',   hitU: 0.845, hitV: 0.545, hitR: 0.078, portalTo: 'cafe',      badge: '☕ 감성 카페' },
+        { id: 'portal_boardcafe', label: '🎲 보드게임 카페로 들어가기',      hitU: 0.855, hitV: 0.775, hitR: 0.078, portalTo: 'boardcafe', badge: '🎲 보드게임 카페' },
+        { id: 'portal_home',      label: '🏠 우리 방으로 돌아가기',          hitU: 0.500, hitV: 0.915, hitR: 0.075, portalTo: 'home',      badge: '🏠 우리 방 귀가' },
+        { id: 'plaza_fountain',   label: '🪙 분수대에 행운의 동전 던지기',   hitU: 0.500, hitV: 0.435, hitR: 0.088, walkU: 0.500, walkV: 0.555, action: 'wish_coin' },
+        { id: 'plaza_crepe',      label: '🍓 핑크 푸드트럭 딸기 크레페',     hitU: 0.145, hitV: 0.650, hitR: 0.075, walkU: 0.215, walkV: 0.690, action: 'crepe' },
+        { id: 'plaza_photo',      label: '📸 LOVE 하트 포토존 인생네컷',     hitU: 0.662, hitV: 0.320, hitR: 0.068, walkU: 0.662, walkV: 0.385, action: 'photobooth' },
+        { id: 'plaza_bench_l',    label: '🪑 광장 왼쪽 나무 벤치 앉기',      hitU: 0.342, hitV: 0.365, hitR: 0.055, seats: [{ u: 0.326, v: 0.376, pose: 'sit_chair' }, { u: 0.360, v: 0.366, pose: 'sit_chair' }] },
+        { id: 'plaza_bench_r',    label: '🪑 광장 오른쪽 벤치 앉기',         hitU: 0.678, hitV: 0.585, hitR: 0.055, seats: [{ u: 0.662, v: 0.582, pose: 'sit_chair' }, { u: 0.695, v: 0.598, pose: 'sit_chair' }] }
       ],
       quickActions: [
-        { id: 'sprint_boost', label: '👟 달리기 부스트' },
-        { id: 'photobooth',   label: '📸 인생네컷 촬영' },
-        { id: 'wish_coin',    label: '🪙 분수대 동전던지기' },
-        { id: 'crepe',        label: '🍦 크레페·솜사탕' }
+        { id: 'sprint_boost', label: '👟 전력 달리기 (Shift)' },
+        { id: 'wish_coin',    label: '🪙 분수대 소원동전' },
+        { id: 'crepe',        label: '🍓 크레페 & 솜사탕' },
+        { id: 'photobooth',   label: '📸 광장 인생네컷' }
       ]
     },
     rink: {
       id: 'rink',
       icon: '⛸️',
-      name: '겨울 아이스 스케이트장',
+      name: '겨울 별빛 아이스 스케이트장',
       shortName: '스케이트장',
-      desc: '스케이트를 신고 빠르게 빙판을 질주하세요! 터보 부스터·스핀점프·별빛 릴레이 미니게임 지원',
-      tag: '스케이트 질주 & 별빛게임',
+      desc: '스케이트 부츠를 신고 1.6~2.6배 초고속 빙판 질주! 스핀점프와 25초 별빛 레이스를 즐겨요',
+      tag: '스케이트 부스터 & 별빛게임',
       img: 'assets/venue_rink.jpg',
       isWide: true,
-      isIce: true,
-      defaultZoom: 1.42,
+      defaultZoom: 1.40,
       charScale: 0.195,
-      spawnGirl: { u: 0.45, v: 0.62 },
-      spawnBoy:  { u: 0.56, v: 0.60 },
-      bounds: { minU: 0.09, maxU: 0.92, minV: 0.34, maxV: 0.88 },
+      spawnGirl: { u: 0.46, v: 0.64 },
+      spawnBoy:  { u: 0.55, v: 0.64 },
+      bounds: { minU: 0.12, maxU: 0.89, minV: 0.35, maxV: 0.91 },
       hotspots: [
         { id: 'rink_cocoa', label: '☕ 오두막 따뜻한 핫초코 마시기', hitU: 0.340, hitV: 0.240, hitR: 0.065, walkU: 0.365, walkV: 0.355, action: 'hot_cocoa' },
         { id: 'rink_bench', label: '🪑 링크장 나무 벤치 쉬기',       hitU: 0.162, hitV: 0.355, hitR: 0.058, seats: [{ u: 0.145, v: 0.368, pose: 'sit_chair' }, { u: 0.184, v: 0.355, pose: 'sit_chair' }] }
@@ -112,24 +108,26 @@
       icon: '🐠',
       name: '심해 파노라마 아쿠아리움',
       shortName: '아쿠아리움',
-      desc: '유리창 너머 고래상어·가오리·해파리·열대어가 실제로 헤엄쳐요! 수조 유리를 클릭해 먹이를 줘보세요',
-      tag: '실시간 유영 & 터치 먹이주기',
-      img: 'assets/venue_aquarium.jpg?v=10',
+      desc: '12종 고화질 해양생물이 헤엄치는 대형 수조! 잠수경만 끼고 직접 수조에 들어가 고래상어·돌고래를 타보세요!',
+      tag: '잠수경 수조 입수 & 어종 탑승',
+      img: 'assets/venue_aquarium.jpg?v=11',
       isWide: true,
-      defaultZoom: 1.34,
+      defaultZoom: 1.32,
       charScale: 0.195,
-      spawnGirl: { u: 0.48, v: 0.76 },
-      spawnBoy:  { u: 0.58, v: 0.76 },
+      spawnGirl: { u: 0.46, v: 0.76 },
+      spawnBoy:  { u: 0.56, v: 0.76 },
       bounds: { minU: 0.07, maxU: 0.93, minV: 0.65, maxV: 0.94 },
       hotspots: [
-        { id: 'aqua_bench_l', label: '🪑 왼쪽 수조 관람 벤치 앉기',   hitU: 0.400, hitV: 0.668, hitR: 0.068, seats: [{ u: 0.368, v: 0.675, pose: 'sit_chair' }, { u: 0.432, v: 0.665, pose: 'sit_chair' }] },
-        { id: 'aqua_bench_r', label: '🪑 오른쪽 수조 관람 벤치 앉기', hitU: 0.740, hitV: 0.625, hitR: 0.065, seats: [{ u: 0.712, v: 0.630, pose: 'sit_chair' }, { u: 0.766, v: 0.624, pose: 'sit_chair' }] }
+        { id: 'aqua_dive_ladder', label: '🤿 잠수경 끼고 수조 속으로 다이빙 입수!', hitU: 0.145, hitV: 0.655, hitR: 0.070, action: 'toggle_tank_dive' },
+        { id: 'aqua_bench_l',     label: '🪑 왼쪽 수조 관람 벤치 앉기',             hitU: 0.400, hitV: 0.668, hitR: 0.068, seats: [{ u: 0.368, v: 0.675, pose: 'sit_chair' }, { u: 0.432, v: 0.665, pose: 'sit_chair' }] },
+        { id: 'aqua_bench_r',     label: '🪑 오른쪽 수조 관람 벤치 앉기',           hitU: 0.740, hitV: 0.625, hitR: 0.065, seats: [{ u: 0.712, v: 0.630, pose: 'sit_chair' }, { u: 0.766, v: 0.624, pose: 'sit_chair' }] }
       ],
       quickActions: [
-        { id: 'feed_tank_center', label: '🍤 수조 먹이 뿌리기' },
+        { id: 'toggle_tank_dive', label: '🤿 잠수경 수조 입수!' },
+        { id: 'ride_sea_animal',  label: '🐬 수조 물고기 타기' },
+        { id: 'feed_tank_center', label: '🍤 수조 먹이주기' },
         { id: 'fish_heart_show',  label: '💛 물고기 하트 군무' },
-        { id: 'jelly_color',      label: '🪼 발광 해파리 네온' },
-        { id: 'photobooth',       label: '📸 아쿠아리움 네컷' }
+        { id: 'jelly_color',      label: '🪼 해파리 네온조명' }
       ]
     },
     amusement: {
@@ -137,26 +135,57 @@
       icon: '🎡',
       name: '별빛 테마파크 놀이동산',
       shortName: '놀이동산',
-      desc: '실시간으로 도는 대관람차와 회전목마에 직접 탑승하고, 풍선 점프와 밤하늘 불꽃놀이를 즐겨요!',
-      tag: '실제 놀이기구 회전 & 탑승',
-      img: 'assets/venue_amusement.jpg?v=10',
+      desc: '고화질 대관람차·황금 회전목마·스릴 바이킹·딸기 회전찻잔·하늘 열기구 5종에 직접 탑승해요!',
+      tag: '5대 고퀄 놀이기구 실제 탑승',
+      img: 'assets/venue_amusement.jpg?v=11',
       isWide: true,
-      defaultZoom: 1.38,
+      defaultZoom: 1.36,
       charScale: 0.190,
-      spawnGirl: { u: 0.44, v: 0.72 },
-      spawnBoy:  { u: 0.56, v: 0.72 },
+      spawnGirl: { u: 0.44, v: 0.74 },
+      spawnBoy:  { u: 0.56, v: 0.74 },
       bounds: { minU: 0.06, maxU: 0.94, minV: 0.48, maxV: 0.94 },
       hotspots: [
-        { id: 'amuse_wheel',    label: '🎡 회전하는 대관람차 실제 탑승하기!', hitU: 0.175, hitV: 0.340, hitR: 0.115, walkU: 0.205, walkV: 0.525, action: 'ferris_ride' },
-        { id: 'amuse_carousel', label: '🎠 움직이는 회전목마 실제 탑승하기!', hitU: 0.500, hitV: 0.395, hitR: 0.110, walkU: 0.500, walkV: 0.555, action: 'carousel_ride' },
-        { id: 'amuse_churro',   label: '🎈 풍선 달기 (3개 달면 둥실 점프!) & 츄러스', hitU: 0.835, hitV: 0.390, hitR: 0.085, walkU: 0.790, walkV: 0.520, action: 'balloon_churro' },
-        { id: 'amuse_bench',    label: '🪑 가로등 벤치 앉기',                 hitU: 0.875, hitV: 0.790, hitR: 0.065, seats: [{ u: 0.855, v: 0.782, pose: 'sit_chair' }, { u: 0.895, v: 0.805, pose: 'sit_chair' }] }
+        { id: 'amuse_wheel',    label: '🎡 별빛 대관람차 하트 캐빈 탑승하기!',   hitU: 0.175, hitV: 0.340, hitR: 0.105, walkU: 0.210, walkV: 0.515, action: 'ferris_ride' },
+        { id: 'amuse_viking',   label: '🏴‍☠️ 스릴 만점 바이킹 함선 탑승하기!',   hitU: 0.152, hitV: 0.655, hitR: 0.095, walkU: 0.250, walkV: 0.735, action: 'viking_ride' },
+        { id: 'amuse_carousel', label: '🎠 황금 오르골 회전목마 탑승하기!',      hitU: 0.500, hitV: 0.415, hitR: 0.110, walkU: 0.500, walkV: 0.560, action: 'carousel_ride' },
+        { id: 'amuse_teacup',   label: '☕ 딸기 포슬린 회전찻잔 탑승하기!',      hitU: 0.742, hitV: 0.648, hitR: 0.092, walkU: 0.660, walkV: 0.695, action: 'teacup_ride' },
+        { id: 'amuse_balloon',  label: '🎈 로맨틱 하늘 열기구 탑승하기!',        hitU: 0.760, hitV: 0.180, hitR: 0.095, walkU: 0.760, walkV: 0.520, action: 'sky_balloon_ride' },
+        { id: 'amuse_churro',   label: '🎈 손풍선 달기 (부유 점프!) & 츄러스',   hitU: 0.835, hitV: 0.390, hitR: 0.080, walkU: 0.795, walkV: 0.520, action: 'balloon_churro' },
+        { id: 'amuse_bench',    label: '🪑 가로등 나무 벤치 앉기',               hitU: 0.875, hitV: 0.790, hitR: 0.065, seats: [{ u: 0.855, v: 0.782, pose: 'sit_chair' }, { u: 0.895, v: 0.805, pose: 'sit_chair' }] }
       ],
       quickActions: [
-        { id: 'ferris_ride',    label: '🎡 관람차 탑승' },
-        { id: 'carousel_ride',  label: '🎠 회전목마 탑승' },
-        { id: 'fireworks',      label: '🎆 불꽃놀이 발사' },
-        { id: 'balloon_churro', label: '🎈 풍선 추가(부유점프)' }
+        { id: 'ferris_ride',      label: '🎡 대관람차' },
+        { id: 'carousel_ride',    label: '🎠 회전목마' },
+        { id: 'viking_ride',      label: '🏴‍☠️ 바이킹' },
+        { id: 'teacup_ride',      label: '☕ 회전찻잔' },
+        { id: 'sky_balloon_ride', label: '🎈 하늘열기구' },
+        { id: 'fireworks',        label: '🎆 불꽃놀이' }
+      ]
+    },
+    zoo: {
+      id: 'zoo',
+      icon: '🦁',
+      name: '사파리 & 힐링 동물원',
+      shortName: '사파리 동물원',
+      desc: '기린·아기코끼리 초원, 대나무 판다와 유자온천 카피바라, 폭포 펭귄·홍학 라군을 산책하며 먹이를 줘보세요!',
+      tag: '신규 고퀄 동물원 & 먹이체험',
+      img: 'assets/venue_zoo.jpg?v=11',
+      isWide: true,
+      defaultZoom: 1.35,
+      charScale: 0.195,
+      spawnGirl: { u: 0.42, v: 0.78 },
+      spawnBoy:  { u: 0.52, v: 0.79 },
+      bounds: { minU: 0.06, maxU: 0.94, minV: 0.64, maxV: 0.93 },
+      hotspots: [
+        { id: 'zoo_bench_tl', label: '🪑 사바나 전망 나무 벤치 앉기', hitU: 0.175, hitV: 0.628, hitR: 0.062, seats: [{ u: 0.150, v: 0.642, pose: 'sit_chair' }, { u: 0.202, v: 0.648, pose: 'sit_chair' }] },
+        { id: 'zoo_bench_bl', label: '🪑 꽃밭 산책로 벤치 앉기',      hitU: 0.190, hitV: 0.838, hitR: 0.065, seats: [{ u: 0.165, v: 0.835, pose: 'sit_chair' }, { u: 0.218, v: 0.850, pose: 'sit_chair' }] },
+        { id: 'zoo_bench_r',  label: '🪑 폭포 라군 전망 벤치 앉기',   hitU: 0.772, hitV: 0.818, hitR: 0.068, seats: [{ u: 0.742, v: 0.816, pose: 'sit_chair' }, { u: 0.802, v: 0.826, pose: 'sit_chair' }] }
+      ],
+      quickActions: [
+        { id: 'zoo_feed_savanna', label: '🌿 기린·코끼리 먹이주기' },
+        { id: 'zoo_feed_panda',   label: '🎋 판다·유자온천 카피바라' },
+        { id: 'zoo_feed_lagoon',  label: '🐟 펭귄·홍학 간식주기' },
+        { id: 'photobooth',       label: '📸 동물원 인생네컷' }
       ]
     },
     park: {
@@ -168,7 +197,7 @@
       tag: '오리 호수 & 넓은 산책로',
       img: 'assets/venue_park.jpg',
       isWide: true,
-      defaultZoom: 1.52,
+      defaultZoom: 1.50,
       charScale: 0.195,
       spawnGirl: { u: 0.48, v: 0.66 },
       spawnBoy:  { u: 0.58, v: 0.66 },
@@ -225,9 +254,9 @@
       spawnBoy:  { u: 0.56, v: 0.68 },
       bounds: { minU: 0.14, maxU: 0.86, minV: 0.49, maxV: 0.93 },
       hotspots: [
-        { id: 'bc_shelf',   label: '📚 보드게임 골라 바로 시작하기', hitU: 0.385, hitV: 0.350, hitR: 0.085, walkU: 0.400, walkV: 0.510, action: 'open_boardgames' },
-        { id: 'bc_counter', label: '🥤 에이드 & 나초 스낵 주문',      hitU: 0.645, hitV: 0.415, hitR: 0.070, walkU: 0.635, walkV: 0.515, action: 'order_snack' },
-        { id: 'bc_table_l', label: '🪑 왼쪽 보드게임 테이블 마주 앉기', hitU: 0.252, hitV: 0.645, hitR: 0.088, seats: [{ u: 0.155, v: 0.652, pose: 'sit_chair' }, { u: 0.345, v: 0.665, pose: 'sit_chair' }] },
+        { id: 'bc_shelf',   label: '📚 보드게임 골라 바로 시작하기',     hitU: 0.385, hitV: 0.350, hitR: 0.085, walkU: 0.400, walkV: 0.510, action: 'open_boardgames' },
+        { id: 'bc_counter', label: '🥤 에이드 & 나초 스낵 주문',          hitU: 0.645, hitV: 0.415, hitR: 0.070, walkU: 0.635, walkV: 0.515, action: 'order_snack' },
+        { id: 'bc_table_l', label: '🪑 왼쪽 보드게임 테이블 마주 앉기',   hitU: 0.252, hitV: 0.645, hitR: 0.088, seats: [{ u: 0.155, v: 0.652, pose: 'sit_chair' }, { u: 0.345, v: 0.665, pose: 'sit_chair' }] },
         { id: 'bc_table_r', label: '🪑 오른쪽 보드게임 테이블 마주 앉기', hitU: 0.748, hitV: 0.645, hitR: 0.088, seats: [{ u: 0.652, v: 0.665, pose: 'sit_chair' }, { u: 0.842, v: 0.652, pose: 'sit_chair' }] }
       ],
       quickActions: [
@@ -277,71 +306,94 @@
   let camZoom = 1.0;
   let targetZoom = 1.0;
 
-  // Speed Boost & Ice Skating State
-  const boostUntil = { girl: 0, boy: 0 };
+  // Speed Boost & Skate Physics State
   let shiftHeld = false;
-  const iceTrails = []; // { u1, v1, u2, v2, boost, bornAt }
-  const prevCharPos = { girl: null, boy: null };
+  const boostUntil = { girl: 0, boy: 0 };
   const spinJumps = { girl: 0, boy: 0 };
+  const iceTrails = [];
+  const lastTrailPos = { girl: { u: 0, v: 0 }, boy: { u: 0, v: 0 } };
+  let starGame = { active: false, endsAt: 0, score: 0, stars: [] };
 
-  // Ice Rink Couple Star Relay Mini-Game!
-  let starGame = {
-    active: false,
-    endsAt: 0,
-    score: 0,
-    stars: [] // [{ id, u, v, icon }]
-  };
-
-  // Living Aquarium Creatures State
-  let aquariumInitialized = false;
-  const bigCreatures = []; // Whale shark, Manta ray, Sea turtle
-  const jellySwarm = [];   // 5 pulsing jellyfish
-  const tropicalSchool = []; // 24 schooling clownfish & butterflyfish
-  const fishFoods = [];    // [{ u, v, bornAt }]
-  let jellyColorIdx = 0;
-  const JELLY_TINTS = ['rgba(244,114,182,0.55)', 'rgba(45,212,191,0.55)', 'rgba(250,204,21,0.55)', 'rgba(168,85,247,0.58)'];
-  let fishHeartUntil = 0;
-
-  // Living Amusement Park Rides & Balloons State
-  let ferrisAngle = 0;     // radians, synced gracefully via Date.now()!
+  // Amusement Park 5 Rides State!
+  let ferrisAngle = 0;
   let carouselAngle = 0;
-  const ridingFerrisUntil = { girl: 0, boy: 0 };
-  const ridingCarouselUntil = { girl: 0, boy: 0 };
-  const balloonStacks = { girl: [], boy: [] }; // up to 3 balloon colors per character!
+  let vikingAngle = 0;
+  let teacupAngle = 0;
+  let skyBalloonPos = { u: 0.66, v: 0.15 };
+
+  const activeThemeRide = {
+    girl: { type: '', until: 0 }, // '' | 'ferris' | 'carousel' | 'viking' | 'teacup' | 'balloon'
+    boy:  { type: '', until: 0 }
+  };
+  const balloonStacks = { girl: [], boy: [] };
   const fireworks = [];
 
-  // Living Plaza Doves & Coin Toss Arcs
-  const plazaDoves = [
-    { u: 0.36, v: 0.62, tu: 0.36, tv: 0.62, flying: false, wingPhase: 0 },
-    { u: 0.40, v: 0.65, tu: 0.40, tv: 0.65, flying: false, wingPhase: 1.2 },
-    { u: 0.62, v: 0.60, tu: 0.62, tv: 0.60, flying: false, wingPhase: 2.4 },
-    { u: 0.54, v: 0.68, tu: 0.54, tv: 0.68, flying: false, wingPhase: 3.6 }
+  // Aquarium 12-Species Ecosystem + Snorkel Underwater Diving & Creature Riding!
+  let aquaInitialized = false;
+  let bigCreatures = [];
+  let extraMarineLife = [];
+  let jellySwarm = [];
+  let tropicalSchool = [];
+  let fishFoods = [];
+  let jellyColorIdx = 0;
+  let fishHeartUntil = 0;
+  const JELLY_TINTS = [
+    'rgba(244, 114, 182, 0.34)',
+    'rgba(56, 189, 248, 0.36)',
+    'rgba(192, 132, 252, 0.36)',
+    'rgba(74, 222, 128, 0.34)'
   ];
-  const coinArcs = []; // [{ u0, v0, u1, v1, bornAt }]
+
+  const tankDive = {
+    girl: { active: false, u: 0.44, v: 0.36, targetU: 0.44, targetV: 0.36, facing: -1, ridingIdx: -1, bubbleTimer: 0 },
+    boy:  { active: false, u: 0.54, v: 0.36, targetU: 0.54, targetV: 0.36, facing: -1, ridingIdx: -1, bubbleTimer: 0 }
+  };
+
+  // Safari & Healing Zoo Living Habitat State!
+  let zooInitialized = false;
+  let zooState = {
+    giraffe:  { u: 0.18, v: 0.47, dir: 1, feedUntil: 0 },
+    elephant: { u: 0.29, v: 0.49, dir: -1, sprayUntil: 0, feedUntil: 0 },
+    panda:    { u: 0.425, v: 0.515, feedUntil: 0 },
+    capybara: { u: 0.532, v: 0.512, feedUntil: 0 },
+    penguins: [
+      { u: 0.745, v: 0.625, dir: 1, hop: 0 },
+      { u: 0.795, v: 0.642, dir: -1, hop: 0 }
+    ],
+    flamingos: [
+      { u: 0.845, v: 0.558, phase: 0.4 },
+      { u: 0.902, v: 0.576, phase: 2.2 }
+    ],
+    treats: [] // { u, v, icon, bornAt }
+  };
+
+  // Plaza Doves & Coin Toss
+  let plazaDoves = [];
+  let coinArcs = [];
   let fountainWish = { text: '', expiresAt: 0 };
 
-  // Living Lake Park Swimming Duck Family & Lake Crumbs
-  const parkDucks = { u: 0.68, v: 0.20, dir: -1, targetU: null, targetV: null };
-  const lakeRipples = []; // [{ u, v, bornAt }]
+  // Lake Park Ducks
+  let parkDucks = { u: 0.68, v: 0.16, targetU: 0.56, targetV: 0.15, dir: -1 };
+  let lakeRipples = [];
 
-  // Ambient Motifs & Table Items
-  const ambientMotifs = [];
+  // Cafe & Board Cafe
   let cafeTableOrders = [];
   let activeDiceBanner = { text: '', expiresAt: 0 };
+  const ambientMotifs = [];
 
-  // 4-Cut Photo Booth
+  // Photo Booth
   let photoFrameColor = '#ffe4ec';
   let photoPoseSeed = 0;
 
   function getImg(src) {
     if (!src) return null;
-    let im = imgCache.get(src);
-    if (!im) {
-      im = new Image();
+    if (!imgCache.has(src)) {
+      const im = new Image();
+      im.decoding = 'async';
       im.src = src;
       imgCache.set(src, im);
     }
-    return im;
+    return imgCache.get(src);
   }
 
   function isImgReady(im) {
@@ -350,159 +402,169 @@
 
   function preloadVenueImages() {
     Object.values(VENUE_DEFS).forEach(v => { if (v.img) getImg(v.img); });
-    ['fish_whaleshark.png', 'fish_mantaray.png', 'fish_turtle.png', 'fish_jellyfish.png', 'fish_clown.png', 'fish_tang.png']
-      .forEach(fn => getImg(`assets/${fn}`));
+    [
+      'assets/fish_whaleshark.png', 'assets/fish_mantaray.png', 'assets/fish_turtle.png',
+      'assets/fish_jellyfish.png', 'assets/fish_clown.png', 'assets/fish_tang.png',
+      'assets/fish_dolphin.png', 'assets/fish_shark.png', 'assets/fish_penguin.png',
+      'assets/fish_seahorse.png', 'assets/fish_octopus.png', 'assets/fish_angelfish.png',
+      'assets/ride_horse_white.png', 'assets/ride_horse_pink.png', 'assets/ride_ferris_cabin.png',
+      'assets/ride_viking_ship.png', 'assets/ride_teacup.png', 'assets/ride_sky_balloon.png',
+      'assets/zoo_giraffe.png', 'assets/zoo_elephant.png', 'assets/zoo_panda.png',
+      'assets/zoo_capybara.png', 'assets/zoo_penguin.png', 'assets/zoo_flamingo.png'
+    ].forEach(getImg);
   }
 
   function initAquariumLife() {
-    if (aquariumInitialized) return;
-    aquariumInitialized = true;
+    if (aquaInitialized) return;
+    aquaInitialized = true;
 
-    bigCreatures.push(
-      { sprite: 'assets/fish_whaleshark.png', u: 0.72, v: 0.27, speed: -0.032, scale: 0.23, phase: 0 },
-      { sprite: 'assets/fish_mantaray.png',   u: 0.24, v: 0.22, speed: 0.046,  scale: 0.145, phase: 1.7 },
-      { sprite: 'assets/fish_turtle.png',     u: 0.52, v: 0.43, speed: -0.038, scale: 0.105, phase: 3.1 }
-    );
+    // 5 Rideable Hero Marine Creatures!
+    bigCreatures = [
+      { id: 'whaleshark', name: '고래상어', icon: '🐋', sprite: 'assets/fish_whaleshark.png', u: 0.56, v: 0.25, speed: -0.032, baseSpeed: 0.032, scale: 0.235, phase: 0.2, seatY: 0.34 },
+      { id: 'dolphin',    name: '돌고래',   icon: '🐬', sprite: 'assets/fish_dolphin.png',    u: 0.24, v: 0.21, speed:  0.056, baseSpeed: 0.056, scale: 0.150, phase: 1.4, seatY: 0.36 },
+      { id: 'mantaray',   name: '만타가오리', icon: '🪸', sprite: 'assets/fish_mantaray.png', u: 0.78, v: 0.37, speed: -0.044, baseSpeed: 0.044, scale: 0.172, phase: 2.3, seatY: 0.30 },
+      { id: 'shark',      name: '리프상어', icon: '🦈', sprite: 'assets/fish_shark.png',      u: 0.14, v: 0.32, speed:  0.050, baseSpeed: 0.050, scale: 0.160, phase: 3.6, seatY: 0.34 },
+      { id: 'turtle',     name: '바다거북', icon: '🐢', sprite: 'assets/fish_turtle.png',     u: 0.42, v: 0.46, speed:  0.035, baseSpeed: 0.035, scale: 0.122, phase: 4.5, seatY: 0.36 }
+    ];
 
-    for (let j = 0; j < 5; j++) {
+    // Swimming Penguins, Dumbo Octopuses, & Reef Seahorses!
+    extraMarineLife = [
+      { kind: 'penguin',  sprite: 'assets/fish_penguin.png',  u: 0.34, v: 0.19, speed: 0.068,  scale: 0.095, phase: 0.6 },
+      { kind: 'penguin',  sprite: 'assets/fish_penguin.png',  u: 0.39, v: 0.23, speed: 0.068,  scale: 0.088, phase: 1.9 },
+      { kind: 'octopus',  sprite: 'assets/fish_octopus.png',  u: 0.22, v: 0.48, speed: 0.016,  scale: 0.072, phase: 0.8 },
+      { kind: 'octopus',  sprite: 'assets/fish_octopus.png',  u: 0.72, v: 0.45, speed: -0.015, scale: 0.068, phase: 2.9 },
+      { kind: 'seahorse', sprite: 'assets/fish_seahorse.png', u: 0.12, v: 0.44, speed: 0,      scale: 0.040, phase: 0.3 },
+      { kind: 'seahorse', sprite: 'assets/fish_seahorse.png', u: 0.84, v: 0.42, speed: 0,      scale: 0.042, phase: 2.1 },
+      { kind: 'seahorse', sprite: 'assets/fish_seahorse.png', u: 0.88, v: 0.46, speed: 0,      scale: 0.036, phase: 3.8 }
+    ];
+
+    jellySwarm = [];
+    for (let i = 0; i < 6; i++) {
       jellySwarm.push({
-        baseU: 0.13 + j * 0.18,
-        u: 0.13 + j * 0.18,
-        v: 0.24 + (j % 2) * 0.14,
-        phase: j * 1.35,
-        scale: 0.095 + (j % 3) * 0.015
+        u: 0.15 + i * 0.145,
+        v: 0.22 + (i % 3) * 0.11,
+        baseU: 0.15 + i * 0.145,
+        phase: i * 1.35,
+        scale: 0.056 + (i % 2) * 0.014
       });
     }
 
-    for (let i = 0; i < 24; i++) {
-      const isClown = i % 2 === 0;
+    const schoolSprites = ['assets/fish_clown.png', 'assets/fish_tang.png', 'assets/fish_angelfish.png'];
+    tropicalSchool = [];
+    for (let i = 0; i < 27; i++) {
+      const dir = i < 14 ? 1 : -1;
       tropicalSchool.push({
-        sprite: isClown ? 'assets/fish_clown.png' : 'assets/fish_tang.png',
+        sprite: schoolSprites[i % 3],
         u: 0.08 + Math.random() * 0.82,
-        v: 0.18 + Math.random() * 0.36,
-        vu: (Math.random() > 0.5 ? 1 : -1) * (0.035 + Math.random() * 0.04),
+        v: 0.16 + Math.random() * 0.37,
+        vu: dir * (0.042 + Math.random() * 0.028),
         vv: (Math.random() - 0.5) * 0.015,
-        scale: 0.038 + Math.random() * 0.018,
+        scale: i % 3 === 2 ? (0.046 + (i % 2) * 0.008) : (0.038 + (i % 3) * 0.007),
         phase: Math.random() * Math.PI * 2
       });
     }
+  }
+
+  function initPlazaDoves() {
+    if (plazaDoves.length) return;
+    const spots = [
+      { u: 0.39, v: 0.54 }, { u: 0.42, v: 0.57 }, { u: 0.58, v: 0.52 },
+      { u: 0.61, v: 0.55 }, { u: 0.45, v: 0.34 }, { u: 0.55, v: 0.33 }
+    ];
+    plazaDoves = spots.map((s, idx) => ({
+      u: s.u, v: s.v, homeU: s.u, homeV: s.v,
+      flying: false, flyTimer: 0, vu: 0, vv: 0, phase: idx * 1.1, wingPhase: 0
+    }));
   }
 
   function getDef(id = currentVenue) {
     return VENUE_DEFS[id] || VENUE_DEFS.home;
   }
 
-  function clampVenuePoint(u, v, venueId = currentVenue) {
-    const def = getDef(venueId);
-    const b = def.bounds || { minU: 0.06, maxU: 0.94, minV: 0.35, maxV: 0.93 };
-    let cu = Math.max(b.minU, Math.min(b.maxU, u));
-    let cv = Math.max(b.minV, Math.min(b.maxV, v));
-
-    if (venueId === 'park') {
-      const lakeMinV = cu > 0.38 ? (0.31 + (cu - 0.38) * 0.14) : 0.31;
-      if (cv < lakeMinV) cv = lakeMinV;
+  function clampVenuePoint(u, v, id = currentVenue) {
+    const def = getDef(id);
+    if (!def.bounds) return { u, v };
+    let minV = def.bounds.minV;
+    // In Zoo, the stone promenade curves gently down on the right side in front of the wooden fence
+    if (id === 'zoo') {
+      minV = Math.max(0.63, 0.63 + Math.max(0, u - 0.40) * 0.24);
     }
-
-    if (venueId === 'rink') {
-      const onDeck = (cu >= 0.13 && cu <= 0.45 && cv >= 0.33 && cv <= 0.44);
-      if (!onDeck) {
-        const dx = (cu - 0.52) / 0.44;
-        const dy = (cv - 0.63) / 0.29;
-        const d = Math.hypot(dx, dy);
-        if (d > 1) {
-          cu = 0.52 + (dx / d) * 0.43;
-          cv = 0.63 + (dy / d) * 0.28;
-        }
-      }
-    }
-
-    if (Array.isArray(def.obstacles)) {
-      def.obstacles.forEach(ob => {
-        const nx = (cu - ob.cx) / ob.rx;
-        const ny = (cv - ob.cy) / ob.ry;
-        const d = Math.hypot(nx, ny);
-        if (d < 1.0) {
-          const safeD = Math.max(0.001, d);
-          cu = ob.cx + (nx / safeD) * (ob.rx * 1.03);
-          cv = ob.cy + (ny / safeD) * (ob.ry * 1.03);
-        }
-      });
-    }
-    return { u: cu, v: cv };
+    return {
+      u: Math.max(def.bounds.minU, Math.min(def.bounds.maxU, u)),
+      v: Math.max(minV, Math.min(def.bounds.maxV, v))
+    };
   }
 
-  function computeVenueRect(vw, vh, leftReserve, rightReserve, topReserve, botReserve, meChar, roomRectOut) {
-    const availW = Math.max(300, vw - leftReserve - rightReserve);
-    const availH = Math.max(240, vh - topReserve - botReserve);
-
-    const aspect = 16 / 9;
-    let baseW = availW;
-    let baseH = baseW / aspect;
-    if (baseH < availH * 0.88) {
-      baseH = availH * 0.92;
-      baseW = baseH * aspect;
-    }
-    if (baseH > availH * 1.02) {
-      baseH = availH * 1.02;
-      baseW = baseH * aspect;
-    }
-
-    const effectiveZoom = cameraFollow ? camZoom : 1.0;
-    const worldW = Math.round(baseW * effectiveZoom);
-    const worldH = Math.round(baseH * effectiveZoom);
-
-    const stageCenterX = leftReserve + availW * 0.5;
-    const stageCenterY = topReserve + availH * 0.5;
-
-    if (meChar && cameraFollow && effectiveZoom > 1.03) {
-      const focusPos = getCharacterRideOverrideUV(meChar.role) || { u: meChar.u, v: meChar.v };
-      camU += (focusPos.u - camU) * 0.09;
-      camV += (focusPos.v - camV) * 0.09;
-    } else {
-      camU += (0.5 - camU) * 0.12;
-      camV += (0.54 - camV) * 0.12;
-    }
-
-    let rx = stageCenterX - camU * worldW;
-    let ry = stageCenterY - camV * worldH;
-
-    if (worldW > availW) {
-      rx = Math.max(leftReserve + availW - worldW, Math.min(leftReserve, rx));
-    } else {
-      rx = Math.round(stageCenterX - worldW * 0.5);
-    }
-
-    if (worldH > availH) {
-      ry = Math.max(topReserve + availH - worldH, Math.min(topReserve, ry));
-    } else {
-      ry = Math.round(stageCenterY - worldH * 0.5);
-    }
-
-    roomRectOut.w = worldW;
-    roomRectOut.h = worldH;
-    roomRectOut.x = Math.round(rx);
-    roomRectOut.y = Math.round(ry);
-    roomRectOut.scale = worldH / 756;
+  function getThemeRideActiveType(role) {
+    const r = activeThemeRide[role];
+    if (!r || !r.type || Date.now() >= r.until) return '';
+    return r.type;
   }
 
-  // Returns live UV position when a character is physically riding the Ferris Wheel or Carousel!
+  // Returns { u, v, ride, label } when a character is rendered INSIDE a theme-park ride OR underwater inside the Aquarium tank!
   function getCharacterRideOverrideUV(role) {
-    const now = Date.now();
-    if (currentVenue !== 'amusement') return null;
-    if (now < (ridingFerrisUntil[role] || 0)) {
-      const rU = 0.082;
-      const rV = 0.082 * (16 / 9);
-      // Both couple members ride together inside Cabin #0!
-      const cu = FERRIS_HUB.u + Math.cos(ferrisAngle) * rU;
-      const cv = FERRIS_HUB.v + Math.sin(ferrisAngle) * rV + 0.036;
-      return { u: cu + (role === 'girl' ? -0.008 : 0.008), v: cv, ride: 'ferris' };
+    if (currentVenue === 'aquarium' && tankDive[role]?.active) {
+      const d = tankDive[role];
+      const creature = d.ridingIdx >= 0 ? bigCreatures[d.ridingIdx] : null;
+      return {
+        u: d.u,
+        v: d.v,
+        ride: 'aquarium_dive',
+        label: creature ? `· ${creature.icon} ${creature.name} 탑승 잠수` : '· 🤿 수조 스노클 잠수'
+      };
     }
-    if (now < (ridingCarouselUntil[role] || 0)) {
+
+    if (currentVenue !== 'amusement') return null;
+    const rType = getThemeRideActiveType(role);
+    if (!rType) return null;
+
+    if (rType === 'ferris') {
+      const R_u = 0.084;
+      const R_v = 0.084 * (16 / 9);
+      return {
+        u: FERRIS_HUB.u + Math.cos(ferrisAngle) * R_u,
+        v: FERRIS_HUB.v + Math.sin(ferrisAngle) * R_v + 0.035,
+        ride: 'ferris',
+        label: '· 🎡 대관람차 탑승'
+      };
+    }
+    if (rType === 'carousel') {
       const horseIdx = role === 'girl' ? 0 : 1;
       const theta = carouselAngle + horseIdx * (Math.PI / 3);
-      const hu = CAROUSEL_STAGE.u + Math.cos(theta) * CAROUSEL_STAGE.rxU;
-      const hv = CAROUSEL_STAGE.v + Math.sin(theta) * CAROUSEL_STAGE.ryV - 0.025 + Math.sin(carouselAngle * 3 + horseIdx * 1.4) * 0.018;
-      return { u: hu, v: hv, ride: 'carousel' };
+      return {
+        u: CAROUSEL_STAGE.u + Math.cos(theta) * CAROUSEL_STAGE.rxU,
+        v: CAROUSEL_STAGE.v + Math.sin(theta) * CAROUSEL_STAGE.ryV - 0.03 + Math.sin(carouselAngle * 3 + horseIdx * 1.4) * 0.016,
+        ride: 'carousel',
+        label: '· 🎠 회전목마 탑승'
+      };
+    }
+    if (rType === 'viking') {
+      const armU = 0.095;
+      const armV = 0.145;
+      return {
+        u: VIKING_PIVOT.u - Math.sin(vikingAngle) * armU,
+        v: VIKING_PIVOT.v + Math.cos(vikingAngle) * armV,
+        ride: 'viking',
+        label: '· 🏴‍☠️ 바이킹 탑승!'
+      };
+    }
+    if (rType === 'teacup') {
+      const cupIdx = 0;
+      const theta = teacupAngle + cupIdx * ((Math.PI * 2) / 3);
+      return {
+        u: TEACUP_STAGE.u + Math.cos(theta) * TEACUP_STAGE.rxU,
+        v: TEACUP_STAGE.v + Math.sin(theta) * TEACUP_STAGE.ryV - 0.02,
+        ride: 'teacup',
+        label: '· ☕ 회전찻잔 탑승'
+      };
+    }
+    if (rType === 'balloon') {
+      return {
+        u: skyBalloonPos.u,
+        v: skyBalloonPos.v + 0.09,
+        ride: 'balloon',
+        label: '· 🎈 하늘열기구 비행'
+      };
     }
     return null;
   }
@@ -511,13 +573,13 @@
   // 60FPS SIMULATION STEP FOR ALL LIVING VENUES
   // ==========================================================================
   function ensureAmbientMotifs() {
-    const needed = (currentVenue === 'park' || currentVenue === 'rink' || currentVenue === 'aquarium') ? 28 : 0;
+    const needed = (currentVenue === 'park' || currentVenue === 'rink' || currentVenue === 'aquarium') ? 26 : 0;
     while (ambientMotifs.length < needed) {
       ambientMotifs.push({
         u: Math.random(),
         v: Math.random(),
-        speedV: (0.025 + Math.random() * 0.035) * (currentVenue === 'aquarium' ? -1 : 1),
-        driftU: (Math.random() - 0.5) * 0.03,
+        speedV: (0.024 + Math.random() * 0.034) * (currentVenue === 'aquarium' ? -1 : 1),
+        driftU: (Math.random() - 0.5) * 0.028,
         phase: Math.random() * Math.PI * 2,
         size: 4 + Math.random() * 5
       });
@@ -528,10 +590,13 @@
   function updateVenueSimulation(dtSec, nowMs, chars) {
     camZoom += (targetZoom - camZoom) * 0.14;
 
-    // Deterministic wall-clock ride angles so BOTH partners see Ferris Wheel & Carousel in exact phase!
     const wallSec = Date.now() / 1000;
-    ferrisAngle = (wallSec * 0.36) % (Math.PI * 2);   // Full scenic rotation ~17.4s
-    carouselAngle = (wallSec * 0.95) % (Math.PI * 2); // Cheerful carousel spin ~6.6s
+    ferrisAngle = (wallSec * 0.34) % (Math.PI * 2);
+    carouselAngle = (wallSec * 0.92) % (Math.PI * 2);
+    vikingAngle = Math.sin(wallSec * 1.85) * 0.72; // Thrilling ±41° pendulum!
+    teacupAngle = (wallSec * 1.35) % (Math.PI * 2);
+    skyBalloonPos.u = 0.58 + Math.sin(wallSec * 0.16) * 0.24;
+    skyBalloonPos.v = 0.13 + Math.cos(wallSec * 0.34) * 0.022;
 
     if (currentVenue === 'home') return;
     ensureAmbientMotifs();
@@ -548,11 +613,10 @@
       if (m.u > 1) m.u -= 1;
     });
 
-    // 1. Aquarium Living Marine Ecosystem Simulation!
+    // 1. Aquarium 12-Species Marine Ecosystem + Underwater Snorkel Divers!
     if (currentVenue === 'aquarium') {
       initAquariumLife();
 
-      // Sink & expire dropped shrimp food pellets
       for (let i = fishFoods.length - 1; i >= 0; i--) {
         fishFoods[i].v += 0.028 * dtSec;
         if (fishFoods[i].v > 0.56 || Date.now() - fishFoods[i].bornAt > 7500) {
@@ -560,9 +624,33 @@
         }
       }
 
-      // Giant Whale Shark, Manta Ray & Sea Turtle smooth panoramic swimming
-      bigCreatures.forEach(bc => {
-        if (bc.sprite.includes('turtle') && fishFoods.length) {
+      // Check which creatures currently have a rider steering them!
+      const steeredByRole = {};
+      ['girl', 'boy'].forEach(role => {
+        const d = tankDive[role];
+        if (d.active && d.ridingIdx >= 0 && bigCreatures[d.ridingIdx]) {
+          steeredByRole[d.ridingIdx] = role;
+        }
+      });
+
+      bigCreatures.forEach((bc, idx) => {
+        const riderRole = steeredByRole[idx];
+        if (riderRole) {
+          const d = tankDive[riderRole];
+          const du = d.targetU - bc.u;
+          const dv = d.targetV - bc.v;
+          const dist = Math.hypot(du, dv);
+          if (dist > 0.006) {
+            const rideSpd = 0.22;
+            const step = Math.min(dist, rideSpd * dtSec);
+            bc.u = Math.max(0.08, Math.min(0.90, bc.u + (du / dist) * step));
+            bc.v = Math.max(0.11, Math.min(0.53, bc.v + (dv / dist) * step));
+            if (Math.abs(du) > 0.003) bc.speed = (du >= 0 ? 1 : -1) * bc.baseSpeed;
+          } else {
+            // Gentle idle cruise when rider isn't actively steering
+            bc.v += Math.sin(wallSec * 1.4 + bc.phase) * 0.008 * dtSec;
+          }
+        } else if (bc.id === 'turtle' && fishFoods.length) {
           const target = fishFoods[0];
           const du = target.u - bc.u;
           const dv = target.v - bc.v;
@@ -574,159 +662,230 @@
           }
         } else {
           bc.u += bc.speed * dtSec;
-          bc.v += Math.sin(wallSec * 0.9 + bc.phase) * 0.008 * dtSec;
+          bc.v += Math.sin(wallSec * 0.95 + bc.phase) * 0.009 * dtSec;
         }
-        if (bc.speed < 0 && bc.u < -0.16) bc.u = 1.14;
-        if (bc.speed > 0 && bc.u > 1.16) bc.u = -0.14;
+        if (!riderRole) {
+          if (bc.speed < 0 && bc.u < -0.16) bc.u = 1.14;
+          if (bc.speed > 0 && bc.u > 1.16) bc.u = -0.14;
+        }
       });
 
-      // Pulsing Jellyfish vertical rhythmic drift
+      // Update Underwater Snorkel Divers!
+      ['girl', 'boy'].forEach(role => {
+        const d = tankDive[role];
+        if (!d.active) return;
+        if (d.ridingIdx >= 0 && bigCreatures[d.ridingIdx]) {
+          const bc = bigCreatures[d.ridingIdx];
+          const offsetSide = (role === 'boy' && tankDive.girl.active && tankDive.girl.ridingIdx === d.ridingIdx) ? 0.025 : 0;
+          d.u = bc.u + offsetSide;
+          d.v = bc.v - 0.022;
+          d.facing = bc.speed >= 0 ? 1 : -1;
+        } else {
+          const du = d.targetU - d.u;
+          const dv = d.targetV - d.v;
+          const dist = Math.hypot(du, dv);
+          if (dist > 0.004) {
+            const swimSpd = isRoleSpeedBoosted(role) ? 0.34 : 0.21;
+            const step = Math.min(dist, swimSpd * dtSec);
+            d.u = Math.max(0.08, Math.min(0.90, d.u + (du / dist) * step));
+            d.v = Math.max(0.11, Math.min(0.54, d.v + (dv / dist) * step));
+            if (Math.abs(du) > 0.003) d.facing = du >= 0 ? 1 : -1;
+          }
+        }
+      });
+
+      // Extra Penguins, Octopuses & Seahorses
+      extraMarineLife.forEach(em => {
+        if (em.kind === 'seahorse') {
+          em.v += Math.sin(wallSec * 1.4 + em.phase) * 0.008 * dtSec;
+        } else if (em.kind === 'octopus') {
+          em.u += em.speed * dtSec;
+          em.v += Math.sin(wallSec * 1.8 + em.phase) * 0.014 * dtSec;
+          if (em.u < 0.09 || em.u > 0.88) em.speed *= -1;
+        } else {
+          em.u += em.speed * dtSec;
+          em.v += Math.sin(wallSec * 2.2 + em.phase) * 0.018 * dtSec;
+          if (em.speed > 0 && em.u > 1.08) em.u = -0.08;
+          if (em.speed < 0 && em.u < -0.08) em.u = 1.08;
+        }
+      });
+
       jellySwarm.forEach(jl => {
         jl.u = jl.baseU + Math.sin(wallSec * 0.55 + jl.phase) * 0.032;
         jl.v = 0.28 + Math.cos(wallSec * 0.72 + jl.phase) * 0.13;
       });
 
-      // 24 Tropical Fish Boids + Heart Formation + Active Food Chasing!
       const inHeartShow = Date.now() < fishHeartUntil;
       tropicalSchool.forEach((f, idx) => {
         if (inHeartShow) {
           const t = (idx / tropicalSchool.length) * Math.PI * 2 + wallSec * 0.9;
           const targetU = 0.48 + (16 * Math.pow(Math.sin(t), 3)) * 0.0075;
           const targetV = 0.33 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.0085;
-          const du = targetU - f.u;
-          const dv = targetV - f.v;
-          f.vu = du * 2.4;
-          f.vv = dv * 2.4;
+          f.vu = (targetU - f.u) * 2.4;
+          f.vv = (targetV - f.v) * 2.4;
           f.u += f.vu * dtSec;
           f.v += f.vv * dtSec;
         } else if (fishFoods.length) {
-          // Swim eagerly toward nearest food pellet!
-          let nearest = fishFoods[0];
-          let bestD = Infinity;
+          let nearest = fishFoods[0], bestD = Infinity;
           fishFoods.forEach(fd => {
             const d = Math.hypot(fd.u - f.u, fd.v - f.v);
             if (d < bestD) { bestD = d; nearest = fd; }
           });
-          const du = nearest.u - f.u;
-          const dv = nearest.v - f.v;
-          const d = Math.max(0.01, Math.hypot(du, dv));
-          f.vu += ((du / d) * 0.14 - f.vu) * 0.12;
-          f.vv += ((dv / d) * 0.11 - f.vv) * 0.12;
+          const du = nearest.u - f.u, dv = nearest.v - f.v;
+          const d = Math.hypot(du, dv) || 0.001;
+          if (d < 0.022) {
+            const fi = fishFoods.indexOf(nearest);
+            if (fi >= 0) {
+              fishFoods.splice(fi, 1);
+              bridge?.playSfx?.('bubble');
+            }
+          } else {
+            f.vu += ((du / d) * 0.18 - f.vu) * 4.2 * dtSec;
+            f.vv += ((dv / d) * 0.14 - f.vv) * 4.2 * dtSec;
+          }
           f.u += f.vu * dtSec;
           f.v += f.vv * dtSec;
         } else {
           f.u += f.vu * dtSec;
-          f.v += (f.vv + Math.sin(wallSec * 1.8 + f.phase) * 0.012) * dtSec;
-          if (f.u < 0.06) { f.u = 0.06; f.vu = Math.abs(f.vu); }
-          if (f.u > 0.92) { f.u = 0.92; f.vu = -Math.abs(f.vu); }
-          if (f.v < 0.14) { f.v = 0.14; f.vv = Math.abs(f.vv); }
-          if (f.v > 0.54) { f.v = 0.54; f.vv = -Math.abs(f.vv); }
+          f.v += (f.vv + Math.sin(wallSec * 1.8 + f.phase) * 0.015) * dtSec;
+          if (f.v < 0.12) f.vv = Math.abs(f.vv) + 0.006;
+          if (f.v > 0.54) f.vv = -Math.abs(f.vv) - 0.006;
+          if (f.vu > 0 && f.u > 0.96) f.u = 0.04;
+          if (f.vu < 0 && f.u < 0.04) f.u = 0.96;
         }
       });
     }
 
-    // 2. Plaza Living Doves (scatter & fly when a character walks/runs close!)
-    if (currentVenue === 'plaza' && chars) {
-      plazaDoves.forEach(dv => {
-        dv.wingPhase += dtSec * (dv.flying ? 22 : 4);
-        ['girl', 'boy'].forEach(r => {
-          const ch = chars[r];
-          if (!ch || !ch.inRoom) return;
-          if (!dv.flying && Math.hypot(ch.u - dv.u, ch.v - dv.v) < 0.075) {
-            dv.flying = true;
-            dv.tu = 0.18 + Math.random() * 0.64;
-            dv.tv = 0.52 + Math.random() * 0.34;
-          }
-        });
-        if (dv.flying) {
-          const dx = dv.tu - dv.u, dy = dv.tv - dv.v;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 0.015) {
-            dv.flying = false;
-          } else {
-            dv.u += (dx / dist) * 0.28 * dtSec;
-            dv.v += (dy / dist) * 0.28 * dtSec;
-          }
-        }
-      });
-
-      for (let i = coinArcs.length - 1; i >= 0; i--) {
-        if (nowMs - coinArcs[i].bornAt > 750) coinArcs.splice(i, 1);
-      }
-    }
-
-    // 3. Lake Park Always-Swimming Duck Family!
-    if (currentVenue === 'park') {
-      if (parkDucks.targetU !== null) {
-        const du = parkDucks.targetU - parkDucks.u;
-        const dv = parkDucks.targetV - parkDucks.v;
-        const d = Math.hypot(du, dv);
-        if (d > 0.012) {
-          parkDucks.dir = du >= 0 ? 1 : -1;
-          parkDucks.u += (du / d) * 0.075 * dtSec;
-          parkDucks.v += (dv / d) * 0.055 * dtSec;
-        } else {
-          parkDucks.targetU = null;
-        }
+    // 2. Safari & Healing Zoo Living Animals Simulation!
+    if (currentVenue === 'zoo') {
+      const now = Date.now();
+      const g = zooState.giraffe;
+      if (now < g.feedUntil) {
+        g.u += (0.19 - g.u) * 2.2 * dtSec;
+        g.v += (0.52 - g.v) * 2.2 * dtSec;
       } else {
-        parkDucks.u += parkDucks.dir * 0.022 * dtSec;
-        parkDucks.v = 0.18 + Math.sin(wallSec * 0.8) * 0.02;
-        if (parkDucks.u < 0.52) { parkDucks.u = 0.52; parkDucks.dir = 1; }
-        if (parkDucks.u > 0.88) { parkDucks.u = 0.88; parkDucks.dir = -1; }
+        g.u += g.dir * 0.018 * dtSec;
+        g.v += (0.46 - g.v) * 1.2 * dtSec;
+        if (g.u > 0.25) g.dir = -1;
+        if (g.u < 0.11) g.dir = 1;
       }
-      for (let i = lakeRipples.length - 1; i >= 0; i--) {
-        if (nowMs - lakeRipples[i].bornAt > 1600) lakeRipples.splice(i, 1);
+
+      const el = zooState.elephant;
+      if (now < el.feedUntil) {
+        el.u += (0.29 - el.u) * 2.2 * dtSec;
+        el.v += (0.53 - el.v) * 2.2 * dtSec;
+      } else {
+        el.u += el.dir * 0.022 * dtSec;
+        el.v += (0.48 - el.v) * 1.2 * dtSec;
+        if (el.u > 0.34) el.dir = -1;
+        if (el.u < 0.23) el.dir = 1;
       }
+
+      zooState.penguins.forEach((pg, idx) => {
+        pg.u += pg.dir * (0.025 + idx * 0.005) * dtSec;
+        if (pg.u > 0.815) pg.dir = -1;
+        if (pg.u < 0.725) pg.dir = 1;
+        if (pg.hop > 0) pg.hop = Math.max(0, pg.hop - dtSec * 2.8);
+      });
+
+      zooState.treats = zooState.treats.filter(t => now - t.bornAt < 3500);
     }
 
-    // 4. Ice Rink Skate Trails & Star Relay Mini-Game Collision!
+    // 3. Plaza Interactive Doves & Coin Arcs
+    if (currentVenue === 'plaza') {
+      initPlazaDoves();
+      plazaDoves.forEach(dv => {
+        if (!dv.flying) {
+          ['girl', 'boy'].forEach(r => {
+            const ch = chars?.[r];
+            if (ch?.inRoom && Math.hypot(ch.u - dv.u, ch.v - dv.v) < 0.075) {
+              dv.flying = true;
+              dv.flyTimer = 2.4;
+              const ang = Math.atan2(dv.v - ch.v, dv.u - ch.u);
+              dv.vu = Math.cos(ang) * 0.22;
+              dv.vv = Math.sin(ang) * 0.16 - 0.10;
+            }
+          });
+        } else {
+          dv.flyTimer -= dtSec;
+          dv.wingPhase += dtSec * 26;
+          if (dv.flyTimer > 1.1) {
+            dv.u += dv.vu * dtSec;
+            dv.v += dv.vv * dtSec;
+          } else {
+            dv.u += (dv.homeU - dv.u) * 2.6 * dtSec;
+            dv.v += (dv.homeV - dv.v) * 2.6 * dtSec;
+            if (dv.flyTimer <= 0) {
+              dv.flying = false;
+              dv.u = dv.homeU;
+              dv.v = dv.homeV;
+            }
+          }
+        }
+      });
+      coinArcs = coinArcs.filter(c => nowMs - c.bornAt < 750);
+    }
+
+    // 4. Lake Park Swimming Duck Family
+    if (currentVenue === 'park') {
+      const du = parkDucks.targetU - parkDucks.u;
+      const dv = parkDucks.targetV - parkDucks.v;
+      const dist = Math.hypot(du, dv);
+      if (dist < 0.015) {
+        parkDucks.targetU = 0.50 + Math.random() * 0.42;
+        parkDucks.targetV = 0.08 + Math.random() * 0.14;
+      } else {
+        const spd = lakeRipples.length ? 0.085 : 0.032;
+        parkDucks.dir = du >= 0 ? 1 : -1;
+        parkDucks.u += (du / dist) * spd * dtSec;
+        parkDucks.v += (dv / dist) * spd * dtSec;
+      }
+      lakeRipples = lakeRipples.filter(r => nowMs - r.bornAt < 1600);
+    }
+
+    // 5. Ice Rink Blade Trails & Star Relay
     if (currentVenue === 'rink' && chars) {
       ['girl', 'boy'].forEach(role => {
         const ch = chars[role];
         if (!ch || !ch.inRoom) return;
-        const prev = prevCharPos[role];
-        const boosted = isRoleSpeedBoosted(role);
-        if (prev && Math.hypot(ch.u - prev.u, ch.v - prev.v) > 0.002) {
+        const prev = lastTrailPos[role];
+        const dist = Math.hypot(ch.u - prev.u, ch.v - prev.v);
+        if (dist > 0.008 && dist < 0.15) {
+          const boosted = isRoleSpeedBoosted(role);
           iceTrails.push({
             u1: prev.u, v1: prev.v,
-            u2: ch.u,   v2: ch.v,
-            boost: boosted,
+            u2: ch.u, v2: ch.v,
             role,
+            boost: boosted,
             bornAt: nowMs
           });
-          if (iceTrails.length > 190) iceTrails.shift();
+          if (iceTrails.length > 130) iceTrails.shift();
+          prev.u = ch.u;
+          prev.v = ch.v;
+        } else if (dist >= 0.15 || (prev.u === 0 && prev.v === 0)) {
+          prev.u = ch.u;
+          prev.v = ch.v;
         }
-        prevCharPos[role] = { u: ch.u, v: ch.v };
       });
 
-      // Check Star Relay Pickups!
       if (starGame.active) {
         if (Date.now() > starGame.endsAt) {
           starGame.active = false;
-          starGame.stars = [];
           bridge?.playSfx?.('love');
-          bridge?.boostLove?.(15);
-          bridge?.showToast?.(`🏆 빙판 별빛 레이스 종료! 우리 둘이 총 ${starGame.score}개를 모았어요 ♥`);
+          bridge?.showToast?.(`🏆 스케이트 별빛 레이스 종료! 총 ${starGame.score}개 획득 ♥`);
+          if (starGame.score >= 5) bridge?.boostLove?.(12);
         } else {
-          const myRole = bridge?.getMyRole?.() || 'girl';
-          const me = chars[myRole];
+          const meRole = bridge?.getMyRole?.();
+          const me = meRole ? chars[meRole] : null;
           if (me && me.inRoom) {
             for (let i = starGame.stars.length - 1; i >= 0; i--) {
               const st = starGame.stars[i];
-              if (Math.hypot(me.u - st.u, me.v - st.v) < 0.055) {
-                starGame.stars.splice(i, 1);
+              if (Math.hypot(me.u - st.u, me.v - st.v) < 0.058) {
                 starGame.score += 1;
-                // Respawn a fresh star on the rink!
-                const ang = Math.random() * Math.PI * 2;
-                const rad = 0.12 + Math.random() * 0.26;
-                starGame.stars.push({
-                  id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-                  u: 0.52 + Math.cos(ang) * rad * 1.25,
-                  v: 0.63 + Math.sin(ang) * rad * 0.72,
-                  icon: ['⭐', '💎', '💖'][Math.floor(Math.random() * 3)]
-                });
-                bridge?.playSfx?.('kiss');
-                bridge?.spawnParticles?.(st.u, st.v, ['⭐', '✨'], 6, 0.04);
+                bridge?.playSfx?.('bubble');
+                bridge?.spawnParticles?.(st.u, st.v, ['⭐', '✨', '❄️'], 7, 0.05);
+                st.u = 0.18 + Math.random() * 0.64;
+                st.v = 0.40 + Math.random() * 0.44;
                 bridge?.sendPacket?.({
                   kind: 'venue_star_sync',
                   score: starGame.score,
@@ -753,150 +912,132 @@
   }
 
   // ==========================================================================
-  // 60FPS ANIMATED VENUE RENDERERS (UNDER CHARACTERS)
+  // STUDIO-GRADE ILLUSTRATED RIDE & ECOSYSTEM RENDERERS
   // ==========================================================================
-  function drawRotatingFerrisWheel(ctx, roomRect, nowMs, chars) {
+  function drawRiderPortraitInBox(ctx, role, cx, cy, targetH) {
+    const ch = bridge?.getCharacters?.()?.[role];
+    const rImg = ch?.animalForm
+      ? bridge?.getAnimalImg?.(role, 'idle')
+      : bridge?.getCharImg?.(role, 'emote_love');
+    if (!isImgReady(rImg)) return;
+    const dh = ch?.animalForm ? targetH * 0.80 : targetH;
+    const dw = dh * (rImg.naturalWidth / rImg.naturalHeight);
+    ctx.drawImage(rImg, cx - dw * 0.5, cy - dh * 0.5, dw, dh);
+  }
+
+  function drawRotatingFerrisWheel(ctx, roomRect, nowMs) {
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
     const hub = uv2s(FERRIS_HUB.u, FERRIS_HUB.v);
     const R = roomRect.w * 0.084;
-    const cabinColors = ['#ff8fab', '#fde047', '#7dd3fc', '#c4b5fd', '#86efac', '#fdba74', '#f9a8d4', '#93c5fd'];
+    const cabImg = getImg('assets/ride_ferris_cabin.png');
     const numCabins = 8;
 
     ctx.save();
 
-    // Soft magical twilight wheel glow behind spokes
-    const glow = ctx.createRadialGradient(hub.x, hub.y, R * 0.1, hub.x, hub.y, R * 1.2);
-    glow.addColorStop(0, 'rgba(244, 114, 182, 0.22)');
+    // Warm twilight wheel aura
+    const glow = ctx.createRadialGradient(hub.x, hub.y, R * 0.1, hub.x, hub.y, R * 1.25);
+    glow.addColorStop(0, 'rgba(244, 114, 182, 0.24)');
     glow.addColorStop(1, 'rgba(244, 114, 182, 0)');
     ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(hub.x, hub.y, R * 1.2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(hub.x, hub.y, R * 1.25, 0, Math.PI * 2); ctx.fill();
 
-    // Outer & Inner Steel Rims
+    // Ornate Double Victorian Truss Rim (matches warm brown-ink anime artwork!)
+    ctx.strokeStyle = '#5c3d46';
+    ctx.lineWidth = Math.max(4.2, roomRect.w * 0.0052);
+    ctx.beginPath(); ctx.arc(hub.x, hub.y, R, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = '#f9a8d4';
-    ctx.lineWidth = Math.max(2.5, roomRect.w * 0.0036);
-    ctx.beginPath();
-    ctx.arc(hub.x, hub.y, R, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.lineWidth = Math.max(2.4, roomRect.w * 0.003);
+    ctx.beginPath(); ctx.arc(hub.x, hub.y, R, 0, Math.PI * 2); ctx.stroke();
 
     ctx.strokeStyle = '#fde68a';
-    ctx.lineWidth = Math.max(1.6, roomRect.w * 0.002);
-    ctx.beginPath();
-    ctx.arc(hub.x, hub.y, R * 0.64, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.lineWidth = Math.max(1.8, roomRect.w * 0.0022);
+    ctx.beginPath(); ctx.arc(hub.x, hub.y, R * 0.72, 0, Math.PI * 2); ctx.stroke();
 
-    // Rotating Spokes + Chasing Rim Bulbs
+    // Truss cross-bracing + 16 spokes + glowing Edison bulbs
     for (let i = 0; i < 16; i++) {
-      const a = ferrisAngle + (i * Math.PI * 2) / 16;
-      const rx = hub.x + Math.cos(a) * R;
-      const ry = hub.y + Math.sin(a) * R;
-      ctx.strokeStyle = 'rgba(255, 228, 236, 0.72)';
-      ctx.lineWidth = 1.4;
+      const a1 = ferrisAngle + (i * Math.PI * 2) / 16;
+      const a2 = ferrisAngle + ((i + 1) * Math.PI * 2) / 16;
+      const ox = hub.x + Math.cos(a1) * R, oy = hub.y + Math.sin(a1) * R;
+      const ix = hub.x + Math.cos(a2) * (R * 0.72), iy = hub.y + Math.sin(a2) * (R * 0.72);
+
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(hub.x, hub.y);
-      ctx.lineTo(rx, ry);
+      ctx.moveTo(ox, oy); ctx.lineTo(ix, iy);
+      ctx.moveTo(hub.x, hub.y); ctx.lineTo(ox, oy);
       ctx.stroke();
 
-      // Twinkling chasing rim bulb
-      const pulse = (Math.sin(nowMs * 0.008 - i * 0.6) + 1) * 0.5;
-      ctx.fillStyle = pulse > 0.5 ? '#fef08a' : '#f472b6';
+      const pulse = (Math.sin(nowMs * 0.007 - i * 0.55) + 1) * 0.5;
+      ctx.fillStyle = pulse > 0.45 ? '#fef08a' : '#f9a8d4';
       ctx.beginPath();
-      ctx.arc(rx, ry, 2.2 + pulse * 1.4, 0, Math.PI * 2);
+      ctx.arc(ox, oy, 2.3 + pulse * 1.4, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 8 Always-Upright Swinging Gondola Cabins! (Cabin #0 is the VIP Couple Heart Gondola!)
-    const cabW = Math.max(20, roomRect.w * 0.025);
-    const cabH = cabW * 0.92;
-    const now = Date.now();
-    const girlRiding = now < (ridingFerrisUntil.girl || 0);
-    const boyRiding = now < (ridingFerrisUntil.boy || 0);
+    // 8 Real Illustrated Heart Gondola Cabins (ride_ferris_cabin.png)!
+    const cabW = Math.max(28, roomRect.w * 0.036);
+    const cabH = isImgReady(cabImg) ? cabW * (cabImg.naturalHeight / cabImg.naturalWidth) : cabW * 1.15;
+    const girlRiding = getThemeRideActiveType('girl') === 'ferris';
+    const boyRiding = getThemeRideActiveType('boy') === 'ferris';
 
     for (let i = 0; i < numCabins; i++) {
       const a = ferrisAngle + (i * Math.PI * 2) / numCabins;
       const px = hub.x + Math.cos(a) * R;
       const py = hub.y + Math.sin(a) * R;
-      const sway = Math.sin(nowMs * 0.003 + i) * 1.5;
+      const sway = Math.sin(nowMs * 0.0028 + i) * 1.4;
       const cx = px + sway;
-      const cy = py + cabH * 0.55;
+      const cy = py + cabH * 0.44;
       const isVip = i === 0 && (girlRiding || boyRiding);
 
-      // Hanger rod
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.lineTo(cx, cy - cabH * 0.42);
-      ctx.stroke();
-
-      // Gondola body
-      ctx.fillStyle = isVip ? '#ff4d6d' : cabinColors[i % cabinColors.length];
-      ctx.strokeStyle = '#3b2d38';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(cx - cabW * 0.5, cy - cabH * 0.42, cabW, cabH, 7);
-      ctx.fill();
-      ctx.stroke();
-
-      // Cabin panoramic window
-      ctx.fillStyle = isVip ? '#fff1f5' : 'rgba(255, 255, 255, 0.82)';
-      ctx.beginPath();
-      ctx.roundRect(cx - cabW * 0.38, cy - cabH * 0.28, cabW * 0.76, cabH * 0.46, 4);
-      ctx.fill();
-
-      // Draw actual riding chibi character heads inside VIP Cabin #0 window!
-      if (isVip) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(cx - cabW * 0.38, cy - cabH * 0.28, cabW * 0.76, cabH * 0.46, 4);
-        ctx.clip();
-        if (girlRiding) {
-          const gImg = bridge?.getCharImg?.('girl', 'emote_love');
-          if (isImgReady(gImg)) {
-            const dh = cabH * 1.05;
-            const dw = dh * (gImg.naturalWidth / gImg.naturalHeight);
-            ctx.drawImage(gImg, cx - (boyRiding ? cabW * 0.17 : 0) - dw * 0.5, cy - cabH * 0.30, dw, dh);
+      if (isImgReady(cabImg)) {
+        // Draw riding characters BEHIND the semi-transparent aqua glass panes of Cabin #0!
+        if (isVip) {
+          ctx.save();
+          ctx.fillStyle = '#fff1f5';
+          ctx.beginPath();
+          ctx.roundRect(cx - cabW * 0.36, cy - cabH * 0.25, cabW * 0.72, cabH * 0.38, 5);
+          ctx.fill();
+          ctx.clip();
+          if (girlRiding) {
+            drawRiderPortraitInBox(ctx, 'girl', cx - (boyRiding ? cabW * 0.16 : 0), cy - cabH * 0.02, cabH * 0.62);
           }
-        }
-        if (boyRiding) {
-          const bImg = bridge?.getCharImg?.('boy', 'emote_love');
-          if (isImgReady(bImg)) {
-            const dh = cabH * 1.05;
-            const dw = dh * (bImg.naturalWidth / bImg.naturalHeight);
-            ctx.drawImage(bImg, cx + (girlRiding ? cabW * 0.17 : 0) - dw * 0.5, cy - cabH * 0.30, dw, dh);
+          if (boyRiding) {
+            drawRiderPortraitInBox(ctx, 'boy', cx + (girlRiding ? cabW * 0.16 : 0), cy - cabH * 0.02, cabH * 0.62);
           }
+          ctx.restore();
         }
-        ctx.restore();
 
-        // Glowing heart emblem above VIP cabin
-        ctx.font = `${Math.round(cabW * 0.5)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText('💗', cx, cy - cabH * 0.62);
+        ctx.drawImage(cabImg, cx - cabW * 0.5, cy - cabH * 0.48, cabW, cabH);
+
+        if (isVip) {
+          ctx.font = `${Math.round(cabW * 0.38)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('💗', cx, cy - cabH * 0.56);
+        }
       }
     }
 
-    // Center Pink Hub Cap (matches A-frame axle bolt seamlessly!)
+    // Center Ornamental Axle Medallion
     ctx.fillStyle = '#f4a4b8';
     ctx.strokeStyle = '#4a3540';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(hub.x, hub.y, Math.max(7, roomRect.w * 0.009), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(hub.x, hub.y, Math.max(8, roomRect.w * 0.010), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.arc(hub.x, hub.y, Math.max(3.5, roomRect.w * 0.0042), 0, Math.PI * 2); ctx.fill();
 
     ctx.restore();
   }
 
-  function drawAnimatedCarousel(ctx, roomRect, nowMs) {
+  function drawAnimatedCarousel(ctx, roomRect) {
+    const horseWhite = getImg('assets/ride_horse_white.png');
+    const horsePink = getImg('assets/ride_horse_pink.png');
+    if (!isImgReady(horseWhite) && !isImgReady(horsePink)) return;
+
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
     const center = uv2s(CAROUSEL_STAGE.u, CAROUSEL_STAGE.v);
     const rx = roomRect.w * CAROUSEL_STAGE.rxU;
     const ry = roomRect.h * CAROUSEL_STAGE.ryV;
     const roofBottomY = roomRect.y + 0.295 * roomRect.h;
-
-    const horseColors = ['#fff1f2', '#fef3c7', '#e0f2fe', '#fce7f3', '#f3e8ff', '#ffedd5'];
-    const saddleColors = ['#fb7185', '#38bdf8', '#c084fc', '#f59e0b', '#34d399', '#f43f5e'];
 
     const horses = [];
     for (let k = 0; k < 6; k++) {
@@ -907,111 +1048,366 @@
         depth: Math.sin(theta),
         x: center.x + Math.cos(theta) * rx,
         floorY: center.y + Math.sin(theta) * ry,
-        bob: Math.sin(carouselAngle * 3 + k * 1.4) * (roomRect.h * 0.017)
+        bob: Math.sin(carouselAngle * 3 + k * 1.4) * (roomRect.h * 0.016)
       });
     }
     horses.sort((a, b) => a.depth - b.depth);
 
-    const now = Date.now();
     const riders = {
-      0: now < (ridingCarouselUntil.girl || 0) ? 'girl' : '',
-      1: now < (ridingCarouselUntil.boy || 0) ? 'boy' : ''
+      0: getThemeRideActiveType('girl') === 'carousel' ? 'girl' : '',
+      1: getThemeRideActiveType('boy') === 'carousel' ? 'boy' : ''
     };
+
+    const pillarLeft = roomRect.x + 0.465 * roomRect.w;
+    const pillarRight = roomRect.x + 0.535 * roomRect.w;
+
+    horses.forEach(h => {
+      const scale = 0.84 + (h.depth + 1) * 0.13;
+      const hy = h.floorY - roomRect.h * 0.052 + h.bob;
+      const sprite = (h.idx % 2 === 0 ? horseWhite : horsePink) || horseWhite;
+      const hw = roomRect.w * 0.064 * scale;
+      const hh = hw * (sprite.naturalHeight / sprite.naturalWidth);
+
+      ctx.save();
+      if (h.depth < -0.15) {
+        ctx.beginPath();
+        ctx.rect(0, 0, pillarLeft, window.innerHeight);
+        ctx.rect(pillarRight, 0, window.innerWidth - pillarRight, window.innerHeight);
+        ctx.clip();
+      }
+
+      // Golden brass pole extension connecting the horse's built-in pole to pavilion ceiling & floor!
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = Math.max(2.2, 3.0 * scale);
+      ctx.beginPath();
+      ctx.moveTo(h.x, roofBottomY);
+      ctx.lineTo(h.x, h.floorY + 3);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = Math.max(1.0, 1.3 * scale);
+      ctx.beginPath();
+      ctx.moveTo(h.x - 0.8, roofBottomY);
+      ctx.lineTo(h.x - 0.8, h.floorY + 3);
+      ctx.stroke();
+
+      // Warm floor shadow on wooden carousel deck
+      ctx.fillStyle = 'rgba(120, 53, 15, 0.20)';
+      ctx.beginPath();
+      ctx.ellipse(h.x, h.floorY + 3, hw * 0.34, hw * 0.10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tangent direction: front half (sin(theta) > 0) moves LEFT (flip=1), back half moves RIGHT (flip=-1)!
+      const flip = h.depth >= 0 ? 1 : -1;
+      ctx.save();
+      ctx.translate(h.x, hy);
+      ctx.scale(flip, 1);
+      ctx.drawImage(sprite, -hw * 0.5, -hh * 0.5, hw, hh);
+      ctx.restore();
+
+      // Draw riding character seated naturally on the illustrated floral saddle!
+      const riderRole = riders[h.idx];
+      if (riderRole) {
+        const ch = bridge?.getCharacters?.()?.[riderRole];
+        const rImg = ch?.animalForm
+          ? bridge?.getAnimalImg?.(riderRole, 'idle')
+          : bridge?.getCharImg?.(riderRole, 'bedsit');
+        if (isImgReady(rImg)) {
+          const rh = roomRect.h * (ch?.animalForm ? 0.088 : 0.132) * scale;
+          const rw = rh * (rImg.naturalWidth / rImg.naturalHeight);
+          ctx.save();
+          ctx.translate(h.x + flip * hw * 0.03, hy - hh * 0.04);
+          ctx.scale(flip === -1 && ch?.animalForm ? -1 : 1, 1);
+          ctx.drawImage(rImg, -rw * 0.5, -rh * 0.90, rw, rh);
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    });
+  }
+
+  function drawSwingingVikingRide(ctx, roomRect) {
+    const shipImg = getImg('assets/ride_viking_ship.png');
+    if (!isImgReady(shipImg)) return;
+
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const pivot = uv2s(VIKING_PIVOT.u, VIKING_PIVOT.v);
+    const baseL = uv2s(VIKING_PIVOT.u - 0.068, 0.728);
+    const baseR = uv2s(VIKING_PIVOT.u + 0.068, 0.728);
+    const armLen = roomRect.h * 0.155;
 
     ctx.save();
 
-    // Twinkling chasing carnival bulbs along canopy roof trim!
-    for (let b = 0; b < 13; b++) {
-      const bu = 0.355 + (b / 12) * 0.29;
-      const bp = uv2s(bu, 0.282);
-      const on = ((Math.floor(nowMs / 240) + b) % 2) === 0;
-      ctx.fillStyle = on ? '#fef08a' : 'rgba(253, 186, 116, 0.5)';
-      ctx.beginPath();
-      ctx.arc(bp.x, bp.y, on ? 3.2 : 2.0, 0, Math.PI * 2);
-      ctx.fill();
+    // Back A-frame support beam & warm wooden boarding deck
+    ctx.fillStyle = 'rgba(30, 20, 35, 0.20)';
+    ctx.beginPath();
+    ctx.ellipse((baseL.x + baseR.x) * 0.5, baseL.y + 4, roomRect.w * 0.082, roomRect.h * 0.022, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#4a3238';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(6, roomRect.w * 0.0065);
+    ctx.beginPath();
+    ctx.moveTo(baseL.x + 8, baseL.y - 6); ctx.lineTo(pivot.x, pivot.y);
+    ctx.moveTo(baseR.x - 8, baseR.y - 6); ctx.lineTo(pivot.x, pivot.y);
+    ctx.stroke();
+
+    // Rotating Pendulum Arm + Illustrated Wooden Dragon Viking Ship!
+    ctx.save();
+    ctx.translate(pivot.x, pivot.y);
+    ctx.rotate(vikingAngle);
+
+    // Dual golden suspension struts attached to hull
+    const shipW = roomRect.w * 0.145;
+    const shipH = shipW * (shipImg.naturalHeight / shipImg.naturalWidth);
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = Math.max(3, roomRect.w * 0.0032);
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(-shipW * 0.22, armLen);
+    ctx.moveTo(0, 0); ctx.lineTo(shipW * 0.22, armLen);
+    ctx.stroke();
+
+    // Draw riding characters inside the Viking Ship passenger deck!
+    const girlViking = getThemeRideActiveType('girl') === 'viking';
+    const boyViking = getThemeRideActiveType('boy') === 'viking';
+    if (girlViking) {
+      drawRiderPortraitInBox(ctx, 'girl', -shipW * 0.06, armLen - shipH * 0.18, shipH * 0.68);
+    }
+    if (boyViking) {
+      drawRiderPortraitInBox(ctx, 'boy', shipW * 0.10, armLen - shipH * 0.20, shipH * 0.68);
     }
 
-    horses.forEach(h => {
-      // Occlude horses passing directly behind the central golden mirror column!
-      const behindPillar = h.depth < -0.15 && Math.abs(h.x - center.x) < roomRect.w * 0.036;
-      if (behindPillar) return;
+    ctx.drawImage(shipImg, -shipW * 0.5, armLen - shipH * 0.52, shipW, shipH);
+    ctx.restore();
 
-      const scale = 0.84 + (h.depth + 1) * 0.13;
-      const hw = roomRect.w * 0.028 * scale;
-      const hh = hw * 0.72;
-      const hy = h.floorY - roomRect.h * 0.042 + h.bob;
-      const facingDir = Math.sin(h.theta) >= 0 ? -1 : 1;
+    // Front A-frame cel-shaded rose-timber legs & golden pivot medallion (occludes swing axle cleanly!)
+    ctx.strokeStyle = '#4a3238';
+    ctx.lineWidth = Math.max(7, roomRect.w * 0.0075);
+    ctx.beginPath();
+    ctx.moveTo(baseL.x, baseL.y); ctx.lineTo(pivot.x, pivot.y);
+    ctx.moveTo(baseR.x, baseR.y); ctx.lineTo(pivot.x, pivot.y);
+    ctx.stroke();
 
-      // Golden vertical brass pole from canopy to stage floor
-      ctx.strokeStyle = '#eab308';
-      ctx.lineWidth = 2.2 * scale;
-      ctx.beginPath();
-      ctx.moveTo(h.x, roofBottomY);
-      ctx.lineTo(h.x, h.floorY);
-      ctx.stroke();
+    ctx.strokeStyle = '#d98a9c';
+    ctx.lineWidth = Math.max(4, roomRect.w * 0.0044);
+    ctx.beginPath();
+    ctx.moveTo(baseL.x, baseL.y); ctx.lineTo(pivot.x, pivot.y);
+    ctx.moveTo(baseR.x, baseR.y); ctx.lineTo(pivot.x, pivot.y);
+    ctx.stroke();
 
-      // Floor shadow
-      ctx.fillStyle = 'rgba(120, 53, 15, 0.18)';
-      ctx.beginPath();
-      ctx.ellipse(h.x, h.floorY, hw * 0.45, hw * 0.16, 0, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.fillStyle = '#fbbf24';
+    ctx.strokeStyle = '#4a3238';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(pivot.x, pivot.y, Math.max(6, roomRect.w * 0.007), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      // Cute Cel-Shaded Carousel Pony!
+    ctx.restore();
+  }
+
+  function drawSpinningTeacupsRide(ctx, roomRect) {
+    const cupImg = getImg('assets/ride_teacup.png');
+    if (!isImgReady(cupImg)) return;
+
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const center = uv2s(TEACUP_STAGE.u, TEACUP_STAGE.v);
+    const rx = roomRect.w * TEACUP_STAGE.rxU;
+    const ry = roomRect.h * TEACUP_STAGE.ryV;
+
+    ctx.save();
+    // Ornamental pastel turntable platform on cobbles
+    ctx.fillStyle = 'rgba(253, 242, 248, 0.78)';
+    ctx.strokeStyle = '#d98a9c';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(center.x, center.y + 6, rx * 1.48, ry * 1.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(center.x, center.y + 6, rx * 1.24, ry * 1.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const cups = [0, 1, 2].map(i => {
+      const th = teacupAngle + (i * Math.PI * 2) / 3;
+      return {
+        idx: i,
+        depth: Math.sin(th),
+        x: center.x + Math.cos(th) * rx,
+        y: center.y + Math.sin(th) * ry,
+        wobble: Math.sin(teacupAngle * 3 + i * 2) * 0.06
+      };
+    }).sort((a, b) => a.depth - b.depth);
+
+    const girlCup = getThemeRideActiveType('girl') === 'teacup';
+    const boyCup = getThemeRideActiveType('boy') === 'teacup';
+
+    cups.forEach(c => {
+      const sc = 0.90 + (c.depth + 1) * 0.10;
+      const cw = roomRect.w * 0.064 * sc;
+      const ch = cw * (cupImg.naturalHeight / cupImg.naturalWidth);
+
       ctx.save();
-      ctx.translate(h.x, hy);
-      ctx.scale(facingDir, 1);
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.wobble);
 
-      ctx.fillStyle = horseColors[h.idx];
-      ctx.strokeStyle = '#4a3531';
-      ctx.lineWidth = 1.5;
+      ctx.drawImage(cupImg, -cw * 0.5, -ch * 0.65, cw, ch);
 
-      // Pony body + neck + head + legs silhouette
-      ctx.beginPath();
-      ctx.ellipse(0, 0, hw * 0.46, hh * 0.34, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Galloping legs
-      ctx.beginPath();
-      ctx.moveTo(-hw * 0.28, hh * 0.22); ctx.lineTo(-hw * 0.42, hh * 0.54);
-      ctx.moveTo(hw * 0.26, hh * 0.22);  ctx.lineTo(hw * 0.44, hh * 0.48);
-      ctx.stroke();
-
-      // Neck & cute pony head
-      ctx.beginPath();
-      ctx.ellipse(hw * 0.34, -hh * 0.32, hw * 0.16, hh * 0.28, 0.35, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(hw * 0.46, -hh * 0.50, hw * 0.17, hh * 0.15, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Pastel saddle blanket & flowing tail
-      ctx.fillStyle = saddleColors[h.idx];
-      ctx.beginPath();
-      ctx.ellipse(-hw * 0.04, -hh * 0.08, hw * 0.20, hh * 0.22, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = saddleColors[h.idx];
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(-hw * 0.44, -hh * 0.08);
-      ctx.quadraticCurveTo(-hw * 0.64, -hh * 0.22, -hw * 0.58, hh * 0.18);
-      ctx.stroke();
-      ctx.restore();
-
-      // Draw actual riding character seated on top of this bobbing carousel horse!
-      const riderRole = riders[h.idx];
-      if (riderRole) {
-        const rImg = bridge?.getCharImg?.(riderRole, 'bedsit');
-        if (isImgReady(rImg)) {
-          const rh = roomRect.h * 0.145 * scale;
-          const rw = rh * (rImg.naturalWidth / rImg.naturalHeight);
-          ctx.drawImage(rImg, h.x - rw * 0.5, hy - rh * 0.88, rw, rh);
-        }
+      // Draw riding couple peeking cheerfully out from inside Porcelain Teacup #0!
+      if (c.idx === 0 && (girlCup || boyCup)) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(0, -ch * 0.48, cw * 0.36, ch * 0.38, 0, 0, Math.PI * 2);
+        ctx.clip();
+        if (girlCup) drawRiderPortraitInBox(ctx, 'girl', boyCup ? -cw * 0.12 : 0, -ch * 0.38, ch * 0.78);
+        if (boyCup)  drawRiderPortraitInBox(ctx, 'boy',  girlCup ? cw * 0.12 : 0, -ch * 0.38, ch * 0.78);
+        ctx.restore();
       }
+      ctx.restore();
     });
+
+    ctx.restore();
+  }
+
+  function drawSkyHotAirBalloon(ctx, roomRect) {
+    const balImg = getImg('assets/ride_sky_balloon.png');
+    if (!isImgReady(balImg)) return;
+
+    const p = { x: roomRect.x + skyBalloonPos.u * roomRect.w, y: roomRect.y + skyBalloonPos.v * roomRect.h };
+    const girlBal = getThemeRideActiveType('girl') === 'balloon';
+    const boyBal = getThemeRideActiveType('boy') === 'balloon';
+    const bw = roomRect.w * ((girlBal || boyBal) ? 0.088 : 0.066);
+    const bh = bw * (balImg.naturalHeight / balImg.naturalWidth);
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(Math.sin(Date.now() * 0.0012) * 0.035);
+
+    if (girlBal || boyBal) {
+      // Draw riders standing in the wicker gondola basket (bottom 22% of balloon sprite)!
+      const basketY = bh * 0.34;
+      if (girlBal) drawRiderPortraitInBox(ctx, 'girl', boyBal ? -bw * 0.08 : 0, basketY, bh * 0.25);
+      if (boyBal)  drawRiderPortraitInBox(ctx, 'boy',  girlBal ? bw * 0.08 : 0, basketY, bh * 0.25);
+    }
+
+    ctx.drawImage(balImg, -bw * 0.5, -bh * 0.5, bw, bh);
+    ctx.restore();
+  }
+
+  // Draw Cute Anime Dive Mask (잠수경) & J-Snorkel Tube on Diving Character!
+  function drawSnorkelMaskOverlay(ctx, dw, dh, isAnimal) {
+    ctx.save();
+    const maskY = isAnimal ? -dh * 0.62 : -dh * 0.70;
+    const maskW = isAnimal ? dw * 0.44 : dw * 0.50;
+    const maskH = isAnimal ? dh * 0.14 : dh * 0.135;
+
+    // J-shaped bright coral-yellow snorkel breathing tube on right side of head
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = Math.max(2.4, dw * 0.048);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(maskW * 0.42, maskY + maskH * 0.7);
+    ctx.quadraticCurveTo(maskW * 0.66, maskY + maskH * 0.7, maskW * 0.64, maskY - maskH * 1.45);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath();
+    ctx.arc(maskW * 0.64, maskY - maskH * 1.52, Math.max(2.4, dw * 0.036), 0, Math.PI * 2);
+    ctx.fill();
+
+    // Headband strap
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = Math.max(2.0, dw * 0.035);
+    ctx.beginPath();
+    ctx.moveTo(-maskW * 0.56, maskY);
+    ctx.lineTo(maskW * 0.56, maskY);
+    ctx.stroke();
+
+    // Clear Aqua Dive Goggles Visor (eyes stay visible through translucent glass!)
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.36)';
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = Math.max(1.8, dw * 0.032);
+    ctx.beginPath();
+    ctx.roundRect(-maskW * 0.5, maskY - maskH * 0.5, maskW, maskH, maskH * 0.42);
+    ctx.fill();
+    ctx.stroke();
+
+    // Crisp diagonal glass specular highlight
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-maskW * 0.32, maskY - maskH * 0.24);
+    ctx.lineTo(-maskW * 0.12, maskY + maskH * 0.20);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawUnderwaterSnorkelDiver(ctx, roomRect, nowMs, role) {
+    const d = tankDive[role];
+    if (!d || !d.active) return;
+
+    const ch = bridge?.getCharacters?.()?.[role];
+    const isAnimal = Boolean(ch?.animalForm);
+    const isRidingFish = d.ridingIdx >= 0 && Boolean(bigCreatures[d.ridingIdx]);
+    const swimming = Math.hypot(d.targetU - d.u, d.targetV - d.v) > 0.008;
+
+    let sprite = null;
+    if (isAnimal) {
+      const step = Math.floor((nowMs * 0.008) % 2) === 0 ? 'walk1' : 'walk2';
+      sprite = bridge?.getAnimalImg?.(role, (swimming || isRidingFish) ? step : 'idle');
+    } else {
+      const pose = isRidingFish ? 'bedsit' : (swimming ? (Math.floor((nowMs * 0.007) % 2) === 0 ? 'walk1' : 'walk2') : 'emote_love');
+      sprite = bridge?.getCharImg?.(role, pose);
+    }
+    if (!isImgReady(sprite)) return;
+
+    const p = { x: roomRect.x + d.u * roomRect.w, y: roomRect.y + d.v * roomRect.h };
+    const bob = Math.sin(nowMs * 0.0036 + (role === 'boy' ? 1.5 : 0)) * (isRidingFish ? 3 : 6);
+    const dh = roomRect.h * (isAnimal ? 0.095 : (isRidingFish ? 0.138 : 0.155));
+    const dw = dh * (sprite.naturalWidth / sprite.naturalHeight);
+
+    // Animal sprites natively face LEFT; human walk sprites natively face RIGHT while bedsit/emote face FRONT
+    let flipX = 1;
+    if (isAnimal) {
+      flipX = d.facing === 1 ? -1 : 1;
+    } else if (!isRidingFish && swimming) {
+      flipX = d.facing === -1 ? 1 : -1;
+    }
+
+    const swimTilt = isRidingFish ? 0 : (swimming ? d.facing * 0.22 : Math.sin(nowMs * 0.002) * 0.06);
+
+    ctx.save();
+    ctx.translate(p.x, p.y + bob);
+
+    // Soft underwater bioluminescent rim glow around swimmer
+    const aura = ctx.createRadialGradient(0, -dh * 0.45, 4, 0, -dh * 0.45, dh * 0.72);
+    aura.addColorStop(0, 'rgba(125, 211, 252, 0.25)');
+    aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath(); ctx.arc(0, -dh * 0.45, dh * 0.72, 0, Math.PI * 2); ctx.fill();
+
+    ctx.rotate(swimTilt);
+    ctx.save();
+    ctx.scale(flipX, 1);
+    ctx.drawImage(sprite, -dw * 0.5, -dh, dw, dh);
+    drawSnorkelMaskOverlay(ctx, dw, dh, isAnimal);
+    ctx.restore();
+
+    // Rising snorkel air bubbles!
+    for (let b = 0; b < 3; b++) {
+      const ph = ((nowMs * 0.0011 + b * 0.33 + (role === 'boy' ? 0.17 : 0)) % 1);
+      const bx = Math.sin(ph * 8 + b) * 6 + d.facing * 6;
+      const by = -dh * 0.88 - ph * 28;
+      ctx.strokeStyle = `rgba(224, 242, 254, ${(1 - ph) * 0.85})`;
+      ctx.fillStyle = `rgba(255, 255, 255, ${(1 - ph) * 0.30})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(bx, by, 2.2 + ph * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     ctx.restore();
   }
@@ -1021,7 +1417,7 @@
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
 
     ctx.save();
-    // Clip ALL marine life strictly inside the 5 glass window panes (so dark steel mullions occlude them naturally!)
+    // Clip ALL marine life AND underwater snorkel divers strictly inside the 5 glass window panes!
     ctx.beginPath();
     AQUARIUM_PANES.forEach(quad => {
       quad.forEach((pt, idx) => {
@@ -1039,7 +1435,7 @@
       const topP = uv2s(ru, 0.02);
       const botP = uv2s(ru - 0.08, 0.62);
       const grad = ctx.createLinearGradient(topP.x, topP.y, botP.x, botP.y);
-      grad.addColorStop(0, 'rgba(186, 230, 253, 0.15)');
+      grad.addColorStop(0, 'rgba(186, 230, 253, 0.16)');
       grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
@@ -1051,25 +1447,54 @@
       ctx.fill();
     }
 
-    // 2. Giant Whale Shark, Manta Ray & Sea Turtle
-    bigCreatures.forEach(bc => {
+    // 2. Extra Reef Creatures (Penguins, Octopuses, Seahorses)
+    extraMarineLife.forEach(em => {
+      const im = getImg(em.sprite);
+      if (!isImgReady(im)) return;
+      const p = uv2s(em.u, em.v);
+      const dw = roomRect.w * em.scale;
+      const dh = dw * (im.naturalHeight / im.naturalWidth);
+      const flip = em.speed > 0 ? -1 : 1;
+      const pulse = 1 + Math.sin(nowMs * 0.004 + em.phase) * 0.04;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(flip * pulse, 1 / pulse);
+      ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+      ctx.restore();
+    });
+
+    // 3. 5 Hero Rideable Marine Creatures (Whale Shark, Dolphin, Manta Ray, Reef Shark, Sea Turtle)
+    bigCreatures.forEach((bc, idx) => {
       const im = getImg(bc.sprite);
       if (!isImgReady(im)) return;
       const p = uv2s(bc.u, bc.v);
       const dw = roomRect.w * bc.scale;
       const dh = dw * (im.naturalHeight / im.naturalWidth);
-      const facingFlip = bc.speed > 0 ? -1 : 1; // Original sprites face LEFT
-      const swimSquash = 1 + Math.sin(nowMs * 0.003 + bc.phase) * 0.035;
+      const facingFlip = bc.speed > 0 ? -1 : 1;
+      const swimSquash = 1 + Math.sin(nowMs * 0.0032 + bc.phase) * 0.032;
 
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.scale(facingFlip * swimSquash, 1 / swimSquash);
-      ctx.globalAlpha = 0.94;
+      ctx.globalAlpha = 0.96;
       ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
       ctx.restore();
+
+      // Subtle rideable indicator ring when player is diving free inside the tank!
+      const myRole = bridge?.getMyRole?.();
+      if (myRole && tankDive[myRole]?.active && tankDive[myRole].ridingIdx !== idx) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.36)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, dw * 0.42, dh * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
     });
 
-    // 3. Pulsing Bioluminescent Jellyfish
+    // 4. Pulsing Bioluminescent Jellyfish
     const jImg = getImg('assets/fish_jellyfish.png');
     if (isImgReady(jImg)) {
       const glowCol = JELLY_TINTS[jellyColorIdx % JELLY_TINTS.length];
@@ -1081,14 +1506,11 @@
         const dh = roomRect.h * jl.scale * 1.45;
         const dw = dh * (jImg.naturalWidth / jImg.naturalHeight);
 
-        // Bioluminescent aura
         const g = ctx.createRadialGradient(p.x, p.y - dh * 0.15, 2, p.x, p.y, dw * 0.95);
         g.addColorStop(0, glowCol);
         g.addColorStop(1, 'rgba(56, 189, 248, 0)');
         ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y - dh * 0.1, dw * 0.95, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y - dh * 0.1, dw * 0.95, 0, Math.PI * 2); ctx.fill();
 
         ctx.save();
         ctx.translate(p.x, p.y);
@@ -1099,7 +1521,7 @@
       });
     }
 
-    // 4. 24 Schooling Clownfish & Butterflyfish
+    // 5. 27 Schooling Clownfish, Butterflyfish & Royal Angelfish
     tropicalSchool.forEach(f => {
       const im = getImg(f.sprite);
       if (!isImgReady(im)) return;
@@ -1116,36 +1538,203 @@
       ctx.restore();
     });
 
-    // 5. Sinking Shrimp / Fish Food Pellets
+    // 6. Underwater Snorkel Divers (Clipped inside the 5 Aquarium Glass Panes!)
+    drawUnderwaterSnorkelDiver(ctx, roomRect, nowMs, 'girl');
+    drawUnderwaterSnorkelDiver(ctx, roomRect, nowMs, 'boy');
+
+    // 7. Sinking Shrimp Pellets & Rising Tank Bubbles
     fishFoods.forEach(fd => {
       const p = uv2s(fd.u, fd.v);
       ctx.fillStyle = '#fde047';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fb923c';
-      ctx.beginPath();
-      ctx.arc(p.x + 6, p.y + 5, 3.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x + 6, p.y + 5, 3.2, 0, Math.PI * 2); ctx.fill();
     });
 
-    // 6. Rising Air Bubbles inside Tank
     ambientMotifs.forEach(b => {
       if (b.v > 0.62) return;
       const p = uv2s(b.u, b.v);
       ctx.strokeStyle = 'rgba(224, 242, 254, 0.62)';
       ctx.fillStyle = 'rgba(224, 242, 254, 0.18)';
       ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, b.size * 0.65, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.x, p.y, b.size * 0.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
 
     ctx.restore();
   }
 
-  function drawVenueWorldUnderCharacters(ctx, roomRect, nowMs, chars) {
+  function drawLivingZooHabitats(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const now = Date.now();
+
+    ctx.save();
+
+    // 1. Savanna Meadow: Tall Swaying Giraffe & Trunk-Spraying Baby Elephant!
+    const girImg = getImg('assets/zoo_giraffe.png');
+    if (isImgReady(girImg)) {
+      const g = zooState.giraffe;
+      const gp = uv2s(g.u, g.v);
+      const gh = roomRect.h * 0.255;
+      const gw = gh * (girImg.naturalWidth / girImg.naturalHeight);
+      const flip = g.dir === 1 ? -1 : 1;
+      const sway = Math.sin(nowMs * 0.0024) * 0.03 + (now < g.feedUntil ? -0.10 : 0);
+
+      ctx.fillStyle = 'rgba(92, 64, 28, 0.22)';
+      ctx.beginPath(); ctx.ellipse(gp.x, gp.y - 2, gw * 0.34, gw * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.translate(gp.x, gp.y);
+      ctx.scale(flip, 1);
+      ctx.rotate(sway);
+      ctx.drawImage(girImg, -gw * 0.5, -gh, gw, gh);
+      ctx.restore();
+    }
+
+    const eleImg = getImg('assets/zoo_elephant.png');
+    if (isImgReady(eleImg)) {
+      const el = zooState.elephant;
+      const ep = uv2s(el.u, el.v);
+      const eh = roomRect.h * 0.148;
+      const ew = eh * (eleImg.naturalWidth / eleImg.naturalHeight);
+      const flip = el.dir === 1 ? -1 : 1;
+      const stepBob = Math.abs(Math.sin(nowMs * 0.0045)) * 3;
+
+      ctx.fillStyle = 'rgba(92, 64, 28, 0.22)';
+      ctx.beginPath(); ctx.ellipse(ep.x, ep.y - 2, ew * 0.38, ew * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.translate(ep.x, ep.y - stepBob);
+      ctx.scale(flip, 1);
+      ctx.drawImage(eleImg, -ew * 0.5, -eh, ew, eh);
+
+      // Cute sparkling water droplets spraying from raised trunk!
+      if ((Math.sin(nowMs * 0.0016) > 0.35) || now < el.feedUntil) {
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.88)';
+        for (let w = 0; w < 5; w++) {
+          const ph = ((nowMs * 0.003 + w * 0.2) % 1);
+          const wx = -ew * 0.44 - ph * 18;
+          const wy = -eh * 0.78 - Math.sin(ph * Math.PI) * 20;
+          ctx.beginPath(); ctx.arc(wx, wy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 2. Bamboo & Steaming Yuzu Hot-Spring: Giant Panda & Soaking Capybara!
+    const panImg = getImg('assets/zoo_panda.png');
+    if (isImgReady(panImg)) {
+      const pp = uv2s(zooState.panda.u, zooState.panda.v);
+      const ph = roomRect.h * 0.145;
+      const pw = ph * (panImg.naturalWidth / panImg.naturalHeight);
+      const chew = 1 + Math.sin(nowMs * 0.007) * 0.025;
+
+      ctx.fillStyle = 'rgba(20, 50, 28, 0.22)';
+      ctx.beginPath(); ctx.ellipse(pp.x, pp.y - 2, pw * 0.40, pw * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.translate(pp.x, pp.y);
+      ctx.scale(1 / chew, chew);
+      ctx.drawImage(panImg, -pw * 0.5, -ph, pw, ph);
+      ctx.restore();
+    }
+
+    const capImg = getImg('assets/zoo_capybara.png');
+    if (isImgReady(capImg)) {
+      const cp = uv2s(zooState.capybara.u, zooState.capybara.v);
+      const ch = roomRect.h * 0.115;
+      const cw = ch * (capImg.naturalWidth / capImg.naturalHeight);
+      const bob = Math.sin(nowMs * 0.0028) * 1.8;
+
+      // Clip bottom 28% of Capybara so it is genuinely immersed waist-deep in the hot-spring water!
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cp.x - cw, cp.y - ch * 1.3, cw * 2, ch * 1.02);
+      ctx.clip();
+      ctx.drawImage(capImg, cp.x - cw * 0.5, cp.y - ch + bob, cw, ch);
+      ctx.restore();
+
+      // Warm water surface ripples & rising hot-spring steam around Capybara!
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(cp.x, cp.y - ch * 0.26, cw * 0.52, cw * 0.14, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let s = 0; s < 3; s++) {
+        const sp = ((nowMs * 0.0008 + s * 0.33) % 1);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(1 - sp) * 0.44})`;
+        ctx.beginPath();
+        ctx.arc(cp.x - 14 + s * 14 + Math.sin(sp * 6) * 4, cp.y - ch * 0.4 - sp * 28, 3.5 + sp * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 3. Turquoise Waterfall Lagoon: Shimmering Waterfall Mist, Penguins & Flamingos!
+    const wf = uv2s(0.892, 0.482);
+    for (let m = 0; m < 4; m++) {
+      const mp = ((nowMs * 0.0018 + m * 0.25) % 1);
+      ctx.fillStyle = `rgba(255, 255, 255, ${(1 - mp) * 0.48})`;
+      ctx.beginPath();
+      ctx.arc(wf.x - 12 + m * 8, wf.y - mp * 10, 4 + mp * 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const flmImg = getImg('assets/zoo_flamingo.png');
+    if (isImgReady(flmImg)) {
+      zooState.flamingos.forEach((fl, idx) => {
+        const fp = uv2s(fl.u, fl.v);
+        const fh = roomRect.h * 0.142;
+        const fw = fh * (flmImg.naturalWidth / flmImg.naturalHeight);
+        const sway = Math.sin(nowMs * 0.0022 + fl.phase) * 0.035;
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(fp.x, fp.y - 3, fw * 0.36, fw * 0.11, 0, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.save();
+        ctx.translate(fp.x, fp.y);
+        ctx.scale(idx === 1 ? -1 : 1, 1);
+        ctx.rotate(sway);
+        ctx.drawImage(flmImg, -fw * 0.5, -fh, fw, fh);
+        ctx.restore();
+      });
+    }
+
+    const pgImg = getImg('assets/zoo_penguin.png');
+    if (isImgReady(pgImg)) {
+      zooState.penguins.forEach((pg, idx) => {
+        const pp = uv2s(pg.u, pg.v);
+        const ph = roomRect.h * 0.105;
+        const pw = ph * (pgImg.naturalWidth / pgImg.naturalHeight);
+        const waddle = Math.sin(nowMs * 0.009 + idx * 2) * 0.075;
+        const hopPx = Math.sin(pg.hop * Math.PI) * 16;
+
+        ctx.fillStyle = 'rgba(30, 58, 78, 0.20)';
+        ctx.beginPath(); ctx.ellipse(pp.x, pp.y - 2, pw * 0.36, pw * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save();
+        ctx.translate(pp.x, pp.y - hopPx);
+        ctx.scale(pg.dir === 1 ? -1 : 1, 1);
+        ctx.rotate(waddle);
+        ctx.drawImage(pgImg, -pw * 0.5, -ph, pw, ph);
+        ctx.restore();
+      });
+    }
+
+    // Tossed Zoo Snacks!
+    if (zooState.treats.length) {
+      ctx.font = `${Math.round(roomRect.h * 0.032)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+      ctx.textAlign = 'center';
+      zooState.treats.forEach(tr => {
+        const tp = uv2s(tr.u, tr.v);
+        ctx.fillText(tr.icon, tp.x, tp.y);
+      });
+    }
+
+    ctx.restore();
+  }
+
+  function drawVenueWorldUnderCharacters(ctx, roomRect, nowMs) {
     const def = getDef();
     const bgImg = getImg(def.img);
 
@@ -1159,14 +1748,13 @@
 
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
 
-    // 1. PLAZA: Shooting Multi-Tier Fountain Water Jets, Interactive Doves, Coin Arcs & Portals!
+    // 1. PLAZA
     if (currentVenue === 'plaza') {
       const topNozzle = uv2s(0.500, 0.258);
       const midTier = uv2s(0.500, 0.340);
       const basin = uv2s(0.500, 0.425);
 
       ctx.save();
-      // Concentric expanding basin ripples
       for (let i = 0; i < 5; i++) {
         const t = ((nowMs * 0.0014 + i * 0.2) % 1);
         const rx = (roomRect.w * 0.025) + t * (roomRect.w * 0.068);
@@ -1177,7 +1765,6 @@
         ctx.stroke();
       }
 
-      // Live parabolic shooting water streams from top finial & cascading tiers!
       ctx.strokeStyle = 'rgba(224, 242, 254, 0.78)';
       ctx.lineWidth = 2.0;
       [-1, -0.5, 0.5, 1].forEach((side, sIdx) => {
@@ -1192,16 +1779,12 @@
         );
         ctx.stroke();
 
-        // Sparkling water droplets falling into main basin
         const dropX = midTier.x + side * roomRect.w * 0.042;
         const dropY = midTier.y + flow * (basin.y - midTier.y);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-        ctx.beginPath();
-        ctx.arc(dropX, dropY, 2.3, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(dropX, dropY, 2.3, 0, Math.PI * 2); ctx.fill();
       });
 
-      // Plaza Interactive White Doves!
       plazaDoves.forEach(dv => {
         const dp = uv2s(dv.u, dv.v);
         const lift = dv.flying ? (18 + Math.sin(dv.wingPhase) * 5) : 0;
@@ -1210,10 +1793,7 @@
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#64748b';
         ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 6.5, 4.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         if (dv.flying) {
           const wingY = Math.sin(dv.wingPhase) * 6;
           ctx.beginPath();
@@ -1226,7 +1806,6 @@
         ctx.restore();
       });
 
-      // Arcing Golden Wishing Coins!
       coinArcs.forEach(ca => {
         const t = Math.min(1, (nowMs - ca.bornAt) / 750);
         const p0 = uv2s(ca.u0, ca.v0);
@@ -1243,7 +1822,6 @@
       });
       ctx.restore();
 
-      // Portal Signboards
       def.hotspots.forEach(sp => {
         if (!sp.badge) return;
         const p = uv2s(sp.hitU, sp.hitV);
@@ -1252,34 +1830,37 @@
       });
     }
 
-    // 2. AMUSEMENT PARK: Live Rotating Giant Ferris Wheel, Bobbing Carousel Horses & Drifting Sky Balloon!
+    // 2. AMUSEMENT PARK: 5 Studio-Grade Illustrated Rides!
     if (currentVenue === 'amusement') {
-      // Drifting distant pastel hot-air balloon across starry sky
-      const skyU = 0.62 + Math.sin(nowMs * 0.00018) * 0.16;
-      const skyV = 0.09 + Math.cos(nowMs * 0.00035) * 0.015;
-      const sp = uv2s(skyU, skyV);
-      ctx.save();
-      ctx.fillStyle = '#fda4af';
-      ctx.strokeStyle = '#4a3540';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(sp.x, sp.y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fde68a';
-      ctx.fillRect(sp.x - 3.5, sp.y + 13, 7, 5);
-      ctx.restore();
-
-      drawRotatingFerrisWheel(ctx, roomRect, nowMs, chars);
-      drawAnimatedCarousel(ctx, roomRect, nowMs);
+      drawSkyHotAirBalloon(ctx, roomRect);
+      drawRotatingFerrisWheel(ctx, roomRect, nowMs);
+      drawAnimatedCarousel(ctx, roomRect);
+      drawSwingingVikingRide(ctx, roomRect);
+      drawSpinningTeacupsRide(ctx, roomRect);
     }
 
-    // 3. AQUARIUM: 5-Pane Mullion-Clipped Live Marine Ecosystem!
+    // 3. AQUARIUM: 12 Marine Species + Snorkel Underwater Divers Clipped inside 5 Glass Panes!
     if (currentVenue === 'aquarium') {
       drawLivingAquariumTank(ctx, roomRect, nowMs);
+      const diveEntry = uv2s(0.145, 0.650);
+      drawBannerPill(
+        ctx,
+        diveEntry.x,
+        diveEntry.y + Math.sin(nowMs * 0.004) * 3,
+        '🤿 수조 다이빙 입수',
+        'rgba(2, 132, 199, 0.88)',
+        11.5
+      );
     }
 
-    // 4. ICE RINK: Carved Blade Trails, Aurora Booster Ribbons, Clock Hands, Chalet Steam & Star Relay!
+    // 4. SAFARI & HEALING ZOO: 6 Living Animated Animals Across 3 Scenic Habitats!
+    if (currentVenue === 'zoo') {
+      drawLivingZooHabitats(ctx, roomRect, nowMs);
+    }
+
+    // 5. ICE RINK
     if (currentVenue === 'rink') {
       ctx.save();
-      // Live KST Clock Hands on Vintage Rink Clock Tower (u=0.811, v=0.108)!
       const clk = uv2s(0.811, 0.108);
       const nowD = new Date();
       const minAng = ((nowD.getMinutes() + nowD.getSeconds() / 60) / 60) * Math.PI * 2 - Math.PI * 0.5;
@@ -1291,7 +1872,6 @@
       ctx.lineWidth = 1.3;
       ctx.beginPath(); ctx.moveTo(clk.x, clk.y); ctx.lineTo(clk.x + Math.cos(minAng) * 8.5, clk.y + Math.sin(minAng) * 8.5); ctx.stroke();
 
-      // Rising warm steam from Chalet Hot Cocoa Mugs (u=0.315, v=0.228)
       for (let s = 0; s < 3; s++) {
         const ph = ((nowMs * 0.0008 + s * 0.33) % 1);
         const stP = uv2s(0.295 + s * 0.025, 0.23 - ph * 0.045);
@@ -1299,7 +1879,6 @@
         ctx.beginPath(); ctx.arc(stP.x + Math.sin(ph * 6) * 4, stP.y, 3 + ph * 4, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Carved Skate Blade Trails & Glowing Turbo Booster Ribbons!
       iceTrails.forEach(tr => {
         const age = (nowMs - tr.bornAt) / 3400;
         const a = Math.max(0, (1 - age) * (tr.boost ? 0.85 : 0.55));
@@ -1315,7 +1894,6 @@
         ctx.stroke();
       });
 
-      // Star Relay Collectible Stars on the Ice!
       if (starGame.active) {
         ctx.font = `${Math.round(roomRect.h * 0.038)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
         ctx.textAlign = 'center';
@@ -1331,48 +1909,39 @@
       ctx.restore();
     }
 
-    // 5. LAKE PARK: Shimmering Water Glints, Always-Swimming Duck Family & Crumb Ripples!
+    // 6. LAKE PARK
     if (currentVenue === 'park') {
       ctx.save();
-      // Shimmering sunlight sparkles on turquoise lake
       for (let g = 0; g < 10; g++) {
         const gu = 0.52 + ((g * 0.047) % 0.42);
         const gv = 0.06 + ((g * 0.031) % 0.19);
         const gp = uv2s(gu, gv);
         const tw = (Math.sin(nowMs * 0.004 + g * 1.7) + 1) * 0.5;
         ctx.fillStyle = `rgba(255, 255, 255, ${(tw * 0.75).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.ellipse(gp.x, gp.y, 6 * tw, 1.8 * tw, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(gp.x, gp.y, 6 * tw, 1.8 * tw, 0, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Crumb water ripples
       lakeRipples.forEach(rp => {
         const t = (nowMs - rp.bornAt) / 1600;
         const p = uv2s(rp.u, rp.v);
         ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - t) * 0.75})`;
         ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y, 6 + t * 28, 3 + t * 12, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, 6 + t * 28, 3 + t * 12, 0, 0, Math.PI * 2); ctx.stroke();
       });
 
-      // Live Swimming Mother Duck + 2 Baby Ducklings with V-wake!
       const dp = uv2s(parkDucks.u, parkDucks.v);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(dp.x, dp.y + 4);
-      ctx.lineTo(dp.x - parkDucks.dir * 22, dp.y - 3);
-      ctx.moveTo(dp.x, dp.y + 4);
-      ctx.lineTo(dp.x - parkDucks.dir * 22, dp.y + 10);
+      ctx.moveTo(dp.x, dp.y + 4); ctx.lineTo(dp.x - parkDucks.dir * 22, dp.y - 3);
+      ctx.moveTo(dp.x, dp.y + 4); ctx.lineTo(dp.x - parkDucks.dir * 22, dp.y + 10);
       ctx.stroke();
 
       ctx.font = `${Math.round(roomRect.h * 0.035)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
       ctx.textAlign = 'center';
       ctx.save();
       ctx.translate(dp.x, dp.y);
-      ctx.scale(parkDucks.dir === 1 ? -1 : 1, 1); // Emoji duck faces LEFT natively
+      ctx.scale(parkDucks.dir === 1 ? -1 : 1, 1);
       ctx.fillText('🦆', 0, 0);
       ctx.font = `${Math.round(roomRect.h * 0.024)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
       ctx.fillText('🐤', 22, 4 + Math.sin(nowMs * 0.006) * 2);
@@ -1381,10 +1950,9 @@
       ctx.restore();
     }
 
-    // 6. CAFE & BOARD-GAME CAFE: Swaying Sunbeams, Espresso Steam & Pulsing Neon Sign!
+    // 7. CAFE & BOARD-GAME CAFE
     if (currentVenue === 'cafe') {
       ctx.save();
-      // Swaying terrace window sunbeam glow across oak floor
       const sway = Math.sin(nowMs * 0.0012) * 18;
       const sTop = uv2s(0.66, 0.34);
       const sBot = uv2s(0.46, 0.82);
@@ -1400,7 +1968,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Espresso machine steam (u=0.265, v=0.220)
       for (let s = 0; s < 2; s++) {
         const ph = ((nowMs * 0.001 + s * 0.5) % 1);
         const ep = uv2s(0.265, 0.22 - ph * 0.04);
@@ -1421,7 +1988,6 @@
     }
 
     if (currentVenue === 'boardcafe') {
-      // Pulsing warm neon glow on the wall Dice & Meeple Neon Sign (u=0.665, v=0.218)
       const np = uv2s(0.665, 0.218);
       const pulse = 0.7 + Math.sin(nowMs * 0.004) * 0.3;
       const rad = roomRect.w * 0.075;
@@ -1436,7 +2002,6 @@
     }
   }
 
-  // Draw Equipped Ice Skates & Gleaming Steel Blades directly onto character's feet in Ice Rink!
   function drawEquippedIceSkates(ctx, baseW, baseH, boosted, nowMs) {
     if (currentVenue !== 'rink') return;
     ctx.save();
@@ -1445,106 +2010,107 @@
     const bladeLen = Math.max(11, baseW * 0.20);
 
     [-footOffX, footOffX].forEach(fx => {
-      // White figure-skate boot cuff highlight
       ctx.fillStyle = '#f8fafc';
       ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.roundRect(fx - bladeLen * 0.38, shoeY - 7, bladeLen * 0.76, 6, 2.5);
+      ctx.roundRect(fx - bladeLen * 0.34, shoeY - 6, bladeLen * 0.68, 5, 2);
       ctx.fill();
       ctx.stroke();
 
-      // Gleaming silver steel ice blade + front toe-pick curl!
       ctx.strokeStyle = boosted ? '#38bdf8' : '#cbd5e1';
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(fx - bladeLen * 0.48, shoeY + 1.5);
-      ctx.lineTo(fx + bladeLen * 0.48, shoeY + 1.5);
-      ctx.quadraticCurveTo(fx + bladeLen * 0.58, shoeY - 1, fx + bladeLen * 0.46, shoeY - 3);
+      ctx.lineTo(fx + bladeLen * 0.42, shoeY + 1.5);
+      ctx.quadraticCurveTo(fx + bladeLen * 0.56, shoeY + 1.5, fx + bladeLen * 0.52, shoeY - 2.5);
       ctx.stroke();
     });
 
     if (boosted) {
-      // Turbo skate booster aura!
-      ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 + Math.sin(nowMs * 0.02) * 0.25})`;
-      ctx.lineWidth = 2;
+      const pulse = 0.7 + Math.sin(nowMs * 0.02) * 0.3;
+      ctx.strokeStyle = `rgba(56, 189, 248, ${(0.55 * pulse).toFixed(2)})`;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.ellipse(0, -baseH * 0.48, baseW * 0.58, baseH * 0.54, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -baseH * 0.45, baseW * 0.48, baseH * 0.52, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
   }
 
-  // Render Post-Character Overlays
   function drawVenueWorldOverCharacters(ctx, roomRect, nowMs, chars, myRole) {
-    if (currentVenue === 'home') return;
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
 
-    // 1. Hand-in-Hand Heart Link
+    // 1. Hand-in-Hand Heart Ribbon (ground walk)
     if (handInHand && chars?.girl?.inRoom && chars?.boy?.inRoom) {
-      const gp = uv2s(chars.girl.u, chars.girl.v);
-      const bp = uv2s(chars.boy.u, chars.boy.v);
-      if (Math.hypot(gp.x - bp.x, gp.y - bp.y) < roomRect.w * 0.18) {
-        const mx = (gp.x + bp.x) * 0.5;
-        const my = (gp.y + bp.y) * 0.5 - roomRect.h * 0.085 + Math.sin(nowMs * 0.006) * 3;
-        ctx.save();
-        ctx.font = '18px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('💗', mx, my);
-        ctx.restore();
+      const gRide = getCharacterRideOverrideUV('girl');
+      const bRide = getCharacterRideOverrideUV('boy');
+      if (!gRide && !bRide) {
+        const gp = uv2s(chars.girl.u, chars.girl.v);
+        const bp = uv2s(chars.boy.u, chars.boy.v);
+        if (Math.hypot(chars.girl.u - chars.boy.u, chars.girl.v - chars.boy.v) < 0.14) {
+          const mx = (gp.x + bp.x) * 0.5;
+          const my = (gp.y + bp.y) * 0.5 - roomRect.h * 0.078 + Math.sin(nowMs * 0.006) * 3;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 77, 109, 0.55)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(gp.x, gp.y - roomRect.h * 0.072);
+          ctx.quadraticCurveTo(mx, my + 8, bp.x, bp.y - roomRect.h * 0.072);
+          ctx.stroke();
+          ctx.font = `${Math.round(14 + Math.sin(nowMs * 0.008) * 1.6)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('💗', mx, my - 3);
+          ctx.restore();
+        }
       }
     }
 
-    // 2. Multi-Balloon Bundles (up to 3 balloons per character -> Low-Gravity Moon Jump!)
+    // 2. Floating Balloons Held by Characters
     ['girl', 'boy'].forEach(role => {
-      const stack = balloonStacks[role];
+      const stack = balloonStacks[role] || [];
       const ch = chars?.[role];
-      if (!stack || !stack.length || !ch || !ch.inRoom) return;
-      if (getCharacterRideOverrideUV(role)) return;
+      if (!stack.length || !ch || !ch.inRoom || getCharacterRideOverrideUV(role)) return;
+      const p = uv2s(ch.u, ch.v);
+      const handY = p.y - roomRect.h * (ch.animalForm ? 0.07 : 0.11) - (ch.hopOffset || 0) * roomRect.h;
 
-      const cp = uv2s(ch.u, ch.v);
-      const hopLift = (ch.hopOffset || 0) * roomRect.h;
-      stack.forEach((bCol, idx) => {
-        const spread = (idx - (stack.length - 1) * 0.5) * 15;
-        const bx = cp.x + (role === 'girl' ? -22 : 22) + spread + Math.sin(nowMs * 0.003 + idx) * 4;
-        const by = cp.y - hopLift - roomRect.h * 0.22 - idx * 8 + Math.cos(nowMs * 0.004 + idx) * 3;
-
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255,255,255,0.78)';
-        ctx.lineWidth = 1.2;
+      ctx.save();
+      stack.forEach((col, bIdx) => {
+        const spreadX = (bIdx - (stack.length - 1) * 0.5) * 15 + (role === 'girl' ? -16 : 16);
+        const bx = p.x + spreadX + Math.sin(nowMs * 0.003 + bIdx) * 4;
+        const by = handY - roomRect.h * 0.11 - bIdx * 7 + Math.cos(nowMs * 0.004 + bIdx) * 3;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.moveTo(cp.x + (role === 'girl' ? -10 : 10), cp.y - hopLift - roomRect.h * 0.09);
-        ctx.quadraticCurveTo(bx, (by + cp.y - hopLift) * 0.5, bx, by + 10);
+        ctx.moveTo(p.x + (role === 'girl' ? -10 : 10), handY);
+        ctx.quadraticCurveTo(bx, (handY + by) * 0.5, bx, by + 11);
         ctx.stroke();
 
-        ctx.fillStyle = bCol;
-        ctx.beginPath(); ctx.arc(bx, by, 10.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.beginPath(); ctx.arc(bx - 3, by - 3, 2.8, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.ellipse(bx, by, 10, 12.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath(); ctx.ellipse(bx - 3.5, by - 4, 2.5, 4, -0.4, 0, Math.PI * 2); ctx.fill();
       });
+      ctx.restore();
     });
 
-    // 3. Cherry Blossom Petals & Snowflakes
-    if (currentVenue === 'park' || currentVenue === 'rink') {
+    // 3. Snowflakes & Cherry Blossom Petals
+    if (currentVenue === 'rink' || currentVenue === 'park') {
       ctx.save();
       ambientMotifs.forEach(m => {
         const p = uv2s(m.u, m.v);
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(nowMs * 0.002 + m.phase);
-        if (currentVenue === 'park') {
-          ctx.fillStyle = 'rgba(255, 182, 204, 0.84)';
-          ctx.beginPath();
-          ctx.ellipse(0, 0, m.size * 0.9, m.size * 0.52, 0.3, 0, Math.PI * 2);
-          ctx.fill();
+        if (currentVenue === 'rink') {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, m.size * 0.45, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
-          ctx.beginPath();
-          ctx.arc(0, 0, m.size * 0.48, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(nowMs * 0.002 + m.phase);
+          ctx.fillStyle = 'rgba(255, 183, 206, 0.88)';
+          ctx.beginPath(); ctx.ellipse(0, 0, m.size * 0.85, m.size * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
         }
-        ctx.restore();
       });
       ctx.restore();
     }
@@ -1562,24 +2128,36 @@
           const p = uv2s(su, sv);
           ctx.globalAlpha = Math.max(0, alpha);
           ctx.fillStyle = sp.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 3.2 * (1 - t * 0.4), 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, 3.2 * (1 - t * 0.4), 0, Math.PI * 2); ctx.fill();
         });
       });
       ctx.restore();
     }
 
-    // 5. Scoreboards & Event Banners
+    // 5. Event Banners
+    if (currentVenue === 'aquarium' && tankDive[myRole]?.active) {
+      const d = tankDive[myRole];
+      const cr = d.ridingIdx >= 0 ? bigCreatures[d.ridingIdx] : null;
+      drawBannerPill(
+        ctx,
+        window.innerWidth * 0.5,
+        96,
+        cr
+          ? `${cr.icon} [${cr.name}] 등에 탑승 중! 수조 클릭 또는 WASD로 함께 유영 (바닥 클릭 시 수조 퇴장)`
+          : '🤿 수조 스노클 잠수 중! 고래상어·돌고래·만타가오리·거북이를 클릭하면 직접 올라탈 수 있어요!',
+        'rgba(3, 105, 161, 0.92)',
+        12.5
+      );
+    }
     if (currentVenue === 'rink' && starGame.active) {
       const remSec = Math.max(0, Math.ceil((starGame.endsAt - Date.now()) / 1000));
       drawBannerPill(
         ctx,
         window.innerWidth * 0.5,
-        98,
+        96,
         `⭐ 커플 빙판 별빛 레이스! 획득: ${starGame.score}개 · 남은 시간 ${remSec}초 (Shift: 부스터!)`,
         'rgba(2, 132, 199, 0.94)',
-        13.5
+        13
       );
     }
     if (currentVenue === 'plaza' && Date.now() < fountainWish.expiresAt && fountainWish.text) {
@@ -1618,18 +2196,15 @@
     const def = getDef();
     if (!def.isWide || window.innerWidth < 720) return;
 
-    const mw = 132, mh = 76;
-    const mx = window.innerWidth - 156 - (window.innerWidth > 920 ? 118 : 0);
+    const mw = 128, mh = 74;
+    const mx = window.innerWidth - 152 - (window.innerWidth > 920 ? 118 : 0);
     const my = 84;
 
     ctx.save();
     ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
     ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.roundRect(mx, my, mw, mh, 11);
-    ctx.fill();
-    ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 11); ctx.fill(); ctx.stroke();
 
     const vLeft = Math.max(0, Math.min(1, -roomRect.x / Math.max(1, roomRect.w)));
     const vTop = Math.max(0, Math.min(1, -roomRect.y / Math.max(1, roomRect.h)));
@@ -1646,9 +2221,7 @@
       const dx = mx + pos.u * mw;
       const dy = my + pos.v * mh;
       ctx.fillStyle = role === 'girl' ? '#ff4d6d' : '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(dx, dy, role === myRole ? 4.5 : 3.8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(dx, dy, role === myRole ? 4.5 : 3.8, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.3;
       ctx.stroke();
@@ -1668,13 +2241,15 @@
 
   function getMovementSpeedForRole(role) {
     const boosted = isRoleSpeedBoosted(role);
-    if (currentVenue === 'rink') {
-      return boosted ? 0.64 : 0.39; // 1.6x faster on ice skates, 2.6x with Turbo Skate Booster!
-    }
-    if (currentVenue !== 'home') {
-      return boosted ? 0.41 : 0.255; // 1.65x Sprint Run in Plaza & Outdoor Maps!
-    }
-    return boosted ? 0.35 : 0.245;
+    let base = 0.245;
+    if (currentVenue === 'rink') base = boosted ? 0.64 : 0.39;
+    else if (currentVenue !== 'home') base = boosted ? 0.41 : 0.255;
+    else base = boosted ? 0.35 : 0.245;
+
+    const ch = bridge?.getCharacters?.()?.[role];
+    const mountMult = bridge?.getMountSpeedMult?.(ch?.mountId) || 1.0;
+    const animalMult = (!ch?.mountId && ch?.animalForm) ? (role === 'boy' ? 1.22 : 1.16) : 1.0;
+    return Math.min(0.76, base * Math.max(mountMult, animalMult));
   }
 
   function getSpinJumpTransform(role, nowMs) {
@@ -1692,15 +2267,214 @@
   }
 
   // ==========================================================================
-  // VENUE ACTIONS & INTERACTIVE STAGE CLICKS (Feed Fish / Feed Ducks!)
+  // AQUARIUM SNORKEL DIVING, ZOO HABITAT FEEDING & STAGE BACKGROUND CLICKS
   // ==========================================================================
+  function syncTankDiveState(role, broadcast = true) {
+    const d = tankDive[role];
+    if (broadcast) {
+      bridge?.sendPacket?.({
+        kind: 'venue_fx',
+        fx: 'tank_dive_sync',
+        role,
+        dive: {
+          active: d.active,
+          u: Number(d.u.toFixed(3)),
+          v: Number(d.v.toFixed(3)),
+          targetU: Number(d.targetU.toFixed(3)),
+          targetV: Number(d.targetV.toFixed(3)),
+          facing: d.facing,
+          ridingIdx: d.ridingIdx
+        }
+      });
+    }
+  }
+
+  function toggleSnorkelTankDive(forceActive) {
+    const myRole = bridge.getMyRole();
+    const d = tankDive[myRole];
+    const nextActive = typeof forceActive === 'boolean' ? forceActive : !d.active;
+    const both = Boolean(handInHand || !bridge.isPartnerOnline());
+    const pRole = myRole === 'girl' ? 'boy' : 'girl';
+
+    d.active = nextActive;
+    d.ridingIdx = -1;
+    if (nextActive) {
+      d.u = myRole === 'girl' ? 0.44 : 0.54;
+      d.v = 0.34;
+      d.targetU = d.u;
+      d.targetV = d.v;
+      bridge.playSfx('bubble');
+      bridge.spawnParticles(d.u, 0.22, ['💦', '🫧', '🤿'], 10, 0.08);
+      bridge.sendSpeechBubble('🤿 풍덩!! 잠수경 끼고 수조 속으로 들어왔어! 물고기 클릭해서 타보자 ♥', false, true);
+      bridge.showToast('🤿 수조 입수! 물고기를 클릭하거나 [🐬 수조 물고기 타기]를 눌러 등에 올라타보세요!');
+    } else {
+      bridge.playSfx('switch');
+      bridge.spawnParticles(0.48, 0.68, ['💦', '✨'], 6, 0.05);
+      bridge.showToast('🪜 수조 밖 관람석으로 나왔어요');
+    }
+    syncTankDiveState(myRole, true);
+
+    if (both) {
+      const pd = tankDive[pRole];
+      pd.active = nextActive;
+      pd.ridingIdx = -1;
+      if (nextActive) {
+        pd.u = pRole === 'girl' ? 0.44 : 0.54;
+        pd.v = 0.36;
+        pd.targetU = pd.u;
+        pd.targetV = pd.v;
+      }
+      syncTankDiveState(pRole, true);
+    }
+    renderVenueActionBarUI();
+  }
+
+  function cycleRideableSeaCreature() {
+    initAquariumLife();
+    const myRole = bridge.getMyRole();
+    const d = tankDive[myRole];
+    if (!d.active) {
+      toggleSnorkelTankDive(true);
+    }
+    d.ridingIdx = (d.ridingIdx + 1) >= bigCreatures.length ? -1 : (d.ridingIdx + 1);
+    if (d.ridingIdx >= 0) {
+      const bc = bigCreatures[d.ridingIdx];
+      d.u = bc.u;
+      d.v = bc.v - 0.02;
+      d.targetU = bc.u;
+      d.targetV = bc.v;
+      bridge.playSfx('love');
+      bridge.boostLove(8);
+      bridge.spawnParticles(bc.u, bc.v, [bc.icon, '🫧', '💗'], 8, 0.06);
+      bridge.sendSpeechBubble(`${bc.icon} 우와!! ${bc.name} 등에 올라탔어!!`, false, true);
+      bridge.showToast(`${bc.icon} [${bc.name}] 탑승! 수조를 클릭하거나 WASD로 원하는 곳으로 유영해보세요!`);
+    } else {
+      bridge.playSfx('bubble');
+      bridge.showToast('🤿 물고기에서 내려 자유 스노클링 수영으로 전환했어요');
+    }
+    syncTankDiveState(myRole, true);
+    renderVenueActionBarUI();
+  }
+
+  let diveKeySyncTimer = 0;
+  function steerUnderwaterDiver(nx, ny, dtSec, dtMs) {
+    if (currentVenue !== 'aquarium') return false;
+    const myRole = bridge?.getMyRole?.();
+    if (!myRole || !tankDive[myRole]?.active) return false;
+    const d = tankDive[myRole];
+    const spd = isRoleSpeedBoosted(myRole) ? 0.34 : 0.22;
+
+    if (d.ridingIdx >= 0 && bigCreatures[d.ridingIdx]) {
+      const bc = bigCreatures[d.ridingIdx];
+      bc.u = Math.max(0.08, Math.min(0.90, bc.u + nx * spd * dtSec));
+      bc.v = Math.max(0.11, Math.min(0.53, bc.v + ny * spd * dtSec));
+      if (Math.abs(nx) > 0.01) bc.speed = (nx >= 0 ? 1 : -1) * bc.baseSpeed;
+      d.u = bc.u;
+      d.v = bc.v - 0.022;
+      d.targetU = bc.u;
+      d.targetV = bc.v;
+      d.facing = bc.speed >= 0 ? 1 : -1;
+    } else {
+      d.u = Math.max(0.08, Math.min(0.90, d.u + nx * spd * dtSec));
+      d.v = Math.max(0.11, Math.min(0.54, d.v + ny * spd * dtSec));
+      d.targetU = d.u;
+      d.targetV = d.v;
+      if (Math.abs(nx) > 0.01) d.facing = nx >= 0 ? 1 : -1;
+    }
+
+    diveKeySyncTimer += dtMs;
+    if (diveKeySyncTimer >= 120) {
+      diveKeySyncTimer = 0;
+      syncTankDiveState(myRole, true);
+    }
+    return true;
+  }
+
+  function feedZooHabitat(zone, u, v, broadcast = true) {
+    const now = Date.now();
+    if (zone === 'savanna') {
+      zooState.giraffe.feedUntil = now + 5500;
+      zooState.elephant.feedUntil = now + 5500;
+      zooState.treats.push({ u: u || 0.23, v: v || 0.51, icon: '🌿', bornAt: now });
+      bridge?.playSfx?.('love');
+      bridge?.spawnParticles?.(0.22, 0.44, ['🌿', '🍎', '💗'], 8, 0.07);
+      if (broadcast) bridge?.showToast?.('🌿 기린과 아기코끼리에게 신선한 아카시아 잎을 줬어요!');
+    } else if (zone === 'panda') {
+      zooState.panda.feedUntil = now + 5500;
+      zooState.capybara.feedUntil = now + 5500;
+      zooState.treats.push({ u: u || 0.48, v: v || 0.51, icon: '🎋', bornAt: now });
+      bridge?.playSfx?.('love');
+      bridge?.spawnParticles?.(0.49, 0.48, ['🎋', '🍊', '♨️', '💗'], 9, 0.07);
+      if (broadcast) bridge?.showToast?.('🎋 판다에게 대나무를, 카피바라 온천에 향긋한 유자를 띄워줬어요!');
+    } else {
+      zooState.penguins.forEach(p => { p.hop = 1.0; });
+      zooState.treats.push({ u: u || 0.78, v: v || 0.60, icon: '🐟', bornAt: now });
+      bridge?.playSfx?.('bubble');
+      bridge?.spawnParticles?.(0.80, 0.57, ['🐟', '💦', '💗'], 8, 0.07);
+      if (broadcast) bridge?.showToast?.('🐟 펭귄과 홍학에게 간식을 던져줬어요! 펭귄들이 신나서 폴짝 뛰어요!');
+    }
+    if (broadcast) {
+      bridge?.boostLove?.(5);
+      bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'zoo_feed', zone, u, v });
+    }
+  }
+
   function handleStageBackgroundClick(u, v) {
-    // 1. Clicking directly on the Aquarium Glass drops shrimp food that fish swim over to eat!
-    if (currentVenue === 'aquarium' && v >= 0.05 && v <= 0.58 && u >= 0.05 && u <= 0.93) {
-      dropAquariumFood(u, v, true);
+    // 1. AQUARIUM: Underwater Snorkel Swim & Sea Creature Click-to-Ride OR Shrimp Feeding!
+    if (currentVenue === 'aquarium') {
+      const myRole = bridge?.getMyRole?.();
+      const d = myRole ? tankDive[myRole] : null;
+
+      if (d?.active) {
+        // Clicking the floor walkway exits the tank!
+        if (v > 0.63) {
+          toggleSnorkelTankDive(false);
+          return true;
+        }
+        // Check if user clicked directly on one of the 5 Rideable Sea Creatures!
+        initAquariumLife();
+        for (let i = 0; i < bigCreatures.length; i++) {
+          const bc = bigCreatures[i];
+          if (Math.hypot(u - bc.u, v - bc.v) < bc.scale * 0.62) {
+            d.ridingIdx = i;
+            d.u = bc.u;
+            d.v = bc.v - 0.022;
+            d.targetU = bc.u;
+            d.targetV = bc.v;
+            bridge?.playSfx?.('love');
+            bridge?.spawnParticles?.(bc.u, bc.v, [bc.icon, '🫧', '💗'], 8, 0.06);
+            bridge?.sendSpeechBubble(`${bc.icon} ${bc.name} 등에 올라탔어!! ♥`, false, true);
+            bridge?.showToast?.(`${bc.icon} [${bc.name}]에 올라탔어요! 수조를 클릭해 원하는 방향으로 유영하세요!`);
+            syncTankDiveState(myRole, true);
+            renderVenueActionBarUI();
+            return true;
+          }
+        }
+        // Otherwise swim / steer to clicked underwater coordinate!
+        d.targetU = Math.max(0.08, Math.min(0.90, u));
+        d.targetV = Math.max(0.11, Math.min(0.54, v));
+        if (Math.abs(d.targetU - d.u) > 0.005) d.facing = d.targetU >= d.u ? 1 : -1;
+        bridge?.playSfx?.('bubble');
+        bridge?.spawnParticles?.(d.targetU, d.targetV, ['🫧'], 3, 0.02);
+        syncTankDiveState(myRole, true);
+        return true;
+      }
+
+      if (v >= 0.05 && v <= 0.58 && u >= 0.05 && u <= 0.93) {
+        dropAquariumFood(u, v, true);
+        return true;
+      }
+    }
+
+    // 2. ZOO: Clicking on any of the 3 animal habitats feeds the animals!
+    if (currentVenue === 'zoo' && v <= 0.60) {
+      if (u <= 0.37) feedZooHabitat('savanna', u, Math.min(0.52, v), true);
+      else if (u <= 0.66) feedZooHabitat('panda', u, Math.min(0.52, v), true);
+      else feedZooHabitat('lagoon', u, Math.min(0.60, v), true);
       return true;
     }
-    // 2. Clicking directly on the Park Turquoise Lake tosses crumbs that ducks swim over to eat!
+
+    // 3. PARK: Clicking on the turquoise lake feeds the duck family!
     if (currentVenue === 'park' && u >= 0.45 && v <= 0.28) {
       feedLakeDucksAt(u, Math.min(0.24, Math.max(0.08, v)), true);
       return true;
@@ -1771,10 +2545,26 @@
     const bCount = (balloonStacks[meRole] || []).length;
     me.hopVel = bCount >= 3 ? 0.0105 : (bCount >= 1 ? 0.0072 : 0.0052);
     bridge.playSfx('bubble');
-    if (bCount >= 2) {
-      bridge.spawnParticles(me.u, me.v, ['🎈', '✨'], 5, 0.04);
-    }
+    if (bCount >= 2) bridge.spawnParticles(me.u, me.v, ['🎈', '✨'], 5, 0.04);
     bridge.sendPacket({ kind: 'venue_fx', fx: 'jump', role: meRole, vel: me.hopVel });
+  }
+
+  function boardThemeParkRide(rideType, durationMs, speechLine, playWaltz = false, withFireworks = false) {
+    const meRole = bridge.getMyRole();
+    const both = Boolean(handInHand || !bridge.isPartnerOnline());
+    const until = Date.now() + durationMs;
+    activeThemeRide[meRole] = { type: rideType, until };
+    if (both) {
+      const pRole = meRole === 'girl' ? 'boy' : 'girl';
+      activeThemeRide[pRole] = { type: rideType, until };
+    }
+    if (withFireworks) triggerLaunchFireworks(true);
+    if (playWaltz) window.CoupleMusic?.selectTrack?.('ghibli_waltz');
+    bridge.playSfx('love');
+    bridge.boostLove(12);
+    bridge.sendSpeechBubble(speechLine, false, true);
+    bridge.sendPacket({ kind: 'venue_fx', fx: 'theme_ride', rideType, role: meRole, both, until });
+    renderVenueActionBarUI();
   }
 
   function runVenueAction(actionId) {
@@ -1785,13 +2575,20 @@
     if (actionId === 'open_worldmap') { openWorldMapDialog(); return; }
     if (actionId === 'photobooth') { openPhotoBoothDialog(); return; }
 
+    if (actionId === 'toggle_tank_dive') { toggleSnorkelTankDive(); return; }
+    if (actionId === 'ride_sea_animal') { cycleRideableSeaCreature(); return; }
+
+    if (actionId === 'zoo_feed_savanna') { feedZooHabitat('savanna'); return; }
+    if (actionId === 'zoo_feed_panda')   { feedZooHabitat('panda'); return; }
+    if (actionId === 'zoo_feed_lagoon')  { feedZooHabitat('lagoon'); return; }
+
     if (actionId === 'skate_boost' || actionId === 'sprint_boost') {
       boostUntil[meRole] = Date.now() + 5500;
       bridge.playSfx('dress');
       bridge.spawnParticles(me.u, me.v, currentVenue === 'rink' ? ['⚡', '❄️', '💨'] : ['💨', '✨'], 8, 0.05);
       bridge.sendPacket({ kind: 'venue_fx', fx: 'boost', role: meRole });
       bridge.showToast(currentVenue === 'rink'
-        ? '⚡ 스케이트 터보 부스터 ON! (5.5초간 2.6배 초고속 질주 · Shift키로도 언제든 사용 가능)'
+        ? '⚡ 스케이트 터보 부스터 ON! (5.5초간 2.6배 초고속 질주 · Shift키 지원)'
         : '👟 전력 달리기 부스트 ON! (Shift키를 누른 채 이동해도 빨라집니다)');
       renderVenueActionBarUI();
       return;
@@ -1830,7 +2627,7 @@
         bridge.playSfx('love');
         bridge.spawnParticles(0.50, 0.42, ['🪙', '💦', '✨', '💗'], 12, 0.08);
       }, 650);
-      bridge.sendSpeechBubble(w, false, false);
+      bridge.sendSpeechBubble(w, false, true);
       bridge.boostLove(8);
       bridge.sendPacket({ kind: 'venue_fx', fx: 'wish_coin', text: w, u0: me.u, v0: me.v - 0.08 });
       return;
@@ -1839,7 +2636,7 @@
     if (actionId === 'crepe') {
       const items = ['🍓 생딸기 생크림 크레페 냠냠!', '☁️ 폭신폭신 구름 솜사탕 달콤해 ♥', '🧇 따뜻한 버터 와플 같이 먹자!'];
       bridge.setActivity('eat');
-      bridge.sendSpeechBubble(items[Math.floor(Math.random() * items.length)], false, false);
+      bridge.sendSpeechBubble(items[Math.floor(Math.random() * items.length)], false, true);
       bridge.boostLove(6);
       return;
     }
@@ -1854,7 +2651,7 @@
 
     if (actionId === 'hot_cocoa') {
       bridge.setActivity('rest');
-      bridge.sendSpeechBubble('☕ 스케이트 타고 마시는 따뜻한 마시멜로 핫초코 최고야 ♥', false, false);
+      bridge.sendSpeechBubble('☕ 스케이트 타고 마시는 따뜻한 마시멜로 핫초코 최고야 ♥', false, true);
       bridge.boostLove(6);
       return;
     }
@@ -1863,7 +2660,7 @@
       for (let i = 0; i < 4; i++) {
         dropAquariumFood(0.32 + i * 0.11, 0.18 + (i % 2) * 0.05, true);
       }
-      bridge.showToast('🍤 수조에 먹이를 뿌렸어요! 물고기와 바다거북이 모여듭니다 (수조 유리를 직접 클릭해도 먹이를 줄 수 있어요!)');
+      bridge.showToast('🍤 수조에 새우 먹이를 뿌렸어요! 물고기와 바다거북이 모여듭니다');
       return;
     }
 
@@ -1881,42 +2678,29 @@
       bridge.playSfx('love');
       bridge.boostLove(12);
       bridge.spawnParticles(0.48, 0.34, ['🐠', '💛', '🫧', '✨'], 15, 0.14);
-      bridge.sendSpeechBubble('🐋 우와!! 열대어들이 수조 한가운데서 하트 모양으로 헤엄치고 있어 ♥', false, false);
+      bridge.sendSpeechBubble('🐋 우와!! 열대어들이 수조 한가운데서 하트 모양으로 헤엄치고 있어 ♥', false, true);
       bridge.sendPacket({ kind: 'venue_fx', fx: 'fish_heart_show' });
       return;
     }
 
     if (actionId === 'ferris_ride') {
-      const until = Date.now() + 17000;
-      const both = Boolean(handInHand || !bridge.isPartnerOnline());
-      ridingCarouselUntil[meRole] = 0;
-      ridingFerrisUntil[meRole] = until;
-      if (both) {
-        const pRole = meRole === 'girl' ? 'boy' : 'girl';
-        ridingCarouselUntil[pRole] = 0;
-        ridingFerrisUntil[pRole] = until;
-      }
-      triggerLaunchFireworks(true);
-      bridge.boostLove(15);
-      bridge.sendSpeechBubble('🎡 대관람차 VIP 하트 캐빈 탑승!! 하늘 위로 올라간다 ♥', false, false);
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'ferris_ride', role: meRole, both, until });
+      boardThemeParkRide('ferris', 17000, '🎡 대관람차 하트 캐빈 탑승!! 하늘 위로 올라간다 ♥', false, true);
       return;
     }
-
     if (actionId === 'carousel_ride') {
-      const until = Date.now() + 14000;
-      const both = Boolean(handInHand || !bridge.isPartnerOnline());
-      ridingFerrisUntil[meRole] = 0;
-      ridingCarouselUntil[meRole] = until;
-      if (both) {
-        const pRole = meRole === 'girl' ? 'boy' : 'girl';
-        ridingFerrisUntil[pRole] = 0;
-        ridingCarouselUntil[pRole] = until;
-      }
-      window.CoupleMusic?.selectTrack?.('ghibli_waltz');
-      bridge.playSfx('love');
-      bridge.sendSpeechBubble('🎠 회전목마 탑승! 오르골 왈츠에 맞춰 빙글빙글 돈다 ✨', false, false);
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'carousel_ride', role: meRole, both, until });
+      boardThemeParkRide('carousel', 15000, '🎠 황금 회전목마 탑승! 오르골 왈츠에 맞춰 빙글빙글 ✨', true, false);
+      return;
+    }
+    if (actionId === 'viking_ride') {
+      boardThemeParkRide('viking', 15000, '🏴‍☠️ 꺄아아아!! 바이킹 최고 높이까지 올라간다!! 💨', false, false);
+      return;
+    }
+    if (actionId === 'teacup_ride') {
+      boardThemeParkRide('teacup', 14000, '☕ 딸기 회전찻잔 안에서 빙글빙글~ 어지럽고 재밌다 ♥', false, false);
+      return;
+    }
+    if (actionId === 'sky_balloon_ride') {
+      boardThemeParkRide('balloon', 17000, '🎈 별빛 열기구 타고 놀이동산 밤하늘 산책 중 ♥', false, true);
       return;
     }
 
@@ -1927,105 +2711,100 @@
     }
 
     if (actionId === 'balloon_churro') {
-      const cols = ['#ff4d6d', '#38bdf8', '#facc15', '#c084fc', '#4ade80'];
+      const palette = ['#ff8fab', '#7dd3fc', '#fde047', '#c4b5fd', '#86efac'];
       const cur = balloonStacks[meRole] || [];
-      if (cur.length >= 3) {
-        balloonStacks[meRole] = [];
-        bridge.showToast('🎈 풍선을 하늘로 놓아주었어요');
-      } else {
-        cur.push(cols[cur.length % cols.length]);
-        balloonStacks[meRole] = cur;
-        bridge.spawnParticles(me.u, me.v, ['🎈', '✨'], 7, 0.05);
-        if (cur.length === 3) {
-          me.hopVel = 0.0105;
-          bridge.showToast('🎈🎈🎈 풍선 3개 합체! 이제 Space바를 누르면 무중력처럼 둥실 높이 점프합니다!');
-        } else {
-          bridge.showToast(`🎈 풍선 ${cur.length}개 장착! (3개 모으면 둥실둥실 점프 가능 · Space바 점프)`);
-        }
-      }
-      bridge.playSfx('switch');
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'balloon_stack', role: meRole, stack: balloonStacks[meRole] });
+      if (cur.length >= 3) cur.length = 0;
+      cur.push(palette[Math.floor(Math.random() * palette.length)]);
+      balloonStacks[meRole] = cur;
+      me.hopVel = 0.004 + cur.length * 0.0022;
+      bridge.playSfx('bubble');
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'balloon_stack', role: meRole, stack: cur });
+      bridge.showToast(cur.length === 3
+        ? '🎈🎈🎈 풍선 3개 완성! 이제 [Space키]를 누르면 둥실 높이 떠올라요!'
+        : `🎈 손에 풍선 ${cur.length}개를 달았어요! (3개 모으면 무중력 점프!)`);
+      return;
+    }
+
+    if (actionId === 'feed_ducks') {
+      feedLakeDucksAt(0.60 + Math.random() * 0.18, 0.15 + Math.random() * 0.06, true);
+      bridge.showToast('🦆 호수에 빵조각을 던졌어요! 오리 가족이 헤엄쳐 옵니다');
       return;
     }
 
     if (actionId === 'picnic_basket') {
       bridge.setActivity('eat');
-      bridge.spawnParticles(0.17, 0.38, ['🥪', '🍓', '🧃', '💗'], 10, 0.06);
-      bridge.sendSpeechBubble('🧺 벚꽃 호숫가에서 먹는 피크닉 도시락 꿀맛이다 ♥', false, false);
+      bridge.spawnParticles(me.u, me.v, ['🥪', '🍓', '🧃'], 8, 0.06);
+      bridge.sendSpeechBubble('🧺 벚꽃 호수 보면서 수제 샌드위치랑 딸기 피크닉 타임 ♥', false, true);
       bridge.boostLove(8);
       return;
     }
 
-    if (actionId === 'feed_ducks') {
-      feedLakeDucksAt(0.66, 0.20, true);
-      bridge.sendSpeechBubble('🦆 오리 가족들아 이리 와~ 빵조각 던져줬어! (호수 물을 직접 클릭해도 오리가 와요!)', false, false);
-      return;
-    }
-
     if (actionId === 'petal_breeze') {
-      bridge.spawnParticles(0.50, 0.35, ['🌸', '🌸', '✨', '💗'], 20, 0.38);
       bridge.playSfx('love');
+      bridge.spawnParticles(0.50, 0.35, ['🌸', '🌸', '✨', '💗'], 18, 0.35);
       bridge.sendPacket({ kind: 'venue_fx', fx: 'petal_breeze' });
+      bridge.showToast('🌸 분홍빛 벚꽃잎 바람이 산책로 가득 흩날려요');
       return;
     }
 
     if (actionId === 'order_cafe') {
       const pick = CAFE_MENUS[Math.floor(Math.random() * CAFE_MENUS.length)];
-      const tableSpots = [{ u: 0.068, v: 0.728 }, { u: 0.825, v: 0.415 }, { u: 0.922, v: 0.730 }];
-      let nearest = tableSpots[0], bestD = Infinity;
-      tableSpots.forEach(ts => {
-        const d = Math.hypot(ts.u - me.u, ts.v - me.v);
-        if (d < bestD) { bestD = d; nearest = ts; }
-      });
-      const ord = { u: nearest.u, v: nearest.v, icon: pick.icon, expiresAt: Date.now() + 180000 };
+      const ord = { u: Math.max(0.16, Math.min(0.84, me.u + 0.04)), v: me.v - 0.02, icon: pick.icon, expiresAt: Date.now() + 90000 };
       cafeTableOrders.push(ord);
-      bridge.playSfx('love');
-      bridge.sendSpeechBubble(`${pick.icon} [${pick.name}] 나왔습니다! 맛있게 먹자 ♥`, false, false);
+      bridge.setActivity('rest');
+      bridge.sendSpeechBubble(`${pick.icon} [${pick.name}] 주문 완료! 같이 먹자 ♥`, false, true);
+      bridge.boostLove(8);
       bridge.sendPacket({ kind: 'venue_fx', fx: 'cafe_order', ord });
       return;
     }
 
     if (actionId === 'couple_qcard') {
-      bridge.playSfx('love');
-      bridge.sendSpeechBubble(COUPLE_QCARDS[Math.floor(Math.random() * COUPLE_QCARDS.length)], false, false);
+      const q = COUPLE_QCARDS[Math.floor(Math.random() * COUPLE_QCARDS.length)];
+      bridge.sendSpeechBubble(q, false, false);
+      bridge.showToast('💌 오늘의 커플 대화 주제 카드를 뽑았어요!');
       return;
     }
 
     if (actionId === 'cafe_bgm') {
       window.CoupleMusic?.selectTrack?.('lofi_cafe');
-      bridge.showToast('☕ 포근한 카페 로파이 BGM을 켰어요');
+      bridge.showToast('🎵 감성 로파이 카페 BGM을 틀었어요');
       return;
     }
 
-    if (actionId === 'open_boardgames') { window.CoupleArcade?.open?.('gomoku'); return; }
+    if (actionId === 'open_boardgames') {
+      window.CoupleArcade?.open?.();
+      return;
+    }
 
     if (actionId === 'roll_dice') {
       const d1 = 1 + Math.floor(Math.random() * 6);
       const d2 = 1 + Math.floor(Math.random() * 6);
-      const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-      const txt = `🎲 ${names[meRole]} 주사위: ${faces[d1 - 1]}(${d1}) + ${faces[d2 - 1]}(${d2}) = 합계 ${d1 + d2}!`;
+      const txt = `🎲 ${names[meRole]}님의 주사위: [${d1}] + [${d2}] = 합계 ${d1 + d2}!${d1 === d2 ? ' (더블 잭팟!! 🎉)' : ''}`;
       activeDiceBanner = { text: txt, expiresAt: Date.now() + 7500 };
-      bridge.playSfx('dress');
+      bridge.playSfx('switch');
+      bridge.spawnParticles(me.u, me.v, ['🎲', '✨'], 7, 0.06);
       bridge.sendSpeechBubble(txt, false, false);
       bridge.sendPacket({ kind: 'venue_fx', fx: 'dice', text: txt });
       return;
     }
 
     if (actionId === 'mission_card') {
+      const m = BOARD_MISSIONS[Math.floor(Math.random() * BOARD_MISSIONS.length)];
       bridge.playSfx('love');
-      bridge.sendSpeechBubble(BOARD_MISSIONS[Math.floor(Math.random() * BOARD_MISSIONS.length)], false, false);
+      bridge.sendSpeechBubble(m, false, false);
       return;
     }
 
     if (actionId === 'order_snack') {
       bridge.setActivity('eat');
-      bridge.sendSpeechBubble('🥤 자몽에이드랑 치즈 나초 시켰어! 보드게임 하면서 먹자 ♥', false, false);
+      bridge.sendSpeechBubble('🥤 치즈 나초랑 자몽 에이드 시켰어! 보드게임 하면서 먹자 ♥', false, true);
+      bridge.boostLove(6);
       return;
     }
   }
 
   // ==========================================================================
-  // TRAVEL, WORLD MAP & 4-CUT PHOTO BOOTH UI
+  // VENUE SWITCHING, CAMERA & UI
   // ==========================================================================
   function switchToVenue(venueId, fromRemote = false, moveBoth = travelTogether) {
     if (!VENUE_DEFS[venueId]) return;
@@ -2033,104 +2812,189 @@
     currentVenue = venueId;
     const def = getDef(venueId);
 
-    targetZoom = def.isWide ? def.defaultZoom : 1.0;
-    camZoom = targetZoom;
-    ridingFerrisUntil.girl = 0; ridingFerrisUntil.boy = 0;
-    ridingCarouselUntil.girl = 0; ridingCarouselUntil.boy = 0;
+    activeThemeRide.girl = { type: '', until: 0 };
+    activeThemeRide.boy  = { type: '', until: 0 };
+    tankDive.girl.active = false; tankDive.girl.ridingIdx = -1;
+    tankDive.boy.active  = false; tankDive.boy.ridingIdx  = -1;
+
+    ambientMotifs.length = 0;
+    iceTrails.length = 0;
     starGame.active = false;
 
-    const chars = bridge.getCharacters();
-    const myRole = bridge.getMyRole();
-    const partnerRole = myRole === 'girl' ? 'boy' : 'girl';
+    if (def.img) getImg(def.img);
+    document.body.dataset.venue = venueId;
 
-    const resetChar = (ch, role) => {
-      if (!ch) return;
-      ch.inRoom = true;
-      ch.pose = 'idle';
-      ch.pendingSpot = null;
-      ch.pendingCoupleAction = null;
+    const chars = bridge?.getCharacters?.();
+    const myRole = bridge?.getMyRole?.();
+
+    if (chars && myRole) {
       if (venueId === 'home') {
-        ch.u = role === 'girl' ? 0.475 : 0.575;
-        ch.v = role === 'girl' ? 0.608 : 0.585;
+        targetZoom = 1.0;
+        camZoom = 1.0;
+        handInHand = false;
+        const applyHomeSpawn = (r, u, v) => {
+          chars[r].inRoom = true;
+          chars[r].pose = 'idle';
+          chars[r].pendingSpot = null;
+          chars[r].u = u; chars[r].v = v;
+          chars[r].targetU = u; chars[r].targetV = v;
+        };
+        if (moveBoth || fromRemote) {
+          applyHomeSpawn('girl', 0.458, 0.568);
+          applyHomeSpawn('boy', 0.538, 0.515);
+        } else {
+          applyHomeSpawn(myRole, myRole === 'girl' ? 0.458 : 0.538, myRole === 'girl' ? 0.568 : 0.515);
+        }
       } else {
-        const sp = role === 'girl' ? def.spawnGirl : def.spawnBoy;
-        ch.u = sp.u; ch.v = sp.v;
+        targetZoom = cameraFollow ? (def.defaultZoom || 1.38) : 1.0;
+        const applyVenueSpawn = (r) => {
+          const sp = r === 'girl' ? def.spawnGirl : def.spawnBoy;
+          chars[r].inRoom = true;
+          chars[r].pose = 'idle';
+          chars[r].pendingSpot = null;
+          chars[r].u = sp.u; chars[r].v = sp.v;
+          chars[r].targetU = sp.u; chars[r].targetV = sp.v;
+        };
+        if (moveBoth || fromRemote) {
+          applyVenueSpawn('girl');
+          applyVenueSpawn('boy');
+        } else {
+          applyVenueSpawn(myRole);
+        }
+        camU = chars[myRole].u;
+        camV = chars[myRole].v;
       }
-      ch.targetU = ch.u; ch.targetV = ch.v;
-      camU = chars[myRole].u; camV = chars[myRole].v;
-    };
-
-    resetChar(chars[myRole], myRole);
-    if (moveBoth || fromRemote || !bridge.isPartnerOnline()) {
-      resetChar(chars[partnerRole], partnerRole);
+      bridge?.onVenueChanged?.(venueId, prevVenue);
     }
-
-    iceTrails.length = 0;
-    ambientMotifs.length = 0;
 
     renderVenueActionBarUI();
     renderWorldMapCards();
-    bridge.onVenueChanged(venueId, prevVenue);
 
-    if (!fromRemote) {
-      bridge.playSfx('door');
-      const dlg = document.getElementById('worldmap-dialog');
-      if (dlg?.open) dlg.close();
-
+    if (!fromRemote && bridge) {
       const names = bridge.getNames();
-      const extraHint = venueId === 'rink'
-        ? ' ⛸️ 스케이트를 신어 속도가 빨라졌어요! (Shift: 부스터 / Space: 스핀점프)'
-        : (venueId === 'aquarium' ? ' 🐠 수조 유리를 클릭해 물고기들에게 직접 먹이를 줘보세요!' : '');
-      bridge.showToast(`${def.icon} [${def.name}](으)로 이동했어요!${extraHint}`);
-
-      bridge.sendPacket({ kind: 'venue_travel', venueId, moveBoth, actorName: names[myRole] });
-      bridge.syncMeta();
+      bridge.playSfx('door');
+      bridge.showToast(`${def.icon} [${def.name}](으)로 이동했어요!`);
+      bridge.sendPacket({
+        kind: 'venue_travel',
+        venueId,
+        moveBoth,
+        actor: myRole,
+        actorName: names?.[myRole] || ''
+      });
+      bridge.publishMyCharacter?.(true);
+      bridge.bumpMeta?.();
     }
+
+    const dlg = document.getElementById('worldmap-dialog');
+    if (dlg?.open) dlg.close();
+  }
+
+  function computeVenueRect(vw, vh, leftReserve, rightReserve, topReserve, botReserve, focusChar, outRect) {
+    const def = getDef();
+    if (!def.isWide) return false;
+
+    const availW = Math.max(320, vw - leftReserve - rightReserve);
+    const availH = Math.max(240, vh - topReserve - botReserve);
+    const aspect = 16 / 9;
+
+    let baseW = availW;
+    let baseH = baseW / aspect;
+    if (baseH < availH * 0.88) {
+      baseH = Math.min(availH, availW / 1.35);
+      baseW = baseH * aspect;
+    }
+    if (baseW > availW && camZoom <= 1.04) {
+      baseW = availW;
+      baseH = baseW / aspect;
+    }
+
+    const z = cameraFollow ? camZoom : 1.0;
+    const w = baseW * z;
+    const h = baseH * z;
+
+    const cx = leftReserve + availW * 0.5;
+    const cy = topReserve + availH * 0.5;
+
+    const myRole = bridge?.getMyRole?.();
+    const ridePos = myRole ? getCharacterRideOverrideUV(myRole) : null;
+    const focusPt = ridePos || focusChar;
+
+    if (focusPt) {
+      camU += (focusPt.u - camU) * 0.11;
+      camV += (focusPt.v - camV) * 0.11;
+    }
+
+    let rx = cx - camU * w;
+    let ry = cy - camV * h;
+
+    if (w <= availW) {
+      rx = leftReserve + (availW - w) * 0.5;
+    } else {
+      const minX = leftReserve + availW - w - 16;
+      const maxX = leftReserve + 16;
+      rx = Math.max(minX, Math.min(maxX, rx));
+    }
+
+    if (h <= availH) {
+      ry = topReserve + (availH - h) * 0.5;
+    } else {
+      const minY = topReserve + availH - h - 10;
+      const maxY = topReserve + 10;
+      ry = Math.max(minY, Math.min(maxY, ry));
+    }
+
+    outRect.x = rx;
+    outRect.y = ry;
+    outRect.w = w;
+    outRect.h = h;
+    return true;
   }
 
   function renderVenueActionBarUI() {
+    const hudBtnLbl = document.getElementById('hud-venue-label');
     const def = getDef();
-    const hudLabel = document.getElementById('hud-venue-label');
-    if (hudLabel) hudLabel.textContent = `${def.icon} ${def.shortName}`;
+    if (hudBtnLbl) hudBtnLbl.textContent = `${def.icon} ${def.shortName}`;
 
     const bar = document.getElementById('venue-action-bar');
     if (!bar) return;
+
     if (currentVenue === 'home') {
       bar.classList.add('hidden');
+      bar.textContent = '';
       return;
     }
+
     bar.classList.remove('hidden');
     bar.textContent = '';
+    const myRole = bridge?.getMyRole?.() || 'girl';
 
-    const mapBtn = document.createElement('button');
-    mapBtn.type = 'button';
-    mapBtn.className = 'venue-bar-chip is-venue-title';
-    mapBtn.textContent = `${def.icon} ${def.shortName} ▾`;
-    mapBtn.addEventListener('click', openWorldMapDialog);
-    bar.appendChild(mapBtn);
+    const locChip = document.createElement('button');
+    locChip.type = 'button';
+    locChip.className = 'venue-bar-chip is-venue-title';
+    locChip.textContent = `${def.icon} ${def.shortName} ▾`;
+    locChip.addEventListener('click', openWorldMapDialog);
+    bar.appendChild(locChip);
 
     const handBtn = document.createElement('button');
     handBtn.type = 'button';
     handBtn.className = 'venue-bar-chip' + (handInHand ? ' active-rose' : '');
-    handBtn.textContent = currentVenue === 'rink'
-      ? (handInHand ? '🤝 페어 스케이팅 중 ♥' : '🤝 손잡고 스케이팅')
-      : (handInHand ? '🤝 손잡고 걷는 중 ♥' : '🤝 손잡고 같이 걷기');
+    handBtn.textContent = handInHand ? '👫 손잡기 ON' : '👫 손잡고 이동';
     handBtn.addEventListener('click', () => {
       handInHand = !handInHand;
-      bridge.playSfx('love');
-      renderVenueActionBarUI();
+      bridge.playSfx(handInHand ? 'love' : 'switch');
       bridge.sendPacket({ kind: 'venue_hand', active: handInHand });
-      bridge.showToast(handInHand ? '🤝 두 손을 꼭 잡았어요! 클릭이나 방향키(WASD)로 나란히 함께 이동합니다 ♥' : '손잡기 모드를 해제했어요');
+      bridge.bumpMeta?.();
+      renderVenueActionBarUI();
     });
     bar.appendChild(handBtn);
 
     (def.quickActions || []).forEach(qa => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      const isBoostChip = qa.id === 'skate_boost' || qa.id === 'sprint_boost';
-      const activeBoost = isBoostChip && isRoleSpeedBoosted(bridge?.getMyRole?.() || 'girl');
-      btn.className = 'venue-bar-chip' + (activeBoost ? ' active-rose' : '');
-      btn.textContent = qa.label;
+      const isDiveBtn = qa.id === 'toggle_tank_dive' && tankDive[myRole]?.active;
+      const isBoostBtn = (qa.id === 'skate_boost' || qa.id === 'sprint_boost') && Date.now() < (boostUntil[myRole] || 0);
+      btn.className = 'venue-bar-chip' + ((isDiveBtn || isBoostBtn) ? ' active-rose' : '');
+      btn.textContent = isDiveBtn ? '🪜 수조 밖으로 나오기' : qa.label;
       btn.addEventListener('click', () => runVenueAction(qa.id));
       bar.appendChild(btn);
     });
@@ -2138,7 +3002,7 @@
     const camBtn = document.createElement('button');
     camBtn.type = 'button';
     camBtn.className = 'venue-bar-chip';
-    camBtn.textContent = cameraFollow ? '🔭 한눈에' : '🎥 캐릭터 추적';
+    camBtn.textContent = cameraFollow ? '🔭 한눈에' : '🎥 추적';
     camBtn.addEventListener('click', () => {
       cameraFollow = !cameraFollow;
       targetZoom = cameraFollow ? def.defaultZoom : 1.0;
@@ -2254,9 +3118,7 @@
       const cy = topY + row * (cellH + gap);
 
       pCtx.save();
-      pCtx.beginPath();
-      pCtx.roundRect(cx, cy, cellW, cellH, 10);
-      pCtx.clip();
+      pCtx.beginPath(); pCtx.roundRect(cx, cy, cellW, cellH, 10); pCtx.clip();
 
       pCtx.fillStyle = '#fff1f5';
       pCtx.fillRect(cx, cy, cellW, cellH);
@@ -2328,7 +3190,6 @@
         travelTogether = Boolean(e.target.checked);
       });
 
-      // Shift Key Boost & Spacebar Jump / Spin-Jump!
       window.addEventListener('keydown', e => {
         const tag = document.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || document.querySelector('dialog[open]')) return;
@@ -2392,14 +3253,14 @@
     isRoleSpeedBoosted,
     getMovementSpeedForRole,
     getCharacterRideOverrideUV,
+    isRoleDivingInTank: (role) => Boolean(currentVenue === 'aquarium' && tankDive[role]?.active),
+    steerUnderwaterDiver,
+
     disembarkRide(role) {
-      const now = Date.now();
-      const wasFerris = now < (ridingFerrisUntil[role] || 0);
-      const wasCarousel = now < (ridingCarouselUntil[role] || 0);
-      if (!wasFerris && !wasCarousel) return false;
-      ridingFerrisUntil[role] = 0;
-      ridingCarouselUntil[role] = 0;
-      bridge?.sendPacket?.({ kind: 'venue_fx', fx: wasFerris ? 'ferris_ride' : 'carousel_ride', role, both: false, until: 0 });
+      const rType = getThemeRideActiveType(role);
+      if (!rType) return false;
+      activeThemeRide[role] = { type: '', until: 0 };
+      bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'theme_ride', rideType: '', role, both: false, until: 0 });
       return true;
     },
     drawEquippedIceSkates,
@@ -2417,6 +3278,8 @@
 
     findVenueHotspotAt(u, v) {
       if (currentVenue === 'home') return null;
+      const myRole = bridge?.getMyRole?.();
+      if (currentVenue === 'aquarium' && myRole && tankDive[myRole]?.active) return null;
       const def = getDef();
       let best = null, bestD = Infinity;
       (def.hotspots || []).forEach(sp => {
@@ -2513,27 +3376,28 @@
           boostUntil[pkt.role] = Date.now() + 5500;
         } else if (pkt.fx === 'aqua_food') {
           dropAquariumFood(pkt.u, pkt.v, false);
+        } else if (pkt.fx === 'tank_dive_sync' && pkt.role && pkt.dive) {
+          initAquariumLife();
+          Object.assign(tankDive[pkt.role], pkt.dive);
+          if (tankDive[pkt.role].active && tankDive[pkt.role].ridingIdx >= 0 && bigCreatures[tankDive[pkt.role].ridingIdx]) {
+            const bc = bigCreatures[tankDive[pkt.role].ridingIdx];
+            bc.u = pkt.dive.u;
+            bc.v = pkt.dive.v + 0.022;
+          }
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'zoo_feed') {
+          feedZooHabitat(pkt.zone, pkt.u, pkt.v, false);
         } else if (pkt.fx === 'lake_crumb') {
           feedLakeDucksAt(pkt.u, pkt.v, false);
         } else if (pkt.fx === 'jelly_color') {
           jellyColorIdx = pkt.idx || 0;
         } else if (pkt.fx === 'fish_heart_show') {
           fishHeartUntil = Date.now() + 10000;
-        } else if (pkt.fx === 'ferris_ride') {
-          if (pkt.until > 0) ridingCarouselUntil[pkt.role] = 0;
-          ridingFerrisUntil[pkt.role] = pkt.until;
+        } else if (pkt.fx === 'theme_ride') {
+          activeThemeRide[pkt.role] = { type: pkt.rideType || '', until: pkt.until || 0 };
           if (pkt.both) {
-            if (pkt.until > 0) { ridingCarouselUntil.girl = 0; ridingCarouselUntil.boy = 0; }
-            ridingFerrisUntil.girl = pkt.until;
-            ridingFerrisUntil.boy = pkt.until;
-          }
-        } else if (pkt.fx === 'carousel_ride') {
-          if (pkt.until > 0) ridingFerrisUntil[pkt.role] = 0;
-          ridingCarouselUntil[pkt.role] = pkt.until;
-          if (pkt.both) {
-            if (pkt.until > 0) { ridingFerrisUntil.girl = 0; ridingFerrisUntil.boy = 0; }
-            ridingCarouselUntil.girl = pkt.until;
-            ridingCarouselUntil.boy = pkt.until;
+            activeThemeRide.girl = { type: pkt.rideType || '', until: pkt.until || 0 };
+            activeThemeRide.boy  = { type: pkt.rideType || '', until: pkt.until || 0 };
           }
         } else if (pkt.fx === 'balloon_stack' && pkt.role) {
           balloonStacks[pkt.role] = Array.isArray(pkt.stack) ? pkt.stack : [];

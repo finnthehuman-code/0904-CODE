@@ -250,6 +250,8 @@
       hopVel: 0,
       iceVx: 0,
       iceVy: 0,
+      animalForm: false, // boy -> Fennec Fox (사막여우), girl -> White Bunny (흰토끼)
+      mountId: '',       // '' | 'cloud' | 'scooter' | 'chick' | 'moon' | 'capybara' | 'unicorn'
       lastActiveAt: 0,
       sessionId: ''
     };
@@ -659,10 +661,38 @@
     ['hug', 'kiss', 'pat', 'shower'].forEach(t => loadImg(coupleSpriteUrl(o, t)));
   }
 
+  // MapleStory-Style Illustrated Mount Catalog & Cute Animal Pet Sprites (Boy: Fennec Fox, Girl: White Bunny)
+  const MOUNT_CATALOG = {
+    cloud:    { id: 'cloud',    name: '솜사탕 무지개 구름', icon: '☁️', desc: '폭신폭신 하늘을 떠다니는 파스텔 구름',   img: 'assets/mount_cloud.png',    speedMult: 1.65, widthH: 0.188, seatX:  0.02, seatY: 0.62, hoverPx: 11, floatAmp: 5.5, style: 'hover' },
+    scooter:  { id: 'scooter',  name: '민트 베스파 스쿠터', icon: '🛵', desc: '바람을 가르며 달리는 레트로 민트 스쿠터', img: 'assets/mount_scooter.png',  speedMult: 1.82, widthH: 0.205, seatX:  0.14, seatY: 0.65, hoverPx:  0, floatAmp: 1.4, style: 'wheel' },
+    chick:    { id: 'chick',    name: '통통 아기 삐약이',   icon: '🐥', desc: '뒤뚱뒤뚱 통통 튀는 귀여운 왕병아리',     img: 'assets/mount_chick.png',    speedMult: 1.55, widthH: 0.185, seatX:  0.15, seatY: 0.62, hoverPx:  0, floatAmp: 5.0, style: 'hop'   },
+    moon:     { id: 'moon',     name: '별빛 초승달 요람',   icon: '🌙', desc: '반짝이는 별이 매달린 황금 초승달 그네',   img: 'assets/mount_moon.png',     speedMult: 1.68, widthH: 0.208, seatX: -0.04, seatY: 0.39, hoverPx: 13, floatAmp: 6.5, style: 'hover' },
+    capybara: { id: 'capybara', name: '귤 카피바라 라이딩', icon: '🍊', desc: '머리에 귤을 올린 평온한 힐링 카피바라',   img: 'assets/mount_capybara.png', speedMult: 1.50, widthH: 0.198, seatX:  0.13, seatY: 0.72, hoverPx:  0, floatAmp: 3.0, style: 'trot'  },
+    unicorn:  { id: 'unicorn',  name: '파스텔 날개 유니콘', icon: '🦄', desc: '무지개 갈기를 휘날리는 가장 빠른 페가수스', img: 'assets/mount_unicorn.png', speedMult: 1.88, widthH: 0.214, seatX:  0.08, seatY: 0.60, hoverPx:  4, floatAmp: 5.5, style: 'gallop' }
+  };
+
+  let lastChosenMountId = 'cloud';
+
+  function getAnimalSprite(role, frame = 'idle') {
+    const species = role === 'boy' ? 'fox' : 'bunny';
+    const primary = loadImg(`assets/pet_${species}_${frame}.png`);
+    if (isReady(primary)) return primary;
+    const idle = loadImg(`assets/pet_${species}_idle.png`);
+    return isReady(idle) ? idle : null;
+  }
+
+  function preloadAnimalAndMountAssets() {
+    ['fox', 'bunny'].forEach(sp => {
+      ['idle', 'walk1', 'walk2', 'sleep'].forEach(fr => loadImg(`assets/pet_${sp}_${fr}.png`));
+    });
+    Object.values(MOUNT_CATALOG).forEach(m => loadImg(m.img));
+  }
+
   const roomImg = loadImg('assets/room_iso.png?v=6');
   preloadOutfitAssets('daily');
   preloadOutfitAssets(state.outfits.girl);
   preloadOutfitAssets(state.outfits.boy);
+  preloadAnimalAndMountAssets();
 
   setTimeout(() => {
     OUTFIT_KEYS.forEach(preloadOutfitAssets);
@@ -682,8 +712,8 @@
 
     const topReserve = vw <= 920 ? 64 : 68;
     const botReserve = vw <= 560 ? 132 : 146;
-    const leftReserve = (!state.kakaoCollapsed && vw > 1140) ? 314 : 8;
-    const rightReserve = (vw > 1140) ? 126 : 8;
+    const leftReserve = (!state.kakaoCollapsed && vw > 1120) ? 304 : 8;
+    const rightReserve = (vw > 1120) ? 126 : 8;
     const availW = Math.max(280, vw - leftReserve - rightReserve);
     const availH = Math.max(240, vh - topReserve - botReserve);
 
@@ -1535,6 +1565,13 @@
       duration
     };
 
+    if (actor.animalForm || target.animalForm || actor.mountId || target.mountId) {
+      if (!actor.pose.startsWith('sleep')) actor.hopVel = 0.0046;
+      if (!target.pose.startsWith('sleep')) target.hopVel = 0.0046;
+      actor.facing = target.u >= actor.u ? 1 : -1;
+      target.facing = -actor.facing;
+    }
+
     updateDockActiveStates();
 
     if (isLocalOrigin) {
@@ -1884,9 +1921,9 @@
 
   function isPointOnPartner(sx, sy) {
     const partner = getPartner();
-    if (!partner.inRoom) return false;
+    if (!partner.inRoom || window.CoupleVenues?.getCharacterRideOverrideUV?.(partner.role)) return false;
     const pos = uvToScreen(partner.u, partner.v);
-    const charH = roomRect.h * 0.215;
+    const charH = roomRect.h * (partner.animalForm ? 0.125 : 0.215);
     const charW = charH * 0.48;
     if (partner.pose.startsWith('sleep')) {
       const slpW = roomRect.w * 0.225;
@@ -1920,6 +1957,9 @@
     const spot = findHotspotAt(u, v);
     if (spot && spot.pose) {
       startWalkToFurnitureSpot(spot);
+      return;
+    }
+    if (window.CoupleVenues?.handleStageBackgroundClick?.(u, v)) {
       return;
     }
     commandMoveToFloor(u, v);
@@ -1999,13 +2039,22 @@
       hintEl.classList.remove('hidden');
     } else if (hintEl) {
       const curVenue = window.CoupleVenues?.getCurrentVenue?.();
-      if (curVenue === 'aquarium' && v >= 0.05 && v <= 0.58 && u >= 0.05 && u <= 0.93) {
-        hintEl.textContent = '🍤 클릭하여 수조 물고기·바다거북에게 먹이 주기';
-        hintEl.style.left = `${sx}px`;
-        hintEl.style.top = `${sy}px`;
-        hintEl.classList.remove('hidden');
+      const diving = window.CoupleVenues?.isRoleDivingInTank?.(state.myRole);
+      let bgHint = '';
+      if (curVenue === 'aquarium') {
+        if (diving && v <= 0.58) bgHint = '🤿 클릭하여 수중 유영 · 고래상어/돌고래/가오리/거북이 클릭 시 탑승!';
+        else if (diving && v > 0.63) bgHint = '🪜 클릭하여 수조 밖 관람석으로 나오기';
+        else if (v >= 0.05 && v <= 0.58 && u >= 0.05 && u <= 0.93) bgHint = '🍤 클릭하여 물고기 먹이 주기 (하단 [잠수경 수조 입수!]로 직접 들어갈 수 있어요)';
+      } else if (curVenue === 'zoo' && v <= 0.60) {
+        if (u <= 0.37) bgHint = '🌿 클릭하여 기린·아기코끼리에게 먹이 주기';
+        else if (u <= 0.66) bgHint = '🎋 클릭하여 판다 & 유자온천 카피바라에게 간식 주기';
+        else bgHint = '🐟 클릭하여 펭귄·홍학 라군에 간식 던져주기';
       } else if (curVenue === 'park' && u >= 0.45 && v <= 0.28) {
-        hintEl.textContent = '🍞 클릭하여 헤엄치는 오리 가족에게 먹이 주기';
+        bgHint = '🍞 클릭하여 헤엄치는 오리 가족에게 먹이 주기';
+      }
+
+      if (bgHint) {
+        hintEl.textContent = bgHint;
         hintEl.style.left = `${sx}px`;
         hintEl.style.top = `${sy}px`;
         hintEl.classList.remove('hidden');
@@ -2092,62 +2141,68 @@
 
     if ((kx !== 0 || ky !== 0) && me.inRoom && !me.grabbedBy && !state.grabSession.active) {
       dismissGuideOnce();
-      window.CoupleVenues?.disembarkRide?.(state.myRole);
-      cancelCombinedInteractionIfMine();
-
       const kLen = Math.hypot(kx, ky);
       const nx = kx / kLen;
       const ny = ky / kLen;
-      const mySpeed = window.CoupleVenues?.getMovementSpeedForRole?.(state.myRole) ?? (isIceRink ? 0.39 : 0.245);
-      const nextPt = clampToFloor(me.u + nx * mySpeed * dtSec, me.v + ny * mySpeed * dtSec);
 
-      const prevStepIdx = Math.floor(me.walkPhase / Math.PI);
-      me.u = nextPt.u;
-      me.v = nextPt.v;
-      me.targetU = nextPt.u;
-      me.targetV = nextPt.v;
-      me.pendingSpot = null;
-      me.pendingCoupleAction = null;
-      me.pose = 'walk';
-      me.walkPhase += dtSec * (isIceRink ? 19.5 : 16.5);
-      const nextStepIdx = Math.floor(me.walkPhase / Math.PI);
+      // Underwater Snorkel Swimming & Sea Creature Steering in Aquarium Tank!
+      if (window.CoupleVenues?.steerUnderwaterDiver?.(nx, ny, dtSec, dt)) {
+        wasKeyboardMoving = true;
+      } else {
+        window.CoupleVenues?.disembarkRide?.(state.myRole);
+        cancelCombinedInteractionIfMine();
 
-      if (Math.abs(nx) > 0.01) me.facing = nx >= 0 ? 1 : -1;
-      if (isIceRink) {
-        me.iceVx = nx * mySpeed * 0.46;
-        me.iceVy = ny * mySpeed * 0.46;
-      }
-      if (nextStepIdx !== prevStepIdx) spawnStepDust(me.u, me.v);
+        const mySpeed = window.CoupleVenues?.getMovementSpeedForRole?.(state.myRole) ?? (isIceRink ? 0.39 : 0.245);
+        const nextPt = clampToFloor(me.u + nx * mySpeed * dtSec, me.v + ny * mySpeed * dtSec);
 
-      if (window.CoupleVenues?.isHandInHand?.()) {
-        const partner = getPartner();
-        if (partner.inRoom && !partner.grabbedBy) {
-          const sideOffset = state.myRole === 'girl' ? 0.052 : -0.052;
-          const pDest = clampToFloor(me.u + sideOffset, me.v + 0.004);
-          partner.targetU = pDest.u;
-          partner.targetV = pDest.v;
-          partner.pose = 'walk';
-          partner.facing = me.facing;
-          handKeySyncTimer += dt;
-          if (handKeySyncTimer >= 160) {
-            handKeySyncTimer = 0;
-            publishRealtimeEvent({
-              kind: 'hand_move',
-              id: 'hm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-              role: partner.role,
-              targetU: Number(pDest.u.toFixed(4)),
-              targetV: Number(pDest.v.toFixed(4)),
-              facing: me.facing
-            });
+        const prevStepIdx = Math.floor(me.walkPhase / Math.PI);
+        me.u = nextPt.u;
+        me.v = nextPt.v;
+        me.targetU = nextPt.u;
+        me.targetV = nextPt.v;
+        me.pendingSpot = null;
+        me.pendingCoupleAction = null;
+        me.pose = 'walk';
+        me.walkPhase += dtSec * (isIceRink ? 19.5 : 16.5);
+        const nextStepIdx = Math.floor(me.walkPhase / Math.PI);
+
+        if (Math.abs(nx) > 0.01) me.facing = nx >= 0 ? 1 : -1;
+        if (isIceRink) {
+          me.iceVx = nx * mySpeed * 0.46;
+          me.iceVy = ny * mySpeed * 0.46;
+        }
+        if (nextStepIdx !== prevStepIdx) spawnStepDust(me.u, me.v);
+
+        if (window.CoupleVenues?.isHandInHand?.()) {
+          const partner = getPartner();
+          if (partner.inRoom && !partner.grabbedBy) {
+            const sideOffset = state.myRole === 'girl' ? 0.052 : -0.052;
+            const pDest = clampToFloor(me.u + sideOffset, me.v + 0.004);
+            partner.targetU = pDest.u;
+            partner.targetV = pDest.v;
+            partner.pose = 'walk';
+            partner.facing = me.facing;
+            handKeySyncTimer += dt;
+            if (handKeySyncTimer >= 160) {
+              handKeySyncTimer = 0;
+              publishRealtimeEvent({
+                kind: 'hand_move',
+                id: 'hm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                role: partner.role,
+                targetU: Number(pDest.u.toFixed(4)),
+                targetV: Number(pDest.v.toFixed(4)),
+                facing: me.facing
+              });
+            }
           }
         }
-      }
 
-      wasKeyboardMoving = true;
-      walkStreamTimer += dt;
-      if (walkStreamTimer >= 110) {
-        walkStreamTimer = 0;
-        publishMyCharacter(false);
+        wasKeyboardMoving = true;
+        walkStreamTimer += dt;
+        if (walkStreamTimer >= 110) {
+          walkStreamTimer = 0;
+          publishMyCharacter(false);
+        }
       }
     } else if (wasKeyboardMoving) {
       wasKeyboardMoving = false;
@@ -2732,6 +2787,8 @@
     if (!inter || !COMBINED_INTERACTIONS.has(inter.type)) return false;
     if (!state.characters.girl.inRoom || !state.characters.boy.inRoom) return false;
     if (state.characters.girl.grabbedBy || state.characters.boy.grabbedBy) return false;
+    if (state.characters.girl.animalForm || state.characters.boy.animalForm) return false;
+    if (state.characters.girl.mountId || state.characters.boy.mountId) return false;
     if (window.CoupleVenues?.getCharacterRideOverrideUV?.('girl') || window.CoupleVenues?.getCharacterRideOverrideUV?.('boy')) return false;
     return Boolean(getCoupleSprite(inter.outfit, inter.type));
   }
@@ -2800,25 +2857,28 @@
 
   function drawCharacter(ch, nowMs) {
     if (!ch.inRoom) return;
-    // Skip standing ground sprite when character is boarded inside rotating Ferris cabin or Carousel horse!
+    // Skip standing ground sprite when character is boarded inside theme-park ride or underwater inside Aquarium tank!
     if (window.CoupleVenues?.getCharacterRideOverrideUV?.(ch.role)) return;
     const outfit = validOutfit(state.outfits[ch.role]);
     const acc = validAcc(state.accessories[ch.role]);
     const pos = uvToScreen(ch.u, ch.v);
 
+    const venueDef = window.CoupleVenues?.getDef?.();
+    const inHome = !venueDef || venueDef.id === 'home';
+    const isIceRink = venueDef?.id === 'rink';
+    const depthScale = inHome ? (0.88 + ch.v * 0.22) : (0.76 + ch.v * 0.34);
+
     // 0. Lifted / Carried in Mid-Air by Partner!
     if (ch.grabbedBy) {
-      const liftImg = getCharSprite(ch.role, outfit, 'lifted');
+      const liftImg = ch.animalForm ? getAnimalSprite(ch.role, 'walk2') : getCharSprite(ch.role, outfit, 'lifted');
       if (!liftImg) return;
 
-      const depthScale = 0.88 + ch.v * 0.22;
-      const baseH = roomRect.h * 0.215 * depthScale;
+      const baseH = roomRect.h * (ch.animalForm ? 0.115 : 0.215) * depthScale;
       const baseW = baseH * (liftImg.naturalWidth / liftImg.naturalHeight);
       const liftPx = roomRect.h * 0.048 + Math.sin(nowMs * 0.014) * 3.5;
       const wiggle = ch.grabTilt + Math.sin(nowMs * 0.018) * 0.045;
 
       ctx.save();
-      // Small ground shadow below dangling feet
       ctx.fillStyle = 'rgba(15, 23, 42, 0.13)';
       ctx.beginPath();
       ctx.ellipse(pos.x, pos.y + 4, baseW * 0.25, baseW * 0.09, 0, 0, Math.PI * 2);
@@ -2827,6 +2887,162 @@
       ctx.translate(pos.x, pos.y - liftPx - baseH * 0.85);
       ctx.rotate(wiggle);
       ctx.drawImage(liftImg, -baseW * 0.5, -baseH * 0.15, baseW, baseH);
+      ctx.restore();
+      return;
+    }
+
+    // 0B. MapleStory-Style Illustrated Mount Riding (Works for both Human & Fox/Bunny forms!)
+    const mountDef = (ch.mountId && !ch.pose.startsWith('sleep') && !isAnySitPose(ch.pose)) ? MOUNT_CATALOG[ch.mountId] : null;
+    if (mountDef) {
+      const mImg = loadImg(mountDef.img);
+      if (isReady(mImg)) {
+        const mH = roomRect.h * mountDef.widthH * depthScale;
+        const mW = mH * (mImg.naturalWidth / mImg.naturalHeight);
+        const spinMod = window.CoupleVenues?.getSpinJumpTransform?.(ch.role, nowMs);
+        const jumpLift = ch.hopOffset * roomRect.h + (spinMod ? spinMod.liftPx : 0);
+
+        let motionLift = mountDef.hoverPx;
+        let motionTilt = 0;
+        if (mountDef.style === 'hover') {
+          motionLift += Math.sin(nowMs * 0.0038 + (ch.role === 'boy' ? 1.3 : 0)) * mountDef.floatAmp;
+          if (ch.pose === 'walk') motionTilt = ch.facing * 0.04;
+        } else if (mountDef.style === 'wheel') {
+          motionLift += ch.pose === 'walk' ? Math.sin(nowMs * 0.045) * 1.4 : 0;
+          if (ch.pose === 'walk') motionTilt = ch.facing * 0.035;
+        } else if (mountDef.style === 'hop') {
+          motionLift += ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase * 1.15)) * 11 : Math.sin(nowMs * 0.004) * 1.5;
+        } else if (mountDef.style === 'trot') {
+          motionLift += ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase * 1.1)) * 4.5 : 0;
+        } else if (mountDef.style === 'gallop') {
+          motionLift += (ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase)) * 11 : Math.sin(nowMs * 0.004) * 2.5);
+          if (ch.pose === 'walk') motionTilt = ch.facing * Math.sin(ch.walkPhase) * 0.06;
+        }
+
+        const totalMountLift = motionLift + jumpLift;
+        // All mount PNGs natively face LEFT
+        const flipM = ch.facing === 1 ? -1 : 1;
+
+        ctx.save();
+        ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.34)' : 'rgba(25, 31, 40, 0.17)';
+        const shScale = Math.max(0.66, 1 - totalMountLift / (mH * 0.9));
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y - 1, mW * 0.38 * shScale, mW * 0.13 * shScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (ch.role === state.myRole) {
+          ctx.strokeStyle = ch.role === 'girl' ? 'rgba(255, 77, 109, 0.46)' : 'rgba(49, 130, 246, 0.46)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(pos.x, pos.y - 1, mW * 0.43, mW * 0.155, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.translate(pos.x, pos.y - totalMountLift);
+        ctx.rotate(motionTilt);
+
+        // Draw Mount Vehicle / Creature
+        ctx.save();
+        ctx.scale(flipM, 1);
+        ctx.drawImage(mImg, -mW * 0.5, -mH, mW, mH);
+
+        // Draw Rider Seated on Saddle / Cushion!
+        const seatLocalX = mountDef.seatX * mW;
+        const seatLocalY = -mountDef.seatY * mH;
+        if (ch.animalForm) {
+          const petImg = getAnimalSprite(ch.role, 'idle');
+          if (petImg) {
+            const rH = roomRect.h * 0.096 * depthScale;
+            const rW = rH * (petImg.naturalWidth / petImg.naturalHeight);
+            ctx.drawImage(petImg, seatLocalX - rW * 0.5, seatLocalY - rH * 0.86, rW, rH);
+          }
+        } else {
+          const hasEmote = Boolean(ch.emote && EMOTE_META[ch.emote] && Date.now() < ch.emoteUntil);
+          const rSprite = getCharSprite(ch.role, outfit, hasEmote ? `emote_${ch.emote}` : 'bedsit');
+          if (rSprite) {
+            const rH = roomRect.h * 0.148 * depthScale;
+            const rW = rH * (rSprite.naturalWidth / rSprite.naturalHeight);
+            ctx.save();
+            ctx.translate(seatLocalX, seatLocalY + rH * 0.12);
+            ctx.scale(flipM, 1); // keep human portrait un-mirrored
+            ctx.drawImage(rSprite, -rW * 0.5, -rH, rW, rH);
+            drawHeadAccessory(acc, 'idle', rW, rH);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+    }
+
+    // 0C. Cute Small Animal Form! (Boy -> Fennec Fox 사막여우, Girl -> Snow Bunny 흰토끼)
+    if (ch.animalForm) {
+      const isFox = ch.role === 'boy';
+      let petFrame = 'idle';
+      let speciesHopPx = 0;
+      let speciesTilt = 0;
+
+      if (ch.pose === 'sleep_1' || ch.pose === 'sleep_2') {
+        petFrame = 'sleep';
+      } else if (ch.pose === 'walk') {
+        if (isFox) {
+          // Boy Fennec Fox: nimble 4-legged trot & bounding pounce!
+          const step = Math.floor(ch.walkPhase / (Math.PI * 0.82)) % 2;
+          petFrame = step === 0 ? 'walk1' : 'walk2';
+          speciesHopPx = Math.abs(Math.sin(ch.walkPhase * 1.15)) * (roomRect.h * 0.015);
+          speciesTilt = ch.facing * 0.045;
+        } else {
+          // Girl White Bunny: adorable boing-boing 깡총깡총 parabolic hop!
+          const hopWave = Math.abs(Math.sin(ch.walkPhase * 0.88));
+          petFrame = hopWave < 0.36 ? 'walk1' : 'walk2';
+          speciesHopPx = hopWave * (roomRect.h * 0.032);
+          speciesTilt = ch.facing * (hopWave - 0.35) * 0.10;
+        }
+      }
+
+      const petImg = getAnimalSprite(ch.role, petFrame);
+      if (!petImg) return;
+
+      const petScale = (ch.pose.startsWith('sleep') ? 0.092 : (inHome ? 0.114 : 0.108));
+      const petH = roomRect.h * petScale * depthScale;
+      const petW = petH * (petImg.naturalWidth / petImg.naturalHeight);
+      const spinMod = window.CoupleVenues?.getSpinJumpTransform?.(ch.role, nowMs);
+      const totalLift = speciesHopPx + ch.hopOffset * roomRect.h + (spinMod ? spinMod.liftPx : 0);
+
+      // All pet_* sprites natively face LEFT
+      const flipPet = ch.facing === 1 ? -1 : 1;
+      const breathe = 1 + Math.sin(nowMs * 0.0046 + (isFox ? 1.2 : 0)) * 0.020;
+      const scaleX = (spinMod ? spinMod.scaleXMult : 1) * (2 - breathe);
+
+      ctx.save();
+      ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.32)' : 'rgba(25, 31, 40, 0.16)';
+      const shS = Math.max(0.62, 1 - totalLift / (petH * 0.85));
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y - 1, petW * 0.36 * shS, petW * 0.13 * shS, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (ch.role === state.myRole) {
+        ctx.strokeStyle = ch.role === 'girl' ? 'rgba(255, 77, 109, 0.48)' : 'rgba(49, 130, 246, 0.48)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y - 1, petW * 0.44, petW * 0.16, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.translate(pos.x, pos.y - totalLift);
+      ctx.rotate(speciesTilt);
+      ctx.scale(flipPet * scaleX, breathe);
+      ctx.drawImage(petImg, -petW * 0.5, -petH, petW, petH);
+
+      if (!ch.pose.startsWith('sleep')) {
+        window.CoupleVenues?.drawEquippedIceSkates?.(
+          ctx,
+          petW * 0.82,
+          petH,
+          Boolean(window.CoupleVenues?.isRoleSpeedBoosted?.(ch.role)),
+          nowMs
+        );
+      }
       ctx.restore();
       return;
     }
@@ -2927,10 +3143,6 @@
     const sprite = getCharSprite(ch.role, outfit, poseKey);
     if (!sprite) return;
 
-    const venueDef = window.CoupleVenues?.getDef?.();
-    const inHome = !venueDef || venueDef.id === 'home';
-    const isIceRink = venueDef?.id === 'rink';
-    const depthScale = inHome ? (0.88 + ch.v * 0.22) : (0.76 + ch.v * 0.34);
     const charScaleFactor = inHome ? 0.215 : (venueDef.charScale || 0.195);
     // workout2 has dumbbells pressed above the head, so 1.11x height keeps head/torso size locked with workout1
     const hMult = poseKey === 'workout2' ? 1.11 : 1.0;
@@ -3318,7 +3530,7 @@
 
       if (rideOverride) {
         const rPos = uvToScreen(rideOverride.u, rideOverride.v);
-        const rH = roomRect.h * (rideOverride.ride === 'ferris' ? 0.058 : 0.118);
+        const rH = roomRect.h * (rideOverride.ride === 'ferris' || rideOverride.ride === 'balloon' ? 0.062 : 0.125);
         headX = rPos.x;
         headY = rPos.y - rH;
         footOffset = rH + 14;
@@ -3337,8 +3549,14 @@
         const venueDef = window.CoupleVenues?.getDef?.();
         const inHome = !venueDef || venueDef.id === 'home';
         const depthScale = inHome ? (0.88 + ch.v * 0.22) : (0.76 + ch.v * 0.34);
-        const charScaleFactor = inHome ? 0.215 : (venueDef.charScale || 0.195);
-        const baseH = roomRect.h * charScaleFactor * depthScale;
+        const mountDef = (ch.mountId && !ch.pose.startsWith('sleep') && !isAnySitPose(ch.pose)) ? MOUNT_CATALOG[ch.mountId] : null;
+        let charScaleFactor = inHome ? 0.215 : (venueDef.charScale || 0.195);
+        if (mountDef) {
+          charScaleFactor = mountDef.widthH * mountDef.seatY + (ch.animalForm ? 0.088 : 0.135);
+        } else if (ch.animalForm) {
+          charScaleFactor = inHome ? 0.118 : 0.112;
+        }
+        const baseH = roomRect.h * charScaleFactor * depthScale + (mountDef ? mountDef.hoverPx : 0);
         const pos = uvToScreen(ch.u, ch.v);
         const liftOffset = ch.grabbedBy ? roomRect.h * 0.048 : 0;
 
@@ -3346,13 +3564,13 @@
         headY = pos.y - baseH - ch.hopOffset * roomRect.h - liftOffset;
         footOffset = baseH + 4 + liftOffset;
 
-        if (ch.pose === 'sleep_1' || ch.pose === 'sleep_2') {
+        if (!ch.animalForm && (ch.pose === 'sleep_1' || ch.pose === 'sleep_2')) {
           const slpW = roomRect.w * 0.225;
           const slpH = slpW * 0.70;
           headX = pos.x - slpW * 0.26;
           headY = pos.y - slpH * 0.18;
           footOffset = slpH * 0.56;
-        } else if (isAnySitPose(ch.pose)) {
+        } else if (!ch.animalForm && isAnySitPose(ch.pose)) {
           const sitH = roomRect.h * (isBedSitPose(ch.pose) ? 0.178 : 0.212);
           headY = pos.y - sitH;
           footOffset = sitH + 2;
@@ -3384,13 +3602,17 @@
         const emoteTag = (!combinedActive && ch.emote && EMOTE_META[ch.emote] && now < ch.emoteUntil)
           ? EMOTE_META[ch.emote].label
           : '';
-        const rideTag = rideOverride
-          ? (rideOverride.ride === 'ferris' ? '· 🎡 관람차 탑승' : '· 🎠 회전목마 탑승')
+        const rideTag = rideOverride ? (rideOverride.label || '· 탑승 중') : '';
+        const mountTag = (!rideTag && ch.mountId && MOUNT_CATALOG[ch.mountId])
+          ? `· ${MOUNT_CATALOG[ch.mountId].icon} 라이딩`
           : '';
-        const skateTag = (!rideTag && window.CoupleVenues?.getCurrentVenue?.() === 'rink' && !poseLabels[ch.pose])
+        const animalTag = (!rideTag && !mountTag && ch.animalForm)
+          ? (role === 'boy' ? '· 🦊 사막여우' : '· 🐰 아기토끼')
+          : '';
+        const skateTag = (!rideTag && !mountTag && window.CoupleVenues?.getCurrentVenue?.() === 'rink' && !poseLabels[ch.pose])
           ? (window.CoupleVenues.isRoleSpeedBoosted(role) ? '· ⚡ 부스터!' : '· ⛸️ 스케이트')
           : '';
-        const lbl = combinedActive ? '' : (rideTag || emoteTag || poseLabels[ch.pose] || skateTag || '');
+        const lbl = combinedActive ? '' : (rideTag || emoteTag || mountTag || poseLabels[ch.pose] || animalTag || skateTag || '');
         poseEl.textContent = lbl;
         poseEl.classList.toggle('hidden', !lbl);
       }
@@ -3419,8 +3641,8 @@
       const vh = window.innerHeight;
       const topReserve = vw <= 920 ? 64 : 68;
       const botReserve = vw <= 560 ? 170 : 186;
-      const leftReserve = (!state.kakaoCollapsed && vw > 1140) ? 314 : 8;
-      const rightReserve = (vw > 1140) ? 126 : 8;
+      const leftReserve = (!state.kakaoCollapsed && vw > 1120) ? 304 : 8;
+      const rightReserve = (vw > 1120) ? 126 : 8;
       window.CoupleVenues.computeVenueRect(vw, vh, leftReserve, rightReserve, topReserve, botReserve, getMe(), roomRect);
     }
 
@@ -3746,6 +3968,43 @@
     }
     if (sideDot) sideDot.classList.toggle('hidden', !anyActive);
 
+    // Sync Top-Left Quick Music & ASMR Controller Bar!
+    const tlEq = document.getElementById('tl-music-eq');
+    const tlSel = document.getElementById('tl-music-select');
+    const tlPlay = document.getElementById('tl-music-play-btn');
+    const tlMute = document.getElementById('tl-music-mute-btn');
+    const tlVol = document.getElementById('tl-music-vol-slider');
+    const tlVolVal = document.getElementById('tl-music-vol-val');
+    const tlAsmr = document.getElementById('tl-asmr-quick-btn');
+
+    if (tlEq) tlEq.classList.toggle('is-playing', anyActive && !snap.localMuted);
+    if (tlSel && Array.isArray(snap.tracks)) {
+      if (tlSel.options.length !== snap.tracks.length) {
+        tlSel.textContent = '';
+        snap.tracks.forEach(tr => {
+          const opt = document.createElement('option');
+          opt.value = tr.id;
+          opt.textContent = `🎵 ${tr.title}`;
+          tlSel.appendChild(opt);
+        });
+      }
+      if (snap.trackId && snap.trackId !== 'custom') {
+        tlSel.value = snap.trackId;
+      }
+    }
+    if (tlPlay) {
+      tlPlay.textContent = snap.playing ? '⏸' : '▶';
+      tlPlay.classList.toggle('is-play', Boolean(snap.playing));
+    }
+    const volPct = snap.localMuted ? 0 : Math.round(snap.localVolume * 100);
+    if (tlMute) tlMute.textContent = (snap.localMuted || volPct === 0) ? '🔇' : (volPct < 45 ? '🔉' : '🔊');
+    if (tlVol) tlVol.value = String(Math.round(snap.localVolume * 100));
+    if (tlVolVal) tlVolVal.textContent = snap.localMuted ? '꺼짐' : `${volPct}%`;
+    if (tlAsmr) {
+      tlAsmr.classList.toggle('active', hasAsmr);
+      tlAsmr.textContent = hasAsmr ? `${snap.asmr.icon} ${snap.asmr.title.slice(0, 4)}` : '🎧 ASMR';
+    }
+
     if (asmrWrap && Array.isArray(snap.asmrPresets)) {
       asmrWrap.textContent = '';
       snap.asmrPresets.forEach(pr => {
@@ -3879,6 +4138,25 @@
     document.getElementById('act-chair-btn')?.classList.toggle('is-active', me.pose === 'sit_chair');
     document.getElementById('act-bed-sit-btn')?.classList.toggle('is-active', isBedSitPose(me.pose));
     document.getElementById('act-bed-btn')?.classList.toggle('is-active', me.pose === 'sleep_1' || me.pose === 'sleep_2');
+
+    const animalBtn = document.getElementById('act-animal-btn');
+    const animalLbl = document.getElementById('animal-btn-label');
+    if (animalBtn && animalLbl) {
+      animalBtn.classList.toggle('is-active', Boolean(me.animalForm));
+      if (me.animalForm) {
+        animalLbl.textContent = '사람으로';
+      } else {
+        animalLbl.textContent = state.myRole === 'boy' ? '여우변신' : '토끼변신';
+      }
+    }
+
+    const mountBtn = document.getElementById('act-mount-btn');
+    const mountLbl = document.getElementById('mount-btn-label');
+    if (mountBtn && mountLbl) {
+      const mDef = me.mountId ? MOUNT_CATALOG[me.mountId] : null;
+      mountBtn.classList.toggle('is-active', Boolean(mDef));
+      mountLbl.textContent = mDef ? `${mDef.icon}라이딩` : '라이딩';
+    }
 
     const doorBtn = document.getElementById('act-door-btn');
     const doorLbl = document.getElementById('door-btn-label');
@@ -4095,6 +4373,129 @@
     });
   }
 
+  // Animal Transformation (Boy -> Fennec Fox, Girl -> Snow Bunny) & MapleStory Mount Garage
+  function toggleAnimalTransformation(applyCouple = false) {
+    preloadAnimalAndMountAssets();
+    const me = getMe();
+    const nextForm = !me.animalForm;
+    me.animalForm = nextForm;
+    if (!me.pose.startsWith('sleep')) me.hopVel = 0.0048;
+    playSfx(nextForm ? 'dress' : 'switch');
+    spawnParticles(me.u, me.v, nextForm ? ['💨', '✨', state.myRole === 'boy' ? '🦊' : '🐰', '💗'] : ['💨', '✨'], 9, 0.06);
+
+    const partner = getPartner();
+    if (applyCouple && partner.inRoom) {
+      partner.animalForm = nextForm;
+      if (!partner.pose.startsWith('sleep')) partner.hopVel = 0.0048;
+      spawnParticles(partner.u, partner.v, nextForm ? ['💨', '✨', partner.role === 'boy' ? '🦊' : '🐰', '💗'] : ['💨', '✨'], 9, 0.06);
+    }
+
+    const speciesKo = state.myRole === 'boy' ? '🦊 아기 사막여우' : '🐰 아기 흰토끼';
+    showToast(nextForm
+      ? (applyCouple ? '🦊🐰 커플 모두 귀여운 아기 사막여우 & 흰토끼로 변신했어요!' : `${speciesKo}(으)로 작고 귀엽게 변신했어요!`)
+      : '✨ 원래 사람 캐릭터 모습으로 돌아왔어요');
+
+    updateDockActiveStates();
+    renderMountDialogUI();
+    publishMyCharacter(true);
+    publishRealtimeEvent({
+      kind: 'morph_mount',
+      id: 'mm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      actor: state.myRole,
+      both: Boolean(applyCouple),
+      animalForm: nextForm
+    });
+  }
+
+  function applyMountSelection(mountId, applyCouple = false) {
+    preloadAnimalAndMountAssets();
+    const validId = MOUNT_CATALOG[mountId] ? mountId : '';
+    const me = getMe();
+    if (validId) {
+      lastChosenMountId = validId;
+      if (me.pose.startsWith('sleep') || isAnySitPose(me.pose)) me.pose = 'idle';
+      me.hopVel = 0.0042;
+    }
+    me.mountId = validId;
+    playSfx(validId ? 'love' : 'switch');
+    const mDef = validId ? MOUNT_CATALOG[validId] : null;
+    spawnParticles(me.u, me.v, mDef ? [mDef.icon, '✨', '💨'] : ['💨'], 8, 0.06);
+
+    const partner = getPartner();
+    if (applyCouple && partner.inRoom) {
+      if (validId && (partner.pose.startsWith('sleep') || isAnySitPose(partner.pose))) partner.pose = 'idle';
+      partner.mountId = validId;
+      if (validId) partner.hopVel = 0.0042;
+      spawnParticles(partner.u, partner.v, mDef ? [mDef.icon, '✨', '💨'] : ['💨'], 8, 0.06);
+    }
+
+    showToast(mDef
+      ? `${mDef.icon} [${mDef.name}] 라이딩 탑승! (이동속도 ${mDef.speedMult.toFixed(2)}배 · R키로 빠른 승하차)`
+      : '🚶 라이딩에서 내렸어요');
+
+    updateDockActiveStates();
+    renderMountDialogUI();
+    publishMyCharacter(true);
+    publishRealtimeEvent({
+      kind: 'morph_mount',
+      id: 'mm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      actor: state.myRole,
+      both: Boolean(applyCouple),
+      mountId: validId
+    });
+  }
+
+  function renderMountDialogUI() {
+    const me = getMe();
+    const banner = document.getElementById('modal-animal-toggle-btn');
+    const pill = document.getElementById('modal-animal-pill');
+    if (banner) banner.classList.toggle('active', Boolean(me.animalForm));
+    if (pill) pill.textContent = me.animalForm ? '변신 중 ON' : '변신하기';
+
+    const grid = document.getElementById('mounts-cards-grid');
+    if (!grid) return;
+    grid.textContent = '';
+
+    Object.values(MOUNT_CATALOG).forEach(m => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      const isCur = me.mountId === m.id;
+      card.className = 'mount-card' + (isCur ? ' active' : '');
+
+      const badge = document.createElement('span');
+      badge.className = 'mount-speed-badge';
+      badge.textContent = `⚡ ${m.speedMult.toFixed(2)}x`;
+
+      const imgWrap = document.createElement('div');
+      imgWrap.className = 'mount-card-img-wrap';
+      const im = document.createElement('img');
+      im.src = m.img;
+      im.alt = m.name;
+      imgWrap.appendChild(im);
+
+      const st = document.createElement('strong');
+      st.textContent = `${m.icon} ${m.name}`;
+
+      const desc = document.createElement('span');
+      desc.className = 'mount-desc';
+      desc.textContent = m.desc;
+
+      card.append(badge, imgWrap, st, desc);
+      card.addEventListener('click', () => {
+        const syncBoth = Boolean(document.getElementById('mount-couple-sync-check')?.checked);
+        applyMountSelection(isCur ? '' : m.id, syncBoth);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function openMountDialog() {
+    hideContextMenus();
+    preloadAnimalAndMountAssets();
+    renderMountDialogUI();
+    document.getElementById('mount-dialog')?.showModal();
+  }
+
   function openFridgeDialog() {
     renderStickyNotes();
     document.getElementById('fridge-dialog').showModal();
@@ -4127,6 +4528,8 @@
       emote: (ch.emote && Date.now() < ch.emoteUntil) ? ch.emote : '',
       emoteUntil: ch.emoteUntil || 0,
       inRoom: ch.inRoom,
+      animalForm: Boolean(ch.animalForm),
+      mountId: ch.mountId || '',
       outfit: state.outfits[ch.role],
       accessory: state.accessories[ch.role],
       bubbleText: ch.bubbleText || '',
@@ -4305,6 +4708,8 @@
         if (remote.pose && remote.pose !== 'walk') me.pose = remote.pose;
         if (remote.activity) { me.activity = validStatus(remote.activity); me.activitySince = remote.activitySince || 0; }
         me.inRoom = remote.inRoom !== false;
+        if (typeof remote.animalForm === 'boolean') me.animalForm = remote.animalForm;
+        if (remote.mountId !== undefined) me.mountId = MOUNT_CATALOG[remote.mountId] ? remote.mountId : '';
         if (remote.outfit) { state.outfits[role] = validOutfit(remote.outfit); preloadOutfitAssets(state.outfits[role]); }
         if (remote.accessory) state.accessories[role] = validAcc(remote.accessory);
         if (remote.bubblePinned && remote.bubbleText) {
@@ -4324,6 +4729,8 @@
 
     const prevBubbleId = p.bubbleId;
     p.inRoom = remote.inRoom !== false;
+    if (typeof remote.animalForm === 'boolean') p.animalForm = remote.animalForm;
+    if (remote.mountId !== undefined) p.mountId = MOUNT_CATALOG[remote.mountId] ? remote.mountId : '';
     if (remote.facing) p.facing = remote.facing;
     if (remote.outfit) { state.outfits[role] = validOutfit(remote.outfit); preloadOutfitAssets(state.outfits[role]); }
     if (remote.accessory) state.accessories[role] = validAcc(remote.accessory);
@@ -4411,6 +4818,30 @@
 
     if (ev.kind === 'venue' && ev.pkt) {
       window.CoupleVenues?.onPacket?.(ev.pkt);
+      return;
+    }
+
+    if (ev.kind === 'morph_mount') {
+      const targets = ev.both ? ['girl', 'boy'] : [ev.actor];
+      targets.forEach(r => {
+        const ch = state.characters[r];
+        if (!ch) return;
+        if (typeof ev.animalForm === 'boolean') {
+          ch.animalForm = ev.animalForm;
+          if (!ch.pose.startsWith('sleep')) ch.hopVel = 0.0044;
+          spawnParticles(ch.u, ch.v, ['💨', '✨', r === 'boy' ? '🦊' : '🐰'], 7, 0.05);
+        }
+        if (ev.mountId !== undefined) {
+          ch.mountId = MOUNT_CATALOG[ev.mountId] ? ev.mountId : '';
+          if (ch.mountId && (ch.pose.startsWith('sleep') || isAnySitPose(ch.pose))) ch.pose = 'idle';
+          if (ch.mountId) ch.hopVel = 0.004;
+          const mDef = ch.mountId ? MOUNT_CATALOG[ch.mountId] : null;
+          spawnParticles(ch.u, ch.v, mDef ? [mDef.icon, '✨', '💨'] : ['💨'], 7, 0.05);
+        }
+      });
+      playSfx('dress');
+      updateDockActiveStates();
+      if (document.getElementById('mount-dialog')?.open) renderMountDialogUI();
       return;
     }
 
@@ -4802,7 +5233,69 @@
       bumpAndPublishMeta();
     });
 
-    // Left Collapsible KakaoTalk Couple Chat Drawer Controls
+    // Top-Left Quick Music & ASMR Controller Bar Events
+    document.getElementById('tl-music-play-btn')?.addEventListener('click', () => {
+      state.pcOn = true;
+      const next = window.CoupleMusic.togglePlay();
+      publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
+      bumpAndPublishMeta();
+    });
+    document.getElementById('tl-music-prev-btn')?.addEventListener('click', () => {
+      state.pcOn = true;
+      const next = window.CoupleMusic.prevTrack();
+      publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
+      bumpAndPublishMeta();
+    });
+    document.getElementById('tl-music-next-btn')?.addEventListener('click', () => {
+      state.pcOn = true;
+      const next = window.CoupleMusic.nextTrack();
+      publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
+      bumpAndPublishMeta();
+    });
+    document.getElementById('tl-music-select')?.addEventListener('change', e => {
+      state.pcOn = true;
+      const next = window.CoupleMusic.selectTrack(e.target.value);
+      publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
+      bumpAndPublishMeta();
+    });
+    document.getElementById('tl-music-vol-slider')?.addEventListener('input', e => {
+      window.CoupleMusic.setLocalVolume(Number(e.target.value) / 100);
+    });
+    document.getElementById('tl-music-mute-btn')?.addEventListener('click', () => {
+      window.CoupleMusic.toggleLocalMute();
+    });
+    document.getElementById('tl-music-open-modal-btn')?.addEventListener('click', () => {
+      state.pcOn = true;
+      openMusicDialog();
+    });
+    document.getElementById('tl-asmr-quick-btn')?.addEventListener('click', () => {
+      state.pcOn = true;
+      const snap = window.CoupleMusic.getSnapshot();
+      const order = ['rain', 'stream', 'ocean', 'campfire', 'forest', 'none'];
+      const curIdx = order.indexOf(snap.asmrId || 'none');
+      const nextAsmr = order[(curIdx + 1) % order.length];
+      const next = window.CoupleMusic.selectAsmr(nextAsmr);
+      publishRealtimeEvent({ kind: 'music', id: 'mu_' + Date.now(), actor: state.myRole, music: next });
+      bumpAndPublishMeta();
+      const nextSnap = window.CoupleMusic.getSnapshot();
+      showToast(nextAsmr === 'none'
+        ? '🎧 자연 ASMR 환경음을 껐어요'
+        : `${nextSnap.asmr.icon} [${nextSnap.asmr.title}] ASMR을 함께 듣습니다`);
+    });
+
+    // Left Collapsible & Compact-Resizable KakaoTalk Couple Chat Drawer Controls
+    const savedKakaoCompact = localStorage.getItem('couple_kakao_compact') === '1';
+    if (savedKakaoCompact) {
+      document.getElementById('kakao-chat-drawer')?.classList.add('is-compact');
+    }
+    document.getElementById('kakao-size-btn')?.addEventListener('click', () => {
+      const drawer = document.getElementById('kakao-chat-drawer');
+      if (!drawer) return;
+      const compact = drawer.classList.toggle('is-compact');
+      localStorage.setItem('couple_kakao_compact', compact ? '1' : '0');
+      playSfx('switch');
+    });
+
     document.getElementById('kakao-collapse-btn')?.addEventListener('click', () => {
       playSfx('switch');
       setKakaoCollapsed(true, true);
@@ -4976,9 +5469,33 @@
     document.getElementById('bed-menu-sit-btn')?.addEventListener('click', toggleSitOnBed);
     document.getElementById('bed-menu-sleep-btn')?.addEventListener('click', toggleLieOnBed);
 
-    // Wardrobe Triggers
+    // Wardrobe, Animal Transformation (Fox/Bunny) & MapleStory Mount Garage Triggers
     document.getElementById('act-wardrobe-btn')?.addEventListener('click', openWardrobeDialog);
     document.getElementById('open-wardrobe-side-btn')?.addEventListener('click', openWardrobeDialog);
+
+    document.getElementById('act-animal-btn')?.addEventListener('click', () => {
+      toggleAnimalTransformation(false);
+    });
+    document.getElementById('act-mount-btn')?.addEventListener('click', openMountDialog);
+    document.getElementById('modal-animal-toggle-btn')?.addEventListener('click', () => {
+      const syncBoth = Boolean(document.getElementById('mount-couple-sync-check')?.checked);
+      toggleAnimalTransformation(syncBoth);
+    });
+    document.getElementById('mount-unmount-btn')?.addEventListener('click', () => {
+      const syncBoth = Boolean(document.getElementById('mount-couple-sync-check')?.checked);
+      applyMountSelection('', syncBoth);
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable || document.querySelector('dialog[open]')) return;
+      if (e.code === 'KeyR') {
+        e.preventDefault();
+        const me = getMe();
+        applyMountSelection(me.mountId ? '' : (lastChosenMountId || 'cloud'), false);
+      }
+    });
 
     document.querySelectorAll('[data-wscope]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -5044,12 +5561,16 @@
       isPartnerOnline: () => isPartnerLiveOnline(),
       getDdayText: () => document.getElementById('hud-dday')?.textContent || '♥ D+100',
       getCharImg: (role, poseKey) => getCharSprite(role, state.outfits[role], poseKey),
+      getAnimalImg: (role, frame) => getAnimalSprite(role, frame),
+      getMountSpeedMult: mountId => MOUNT_CATALOG[mountId]?.speedMult || 1.0,
       getCoupleImg: type => getCoupleSprite(state.outfits[state.myRole], type),
       walkToCustomSeat: spot => startWalkToFurnitureSpot(spot),
       walkToFloorPoint: (u, v) => commandMoveToFloor(u, v),
       setActivity: act => setMyActivityStatus(act),
       sendSpeechBubble,
       spawnParticles,
+      publishMyCharacter,
+      bumpMeta: () => bumpAndPublishMeta(),
       boostLove: delta => {
         state.loveScore = Math.min(100, state.loveScore + delta);
         updateLoveMeterUI();

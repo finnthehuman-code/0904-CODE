@@ -844,6 +844,28 @@
       notifyUI();
       return { ...roomMusicState };
     },
+    nextTrack() {
+      ensureAudioContext();
+      const idx = TRACKS.findIndex(t => t.id === roomMusicState.trackId);
+      const next = TRACKS[(idx + 1 + TRACKS.length) % TRACKS.length];
+      roomMusicState.trackId = next.id;
+      roomMusicState.playing = true;
+      startSequencer();
+      syncAsmrEngine();
+      notifyUI();
+      return { ...roomMusicState };
+    },
+    prevTrack() {
+      ensureAudioContext();
+      const idx = TRACKS.findIndex(t => t.id === roomMusicState.trackId);
+      const prev = TRACKS[(idx - 1 + TRACKS.length) % TRACKS.length];
+      roomMusicState.trackId = prev.id;
+      roomMusicState.playing = true;
+      startSequencer();
+      syncAsmrEngine();
+      notifyUI();
+      return { ...roomMusicState };
+    },
     selectAsmr(asmrId) {
       ensureAudioContext();
       roomMusicState.asmrId = (roomMusicState.asmrId === asmrId && asmrId !== 'none') ? 'none' : (asmrId || 'none');
