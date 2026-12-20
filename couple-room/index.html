@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>우리만의 방 · 실시간 커플 스페이스</title>
+  <meta name="description" content="마우스 클릭으로 움직이고 말풍선과 스킨십으로 마음을 전하는 실시간 커플 룸">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-lighting="day">
+  <div class="app-shell" id="app-shell">
+    <!-- Top Floating HUD -->
+    <header class="top-hud" aria-label="상단 커플 정보 바">
+      <!-- 1. Couple Profile & D-Day & Share -->
+      <div class="hud-group hud-left">
+        <button type="button" class="hud-pill couple-pill" id="open-profile-btn" title="커플 프로필 및 캐릭터 설정">
+          <span class="avatar-stack">
+            <span class="avatar-ring" id="hud-avatar-girl-wrap">
+              <img src="assets/avatar_girl.png" alt="여자 캐릭터" width="32" height="32">
+              <span class="presence-dot" id="presence-girl" data-status="online"></span>
+            </span>
+            <span class="avatar-ring" id="hud-avatar-boy-wrap">
+              <img src="assets/avatar_boy.png" alt="남자 캐릭터" width="32" height="32">
+              <span class="presence-dot" id="presence-boy" data-status="away"></span>
+            </span>
+          </span>
+          <span class="pill-text-col">
+            <span class="couple-names" id="hud-couple-names">유진 ♥ 민준</span>
+            <span class="couple-sub">
+              <span class="dday-chip" id="hud-dday">♥ D+100</span>
+              <span class="dot-sep">·</span>
+              <span id="hud-sync-label">실시간 연결됨</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="hud-icon-pill share-pill-btn" id="quick-share-btn" title="연인에게 방 링크 공유하기">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span>초대</span>
+        </button>
+      </div>
+
+      <!-- 2. Date Calendar Widget -->
+      <button type="button" class="hud-pill calendar-pill" id="open-calendar-btn" title="데이트 캘린더 열기">
+        <span class="pill-icon-box cal-icon-box" id="hud-cal-day-num">20</span>
+        <span class="pill-text-col">
+          <span class="cal-today-text" id="hud-today-label">12월 20일 일요일</span>
+          <span class="cal-next-event" id="hud-next-date">데이트 일정을 추가해보세요</span>
+        </span>
+      </button>
+
+      <!-- 3. Real-time KMA Weather Widget -->
+      <button type="button" class="hud-pill weather-pill" id="open-weather-btn" title="실시간 기상청 데이트 날씨 상세 보기">
+        <span class="weather-hud-emoji" id="hud-weather-emoji">☀️</span>
+        <span class="pill-text-col">
+          <span class="weather-temp-row">
+            <strong id="hud-weather-temp">--°</strong>
+            <span id="hud-weather-desc">날씨 불러오는 중</span>
+          </span>
+          <span class="weather-tip-row" id="hud-weather-tip">기상청 데이터 연결 중...</span>
+        </span>
+      </button>
+    </header>
+
+    <!-- Sub-HUD Floating Micro Controls (Right Side) -->
+    <aside class="side-micro-controls" aria-label="방 분위기 및 편의 기능">
+      <div class="love-meter-pill" id="love-meter-pill" title="오늘 우리가 주고받은 애정 표현">
+        <span class="love-heart-icon">💗</span>
+        <div class="love-bar-track">
+          <div class="love-bar-fill" id="love-bar-fill" style="width: 40%;"></div>
+        </div>
+        <span class="love-count-text" id="love-count-text">40%</span>
+      </div>
+
+      <button type="button" class="micro-fab" id="toggle-lighting-btn" title="방 조명 분위기 전환 (낮 / 노을 / 밤)">
+        <span id="lighting-icon">☀️</span>
+        <span class="micro-fab-label" id="lighting-label">낮 햇살</span>
+      </button>
+
+      <button type="button" class="micro-fab" id="open-fridge-btn" title="냉장고 포스트잇 메모장">
+        <span>📌</span>
+        <span class="micro-fab-label">냉장고 메모</span>
+        <span class="unread-dot hidden" id="fridge-badge">0</span>
+      </button>
+
+      <button type="button" class="micro-fab" id="open-history-btn" title="대화 및 활동 기록">
+        <span>💬</span>
+        <span class="micro-fab-label">타임라인</span>
+        <span class="unread-dot hidden" id="chat-badge">0</span>
+      </button>
+
+      <button type="button" class="micro-fab icon-only" id="toggle-sound-btn" aria-label="효과음 켜기/끄기" title="효과음 켜기/끄기">
+        <span id="sound-icon">🔊</span>
+      </button>
+    </aside>
+
+    <!-- Main Interactive Room Stage -->
+    <main class="room-stage" id="room-stage">
+      <canvas id="room-canvas"></canvas>
+
+      <!-- Crisp DOM Overlay for Character Speech Bubbles, Name Tags & Contextual Radial Menus -->
+      <div class="world-overlay" id="world-overlay">
+        <!-- Furniture Hover Tooltip -->
+        <div class="furniture-hint hidden" id="furniture-hint"></div>
+
+        <!-- Character Overlay: Girl -->
+        <div class="char-hud" id="char-hud-girl">
+          <div class="speech-bubble hidden" id="bubble-girl">
+            <span class="bubble-pin-tag hidden" id="pin-tag-girl">고정됨</span>
+            <span class="bubble-text" id="bubble-text-girl"></span>
+          </div>
+          <div class="typing-bubble hidden" id="typing-girl" aria-label="입력 중">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="char-nametag" id="nametag-girl">
+            <span class="role-dot girl-dot"></span>
+            <span class="name-label" id="name-label-girl">유진</span>
+            <span class="pose-badge hidden" id="pose-badge-girl"></span>
+          </div>
+        </div>
+
+        <!-- Character Overlay: Boy -->
+        <div class="char-hud" id="char-hud-boy">
+          <div class="speech-bubble hidden" id="bubble-boy">
+            <span class="bubble-pin-tag hidden" id="pin-tag-boy">고정됨</span>
+            <span class="bubble-text" id="bubble-text-boy"></span>
+          </div>
+          <div class="typing-bubble hidden" id="typing-boy" aria-label="입력 중">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="char-nametag" id="nametag-boy">
+            <span class="role-dot boy-dot"></span>
+            <span class="name-label" id="name-label-boy">민준</span>
+            <span class="pose-badge hidden" id="pose-badge-boy"></span>
+          </div>
+        </div>
+
+        <!-- Partner Click Context Menu (Quick Couple Actions) -->
+        <div class="partner-context-menu hidden" id="partner-context-menu" role="menu" aria-label="커플 상호작용 메뉴">
+          <button type="button" data-couple-action="hug" role="menuitem">🫂 안아주기</button>
+          <button type="button" data-couple-action="kiss" role="menuitem">💋 뽀뽀하기</button>
+          <button type="button" data-couple-action="pat" role="menuitem">👋 쓰담쓰담</button>
+          <button type="button" data-couple-action="poke" role="menuitem">👉 콕 찌르기</button>
+        </div>
+      </div>
+
+      <!-- Subtle Control Hint Chip (fades after first move) -->
+      <div class="control-guide-toast" id="control-guide-toast">
+        <span>🖱️ 바닥을 <strong>우클릭</strong> 또는 <strong>클릭</strong>해 이동 · 가구와 연인을 클릭해 상호작용해보세요</span>
+      </div>
+    </main>
+
+    <!-- Bottom Interactive Dock -->
+    <footer class="bottom-dock" aria-label="메시지 전송 및 캐릭터 조작 독">
+      <!-- Quick Emoji & Couple Phrase Scroller -->
+      <div class="quick-strip-row">
+        <div class="quick-scroller" role="region" aria-label="빠른 이모지 및 애정 표현">
+          <button type="button" class="quick-chip emoji-chip" data-emoji="❤️">❤️</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="😘">😘</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="🥰">🥰</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="🥺">🥺</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="🤣">🤣</button>
+          <button type="button" class="quick-chip emoji-chip" data-emoji="💤">💤</button>
+          <span class="strip-divider" aria-hidden="true"></span>
+          <button type="button" class="quick-chip phrase-chip" data-phrase="보고 싶어 💗">보고 싶어 💗</button>
+          <button type="button" class="quick-chip phrase-chip" data-phrase="지금 뭐해? 👀">지금 뭐해? 👀</button>
+          <button type="button" class="quick-chip phrase-chip" data-phrase="밥 챙겨 먹었어? 🍚">밥 먹었어? 🍚</button>
+          <button type="button" class="quick-chip phrase-chip" data-phrase="오늘도 고생 많았어 🫂">고생했어 🫂</button>
+          <button type="button" class="quick-chip phrase-chip" data-phrase="이리 와서 같이 눕자 🛏️">같이 눕자 🛏️</button>
+          <button type="button" class="quick-chip phrase-chip" data-phrase="사랑해 ♥">사랑해 ♥</button>
+        </div>
+      </div>
+
+      <!-- Chat Message Input Bar -->
+      <form class="chat-composer" id="chat-form" autocomplete="off">
+        <button type="button" class="role-switch-chip" id="quick-role-btn" title="클릭하여 조작 캐릭터 전환">
+          <img src="assets/avatar_girl.png" alt="" id="composer-role-img" width="24" height="24">
+          <span id="composer-role-name">유진</span>
+        </button>
+
+        <input
+          type="text"
+          id="chat-input"
+          maxlength="80"
+          placeholder="머리 위 말풍선으로 메시지 보내기..."
+          aria-label="말풍선 메시지 입력"
+        >
+
+        <label class="pin-toggle-label" title="내가 자리를 비워도 머리 위에 상태 말풍선을 계속 띄워둡니다">
+          <input type="checkbox" id="pin-bubble-check">
+          <span>고정</span>
+        </label>
+
+        <button type="submit" class="send-msg-btn" aria-label="말풍선 보내기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 2L11 13"/>
+            <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+          </svg>
+        </button>
+      </form>
+
+      <!-- Action Buttons Row (Room Actions + Couple Interactions) -->
+      <div class="action-buttons-row" role="toolbar" aria-label="캐릭터 행동 버튼">
+        <div class="action-group">
+          <button type="button" class="dock-btn" id="act-chair-btn" data-action="sit">
+            <span class="btn-emoji">🪑</span>
+            <span class="btn-label">의자 앉기</span>
+          </button>
+          <button type="button" class="dock-btn" id="act-bed-btn" data-action="sleep">
+            <span class="btn-emoji">🛏️</span>
+            <span class="btn-label">침대 눕기</span>
+          </button>
+          <button type="button" class="dock-btn" id="act-door-btn" data-action="door">
+            <span class="btn-emoji" id="door-btn-emoji">🚪</span>
+            <span class="btn-label" id="door-btn-label">외출하기</span>
+          </button>
+        </div>
+
+        <span class="dock-group-sep" aria-hidden="true"></span>
+
+        <div class="action-group couple-group">
+          <button type="button" class="dock-btn love-btn" id="act-hug-btn" data-couple="hug">
+            <span class="btn-emoji">🫂</span>
+            <span class="btn-label">안아주기</span>
+          </button>
+          <button type="button" class="dock-btn love-btn" id="act-kiss-btn" data-couple="kiss">
+            <span class="btn-emoji">💋</span>
+            <span class="btn-label">뽀뽀하기</span>
+          </button>
+          <button type="button" class="dock-btn love-btn" id="act-pat-btn" data-couple="pat">
+            <span class="btn-emoji">👋</span>
+            <span class="btn-label">쓰담쓰담</span>
+          </button>
+          <button type="button" class="dock-btn love-btn" id="act-heart-btn" data-couple="shower">
+            <span class="btn-emoji">💝</span>
+            <span class="btn-label">하트폭죽</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- =========================================================
+       MODALS (Native <dialog> following Modern Web Guidance)
+       ========================================================= -->
+
+  <!-- 1. Couple Profile, Role Selection & Room Share Dialog -->
+  <dialog id="profile-dialog" class="app-dialog" closedby="any" aria-labelledby="profile-dialog-title">
+    <div class="dialog-sheet">
+      <div class="dialog-header">
+        <div>
+          <h1 id="profile-dialog-title">우리 방 &amp; 커플 설정</h1>
+          <p class="dialog-subtitle">내 캐릭터를 고르고 초대 링크를 연인에게 공유하세요</p>
+        </div>
+        <button type="button" class="dialog-close-btn" data-close-dialog="profile-dialog" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="dialog-body">
+        <!-- Role Picker -->
+        <div class="field-section">
+          <span class="section-label">내가 움직일 캐릭터</span>
+          <div class="role-cards-grid">
+            <button type="button" class="role-pick-card active" data-select-role="girl" id="pick-role-girl">
+              <img src="assets/avatar_girl.png" alt="여자 캐릭터" width="60" height="60">
+              <div class="role-card-meta">
+                <strong id="card-name-girl">유진</strong>
+                <span>네이비 가디건</span>
+              </div>
+              <span class="role-check-badge">선택됨</span>
+            </button>
+
+            <button type="button" class="role-pick-card" data-select-role="boy" id="pick-role-boy">
+              <img src="assets/avatar_boy.png" alt="남자 캐릭터" width="60" height="60">
+              <div class="role-card-meta">
+                <strong id="card-name-boy">민준</strong>
+                <span>아이보리 셔츠</span>
+              </div>
+              <span class="role-check-badge">선택됨</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Share Room Code & Invite Link -->
+        <div class="field-section share-highlight-box">
+          <div class="share-box-top">
+            <div>
+              <span class="section-label">실시간 커플 방 코드</span>
+              <div class="room-code-display" id="display-room-code">COUPLE-HOME</div>
+            </div>
+            <button type="button" class="primary-pill-btn" id="copy-invite-link-btn" autofocus>🔗 초대 링크 복사</button>
+          </div>
+          <p class="helper-caption">복사한 링크를 카카오톡이나 인스타 DM으로 보내면, 상대방이 들어오는 즉시 같은 방에서 실시간으로 만나게 됩니다.</p>
+          <div class="room-join-row">
+            <input type="text" id="custom-room-input" placeholder="새 방 코드 입력 (예: yujin-minjun)" maxlength="24" aria-label="커플 방 코드">
+            <button type="button" class="secondary-btn" id="apply-room-code-btn">방 이동</button>
+            <button type="button" class="secondary-btn" id="random-room-code-btn" title="우리 둘만 아는 새 비밀 방 코드 생성">새 비밀방</button>
+          </div>
+        </div>
+
+        <!-- Couple Nicknames & Anniversary Date -->
+        <div class="field-section">
+          <span class="section-label">커플 프로필 &amp; 기념일 (실시간 동기화)</span>
+          <div class="two-col-inputs">
+            <label class="input-field">
+              <span>여자 캐릭터 이름</span>
+              <input type="text" id="input-name-girl" maxlength="10" value="유진">
+            </label>
+            <label class="input-field">
+              <span>남자 캐릭터 이름</span>
+              <input type="text" id="input-name-boy" maxlength="10" value="민준">
+            </label>
+          </div>
+          <label class="input-field" style="margin-top: 10px;">
+            <span>우리가 처음 만난 날 (D-Day 자동 계산)</span>
+            <input type="date" id="input-anniv-date">
+          </label>
+        </div>
+
+        <!-- Solo / AI Companion Toggle -->
+        <div class="field-section toggle-row-box">
+          <div>
+            <strong>연인 자동 반응 모드 (혼자 있을 때)</strong>
+            <p class="helper-caption">상대방이 접속해 있지 않을 때도 캐릭터가 내 스킨십과 말풍선에 귀엽게 반응합니다.</p>
+          </div>
+          <input type="checkbox" id="ai-companion-toggle" class="ios-switch" checked aria-label="연인 자동 반응 모드">
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="primary-block-btn" id="save-profile-btn">저장하고 방으로 돌아가기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 2. Date Calendar & Couple Bucket List Dialog -->
+  <dialog id="calendar-dialog" class="app-dialog wide-dialog" closedby="any" aria-labelledby="calendar-dialog-title">
+    <div class="dialog-sheet">
+      <div class="dialog-header">
+        <div>
+          <h1 id="calendar-dialog-title">우리 데이트 캘린더</h1>
+          <p class="dialog-subtitle" id="cal-anniv-summary">기념일과 다음 데이트 코스를 함께 계획해요</p>
+        </div>
+        <button type="button" class="dialog-close-btn" data-close-dialog="calendar-dialog" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="dialog-body cal-dialog-grid">
+        <!-- Left: Monthly Calendar -->
+        <div class="cal-left-pane">
+          <div class="cal-month-bar">
+            <button type="button" class="icon-circle-btn" id="cal-prev-btn" aria-label="이전 달">‹</button>
+            <strong id="cal-month-title">2026년 12월</strong>
+            <button type="button" class="icon-circle-btn" id="cal-next-btn" aria-label="다음 달">›</button>
+            <button type="button" class="text-chip-btn" id="cal-today-btn">오늘</button>
+          </div>
+
+          <div class="cal-weekdays">
+            <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+          </div>
+          <div class="cal-days-grid" id="cal-days-grid"></div>
+
+          <!-- Upcoming Milestones -->
+          <div class="milestone-chips" id="milestone-chips"></div>
+        </div>
+
+        <!-- Right: Selected Day Events & Add Form -->
+        <div class="cal-right-pane">
+          <div class="selected-date-header">
+            <strong id="selected-date-label">12월 20일 (일)</strong>
+            <span class="event-count-badge" id="selected-date-count">0개 일정</span>
+          </div>
+
+          <div class="date-events-list" id="date-events-list"></div>
+
+          <form class="add-date-form" id="add-date-form">
+            <div class="cat-chip-selector" id="date-cat-selector">
+              <button type="button" class="cat-pill active" data-cat="🍽️ 맛집">🍽️ 맛집</button>
+              <button type="button" class="cat-pill" data-cat="☕ 카페">☕ 카페</button>
+              <button type="button" class="cat-pill" data-cat="🎬 영화/전시">🎬 영화/전시</button>
+              <button type="button" class="cat-pill" data-cat="✈️ 여행">✈️ 여행</button>
+              <button type="button" class="cat-pill" data-cat="🎁 기념일">🎁 기념일</button>
+            </div>
+            <div class="form-inline-row">
+              <input type="text" id="date-title-input" placeholder="데이트 일정 입력 (예: 성수동 파스타)" maxlength="40" required autofocus>
+              <input type="time" id="date-time-input" aria-label="시간">
+            </div>
+            <div class="form-inline-row">
+              <input type="text" id="date-place-input" placeholder="장소 또는 메모 (선택)" maxlength="40">
+              <button type="submit" class="primary-pill-btn">일정 추가</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 3. Real-time KMA Weather Briefing Dialog -->
+  <dialog id="weather-dialog" class="app-dialog" closedby="any" aria-labelledby="weather-dialog-title">
+    <div class="dialog-sheet">
+      <div class="dialog-header">
+        <div>
+          <h1 id="weather-dialog-title">실시간 데이트 날씨</h1>
+          <p class="dialog-subtitle" id="weather-source-label">📍 서울특별시 · 기상청 예보 연동</p>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="text-chip-btn" id="refresh-weather-btn">새로고침</button>
+          <button type="button" class="dialog-close-btn" data-close-dialog="weather-dialog" aria-label="닫기" autofocus>✕</button>
+        </div>
+      </div>
+
+      <div class="dialog-body">
+        <div class="weather-hero-card">
+          <div class="weather-hero-main">
+            <span class="weather-hero-emoji" id="modal-weather-emoji">☀️</span>
+            <div>
+              <div class="weather-hero-temp" id="modal-weather-temp">--°</div>
+              <div class="weather-hero-desc" id="modal-weather-desc">맑음</div>
+            </div>
+          </div>
+          <div class="weather-metrics-grid">
+            <div class="metric-item"><span>체감온도</span><strong id="modal-feels-like">--°</strong></div>
+            <div class="metric-item"><span>최고 / 최저</span><strong id="modal-min-max">--° / --°</strong></div>
+            <div class="metric-item"><span>습도</span><strong id="modal-humidity">--%</strong></div>
+            <div class="metric-item"><span>풍속</span><strong id="modal-wind">-- m/s</strong></div>
+          </div>
+          <div class="date-outfit-tip" id="modal-date-tip">
+            💡 오늘 날씨에 맞는 데이트 팁을 분석하고 있어요.
+          </div>
+        </div>
+
+        <div class="field-section" style="margin-top: 16px;">
+          <span class="section-label">주간 데이트 날씨 예보</span>
+          <div class="weekly-weather-list" id="modal-weekly-weather"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 4. Fridge Sticky Notes Dialog -->
+  <dialog id="fridge-dialog" class="app-dialog" closedby="any" aria-labelledby="fridge-dialog-title">
+    <div class="dialog-sheet">
+      <div class="dialog-header">
+        <div>
+          <h1 id="fridge-dialog-title">📌 냉장고 포스트잇 메모</h1>
+          <p class="dialog-subtitle">서로에게 남겨두고 싶은 귀여운 쪽지를 붙여두세요</p>
+        </div>
+        <button type="button" class="dialog-close-btn" data-close-dialog="fridge-dialog" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="sticky-notes-grid" id="sticky-notes-grid"></div>
+
+        <form class="sticky-add-form" id="sticky-add-form">
+          <div class="sticky-color-picks" id="sticky-color-picks">
+            <button type="button" class="color-dot active" data-color="#FFF3BF" style="background:#FFF3BF" aria-label="노랑"></button>
+            <button type="button" class="color-dot" data-color="#FFE3EC" style="background:#FFE3EC" aria-label="핑크"></button>
+            <button type="button" class="color-dot" data-color="#D0EBFF" style="background:#D0EBFF" aria-label="블루"></button>
+            <button type="button" class="color-dot" data-color="#D3F9D8" style="background:#D3F9D8" aria-label="민트"></button>
+          </div>
+          <div class="form-inline-row">
+            <input type="text" id="sticky-text-input" placeholder="냉장고에 붙일 메모 작성..." maxlength="80" required autofocus>
+            <button type="submit" class="primary-pill-btn">붙이기</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 5. Chat & Interaction History Dialog -->
+  <dialog id="history-dialog" class="app-dialog" closedby="any" aria-labelledby="history-dialog-title">
+    <div class="dialog-sheet">
+      <div class="dialog-header">
+        <div>
+          <h1 id="history-dialog-title">💬 우리 방 타임라인</h1>
+          <p class="dialog-subtitle">주고받은 말풍선과 스킨십 기록이 실시간으로 남아요</p>
+        </div>
+        <button type="button" class="dialog-close-btn" data-close-dialog="history-dialog" aria-label="닫기" autofocus>✕</button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="timeline-feed" id="timeline-feed"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Firebase Realtime SDK (Compat for crisp static deployment) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
