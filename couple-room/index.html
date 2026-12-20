@@ -48,6 +48,15 @@
           </svg>
           <span>초대</span>
         </button>
+
+        <button type="button" class="hud-icon-pill worldmap-pill-btn" id="open-worldmap-btn" title="데이트 광장 및 6대 데이트 장소로 이동하기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+            <line x1="9" y1="3" x2="9" y2="18"/>
+            <line x1="15" y1="6" x2="15" y2="21"/>
+          </svg>
+          <span id="hud-venue-label">🏠 우리 방</span>
+        </button>
       </div>
 
       <!-- 2. Date Calendar Widget -->
@@ -393,15 +402,20 @@
 
         <!-- Middle Sliding Door Context Menu -->
         <div class="partner-context-menu hidden" id="door-context-menu" role="menu" aria-label="중문 이동 메뉴">
-          <button type="button" id="door-menu-exit-btn" role="menuitem">밖으로 외출하기</button>
+          <button type="button" id="door-menu-plaza-btn" role="menuitem">⛲ 데이트 광장 나가기</button>
+          <button type="button" id="door-menu-worldmap-btn" role="menuitem">🗺️ 데이트 장소 이동</button>
           <button type="button" id="door-menu-wash-btn" role="menuitem">세면실 씻고 오기</button>
+          <button type="button" id="door-menu-exit-btn" role="menuitem">잠시 자리 비우기</button>
         </div>
       </div>
 
       <div class="control-guide-toast" id="control-guide-toast">
-        <span>바닥 클릭으로 이동 · 연인 드래그로 들어서 옮기기 · TV 미니게임 &amp; 컴퓨터 음악을 즐겨보세요</span>
+        <span>바닥 클릭으로 이동 · 상단 [장소 이동]으로 넓은 데이트 광장·스케이트장·놀이동산·아쿠아리움을 탐험해보세요!</span>
       </div>
     </main>
+
+    <!-- Contextual Date Venue Action Bar (Shown in Plaza & 6 Date Venues) -->
+    <div class="venue-action-bar hidden" id="venue-action-bar" role="toolbar" aria-label="현재 데이트 장소 전용 활동"></div>
 
     <!-- Bottom Interactive Dock (Clean Toss / Kakao Custom Vector Icons) -->
     <footer class="bottom-dock" aria-label="메시지 전송 및 캐릭터 조작 독">
@@ -1206,13 +1220,75 @@
     </div>
   </dialog>
 
-  <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle & Multiplayer Arcade Engines -->
+  <!-- 11. Open-World Date Plaza & 6 Date Venues World Map Dialog -->
+  <dialog id="worldmap-dialog" class="app-dialog wide-dialog" closedby="any" aria-labelledby="worldmap-dialog-title">
+    <div class="dialog-sheet">
+      <div class="dialog-header">
+        <div>
+          <h1 id="worldmap-dialog-title">🗺️ 우리 데이트 월드맵 &amp; 광장 이동</h1>
+          <p class="dialog-subtitle">넓은 오픈월드 데이트 광장과 6가지 데이트 코스로 함께 외출해 자유롭게 걸어다녀 보세요</p>
+        </div>
+        <button type="button" class="dialog-close-btn" data-close-dialog="worldmap-dialog" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="dialog-body worldmap-dialog-body">
+        <label class="worldmap-together-bar">
+          <div class="together-bar-left">
+            <span class="together-heart-icon">💑</span>
+            <div>
+              <strong>연인과 두 손 잡고 함께 이동하기</strong>
+              <span>체크하면 내가 고른 데이트 장소로 두 캐릭터가 실시간으로 동시에 도착합니다</span>
+            </div>
+          </div>
+          <input type="checkbox" id="worldmap-together-check" class="ios-switch" checked>
+        </label>
+
+        <div class="worldmap-cards-grid" id="worldmap-cards-grid"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 12. Couple 4-Cut Photo Booth Dialog (우리만의 인생네컷) -->
+  <dialog id="photobooth-dialog" class="app-dialog" closedby="any" aria-labelledby="photobooth-dialog-title">
+    <div class="dialog-sheet">
+      <div class="dialog-header">
+        <div>
+          <h1 id="photobooth-dialog-title">📸 우리만의 인생네컷 부스</h1>
+          <p class="dialog-subtitle">지금 장소와 우리가 입은 커플룩 그대로 4컷 기념사진을 남기세요</p>
+        </div>
+        <button type="button" class="dialog-close-btn" data-close-dialog="photobooth-dialog" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="dialog-body photobooth-dialog-body">
+        <div class="photo-frame-picks">
+          <span>프레임 테마</span>
+          <button type="button" class="photo-frame-dot active" data-photo-frame="#ffe4ec" style="background:#ffe4ec" title="로즈핑크"></button>
+          <button type="button" class="photo-frame-dot" data-photo-frame="#ffffff" style="background:#ffffff;border:1px solid #cbd5e1;" title="퓨어화이트"></button>
+          <button type="button" class="photo-frame-dot" data-photo-frame="#e0f2fe" style="background:#e0f2fe" title="스카이블루"></button>
+          <button type="button" class="photo-frame-dot" data-photo-frame="#1e293b" style="background:#1e293b" title="시크블랙"></button>
+        </div>
+
+        <div class="photobooth-preview-wrap">
+          <canvas id="photobooth-canvas" width="420" height="620"></canvas>
+        </div>
+
+        <div class="photobooth-actions-row">
+          <button type="button" class="secondary-btn" id="photobooth-retake-btn">🔄 포즈 바꿔 찍기</button>
+          <button type="button" class="secondary-btn" id="photobooth-share-chat-btn">💬 커플톡 자랑</button>
+          <button type="button" class="primary-pill-btn" id="photobooth-download-btn">💾 사진 저장</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle, Venues & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
   <script src="music.js" defer></script>
   <script src="youtube_sync.js" defer></script>
   <script src="ai_hub.js" defer></script>
   <script src="arcade.js" defer></script>
   <script src="doodle.js" defer></script>
+  <script src="venues.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>
