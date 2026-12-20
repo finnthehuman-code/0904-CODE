@@ -260,7 +260,11 @@
       iceVx: 0,
       iceVy: 0,
       animalForm: false, // boy -> Fennec Fox (사막여우), girl -> White Bunny (흰토끼)
-      mountId: '',       // '' | 'cloud' | 'scooter' | 'chick' | 'moon' | 'capybara' | 'unicorn'
+      mountId: '',       // '' | 12 pure mounts ('robot', 'dragon', 'firedragon', 'sword', 'car', 'tiger', 'unicorn', 'scooter', 'moon', 'cloud', 'chick', 'capybara')
+      shashasakOn: false,          // Independent ON/OFF: works while walking on foot AND while riding any mount!
+      shashasakStyle: 'lightning', // 'lightning' | 'sakura' | 'aurora' | 'flame' | 'wind'
+      heldProp: '',                // '' | 'marshmallow' | 'champagne' | 'cocktail' | 'cocoa' | 'matcha' | 'popcorn' | 'tanghulu' | 'crepe' | 'plushie' | 'lantern'
+      heldPropUntil: 0,
       lastActiveAt: 0,
       sessionId: ''
     };
@@ -689,23 +693,34 @@
     ['hug', 'kiss', 'pat', 'shower'].forEach(t => loadImg(coupleSpriteUrl(o, t)));
   }
 
-  // MapleStory-Style 3-Layer Anatomical Mount Catalog (14 Mounts incl. Robot, Dragons, Tiger, Car & Shashasak Flash-Step!)
+  // MapleStory-Style 3-Layer Anatomical Mount Catalog (12 Pure Mounts — 100% Decoupled from Shashasak Effect!)
   const MOUNT_CATALOG = {
-    flash_lightning: { id: 'flash_lightning', name: '샤샤삭 번개 순보',   icon: '⚡', desc: '5중 번개 잔상을 남기며 순간이동하듯 달리는 최고속 순보!', img: '',                          speedMult: 2.25, widthH: 0.215, seatX:  0.00, seatY: 0.00, hoverPx:  6, floatAmp: 3.5, style: 'flash',  rideMode: 'flash',       shashasak: true,  trailColor: '#38bdf8' },
-    sword:           { id: 'sword',           name: '샤샤삭 천상 어검술', icon: '🗡️', desc: '푸른 룬 어검 위에 서서 꽃잎과 검기 잔상을 가르며 비행!',  img: 'assets/mount_sword.png',      speedMult: 2.15, widthH: 0.092, seatX:  0.04, seatY: 0.56, hoverPx: 16, floatAmp: 6.5, style: 'hover',  rideMode: 'surf',        shashasak: true,  trailColor: '#f472b6' },
-    flash_aurora:    { id: 'flash_aurora',    name: '샤샤삭 오로라 윙',   icon: '🌌', desc: '별빛 홀로그램 날개와 무지개 분신 잔상을 남기는 유성 질주', img: '',                          speedMult: 2.10, widthH: 0.215, seatX:  0.00, seatY: 0.00, hoverPx: 12, floatAmp: 6.0, style: 'hover',  rideMode: 'flash_wings', shashasak: true,  trailColor: '#c084fc' },
-    firedragon:      { id: 'firedragon',      name: '홍련의 화염 드래곤', icon: '🔥', desc: '불꽃 날개와 화염 잔상을 휘날리는 카리스마 레드 와이번',   img: 'assets/mount_firedragon.png', speedMult: 1.98, widthH: 0.242, seatX:  0.01, seatY: 0.53, hoverPx: 12, floatAmp: 7.5, style: 'gallop', rideMode: 'straddle',    shashasak: true,  trailColor: '#fb7185' },
-    dragon:          { id: 'dragon',          name: '천공의 청룡 드래곤', icon: '🐉', desc: '황금 안장에 올라타 창공을 가르는 신비로운 푸른 하늘용',   img: 'assets/mount_dragon.png',     speedMult: 1.96, widthH: 0.246, seatX: -0.02, seatY: 0.46, hoverPx: 13, floatAmp: 7.5, style: 'gallop', rideMode: 'straddle',    shashasak: true,  trailColor: '#38bdf8' },
-    robot:           { id: 'robot',           name: '슈팅스타 메카 로봇', icon: '🤖', desc: '오픈 조종석(콕핏) 안에 직접 탑승해 제트 부스터로 비행!',  img: 'assets/mount_robot.png',      speedMult: 1.96, widthH: 0.248, seatX: -0.02, seatY: 0.67, hoverPx:  9, floatAmp: 5.0, style: 'hover',  rideMode: 'cockpit',     fgTopRatio: 0.35, shashasak: true,  trailColor: '#38bdf8' },
-    car:             { id: 'car',             name: '로즈핑크 오픈카',    icon: '🏎️', desc: '유리 윈드실드 뒤 운전석에 쏙 앉아 달리는 감성 스포츠카',  img: 'assets/mount_car.png',        speedMult: 1.94, widthH: 0.145, seatX:  0.14, seatY: 0.55, hoverPx:  0, floatAmp: 1.2, style: 'wheel',  rideMode: 'car_cockpit', shashasak: false, trailColor: '#f9a8d4' },
-    tiger:           { id: 'tiger',           name: '뇌전 신수 백호',     icon: '🐯', desc: '푸른 번개 스파크를 일으키며 대지를 질주하는 영험한 백호', img: 'assets/mount_tiger.png',      speedMult: 1.92, widthH: 0.172, seatX:  0.01, seatY: 0.70, hoverPx:  0, floatAmp: 5.0, style: 'gallop', rideMode: 'straddle',    shashasak: true,  trailColor: '#60a5fa' },
-    unicorn:         { id: 'unicorn',         name: '파스텔 날개 유니콘', icon: '🦄', desc: '무지개 갈기를 휘날리며 달리는 로맨틱 페가수스',           img: 'assets/mount_unicorn.png',    speedMult: 1.88, widthH: 0.214, seatX:  0.06, seatY: 0.56, hoverPx:  5, floatAmp: 5.5, style: 'gallop', rideMode: 'straddle',    shashasak: false, trailColor: '#f9a8d4' },
-    scooter:         { id: 'scooter',         name: '민트 베스파 스쿠터', icon: '🛵', desc: '핸들 뒤 발판에 다리를 쏙 넣고 달리는 레트로 스쿠터',      img: 'assets/mount_scooter.png',    speedMult: 1.82, widthH: 0.205, seatX:  0.15, seatY: 0.58, hoverPx:  0, floatAmp: 1.3, style: 'wheel',  rideMode: 'shield',      shashasak: false, trailColor: '#6ee7b7' },
-    moon:            { id: 'moon',            name: '별빛 초승달 요람',   icon: '🌙', desc: '반짝이는 별이 매달린 황금 초승달 쿠션 안에 쏙 앉아요',    img: 'assets/mount_moon.png',       speedMult: 1.68, widthH: 0.210, seatX: -0.04, seatY: 0.37, hoverPx: 13, floatAmp: 6.5, style: 'hover',  rideMode: 'cockpit',     fgTopRatio: 0.63, shashasak: false, trailColor: '#fde047' },
-    cloud:           { id: 'cloud',           name: '솜사탕 무지개 구름', icon: '☁️', desc: '폭신폭신 구름 쿠션 속에 파묻혀 하늘을 둥실 떠다녀요',     img: 'assets/mount_cloud.png',      speedMult: 1.65, widthH: 0.186, seatX:  0.02, seatY: 0.56, hoverPx: 11, floatAmp: 5.5, style: 'hover',  rideMode: 'cockpit',     fgTopRatio: 0.56, shashasak: false, trailColor: '#f9a8d4' },
-    chick:           { id: 'chick',           name: '통통 아기 삐약이',   icon: '🐥', desc: '파란 리본 안장에 올라타 통통 튀며 산책하는 왕병아리',     img: 'assets/mount_chick.png',      speedMult: 1.55, widthH: 0.185, seatX:  0.15, seatY: 0.58, hoverPx:  0, floatAmp: 5.0, style: 'hop',    rideMode: 'straddle',    shashasak: false, trailColor: '#fde047' },
-    capybara:        { id: 'capybara',        name: '귤 카피바라 라이딩', icon: '🍊', desc: '머리에 귤을 올린 세상 평온한 힐링 카피바라 안장 탑승',    img: 'assets/mount_capybara.png',   speedMult: 1.50, widthH: 0.198, seatX:  0.13, seatY: 0.69, hoverPx:  0, floatAmp: 3.0, style: 'trot',   rideMode: 'straddle',    shashasak: false, trailColor: '#fdba74' }
+    sword:      { id: 'sword',      name: '천상 룬 어검 비행',   icon: '🗡️', desc: '푸른 룬 어검 위에 올라서서 창공을 가르는 어검 비행!',     img: 'assets/mount_sword.png',      speedMult: 2.05, widthH: 0.092, seatX:  0.04, seatY: 0.56, hoverPx: 16, floatAmp: 6.5, style: 'hover',  rideMode: 'surf' },
+    firedragon: { id: 'firedragon', name: '홍련의 화염 드래곤',  icon: '🔥', desc: '거대한 불꽃 날개를 펄럭이며 비상하는 카리스마 레드 와이번', img: 'assets/mount_firedragon.png', speedMult: 1.98, widthH: 0.242, seatX:  0.01, seatY: 0.53, hoverPx: 12, floatAmp: 7.5, style: 'gallop', rideMode: 'straddle' },
+    dragon:     { id: 'dragon',     name: '천공의 청룡 드래곤',  icon: '🐉', desc: '황금 안장에 올라타 창공을 가르는 신비로운 푸른 하늘용',     img: 'assets/mount_dragon.png',     speedMult: 1.96, widthH: 0.246, seatX: -0.02, seatY: 0.46, hoverPx: 13, floatAmp: 7.5, style: 'gallop', rideMode: 'straddle' },
+    robot:      { id: 'robot',      name: '슈팅스타 메카 로봇',  icon: '🤖', desc: '오픈 조종석(콕핏) 안에 직접 탑승해 제트 부스터로 비행!',    img: 'assets/mount_robot.png',      speedMult: 1.96, widthH: 0.248, seatX: -0.02, seatY: 0.67, hoverPx:  9, floatAmp: 5.0, style: 'hover',  rideMode: 'cockpit', fgTopRatio: 0.35 },
+    car:        { id: 'car',        name: '로즈핑크 오픈카',     icon: '🏎️', desc: '유리 윈드실드 뒤 운전석에 쏙 앉아 달리는 감성 스포츠카',    img: 'assets/mount_car.png',        speedMult: 1.94, widthH: 0.145, seatX:  0.14, seatY: 0.55, hoverPx:  0, floatAmp: 1.2, style: 'wheel',  rideMode: 'car_cockpit' },
+    tiger:      { id: 'tiger',      name: '영험한 신수 백호',    icon: '🐯', desc: '황금 갑주 안장을 얹고 대지를 힘차게 질주하는 수호 백호',   img: 'assets/mount_tiger.png',      speedMult: 1.92, widthH: 0.172, seatX:  0.01, seatY: 0.70, hoverPx:  0, floatAmp: 5.0, style: 'gallop', rideMode: 'straddle' },
+    unicorn:    { id: 'unicorn',    name: '파스텔 날개 유니콘',  icon: '🦄', desc: '무지개 갈기를 휘날리며 달리는 로맨틱 페가수스',             img: 'assets/mount_unicorn.png',    speedMult: 1.88, widthH: 0.214, seatX:  0.06, seatY: 0.56, hoverPx:  5, floatAmp: 5.5, style: 'gallop', rideMode: 'straddle' },
+    scooter:    { id: 'scooter',    name: '민트 베스파 스쿠터',  icon: '🛵', desc: '핸들 뒤 발판에 다리를 쏙 넣고 달리는 레트로 스쿠터',        img: 'assets/mount_scooter.png',    speedMult: 1.82, widthH: 0.205, seatX:  0.15, seatY: 0.58, hoverPx:  0, floatAmp: 1.3, style: 'wheel',  rideMode: 'shield' },
+    moon:       { id: 'moon',       name: '별빛 초승달 요람',    icon: '🌙', desc: '반짝이는 별이 매달린 황금 초승달 쿠션 안에 쏙 앉아요',      img: 'assets/mount_moon.png',       speedMult: 1.68, widthH: 0.210, seatX: -0.04, seatY: 0.37, hoverPx: 13, floatAmp: 6.5, style: 'hover',  rideMode: 'cockpit', fgTopRatio: 0.63 },
+    cloud:      { id: 'cloud',      name: '솜사탕 무지개 구름',  icon: '☁️', desc: '폭신폭신 구름 쿠션 속에 파묻혀 하늘을 둥실 떠다녀요',       img: 'assets/mount_cloud.png',      speedMult: 1.65, widthH: 0.186, seatX:  0.02, seatY: 0.56, hoverPx: 11, floatAmp: 5.5, style: 'hover',  rideMode: 'cockpit', fgTopRatio: 0.56 },
+    chick:      { id: 'chick',      name: '통통 아기 삐약이',    icon: '🐥', desc: '파란 리본 안장에 올라타 통통 튀며 산책하는 왕병아리',       img: 'assets/mount_chick.png',      speedMult: 1.55, widthH: 0.185, seatX:  0.15, seatY: 0.58, hoverPx:  0, floatAmp: 5.0, style: 'hop',    rideMode: 'straddle' },
+    capybara:   { id: 'capybara',   name: '귤 카피바라 라이딩',  icon: '🍊', desc: '머리에 귤을 올린 세상 평온한 힐링 카피바라 안장 탑승',      img: 'assets/mount_capybara.png',   speedMult: 1.50, widthH: 0.198, seatX:  0.13, seatY: 0.69, hoverPx:  0, floatAmp: 3.0, style: 'trot',   rideMode: 'straddle' }
   };
+
+  // Independent "샤샤삭" Flash-Step / Afterimage Effect Catalog (Works on Foot, Animal Form, Skates, AND Any Mount!)
+  const SHASHASAK_CATALOG = {
+    lightning: { id: 'lightning', name: '번개 순보', icon: '⚡', desc: '푸른 번개 아크와 6중 초고속 잔상', trailColor: '#38bdf8', accentColor: '#fde047', particle: '⚡' },
+    sakura:    { id: 'sakura',    name: '벚꽃 검풍', icon: '🌸', desc: '분홍빛 검기와 흩날리는 벚꽃잎 잔상', trailColor: '#f472b6', accentColor: '#fbcfe8', particle: '🌸' },
+    aurora:    { id: 'aurora',    name: '오로라 윙', icon: '🌌', desc: '홀로그램 별빛 날개와 오로라 분신 잔상', trailColor: '#c084fc', accentColor: '#38bdf8', particle: '✨', hasWings: true },
+    flame:     { id: 'flame',     name: '홍련 화염', icon: '🔥', desc: '타오르는 불꽃 스파크와 붉은 열기 잔상', trailColor: '#fb7185', accentColor: '#fb923c', particle: '🔥' },
+    wind:      { id: 'wind',      name: '질풍 그림자', icon: '💨', desc: '민트빛 소닉붐 바람결 칼날 잔상', trailColor: '#34d399', accentColor: '#e0f2fe', particle: '💨' }
+  };
+  const SHASHASAK_STYLE_ORDER = ['lightning', 'sakura', 'aurora', 'flame', 'wind'];
+  function validShashasakStyle(st) {
+    return SHASHASAK_CATALOG[st] ? st : 'lightning';
+  }
 
   let lastChosenMountId = 'robot';
   const mountAfterimages = { girl: [], boy: [] };
@@ -1008,12 +1023,15 @@
     if (!inHome) {
       const vSpot = window.CoupleVenues.findVenueHotspotAt(rawU, rawV);
       if (vSpot && Array.isArray(vSpot.seats) && vSpot.seats.length) {
+        let seatIdx = 0;
         let seat = vSpot.seats[0];
         if (Math.hypot(me.u - seat.u, me.v - seat.v) < 0.02 && vSpot.seats[1]) {
+          seatIdx = 1;
           seat = vSpot.seats[1];
         }
         landPose = seat.pose || 'sit_chair';
         landPt = { u: seat.u, v: seat.v };
+        partner.facing = seat.facing ?? (seatIdx === 0 ? 1 : -1);
         showToast(`${state.names[partner.role]}님을 자리에 사뿐히 앉혔어요 ♥`);
       }
     } else {
@@ -1256,12 +1274,18 @@
     if (!me.inRoom) enterRoom();
 
     if (window.CoupleVenues && !window.CoupleVenues.isHome()) {
-      if (window.CoupleVenues.getCurrentVenue() === 'park') {
-        const picnic = (window.CoupleVenues.getDef().hotspots || []).find(h => h.id === 'park_picnic');
-        if (picnic && !isBedSitPose(me.pose)) {
-          window.CoupleVenues.handleHotspotClick(picnic);
-          return;
-        }
+      if (isBedSitPose(me.pose)) {
+        const standPt = clampToFloor(me.u, Math.min(0.92, me.v + 0.05));
+        commandMoveToFloor(standPt.u, standPt.v);
+        return;
+      }
+      const bedSitSpots = (window.CoupleVenues.getDef().hotspots || []).filter(
+        h => Array.isArray(h.seats) && h.seats.some(s => isBedSitPose(s.pose))
+      );
+      if (bedSitSpots.length) {
+        bedSitSpots.sort((a, b) => Math.hypot(a.hitU - me.u, a.hitV - me.v) - Math.hypot(b.hitU - me.u, b.hitV - me.v));
+        window.CoupleVenues.handleHotspotClick(bedSitSpots[0]);
+        return;
       }
       toggleSitChair();
       return;
@@ -1287,8 +1311,15 @@
     if (!me.inRoom) enterRoom();
 
     if (window.CoupleVenues && !window.CoupleVenues.isHome()) {
-      showToast('침대 눕기는 [🏠 우리 방]에서 할 수 있어요 · 벤치에 앉아볼게요!');
-      toggleSitChair();
+      if (me.pose === 'sleep_1' || me.pose === 'sleep_2') {
+        const standPt = clampToFloor(me.u, Math.min(0.92, me.v + 0.055));
+        commandMoveToFloor(standPt.u, standPt.v);
+        return;
+      }
+      if (window.CoupleVenues.handleVenueSleepToggle?.()) {
+        return;
+      }
+      toggleSitOnBed();
       return;
     }
 
@@ -2452,25 +2483,30 @@
     state.stepDusts = state.stepDusts.filter(d => nowMs - d.bornAt < d.duration);
     state.floatingBadges = state.floatingBadges.filter(b => nowMs - b.bornAt < b.duration);
 
-    // Record lightweight "샤샤삭" high-speed afterimage trail ghosts only when moving on a trail mount!
+    // Record lightweight "샤샤삭" high-speed afterimage trail ghosts whenever ch.shashasakOn is true (both on foot AND on mounts!)
     ['girl', 'boy'].forEach(role => {
       const ch = state.characters[role];
       const trails = mountAfterimages[role];
-      for (let i = trails.length - 1; i >= 0; i--) {
-        if (nowMs - trails[i].bornAt > 280) trails.splice(i, 1);
+      if (!ch.shashasakOn) {
+        if (trails.length) trails.length = 0;
+        prevCharUV[role].u = ch.u;
+        prevCharUV[role].v = ch.v;
+        return;
       }
-      const mDef = ch.mountId ? MOUNT_CATALOG[ch.mountId] : null;
+      for (let i = trails.length - 1; i >= 0; i--) {
+        if (nowMs - trails[i].bornAt > 300) trails.splice(i, 1);
+      }
       const prev = prevCharUV[role];
       const moved = Math.hypot(ch.u - prev.u, ch.v - prev.v);
-      if (ch.inRoom && mDef?.shashasak && moved > 0.003 && moved < 0.20) {
-        if (nowMs - lastAfterimageAt[role] >= 34) {
+      if (ch.inRoom && moved > 0.0022 && moved < 0.22) {
+        if (nowMs - lastAfterimageAt[role] >= 30) {
           lastAfterimageAt[role] = nowMs;
           trails.push({ u: prev.u, v: prev.v, facing: ch.facing, bornAt: nowMs });
-          if (trails.length > 5) trails.shift();
+          if (trails.length > 6) trails.shift();
         }
         prev.u = ch.u;
         prev.v = ch.v;
-      } else if (moved >= 0.003) {
+      } else if (moved >= 0.0022) {
         prev.u = ch.u;
         prev.v = ch.v;
       }
@@ -3020,43 +3056,256 @@
     ctx.restore();
   }
 
-  // Draw Shashasak (샤샤삭) Multi-Ghost Afterimages & High-Speed Anime Wind-Slash Streaks!
-  function drawShashasakTrailGhosts(ch, mountDef, nowMs, depthScale, ghostSprite, ghostH) {
+  // Draw Independent Shashasak (샤샤삭) Multi-Ghost Afterimages, Elemental Aura & Natural Hand-Held Venue Props!
+  function drawShashasakTrailGhosts(ch, shDef, nowMs, ghostSprite, ghostH, liftPx = 0) {
     const trails = mountAfterimages[ch.role];
-    if (!trails || !trails.length) return;
+    if (!trails || !trails.length || !shDef) return;
 
     ctx.save();
-    const col = mountDef.trailColor || '#38bdf8';
+    const col = shDef.trailColor || '#38bdf8';
+    const accCol = shDef.accentColor || '#fde047';
     trails.forEach((tr, idx) => {
-      const age = (nowMs - tr.bornAt) / 280;
+      const age = (nowMs - tr.bornAt) / 300;
       if (age >= 1) return;
-      const alpha = (1 - age) * 0.34;
+      const alpha = (1 - age) * 0.36;
       const tp = uvToScreen(tr.u, tr.v);
-      const lift = mountDef.hoverPx || 0;
 
-      // Crisp anime diagonal speed-slash streak ("샤샤삭!")
-      ctx.strokeStyle = col;
-      ctx.globalAlpha = alpha * 1.4;
-      ctx.lineWidth = 2.2 - age * 1.2;
+      // Crisp anime horizontal/diagonal speed-slash streaks ("샤샤삭!")
+      ctx.strokeStyle = idx % 2 === 0 ? col : accCol;
+      ctx.globalAlpha = Math.min(0.85, alpha * 1.55);
+      ctx.lineWidth = 2.4 - age * 1.3;
       ctx.beginPath();
       const dir = tr.facing === 1 ? -1 : 1;
-      const sy = tp.y - lift - ghostH * (0.25 + (idx % 3) * 0.24);
+      const sy = tp.y - liftPx - ghostH * (0.22 + (idx % 3) * 0.25);
       ctx.moveTo(tp.x, sy);
-      ctx.lineTo(tp.x + dir * (22 + idx * 7), sy);
+      ctx.lineTo(tp.x + dir * (24 + idx * 7), sy);
       ctx.stroke();
+
+      if (shDef.id === 'sakura' && idx % 2 === 0) {
+        ctx.fillStyle = '#fbcfe8';
+        ctx.beginPath();
+        ctx.ellipse(tp.x + dir * 12, sy - 4, 3.8 * (1 - age * 0.4), 2.1 * (1 - age * 0.4), age * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Translucent ghost clone silhouette
       if (ghostSprite) {
         const gw = ghostH * (ghostSprite.naturalWidth / ghostSprite.naturalHeight);
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.translate(tp.x, tp.y - lift);
-        const flipG = ch.animalForm ? (tr.facing === 1 ? -1 : 1) : (tr.facing === 1 ? -1 : 1);
+        ctx.translate(tp.x, tp.y - liftPx);
+        const flipG = tr.facing === 1 ? -1 : 1;
         ctx.scale(flipG, 1);
         ctx.drawImage(ghostSprite, -gw * 0.5, -ghostH, gw, ghostH);
         ctx.restore();
       }
     });
+    ctx.restore();
+  }
+
+  function drawShashasakLiveAura(ch, shDef, nowMs, bodyW, bodyH, isMoving) {
+    if (!shDef) return;
+    ctx.save();
+    if (shDef.hasWings) {
+      // Hologram Starlight Wings (오로라 윙) — works while walking on foot OR riding!
+      const flap = 0.86 + Math.sin(nowMs * (isMoving ? 0.018 : 0.008)) * 0.18;
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.34)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.82)';
+      ctx.lineWidth = 1.6;
+      [-1, 1].forEach(s => {
+        ctx.beginPath();
+        ctx.moveTo(0, -bodyH * 0.54);
+        ctx.quadraticCurveTo(s * bodyW * 0.82 * flap, -bodyH * 0.88, s * bodyW * 0.62 * flap, -bodyH * 0.40);
+        ctx.quadraticCurveTo(s * bodyW * 0.32, -bodyH * 0.28, 0, -bodyH * 0.45);
+        ctx.fill();
+        ctx.stroke();
+      });
+    } else if (shDef.id === 'lightning') {
+      // Crackling Cyan/Gold Lightning Arcs (번개 순보)
+      ctx.strokeStyle = (Math.floor(nowMs / 65) % 2 === 0) ? '#38bdf8' : '#fde047';
+      ctx.lineWidth = isMoving ? 1.9 : 1.3;
+      ctx.globalAlpha = isMoving ? 0.92 : 0.62;
+      ctx.beginPath();
+      const lx = Math.sin(nowMs * 0.045) * bodyW * 0.30;
+      ctx.moveTo(-bodyW * 0.32, -bodyH * 0.72);
+      ctx.lineTo(lx, -bodyH * 0.48);
+      ctx.lineTo(bodyW * 0.34, -bodyH * 0.24);
+      ctx.stroke();
+    } else if (shDef.id === 'sakura') {
+      // Orbiting Sakura Petals (벚꽃 검풍)
+      for (let i = 0; i < 3; i++) {
+        const ang = nowMs * 0.0045 + i * ((Math.PI * 2) / 3);
+        const px = Math.cos(ang) * bodyW * 0.46;
+        const py = -bodyH * 0.45 + Math.sin(ang * 1.4) * bodyH * 0.22;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(ang);
+        ctx.fillStyle = i === 0 ? '#f472b6' : '#fbcfe8';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 4.2, 2.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else if (shDef.id === 'flame') {
+      // Rising Crimson/Amber Sparks (홍련 화염)
+      for (let i = 0; i < 3; i++) {
+        const ph = ((nowMs * 0.0022 + i * 0.33) % 1);
+        const fx = Math.sin(nowMs * 0.008 + i * 2.1) * bodyW * 0.34;
+        const fy = -bodyH * (0.12 + ph * 0.62);
+        ctx.fillStyle = i % 2 === 0 ? '#fb7185' : '#fb923c';
+        ctx.globalAlpha = (1 - ph) * 0.85;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 2.6 * (1 - ph * 0.4), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (shDef.id === 'wind') {
+      // Sonic Mint Wind Ring around Feet (질풍 그림자)
+      const pulse = 0.88 + Math.sin(nowMs * 0.012) * 0.14;
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, -bodyH * 0.10, bodyW * 0.48 * pulse, bodyW * 0.14 * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawHeldVenueProp(ch, bodyW, bodyH, nowMs, isSeated, localFlipX = 1) {
+    if (!ch.heldProp || (ch.heldPropUntil && Date.now() > ch.heldPropUntil)) return;
+    const prop = ch.heldProp;
+    const bob = Math.sin(nowMs * 0.005 + (ch.role === 'boy' ? 1.1 : 0)) * 2.0;
+
+    // Determine outward hand offset in current transformed space
+    // When localFlipX is -1, local -X points RIGHT on screen; when localFlipX is +1 and sprite faces 3/4 left, -X points LEFT.
+    // For front-facing idle standing (localFlipX === 1 && ch.pose !== 'walk' && !isSeated), point toward ch.facing!
+    const dirLocal = (!isSeated && ch.pose !== 'walk' && localFlipX === 1)
+      ? (ch.facing === 1 ? 1 : -1)
+      : -1;
+    const handX = dirLocal * bodyW * (isSeated ? 0.34 : 0.33);
+    const handY = -bodyH * (isSeated ? 0.42 : 0.39) + bob;
+
+    ctx.save();
+    ctx.translate(handX, handY);
+
+    if (prop === 'marshmallow') {
+      // Long wooden roasting skewer stick extending toward the campfire + plump toasted marshmallow!
+      const tipX = dirLocal * bodyW * 0.34;
+      const tipY = -bodyH * 0.08 + Math.sin(nowMs * 0.008) * 1.5;
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+
+      // Warm firelight toast glow
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.28)';
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Plump golden-toasted white marshmallow cylinder
+      ctx.save();
+      ctx.translate(tipX, tipY);
+      ctx.fillStyle = '#fffbeb';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-5, -4, 10, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+
+    if (prop === 'lantern') {
+      // Glowing Golden Sky Wish Lantern held gently in both hands!
+      const glowR = Math.max(16, bodyW * 0.34);
+      const lg = ctx.createRadialGradient(0, -4, 2, 0, -4, glowR);
+      lg.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+      lg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(0, -4, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const lw = Math.max(12, bodyW * 0.23);
+      const lh = lw * 1.28;
+      ctx.fillStyle = '#fb923c';
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(-lw * 0.5, -lh * 0.75, lw, lh, [lw * 0.42, lw * 0.42, 3, 3]);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(0, -lh * 0.12, lw * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    // Un-mirror horizontal scale before drawing crisp emoji/cup glyphs so icons are never backwards!
+    if (localFlipX < 0) ctx.scale(-1, 1);
+
+    const emojiMap = {
+      champagne: '🥂',
+      cocktail:  '🍹',
+      cocoa:     '☕',
+      matcha:    '🍵',
+      popcorn:   '🍿',
+      tanghulu:  '🍓',
+      crepe:     '🍦',
+      plushie:   '🧸'
+    };
+
+    if (prop === 'tanghulu') {
+      // Glossy Red Candied Strawberry Tanghulu Skewer!
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.lineTo(0, -14);
+      ctx.stroke();
+      [-3, -8.5, -14].forEach(sy => {
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, sy, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.beginPath();
+        ctx.arc(-1.1, sy - 1.1, 1.0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+      return;
+    }
+
+    const glyph = emojiMap[prop];
+    if (glyph) {
+      const fSize = Math.max(13, Math.round(bodyH * (prop === 'plushie' ? 0.23 : 0.185)));
+      ctx.font = `${fSize}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(glyph, 0, -2);
+
+      // Rising warm steam wisps for hot cocoa & matcha tea!
+      if (prop === 'cocoa' || prop === 'matcha') {
+        for (let s = 0; s < 2; s++) {
+          const ph = ((nowMs * 0.0014 + s * 0.5) % 1);
+          ctx.fillStyle = `rgba(255, 255, 255, ${((1 - ph) * 0.65).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc((s === 0 ? -2.5 : 2.5) + Math.sin(ph * 5) * 2, -fSize * 0.55 - ph * 10, 1.6 + ph * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
     ctx.restore();
   }
 
@@ -3151,81 +3400,23 @@
       return;
     }
 
-    // 0B. MapleStory-Style 3-Layer Anatomical Mount Riding & "샤샤삭" Flash-Step System!
+    const activeShDef = ch.shashasakOn ? SHASHASAK_CATALOG[validShashasakStyle(ch.shashasakStyle)] : null;
+
+    // 0B. MapleStory-Style 3-Layer Anatomical Mount Riding (100% Decoupled from Shashasak ON/OFF!)
     const mountDef = (ch.mountId && !ch.pose.startsWith('sleep') && !isAnySitPose(ch.pose)) ? MOUNT_CATALOG[ch.mountId] : null;
     if (mountDef) {
       const spinMod = window.CoupleVenues?.getSpinJumpTransform?.(ch.role, nowMs);
       const jumpLift = ch.hopOffset * roomRect.h + (spinMod ? spinMod.liftPx : 0);
       const flipM = ch.facing === 1 ? -1 : 1; // +1 = facing LEFT, -1 = facing RIGHT
 
-      // Mode 1: Pure "샤샤삭" Aura / Flash-Step / Hologram-Wing Dash (No bulky vehicle)
-      if (mountDef.rideMode === 'flash' || mountDef.rideMode === 'flash_wings') {
-        const isMoving = ch.pose === 'walk';
-        const charScale = ch.animalForm ? 0.114 : (inHome ? 0.205 : 0.192);
-        const rH = roomRect.h * charScale * depthScale;
-        const stepKey = isMoving ? (Math.floor(ch.walkPhase / (Math.PI * 0.7)) % 2 === 0 ? 'walk1' : 'walk2') : 'idle';
-        const rImg = ch.animalForm ? getAnimalSprite(ch.role, stepKey) : getCharSprite(ch.role, outfit, stepKey);
-        if (!rImg) return;
-        const rW = rH * (rImg.naturalWidth / rImg.naturalHeight);
-
-        drawShashasakTrailGhosts(ch, mountDef, nowMs, depthScale, rImg, rH);
-
-        const floatLift = mountDef.hoverPx + Math.sin(nowMs * 0.006) * mountDef.floatAmp + jumpLift;
-        ctx.save();
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
-        ctx.beginPath(); ctx.ellipse(pos.x, pos.y - 1, rW * 0.34, rW * 0.12, 0, 0, Math.PI * 2); ctx.fill();
-
-        ctx.translate(pos.x, pos.y - floatLift);
-        ctx.rotate(isMoving ? ch.facing * 0.13 : 0);
-
-        // Hologram Starlight Wings behind back for flash_aurora!
-        if (mountDef.rideMode === 'flash_wings') {
-          const flap = 0.85 + Math.sin(nowMs * 0.014) * 0.18;
-          ctx.save();
-          ctx.fillStyle = 'rgba(192, 132, 252, 0.38)';
-          ctx.strokeStyle = 'rgba(244, 114, 182, 0.85)';
-          ctx.lineWidth = 1.8;
-          [-1, 1].forEach(s => {
-            ctx.beginPath();
-            ctx.moveTo(0, -rH * 0.52);
-            ctx.quadraticCurveTo(s * rW * 0.85 * flap, -rH * 0.88, s * rW * 0.65 * flap, -rH * 0.38);
-            ctx.quadraticCurveTo(s * rW * 0.35, -rH * 0.25, 0, -rH * 0.44);
-            ctx.fill(); ctx.stroke();
-          });
-          ctx.restore();
-        }
-
-        const humanFlip = ch.animalForm ? flipM : (isMoving ? (ch.facing === -1 ? 1 : -1) : 1);
-        ctx.save();
-        ctx.scale(humanFlip, 1);
-        ctx.drawImage(rImg, -rW * 0.5, -rH, rW, rH);
-        if (!ch.animalForm) drawHeadAccessory(acc, isMoving ? 'walk' : 'idle', rW, rH);
-        ctx.restore();
-
-        // Crackling lightning arcs around body for flash_lightning!
-        if (mountDef.id === 'flash_lightning') {
-          ctx.strokeStyle = (Math.floor(nowMs / 55) % 2 === 0) ? '#38bdf8' : '#fde047';
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          const lx = Math.sin(nowMs * 0.05) * rW * 0.32;
-          ctx.moveTo(-rW * 0.35, -rH * 0.72);
-          ctx.lineTo(lx, -rH * 0.48);
-          ctx.lineTo(rW * 0.36, -rH * 0.24);
-          ctx.stroke();
-        }
-        ctx.restore();
-        return;
-      }
-
-      // Mode 2..5: Illustrated Vehicle / Creature / Spirit-Sword Mounts!
       const mImg = loadImg(mountDef.img);
       if (isReady(mImg)) {
         const mH = roomRect.h * mountDef.widthH * depthScale;
         const mW = mH * (mImg.naturalWidth / mImg.naturalHeight);
         const isMoving = ch.pose === 'walk';
 
-        if (mountDef.shashasak) {
-          drawShashasakTrailGhosts(ch, mountDef, nowMs, depthScale, mImg, mH);
+        if (activeShDef) {
+          drawShashasakTrailGhosts(ch, activeShDef, nowMs, mImg, mH, mountDef.hoverPx || 0);
         }
 
         let motionLift = mountDef.hoverPx;
@@ -3271,6 +3462,10 @@
         ctx.translate(pos.x, pos.y - totalMountLift);
         ctx.rotate(motionTilt);
 
+        if (activeShDef) {
+          drawShashasakLiveAura(ch, activeShDef, nowMs, mW * 0.85, mH, isMoving);
+        }
+
         // Local Mount Coordinate Space (Natively Facing LEFT: -X is front, +X is rear!)
         ctx.save();
         ctx.scale(flipM, 1);
@@ -3302,16 +3497,15 @@
 
             ctx.save();
             if (rMode === 'surf') {
-              // Standing heroically atop the Floating Spirit Sword!
               ctx.translate(seatLocalX, seatLocalY + rH * 0.04);
-              if (!isMoving) ctx.scale(1, 1);
               ctx.rotate(isMoving ? -0.06 : 0);
               ctx.drawImage(rSprite, -rW * 0.5, -rH, rW, rH);
               drawHeadAccessory(acc, isMoving ? 'walk' : 'idle', rW, rH);
+              drawHeldVenueProp(ch, rW, rH, nowMs, false, flipM);
             } else if (rMode === 'straddle') {
-              // Straddle Saddle: occlude FAR lower leg (x < -rW*0.03, y > -rH*0.31) behind creature's neck/back, keep NEAR leg in stirrup!
               ctx.translate(seatLocalX, seatLocalY + rH * 0.28);
               ctx.rotate(isMoving ? -0.045 : 0);
+              ctx.save();
               ctx.beginPath();
               ctx.moveTo(-rW, -rH * 1.25);
               ctx.lineTo(rW, -rH * 1.25);
@@ -3323,18 +3517,21 @@
               ctx.clip();
               ctx.drawImage(rSprite, -rW * 0.5, -rH, rW, rH);
               drawHeadAccessory(acc, 'sit', rW, rH);
+              ctx.restore();
+              drawHeldVenueProp(ch, rW, rH, nowMs, true, flipM);
             } else if (rMode === 'cockpit' || rMode === 'car_cockpit') {
-              // Tucked INSIDE Cockpit / Car Cabin / Cloud / Crescent Moon (clip shins below seat basin!)
               const anchorY = seatLocalY + rH * 0.26;
+              ctx.save();
               ctx.beginPath();
               ctx.rect(seatLocalX - rW, anchorY - rH * 1.25, rW * 2, rH * 0.96);
               ctx.clip();
               ctx.translate(seatLocalX, anchorY);
               ctx.drawImage(rSprite, -rW * 0.5, -rH, rW, rH);
               drawHeadAccessory(acc, 'sit', rW, rH);
+              ctx.restore();
             } else if (rMode === 'shield') {
-              // Scooter: seated on saddle, feet clipped cleanly at Vespa floorboard!
               const anchorY = seatLocalY + rH * 0.27;
+              ctx.save();
               ctx.beginPath();
               ctx.rect(seatLocalX - rW, anchorY - rH * 1.25, rW * 2, rH * 1.14);
               ctx.clip();
@@ -3342,6 +3539,7 @@
               ctx.rotate(isMoving ? -0.035 : 0);
               ctx.drawImage(rSprite, -rW * 0.5, -rH, rW, rH);
               drawHeadAccessory(acc, 'sit', rW, rH);
+              ctx.restore();
             }
             ctx.restore();
           }
@@ -3409,6 +3607,10 @@
       const breathe = 1 + Math.sin(nowMs * 0.0046 + (isFox ? 1.2 : 0)) * 0.020;
       const scaleX = (spinMod ? spinMod.scaleXMult : 1) * (2 - breathe);
 
+      if (activeShDef && !inPoolWater && !ch.pose.startsWith('sleep')) {
+        drawShashasakTrailGhosts(ch, activeShDef, nowMs, petImg, petH, totalLift);
+      }
+
       ctx.save();
       if (!inPoolWater) {
         ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.32)' : 'rgba(25, 31, 40, 0.16)';
@@ -3431,6 +3633,9 @@
       }
 
       ctx.translate(pos.x, pos.y - totalLift);
+      if (activeShDef && !inPoolWater) {
+        drawShashasakLiveAura(ch, activeShDef, nowMs, petW, petH, ch.pose === 'walk');
+      }
       ctx.rotate(speciesTilt);
       ctx.scale(flipPet * scaleX, breathe);
       ctx.drawImage(petImg, -petW * 0.5, -petH, petW, petH);
@@ -3452,39 +3657,47 @@
       return;
     }
 
-    // 1. Dedicated Isometric Sleeping Sprite on Bed
+    // 1. Dedicated Isometric / Wide-Venue Sleeping Sprite on Bed or Sunbed
     if (ch.pose === 'sleep_1' || ch.pose === 'sleep_2') {
       const sleepImg = getCharSprite(ch.role, outfit, 'sleep');
       if (!sleepImg) return;
 
       const breathe = 1 + Math.sin(nowMs * 0.0028 + (ch.role === 'boy' ? 1.2 : 0)) * 0.012;
-      const slpW = roomRect.w * 0.225;
+      const slpW = inHome
+        ? (roomRect.w * 0.225)
+        : (roomRect.h * (venueDef?.charScale || 0.195) * 1.15 * depthScale);
       const slpH = slpW * (sleepImg.naturalHeight / sleepImg.naturalWidth);
+      const bedTilt = inHome ? -0.46 : (venueDef?.sleepTilt ?? -0.08);
+      const flipSleep = (!inHome && ch.facing === 1) ? -1 : 1;
 
       ctx.save();
       ctx.translate(pos.x, pos.y);
       ctx.save();
-      ctx.rotate(-0.46);
+      ctx.rotate(bedTilt);
       ctx.fillStyle = 'rgba(15, 23, 42, 0.13)';
       ctx.beginPath();
       ctx.ellipse(0, slpH * 0.06, slpW * 0.44, slpH * 0.20, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      ctx.scale(1, breathe);
+      if (!inHome) ctx.rotate(bedTilt + 0.46);
+      ctx.scale(flipSleep, breathe);
       ctx.drawImage(sleepImg, -slpW * 0.5, -slpH * 0.5, slpW, slpH);
       ctx.restore();
       return;
     }
 
-    // 2A. Cozy Cross-Legged Sitting ON TOP of Bed Mattress!
+    // 2A. Cozy Cross-Legged Sitting ON TOP of Bed Mattress / Picnic Mat / Beanbag / Tatami!
     if (isBedSitPose(ch.pose)) {
       const bedSitImg = getCharSprite(ch.role, outfit, 'bedsit');
       if (!bedSitImg) return;
 
-      const sitH = roomRect.h * 0.178;
+      const venueSitScale = inHome ? 1 : (((venueDef?.charScale || 0.195) / 0.205) * depthScale);
+      const sitH = roomRect.h * 0.178 * venueSitScale;
       const sitW = sitH * (bedSitImg.naturalWidth / bedSitImg.naturalHeight);
       const breathe = 1 + Math.sin(nowMs * 0.0032 + (ch.role === 'boy' ? 1.0 : 0)) * 0.008;
+      // bedsit sprite natively faces 3/4 LEFT; flip to -1 when facing RIGHT (1) in date venues!
+      const flipSit = (!inHome && ch.facing === 1) ? -1 : 1;
 
       ctx.save();
       ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
@@ -3493,27 +3706,32 @@
       ctx.fill();
 
       ctx.translate(pos.x, pos.y);
-      ctx.scale(1, breathe);
+      ctx.scale(flipSit, breathe);
       ctx.drawImage(bedSitImg, -sitW * 0.5, -sitH, sitW, sitH);
       drawHeadAccessory(acc, 'idle', sitW, sitH);
+      drawHeldVenueProp(ch, sitW, sitH, nowMs, true, flipSit);
       ctx.restore();
       return;
     }
 
-    // 2B. Sitting Cleanly in Desk Chair (no clipping overlay!)
+    // 2B. Sitting Cleanly in Chair / Bench / Campfire / Cafe Table (Faces Partner Naturally!)
     if (ch.pose === 'sit_chair') {
       const sitImg = getCharSprite(ch.role, outfit, 'sit');
       if (!sitImg) return;
 
-      const sitH = roomRect.h * 0.212;
+      const venueSitScale = inHome ? 1 : (((venueDef?.charScale || 0.195) / 0.205) * depthScale);
+      const sitH = roomRect.h * 0.212 * venueSitScale;
       const sitW = sitH * (sitImg.naturalWidth / sitImg.naturalHeight);
       const breathe = 1 + Math.sin(nowMs * 0.0032 + (ch.role === 'boy' ? 1.0 : 0)) * 0.008;
+      // sit sprite natively faces 3/4 LEFT; flip to -1 when ch.facing === 1 in date venues!
+      const flipSit = (!inHome && ch.facing === 1) ? -1 : 1;
 
       ctx.save();
       ctx.translate(pos.x, pos.y);
-      ctx.scale(1, breathe);
+      ctx.scale(flipSit, breathe);
       ctx.drawImage(sitImg, -sitW * 0.5, -sitH, sitW, sitH);
       drawHeadAccessory(acc, 'sit', sitW, sitH);
+      drawHeldVenueProp(ch, sitW, sitH, nowMs, true, flipSit);
       ctx.restore();
       return;
     }
@@ -3579,6 +3797,10 @@
       : 0;
     const totalLift = walkBob + hopPx + activityLift + poolSink;
 
+    if (activeShDef && !inPoolWater) {
+      drawShashasakTrailGhosts(ch, activeShDef, nowMs, sprite, baseH, totalLift);
+    }
+
     ctx.save();
     if (!inPoolWater) {
       ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.34)' : 'rgba(25, 31, 40, 0.16)';
@@ -3607,13 +3829,17 @@
     const baseScaleMagX = ch.pose === 'walk' ? (1 - (strideSin - 0.5) * 0.012) : (1 - idleWave * 0.006);
     const scaleMagX = spinMod ? (baseScaleMagX * spinMod.scaleXMult) : baseScaleMagX;
     const flipX = ch.pose === 'walk' ? (ch.facing === -1 ? 1 : -1) : 1;
-    const walkLean = ch.pose === 'walk' ? (ch.facing * (isIceRink ? 0.052 : 0.022)) : 0;
+    const walkLean = ch.pose === 'walk' ? (ch.facing * (activeShDef ? 0.078 : (isIceRink ? 0.052 : 0.022))) : 0;
 
     ctx.translate(pos.x + pokeOffsetX, pos.y - totalLift);
+    if (activeShDef && !inPoolWater) {
+      drawShashasakLiveAura(ch, activeShDef, nowMs, baseW, baseH, ch.pose === 'walk');
+    }
     ctx.rotate(walkLean);
     ctx.scale(flipX * scaleMagX, scaleY);
 
     ctx.drawImage(sprite, -baseW * 0.5, -baseH, baseW, baseH);
+    drawHeldVenueProp(ch, baseW, baseH, nowMs, false, flipX);
     if (!inPoolWater) {
       window.CoupleVenues?.drawEquippedIceSkates?.(
         ctx,
@@ -4658,6 +4884,14 @@
       mountLbl.textContent = mDef ? `${mDef.icon}라이딩` : '라이딩';
     }
 
+    const shBtn = document.getElementById('act-shashasak-btn');
+    const shLbl = document.getElementById('shashasak-btn-label');
+    if (shBtn && shLbl) {
+      const shDef = SHASHASAK_CATALOG[validShashasakStyle(me.shashasakStyle)];
+      shBtn.classList.toggle('is-active', Boolean(me.shashasakOn));
+      shLbl.textContent = me.shashasakOn ? `${shDef.icon}샤샤삭 ON` : '샤샤삭';
+    }
+
     const doorBtn = document.getElementById('act-door-btn');
     const doorLbl = document.getElementById('door-btn-label');
     if (doorBtn && doorLbl) {
@@ -4945,12 +5179,125 @@
     });
   }
 
+  function setHeldPropForRole(role, propKey, durationMs = 55000, syncBoth = false) {
+    const until = propKey ? (Date.now() + durationMs) : 0;
+    const targets = syncBoth ? ['girl', 'boy'] : [role];
+    targets.forEach(r => {
+      const c = state.characters[r];
+      if (!c) return;
+      c.heldProp = propKey || '';
+      c.heldPropUntil = until;
+    });
+    publishMyCharacter(true);
+    publishRealtimeEvent({
+      kind: 'morph_mount',
+      id: 'hp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      actor: role,
+      both: Boolean(syncBoth),
+      heldProp: propKey || '',
+      heldPropUntil: until
+    });
+  }
+
+  function toggleShashasakEffect(forceVal, applyCouple = false) {
+    const me = getMe();
+    const nextOn = typeof forceVal === 'boolean' ? forceVal : !me.shashasakOn;
+    me.shashasakOn = nextOn;
+    me.shashasakStyle = validShashasakStyle(me.shashasakStyle);
+    const shDef = SHASHASAK_CATALOG[me.shashasakStyle];
+    if (!nextOn) mountAfterimages[state.myRole].length = 0;
+    else if (!me.pose.startsWith('sleep') && !isAnySitPose(me.pose)) me.hopVel = 0.0038;
+
+    playSfx(nextOn ? 'dress' : 'switch');
+    spawnParticles(me.u, me.v, nextOn ? [shDef.icon, '✨', '💨'] : ['💨'], 7, 0.05);
+
+    const partner = getPartner();
+    if (applyCouple && partner.inRoom) {
+      partner.shashasakOn = nextOn;
+      partner.shashasakStyle = me.shashasakStyle;
+      if (!nextOn) mountAfterimages[partner.role].length = 0;
+      else if (!partner.pose.startsWith('sleep') && !isAnySitPose(partner.pose)) partner.hopVel = 0.0038;
+      spawnParticles(partner.u, partner.v, nextOn ? [shDef.icon, '✨', '💨'] : ['💨'], 7, 0.05);
+    }
+
+    const modeHint = me.mountId ? '라이딩 부스터 잔상' : '도보 초고속 보법';
+    showToast(nextOn
+      ? `${shDef.icon} [${shDef.name}] 샤샤삭 효과 ON! (${modeHint} 적용 · F키 ON/OFF, 우클릭 스타일 전환)`
+      : '💨 샤샤삭 잔상 효과를 껐어요 (라이딩·도보 상태는 그대로 유지됩니다)');
+
+    updateDockActiveStates();
+    renderMountDialogUI();
+    publishMyCharacter(true);
+    publishRealtimeEvent({
+      kind: 'morph_mount',
+      id: 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      actor: state.myRole,
+      both: Boolean(applyCouple),
+      shashasakOn: nextOn,
+      shashasakStyle: me.shashasakStyle
+    });
+  }
+
+  function applyShashasakStyle(styleId, applyCouple = false, autoTurnOn = true) {
+    const me = getMe();
+    const st = validShashasakStyle(styleId);
+    me.shashasakStyle = st;
+    if (autoTurnOn) me.shashasakOn = true;
+    const shDef = SHASHASAK_CATALOG[st];
+    playSfx('dress');
+    spawnParticles(me.u, me.v, [shDef.icon, '✨'], 7, 0.05);
+
+    const partner = getPartner();
+    if (applyCouple && partner.inRoom) {
+      partner.shashasakStyle = st;
+      if (autoTurnOn) partner.shashasakOn = true;
+    }
+
+    showToast(`${shDef.icon} 샤샤삭 스타일 변경: [${shDef.name}] (${me.shashasakOn ? 'ON' : 'OFF'})`);
+    updateDockActiveStates();
+    renderMountDialogUI();
+    publishMyCharacter(true);
+    publishRealtimeEvent({
+      kind: 'morph_mount',
+      id: 'ss_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      actor: state.myRole,
+      both: Boolean(applyCouple),
+      shashasakOn: me.shashasakOn,
+      shashasakStyle: st
+    });
+  }
+
   function renderMountDialogUI() {
     const me = getMe();
     const banner = document.getElementById('modal-animal-toggle-btn');
     const pill = document.getElementById('modal-animal-pill');
     if (banner) banner.classList.toggle('active', Boolean(me.animalForm));
     if (pill) pill.textContent = me.animalForm ? '변신 중 ON' : '변신하기';
+
+    const shBox = document.getElementById('modal-shashasak-box');
+    const shPill = document.getElementById('modal-shashasak-pill');
+    const curStyle = validShashasakStyle(me.shashasakStyle);
+    const shDef = SHASHASAK_CATALOG[curStyle];
+    if (shBox) shBox.classList.toggle('is-on', Boolean(me.shashasakOn));
+    if (shPill) shPill.textContent = me.shashasakOn ? `${shDef.icon} 샤샤삭 ON` : '샤샤삭 OFF (켜기)';
+
+    const shChips = document.getElementById('shashasak-style-chips');
+    if (shChips) {
+      shChips.textContent = '';
+      SHASHASAK_STYLE_ORDER.forEach(stKey => {
+        const st = SHASHASAK_CATALOG[stKey];
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'shashasak-style-chip' + (curStyle === st.id ? ' active' : '');
+        chip.textContent = `${st.icon} ${st.name}`;
+        chip.title = st.desc;
+        chip.addEventListener('click', () => {
+          const syncBoth = Boolean(document.getElementById('mount-couple-sync-check')?.checked);
+          applyShashasakStyle(st.id, syncBoth, true);
+        });
+        shChips.appendChild(chip);
+      });
+    }
 
     const grid = document.getElementById('mounts-cards-grid');
     if (!grid) return;
@@ -4963,8 +5310,8 @@
       card.className = 'mount-card' + (isCur ? ' active' : '');
 
       const badge = document.createElement('span');
-      badge.className = 'mount-speed-badge' + (m.shashasak ? ' is-flash' : '');
-      badge.textContent = m.shashasak ? `⚡ 샤샤삭 ${m.speedMult.toFixed(2)}x` : `⚡ ${m.speedMult.toFixed(2)}x`;
+      badge.className = 'mount-speed-badge';
+      badge.textContent = `🚀 ${m.speedMult.toFixed(2)}x`;
 
       const imgWrap = document.createElement('div');
       imgWrap.className = 'mount-card-img-wrap';
@@ -5037,6 +5384,10 @@
       inRoom: ch.inRoom,
       animalForm: Boolean(ch.animalForm),
       mountId: ch.mountId || '',
+      shashasakOn: Boolean(ch.shashasakOn),
+      shashasakStyle: validShashasakStyle(ch.shashasakStyle),
+      heldProp: (ch.heldProp && (!ch.heldPropUntil || Date.now() < ch.heldPropUntil)) ? ch.heldProp : '',
+      heldPropUntil: ch.heldPropUntil || 0,
       outfit: state.outfits[ch.role],
       accessory: state.accessories[ch.role],
       bubbleText: ch.bubbleText || '',
@@ -5216,7 +5567,21 @@
         if (remote.activity) { me.activity = validStatus(remote.activity); me.activitySince = remote.activitySince || 0; }
         me.inRoom = remote.inRoom !== false;
         if (typeof remote.animalForm === 'boolean') me.animalForm = remote.animalForm;
-        if (remote.mountId !== undefined) me.mountId = MOUNT_CATALOG[remote.mountId] ? remote.mountId : '';
+        if (remote.mountId !== undefined) {
+          if (remote.mountId === 'flash_lightning' || remote.mountId === 'flash_aurora') {
+            me.mountId = '';
+            me.shashasakOn = true;
+            me.shashasakStyle = remote.mountId === 'flash_aurora' ? 'aurora' : 'lightning';
+          } else {
+            me.mountId = MOUNT_CATALOG[remote.mountId] ? remote.mountId : '';
+          }
+        }
+        if (typeof remote.shashasakOn === 'boolean') me.shashasakOn = remote.shashasakOn;
+        if (remote.shashasakStyle) me.shashasakStyle = validShashasakStyle(remote.shashasakStyle);
+        if (remote.heldProp !== undefined) {
+          me.heldProp = remote.heldProp || '';
+          me.heldPropUntil = remote.heldPropUntil || 0;
+        }
         if (remote.outfit) { state.outfits[role] = validOutfit(remote.outfit); preloadOutfitAssets(state.outfits[role]); }
         if (remote.accessory) state.accessories[role] = validAcc(remote.accessory);
         if (remote.bubblePinned && remote.bubbleText) {
@@ -5237,7 +5602,21 @@
     const prevBubbleId = p.bubbleId;
     p.inRoom = remote.inRoom !== false;
     if (typeof remote.animalForm === 'boolean') p.animalForm = remote.animalForm;
-    if (remote.mountId !== undefined) p.mountId = MOUNT_CATALOG[remote.mountId] ? remote.mountId : '';
+    if (remote.mountId !== undefined) {
+      if (remote.mountId === 'flash_lightning' || remote.mountId === 'flash_aurora') {
+        p.mountId = '';
+        p.shashasakOn = true;
+        p.shashasakStyle = remote.mountId === 'flash_aurora' ? 'aurora' : 'lightning';
+      } else {
+        p.mountId = MOUNT_CATALOG[remote.mountId] ? remote.mountId : '';
+      }
+    }
+    if (typeof remote.shashasakOn === 'boolean') p.shashasakOn = remote.shashasakOn;
+    if (remote.shashasakStyle) p.shashasakStyle = validShashasakStyle(remote.shashasakStyle);
+    if (remote.heldProp !== undefined) {
+      p.heldProp = remote.heldProp || '';
+      p.heldPropUntil = remote.heldPropUntil || 0;
+    }
     if (remote.facing) p.facing = remote.facing;
     if (remote.outfit) { state.outfits[role] = validOutfit(remote.outfit); preloadOutfitAssets(state.outfits[role]); }
     if (remote.accessory) state.accessories[role] = validAcc(remote.accessory);
@@ -5344,6 +5723,17 @@
           if (ch.mountId) ch.hopVel = 0.004;
           const mDef = ch.mountId ? MOUNT_CATALOG[ch.mountId] : null;
           spawnParticles(ch.u, ch.v, mDef ? [mDef.icon, '✨', '💨'] : ['💨'], 7, 0.05);
+        }
+        if (typeof ev.shashasakOn === 'boolean') {
+          ch.shashasakOn = ev.shashasakOn;
+          if (!ch.shashasakOn) mountAfterimages[r].length = 0;
+        }
+        if (ev.shashasakStyle) {
+          ch.shashasakStyle = validShashasakStyle(ev.shashasakStyle);
+        }
+        if (ev.heldProp !== undefined) {
+          ch.heldProp = ev.heldProp || '';
+          ch.heldPropUntil = ev.heldPropUntil || 0;
         }
       });
       playSfx('dress');
@@ -6038,6 +6428,24 @@
       toggleAnimalTransformation(false);
     });
     document.getElementById('act-mount-btn')?.addEventListener('click', openMountDialog);
+    document.getElementById('act-shashasak-btn')?.addEventListener('click', () => {
+      toggleShashasakEffect(undefined, false);
+    });
+    document.getElementById('act-shashasak-btn')?.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      const me = getMe();
+      const curIdx = SHASHASAK_STYLE_ORDER.indexOf(validShashasakStyle(me.shashasakStyle));
+      const nextStyle = SHASHASAK_STYLE_ORDER[(curIdx + 1) % SHASHASAK_STYLE_ORDER.length];
+      applyShashasakStyle(nextStyle, false, true);
+    });
+    document.getElementById('modal-shashasak-toggle-btn')?.addEventListener('click', () => {
+      const syncBoth = Boolean(document.getElementById('mount-couple-sync-check')?.checked);
+      toggleShashasakEffect(undefined, syncBoth);
+    });
+    document.getElementById('mount-shashasak-off-btn')?.addEventListener('click', () => {
+      const syncBoth = Boolean(document.getElementById('mount-couple-sync-check')?.checked);
+      toggleShashasakEffect(false, syncBoth);
+    });
     document.getElementById('modal-animal-toggle-btn')?.addEventListener('click', () => {
       const syncBoth = Boolean(document.getElementById('mount-couple-sync-check')?.checked);
       toggleAnimalTransformation(syncBoth);
@@ -6054,7 +6462,10 @@
       if (e.code === 'KeyR') {
         e.preventDefault();
         const me = getMe();
-        applyMountSelection(me.mountId ? '' : (lastChosenMountId || 'cloud'), false);
+        applyMountSelection(me.mountId ? '' : (lastChosenMountId || 'robot'), false);
+      } else if (e.code === 'KeyF') {
+        e.preventDefault();
+        toggleShashasakEffect(undefined, false);
       }
     });
 
@@ -6124,6 +6535,12 @@
       getCharImg: (role, poseKey) => getCharSprite(role, state.outfits[role], poseKey),
       getAnimalImg: (role, frame) => getAnimalSprite(role, frame),
       getMountSpeedMult: mountId => MOUNT_CATALOG[mountId]?.speedMult || 1.0,
+      getShashasakSpeedMult: role => {
+        const c = state.characters[role];
+        if (!c || !c.shashasakOn) return 1.0;
+        return c.mountId ? 1.12 : 1.36;
+      },
+      setHeldProp: (role, propKey, durationMs = 55000, syncBoth = false) => setHeldPropForRole(role, propKey, durationMs, syncBoth),
       getCoupleImg: type => getCoupleSprite(state.outfits[state.myRole], type),
       walkToCustomSeat: spot => startWalkToFurnitureSpot(spot),
       walkToFloorPoint: (u, v) => commandMoveToFloor(u, v),
@@ -6147,6 +6564,8 @@
       playSfx,
       showToast,
       onVenueChanged: (venueId) => {
+        state.characters.girl.heldProp = '';
+        state.characters.boy.heldProp = '';
         resizeCanvas();
         updateDockActiveStates();
         publishMyCharacter(true);

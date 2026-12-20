@@ -4814,4 +4814,114 @@ body.screen-pen-mode #ephemeral-doodle-canvas {
 .mount-footer-row {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* v14: Decoupled Independent Shashasak Effect Controls & Dock Active Glow */
+#act-shashasak-btn.is-active {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: #ffffff;
+  border-color: rgba(196, 181, 253, 0.75);
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.36);
+}
+
+.shashasak-control-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.11), rgba(168, 85, 247, 0.11));
+  border: 1.5px solid var(--border-hairline);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.shashasak-control-card.is-on {
+  border-color: #6366f1;
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.18);
+}
+
+.shashasak-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shashasak-head-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shashasak-head-info strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.shashasak-head-info span {
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.shashasak-power-btn {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--surface-solid);
+  border: 1.5px solid var(--border-strong);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 800;
+  transition: all 150ms ease;
+}
+
+.shashasak-control-card.is-on .shashasak-power-btn {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+
+.shashasak-styles-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.shashasak-style-chip {
+  height: 31px;
+  padding: 0 11px;
+  border-radius: 99px;
+  background: var(--surface-solid);
+  border: 1.5px solid var(--border-hairline);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 140ms ease;
+}
+
+.shashasak-style-chip:hover {
+  border-color: var(--accent-blue);
+  transform: translateY(-1px);
+}
+
+.shashasak-style-chip.active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: var(--surface-solid);
+}
+
+.shashasak-control-card.is-on .shashasak-style-chip.active {
+  background: linear-gradient(135deg, #2563eb, #9333ea);
+  border-color: transparent;
+  color: #ffffff;
 }

@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body data-lighting="day">
   <div class="app-shell" id="app-shell">
@@ -562,11 +562,18 @@
             <span class="btn-label" id="animal-btn-label">토끼변신</span>
           </button>
 
-          <button type="button" class="dock-btn" id="act-mount-btn" title="메이플 감성 커플 라이딩 소환 (단축키 R)">
+          <button type="button" class="dock-btn" id="act-mount-btn" title="커플 라이딩 탑승/하차 및 보관함 (단축키 R)">
             <svg class="dock-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
             </svg>
             <span class="btn-label" id="mount-btn-label">라이딩</span>
+          </button>
+
+          <button type="button" class="dock-btn" id="act-shashasak-btn" title="샤샤삭 초고속 잔상 효과 ON/OFF · 걸을 때 & 라이딩 중 언제나 가능! (단축키 F / 우클릭: 스타일 변경)">
+            <svg class="dock-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>
+            </svg>
+            <span class="btn-label" id="shashasak-btn-label">샤샤삭</span>
           </button>
 
           <button type="button" class="dock-btn" id="act-door-btn" data-action="door">
@@ -1344,7 +1351,7 @@
       <div class="dialog-header">
         <div>
           <h1 id="worldmap-dialog-title">🗺️ 우리 데이트 월드맵 &amp; 광장 이동</h1>
-          <p class="dialog-subtitle">넓은 오픈월드 데이트 광장과 노을 해변·노천 온천·별빛 글램핑·호캉스 호텔·수영장 등 12가지 데이트 코스로 함께 떠나보세요</p>
+          <p class="dialog-subtitle">오픈월드 데이트 광장과 루프탑 시네마·소원풍등 야시장·선셋 요트·노을 해변·노천 온천·글램핑 등 15가지 데이트 코스로 떠나보세요</p>
         </div>
         <button type="button" class="dialog-close-btn" data-close-dialog="worldmap-dialog" aria-label="닫기">✕</button>
       </div>
@@ -1399,19 +1406,33 @@
     </div>
   </dialog>
 
-  <!-- 11. MapleStory-Style Mount Garage & Cute Animal Transform Dialog -->
+  <!-- 11. MapleStory-Style Mount Garage, Independent Shashasak Effect & Cute Animal Transform Dialog -->
   <dialog id="mount-dialog" class="app-dialog" closedby="any" aria-labelledby="mount-dialog-title">
     <div class="dialog-sheet wide-sheet">
       <div class="dialog-header">
         <div>
-          <h2 id="mount-dialog-title">🦄 커플 라이딩 14종 &amp; 동물 변신 보관함</h2>
-          <p class="dialog-sub">메카 로봇·청룡·화룡·백호·오픈카와 초고속 [샤샤삭] 어검·번개순보 라이딩을 타보세요! (단축키 R: 라이딩 승하차)</p>
+          <h2 id="mount-dialog-title">🦄 커플 라이딩 12종 · ⚡ 샤샤삭 효과 · 동물 변신</h2>
+          <p class="dialog-sub">라이딩과 [샤샤삭] 잔상 효과가 독립 분리되어 그냥 걸을 때도, 라이딩 중에도 자유롭게 ON/OFF 할 수 있어요! (R: 라이딩 / F: 샤샤삭)</p>
         </div>
         <button type="button" class="dialog-close-btn" data-close-dialog="mount-dialog" aria-label="닫기">✕</button>
       </div>
 
       <div class="mount-dialog-body">
         <div class="mount-top-controls">
+          <!-- Independent Shashasak ON/OFF & 5-Style Selector (Works on Foot AND on Mounts!) -->
+          <div class="shashasak-control-card" id="modal-shashasak-box">
+            <div class="shashasak-card-head">
+              <div class="shashasak-head-info">
+                <strong>⚡ 샤샤삭 잔상 이펙트 (도보 · 라이딩 공용 ON/OFF)</strong>
+                <span>걸을 때는 초고속 보법으로, 라이딩 중에는 잔상 부스터로 언제든 켜고 끌 수 있어요!</span>
+              </div>
+              <button type="button" class="shashasak-power-btn" id="modal-shashasak-toggle-btn">
+                <span id="modal-shashasak-pill">샤샤삭 OFF</span>
+              </button>
+            </div>
+            <div class="shashasak-styles-row" id="shashasak-style-chips" role="radiogroup" aria-label="샤샤삭 잔상 스타일 선택"></div>
+          </div>
+
           <button type="button" class="animal-transform-banner" id="modal-animal-toggle-btn">
             <div class="animal-banner-thumbs">
               <img src="assets/pet_bunny_idle.png" alt="아기 토끼" width="38" height="38">
@@ -1426,14 +1447,15 @@
 
           <label class="mount-couple-toggle">
             <input type="checkbox" id="mount-couple-sync-check" checked>
-            <span>💑 연인도 커플로 함께 적용</span>
+            <span>💑 연인도 커플로 함께 적용 (라이딩 · 샤샤삭 · 동물변신)</span>
           </label>
         </div>
 
         <div class="mounts-cards-grid" id="mounts-cards-grid"></div>
 
         <div class="mount-footer-row">
-          <button type="button" class="secondary-btn" id="mount-unmount-btn">🚶 라이딩 내리기 (기본 이동)</button>
+          <button type="button" class="secondary-btn" id="mount-shashasak-off-btn">💨 샤샤삭 끄기</button>
+          <button type="button" class="secondary-btn" id="mount-unmount-btn">🚶 라이딩 내리기 (도보 이동)</button>
         </div>
       </div>
     </div>
@@ -1441,12 +1463,12 @@
 
   <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle, Venues & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
-  <script src="music.js?v=13" defer></script>
-  <script src="youtube_sync.js?v=13" defer></script>
-  <script src="ai_hub.js?v=13" defer></script>
-  <script src="arcade.js?v=13" defer></script>
-  <script src="doodle.js?v=13" defer></script>
-  <script src="venues.js?v=13" defer></script>
-  <script src="script.js?v=13" defer></script>
+  <script src="music.js?v=14" defer></script>
+  <script src="youtube_sync.js?v=14" defer></script>
+  <script src="ai_hub.js?v=14" defer></script>
+  <script src="arcade.js?v=14" defer></script>
+  <script src="doodle.js?v=14" defer></script>
+  <script src="venues.js?v=14" defer></script>
+  <script src="script.js?v=14" defer></script>
 </body>
 </html>

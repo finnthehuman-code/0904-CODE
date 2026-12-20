@@ -47,7 +47,7 @@
       icon: '⛲',
       name: '중앙 데이트 광장',
       shortName: '데이트 광장',
-      desc: '물줄기가 솟구치는 분수대와 비둘기·파랑새 광장! 12곳의 데이트 명소로 이어지는 오픈월드 허브',
+      desc: '물줄기가 솟구치는 분수대와 비둘기·파랑새 광장! 15곳의 데이트 명소로 이어지는 오픈월드 허브',
       tag: '오픈월드 광장 허브',
       img: 'assets/venue_plaza.jpg',
       isWide: true,
@@ -57,24 +57,27 @@
       spawnBoy:  { u: 0.54, v: 0.63 },
       bounds: { minU: 0.06, maxU: 0.94, minV: 0.20, maxV: 0.94 },
       hotspots: [
-        { id: 'portal_rink',      label: '⛸️ 겨울 스케이트장으로 입장',          hitU: 0.135, hitV: 0.355, hitR: 0.066, portalTo: 'rink',      badge: '⛸️ 스케이트장' },
-        { id: 'portal_beach',     label: '🏖️ 노을빛 오션뷰 해변으로 이동',       hitU: 0.135, hitV: 0.505, hitR: 0.066, portalTo: 'beach',     badge: '🏖️ 노을 해변' },
-        { id: 'portal_camping',   label: '⛺ 별빛 감성 글램핑 캠핑장 입장',      hitU: 0.145, hitV: 0.805, hitR: 0.068, portalTo: 'camping',   badge: '⛺ 별빛 글램핑' },
-        { id: 'portal_amusement', label: '🎡 별빛 놀이동산으로 입장',            hitU: 0.195, hitV: 0.215, hitR: 0.068, portalTo: 'amusement', badge: '🎡 놀이동산' },
-        { id: 'portal_zoo',       label: '🦁 사파리 & 힐링 동물원 입장',         hitU: 0.355, hitV: 0.230, hitR: 0.066, portalTo: 'zoo',       badge: '🦁 사파리 동물원' },
-        { id: 'portal_park',      label: '🌳 벚꽃 호수공원으로 산책 가기',       hitU: 0.515, hitV: 0.190, hitR: 0.066, portalTo: 'park',      badge: '🌳 호수공원' },
-        { id: 'portal_pool',      label: '🏊 트로피컬 리조트 수영장 입장',       hitU: 0.680, hitV: 0.205, hitR: 0.068, portalTo: 'pool',      badge: '🏊 리조트 수영장' },
-        { id: 'portal_hotel',     label: '🏨 스카이뷰 호캉스 호텔 스위트 입장',   hitU: 0.825, hitV: 0.195, hitR: 0.068, portalTo: 'hotel',     badge: '🏨 스카이뷰 호텔' },
-        { id: 'portal_aquarium',  label: '🐠 심해 아쿠아리움으로 입장',          hitU: 0.835, hitV: 0.335, hitR: 0.068, portalTo: 'aquarium',  badge: '🐠 아쿠아리움' },
-        { id: 'portal_onsen',     label: '♨️ 별빛 노천 온천 료칸으로 입장',      hitU: 0.845, hitV: 0.465, hitR: 0.068, portalTo: 'onsen',     badge: '♨️ 노천 온천' },
-        { id: 'portal_cafe',      label: '☕ 감성 테라스 카페로 들어가기',        hitU: 0.845, hitV: 0.615, hitR: 0.068, portalTo: 'cafe',      badge: '☕ 감성 카페' },
-        { id: 'portal_boardcafe', label: '🎲 보드게임 카페로 들어가기',           hitU: 0.855, hitV: 0.785, hitR: 0.070, portalTo: 'boardcafe', badge: '🎲 보드게임 카페' },
-        { id: 'portal_home',      label: '🏠 우리 방으로 돌아가기',              hitU: 0.500, hitV: 0.915, hitR: 0.075, portalTo: 'home',      badge: '🏠 우리 방 귀가' },
-        { id: 'plaza_fountain',   label: '🪙 분수대에 행운의 동전 던지기',       hitU: 0.500, hitV: 0.435, hitR: 0.088, walkU: 0.500, walkV: 0.555, action: 'wish_coin' },
-        { id: 'plaza_crepe',      label: '🍓 핑크 푸드트럭 딸기 크레페',         hitU: 0.145, hitV: 0.650, hitR: 0.072, walkU: 0.215, walkV: 0.690, action: 'crepe' },
-        { id: 'plaza_photo',      label: '📸 LOVE 하트 포토존 인생네컷',         hitU: 0.662, hitV: 0.320, hitR: 0.068, walkU: 0.662, walkV: 0.385, action: 'photobooth' },
-        { id: 'plaza_bench_l',    label: '🪑 광장 왼쪽 나무 벤치 앉기',          hitU: 0.342, hitV: 0.365, hitR: 0.055, seats: [{ u: 0.326, v: 0.376, pose: 'sit_chair' }, { u: 0.360, v: 0.366, pose: 'sit_chair' }] },
-        { id: 'plaza_bench_r',    label: '🪑 광장 오른쪽 벤치 앉기',             hitU: 0.678, hitV: 0.585, hitR: 0.055, seats: [{ u: 0.662, v: 0.582, pose: 'sit_chair' }, { u: 0.695, v: 0.598, pose: 'sit_chair' }] }
+        { id: 'portal_rink',        label: '⛸️ 겨울 스케이트장으로 입장',          hitU: 0.135, hitV: 0.355, hitR: 0.062, portalTo: 'rink',        badge: '⛸️ 스케이트장' },
+        { id: 'portal_beach',       label: '🏖️ 노을빛 오션뷰 해변으로 이동',       hitU: 0.135, hitV: 0.505, hitR: 0.062, portalTo: 'beach',       badge: '🏖️ 노을 해변' },
+        { id: 'portal_camping',     label: '⛺ 별빛 감성 글램핑 캠핑장 입장',      hitU: 0.145, hitV: 0.805, hitR: 0.064, portalTo: 'camping',     badge: '⛺ 별빛 글램핑' },
+        { id: 'portal_cinema',      label: '🎬 루프탑 별빛 야외 시네마 입장',      hitU: 0.295, hitV: 0.855, hitR: 0.064, portalTo: 'cinema',      badge: '🎬 루프탑 시네마' },
+        { id: 'portal_amusement',   label: '🎡 별빛 놀이동산으로 입장',            hitU: 0.195, hitV: 0.215, hitR: 0.064, portalTo: 'amusement',   badge: '🎡 놀이동산' },
+        { id: 'portal_zoo',         label: '🦁 사파리 & 힐링 동물원 입장',         hitU: 0.345, hitV: 0.225, hitR: 0.062, portalTo: 'zoo',         badge: '🦁 사파리 동물원' },
+        { id: 'portal_park',        label: '🌳 벚꽃 호수공원으로 산책 가기',       hitU: 0.485, hitV: 0.185, hitR: 0.062, portalTo: 'park',        badge: '🌳 호수공원' },
+        { id: 'portal_yacht',       label: '🛥️ 선셋 프라이빗 요트 크루즈 승선',   hitU: 0.610, hitV: 0.190, hitR: 0.062, portalTo: 'yacht',       badge: '🛥️ 선셋 요트' },
+        { id: 'portal_pool',        label: '🏊 트로피컬 리조트 수영장 입장',       hitU: 0.725, hitV: 0.200, hitR: 0.062, portalTo: 'pool',        badge: '🏊 리조트 수영장' },
+        { id: 'portal_hotel',       label: '🏨 스카이뷰 호캉스 호텔 스위트 입장',   hitU: 0.840, hitV: 0.195, hitR: 0.064, portalTo: 'hotel',       badge: '🏨 스카이뷰 호텔' },
+        { id: 'portal_aquarium',    label: '🐠 심해 아쿠아리움으로 입장',          hitU: 0.840, hitV: 0.330, hitR: 0.064, portalTo: 'aquarium',    badge: '🐠 아쿠아리움' },
+        { id: 'portal_onsen',       label: '♨️ 별빛 노천 온천 료칸으로 입장',      hitU: 0.848, hitV: 0.460, hitR: 0.064, portalTo: 'onsen',       badge: '♨️ 노천 온천' },
+        { id: 'portal_cafe',        label: '☕ 감성 테라스 카페로 들어가기',        hitU: 0.848, hitV: 0.605, hitR: 0.064, portalTo: 'cafe',        badge: '☕ 감성 카페' },
+        { id: 'portal_boardcafe',   label: '🎲 보드게임 카페로 들어가기',           hitU: 0.855, hitV: 0.775, hitR: 0.066, portalTo: 'boardcafe',   badge: '🎲 보드게임 카페' },
+        { id: 'portal_nightmarket', label: '🏮 소원풍등 야시장 & 축제 거리 입장',   hitU: 0.705, hitV: 0.855, hitR: 0.064, portalTo: 'nightmarket', badge: '🏮 소원풍등 야시장' },
+        { id: 'portal_home',        label: '🏠 우리 방으로 돌아가기',              hitU: 0.500, hitV: 0.915, hitR: 0.072, portalTo: 'home',        badge: '🏠 우리 방 귀가' },
+        { id: 'plaza_fountain',     label: '🪙 분수대에 행운의 동전 던지기',       hitU: 0.500, hitV: 0.435, hitR: 0.088, walkU: 0.500, walkV: 0.548, action: 'wish_coin' },
+        { id: 'plaza_crepe',        label: '🍓 핑크 푸드트럭 딸기 크레페',         hitU: 0.145, hitV: 0.650, hitR: 0.072, walkU: 0.215, walkV: 0.688, action: 'crepe' },
+        { id: 'plaza_photo',        label: '📸 LOVE 하트 포토존 인생네컷',         hitU: 0.662, hitV: 0.320, hitR: 0.068, walkU: 0.662, walkV: 0.385, action: 'photobooth' },
+        { id: 'plaza_bench_l',      label: '🪑 광장 왼쪽 나무 벤치 앉기',          hitU: 0.342, hitV: 0.365, hitR: 0.055, seats: [{ u: 0.326, v: 0.376, pose: 'sit_chair', facing: 1 }, { u: 0.360, v: 0.366, pose: 'sit_chair', facing: 1 }] },
+        { id: 'plaza_bench_r',      label: '🪑 광장 오른쪽 벤치 앉기',             hitU: 0.678, hitV: 0.585, hitR: 0.055, seats: [{ u: 0.662, v: 0.582, pose: 'sit_chair', facing: -1 }, { u: 0.695, v: 0.598, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
         { id: 'feed_plaza_birds', label: '🕊️ 광장 새 모이주기' },
@@ -99,8 +102,8 @@
       spawnBoy:  { u: 0.55, v: 0.64 },
       bounds: { minU: 0.12, maxU: 0.89, minV: 0.35, maxV: 0.91 },
       hotspots: [
-        { id: 'rink_cocoa', label: '☕ 오두막 따뜻한 핫초코 마시기', hitU: 0.340, hitV: 0.240, hitR: 0.065, walkU: 0.365, walkV: 0.355, action: 'hot_cocoa' },
-        { id: 'rink_bench', label: '🪑 링크장 나무 벤치 쉬기',       hitU: 0.162, hitV: 0.355, hitR: 0.058, seats: [{ u: 0.145, v: 0.368, pose: 'sit_chair' }, { u: 0.184, v: 0.355, pose: 'sit_chair' }] }
+        { id: 'rink_cocoa', label: '☕ 오두막 따뜻한 핫초코 마시기', hitU: 0.340, hitV: 0.240, hitR: 0.065, walkU: 0.365, walkV: 0.360, action: 'hot_cocoa' },
+        { id: 'rink_bench', label: '🪑 링크장 나무 벤치 쉬기',       hitU: 0.162, hitV: 0.355, hitR: 0.058, seats: [{ u: 0.145, v: 0.368, pose: 'sit_chair', facing: 1 }, { u: 0.184, v: 0.355, pose: 'sit_chair', facing: 1 }] }
       ],
       quickActions: [
         { id: 'skate_boost', label: '⚡ 스케이트 부스터!' },
@@ -124,9 +127,9 @@
       spawnBoy:  { u: 0.56, v: 0.76 },
       bounds: { minU: 0.07, maxU: 0.93, minV: 0.65, maxV: 0.94 },
       hotspots: [
-        { id: 'aqua_dive_ladder', label: '🤿 잠수경 끼고 수조 속으로 다이빙 입수!', hitU: 0.145, hitV: 0.655, hitR: 0.070, action: 'toggle_tank_dive' },
-        { id: 'aqua_bench_l',     label: '🪑 왼쪽 수조 관람 벤치 앉기',             hitU: 0.400, hitV: 0.668, hitR: 0.068, seats: [{ u: 0.368, v: 0.675, pose: 'sit_chair' }, { u: 0.432, v: 0.665, pose: 'sit_chair' }] },
-        { id: 'aqua_bench_r',     label: '🪑 오른쪽 수조 관람 벤치 앉기',           hitU: 0.740, hitV: 0.625, hitR: 0.065, seats: [{ u: 0.712, v: 0.630, pose: 'sit_chair' }, { u: 0.766, v: 0.624, pose: 'sit_chair' }] }
+        { id: 'aqua_dive_ladder', label: '🤿 잠수경 끼고 수조 속으로 다이빙 입수!', hitU: 0.145, hitV: 0.655, hitR: 0.070, walkU: 0.165, walkV: 0.668, action: 'toggle_tank_dive' },
+        { id: 'aqua_bench_l',     label: '🪑 왼쪽 수조 관람 벤치 앉기',             hitU: 0.400, hitV: 0.668, hitR: 0.068, seats: [{ u: 0.368, v: 0.675, pose: 'sit_chair', facing: 1 }, { u: 0.432, v: 0.665, pose: 'sit_chair', facing: -1 }] },
+        { id: 'aqua_bench_r',     label: '🪑 오른쪽 수조 관람 벤치 앉기',           hitU: 0.740, hitV: 0.625, hitR: 0.065, seats: [{ u: 0.712, v: 0.630, pose: 'sit_chair', facing: 1 }, { u: 0.766, v: 0.624, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
         { id: 'toggle_tank_dive', label: '🤿 잠수경 수조 입수!' },
@@ -157,7 +160,7 @@
         { id: 'amuse_teacup',   label: '☕ 딸기 포슬린 회전찻잔 탑승하기!',      hitU: 0.742, hitV: 0.648, hitR: 0.092, walkU: 0.660, walkV: 0.695, action: 'teacup_ride' },
         { id: 'amuse_balloon',  label: '🎈 로맨틱 하늘 열기구 탑승하기!',        hitU: 0.760, hitV: 0.180, hitR: 0.095, walkU: 0.760, walkV: 0.520, action: 'sky_balloon_ride' },
         { id: 'amuse_churro',   label: '🎈 손풍선 달기 (부유 점프!) & 츄러스',   hitU: 0.835, hitV: 0.390, hitR: 0.080, walkU: 0.795, walkV: 0.520, action: 'balloon_churro' },
-        { id: 'amuse_bench',    label: '🪑 가로등 나무 벤치 앉기',               hitU: 0.875, hitV: 0.790, hitR: 0.065, seats: [{ u: 0.855, v: 0.782, pose: 'sit_chair' }, { u: 0.895, v: 0.805, pose: 'sit_chair' }] }
+        { id: 'amuse_bench',    label: '🪑 가로등 나무 벤치 앉기',               hitU: 0.875, hitV: 0.790, hitR: 0.065, seats: [{ u: 0.855, v: 0.782, pose: 'sit_chair', facing: -1 }, { u: 0.895, v: 0.805, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
         { id: 'ferris_ride',      label: '🎡 대관람차' },
@@ -183,9 +186,9 @@
       spawnBoy:  { u: 0.52, v: 0.79 },
       bounds: { minU: 0.06, maxU: 0.94, minV: 0.64, maxV: 0.93 },
       hotspots: [
-        { id: 'zoo_bench_tl', label: '🪑 사바나 전망 나무 벤치 앉기', hitU: 0.175, hitV: 0.628, hitR: 0.062, seats: [{ u: 0.150, v: 0.642, pose: 'sit_chair' }, { u: 0.202, v: 0.648, pose: 'sit_chair' }] },
-        { id: 'zoo_bench_bl', label: '🪑 꽃밭 산책로 벤치 앉기',      hitU: 0.190, hitV: 0.838, hitR: 0.065, seats: [{ u: 0.165, v: 0.835, pose: 'sit_chair' }, { u: 0.218, v: 0.850, pose: 'sit_chair' }] },
-        { id: 'zoo_bench_r',  label: '🪑 폭포 라군 전망 벤치 앉기',   hitU: 0.772, hitV: 0.818, hitR: 0.068, seats: [{ u: 0.742, v: 0.816, pose: 'sit_chair' }, { u: 0.802, v: 0.826, pose: 'sit_chair' }] }
+        { id: 'zoo_bench_tl', label: '🪑 사바나 전망 나무 벤치 앉기', hitU: 0.175, hitV: 0.628, hitR: 0.062, seats: [{ u: 0.150, v: 0.642, pose: 'sit_chair', facing: 1 }, { u: 0.202, v: 0.648, pose: 'sit_chair', facing: -1 }] },
+        { id: 'zoo_bench_bl', label: '🪑 꽃밭 산책로 벤치 앉기',      hitU: 0.190, hitV: 0.838, hitR: 0.065, seats: [{ u: 0.165, v: 0.835, pose: 'sit_chair', facing: 1 }, { u: 0.218, v: 0.850, pose: 'sit_chair', facing: -1 }] },
+        { id: 'zoo_bench_r',  label: '🪑 폭포 라군 전망 벤치 앉기',   hitU: 0.772, hitV: 0.818, hitR: 0.068, seats: [{ u: 0.742, v: 0.816, pose: 'sit_chair', facing: 1 }, { u: 0.802, v: 0.826, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
         { id: 'zoo_feed_savanna', label: '🌿 기린·코끼리 먹이주기' },
@@ -205,13 +208,14 @@
       isWide: true,
       defaultZoom: 1.32,
       charScale: 0.202,
+      sleepTilt: -0.06,
       spawnGirl: { u: 0.43, v: 0.76 },
       spawnBoy:  { u: 0.53, v: 0.76 },
-      bounds: { minU: 0.12, maxU: 0.84, minV: 0.61, maxV: 0.94 },
+      bounds: { minU: 0.12, maxU: 0.94, minV: 0.52, maxV: 0.94 },
       hotspots: [
-        { id: 'hotel_jacuzzi', label: '🛁 야경 장미꽃잎 자쿠지 스파 입욕하기!', hitU: 0.208, hitV: 0.545, hitR: 0.105, action: 'toggle_jacuzzi' },
-        { id: 'hotel_bed',     label: '🛏️ 킹사이즈 호텔 침대에 앉기',          hitU: 0.625, hitV: 0.510, hitR: 0.112, seats: [{ u: 0.585, v: 0.525, pose: 'sit_bed_1' }, { u: 0.662, v: 0.540, pose: 'sit_bed_2' }] },
-        { id: 'hotel_dining',  label: '🥂 캔들라이트 라운지 체어 착석',         hitU: 0.895, hitV: 0.745, hitR: 0.095, seats: [{ u: 0.935, v: 0.678, pose: 'sit_chair' }, { u: 0.908, v: 0.865, pose: 'sit_chair' }] }
+        { id: 'hotel_jacuzzi', label: '🛁 야경 장미꽃잎 자쿠지 스파 입욕하기!', hitU: 0.208, hitV: 0.545, hitR: 0.105, walkU: 0.265, walkV: 0.625, action: 'toggle_jacuzzi' },
+        { id: 'hotel_bed',     label: '🛏️ 킹사이즈 호텔 침대에 마주 앉기',     hitU: 0.625, hitV: 0.510, hitR: 0.112, seats: [{ u: 0.585, v: 0.525, pose: 'sit_bed_1', facing: 1 }, { u: 0.662, v: 0.540, pose: 'sit_bed_2', facing: -1 }] },
+        { id: 'hotel_dining',  label: '🥂 캔들라이트 라운지 체어 착석',         hitU: 0.895, hitV: 0.745, hitR: 0.095, seats: [{ u: 0.792, v: 0.715, pose: 'sit_chair', facing: 1 }, { u: 0.918, v: 0.748, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
         { id: 'toggle_jacuzzi',  label: '🛁 자쿠지 스파 입욕' },
@@ -232,12 +236,13 @@
       isWide: true,
       defaultZoom: 1.34,
       charScale: 0.196,
+      sleepTilt: -0.32,
       spawnGirl: { u: 0.44, v: 0.87 },
       spawnBoy:  { u: 0.56, v: 0.87 },
       bounds: { minU: 0.08, maxU: 0.92, minV: 0.44, maxV: 0.94 },
       hotspots: [
-        { id: 'pool_slide',   label: '🛝 핑크 워터슬라이드 타고 풍덩 입수!', hitU: 0.695, hitV: 0.475, hitR: 0.082, action: 'pool_waterslide' },
-        { id: 'pool_sunbeds', label: '🏖️ 파라솔 스트라이프 썬베드 휴식',     hitU: 0.155, hitV: 0.555, hitR: 0.085, seats: [{ u: 0.178, v: 0.525, pose: 'sit_bed_1' }, { u: 0.122, v: 0.592, pose: 'sit_bed_2' }] },
+        { id: 'pool_slide',   label: '🛝 핑크 워터슬라이드 타고 풍덩 입수!', hitU: 0.695, hitV: 0.475, hitR: 0.082, walkU: 0.715, walkV: 0.505, action: 'pool_waterslide' },
+        { id: 'pool_sunbeds', label: '🏖️ 파라솔 스트라이프 썬베드 휴식',     hitU: 0.155, hitV: 0.555, hitR: 0.085, seats: [{ u: 0.178, v: 0.525, pose: 'sit_bed_1', facing: 1 }, { u: 0.122, v: 0.592, pose: 'sit_bed_2', facing: 1 }] },
         { id: 'pool_tikibar', label: '🍹 트로피컬 티키바 생과일 칵테일 주문', hitU: 0.848, hitV: 0.545, hitR: 0.085, walkU: 0.815, walkV: 0.625, action: 'pool_cocktail' }
       ],
       quickActions: [
@@ -263,8 +268,8 @@
       spawnBoy:  { u: 0.58, v: 0.66 },
       bounds: { minU: 0.06, maxU: 0.95, minV: 0.32, maxV: 0.94 },
       hotspots: [
-        { id: 'park_picnic', label: '🧺 체크 피크닉 돗자리에 앉기', hitU: 0.168, hitV: 0.388, hitR: 0.072, seats: [{ u: 0.146, v: 0.395, pose: 'sit_bed_1' }, { u: 0.196, v: 0.386, pose: 'sit_bed_2' }] },
-        { id: 'park_bench',  label: '🪑 벚꽃 나무 아래 벤치 앉기',  hitU: 0.338, hitV: 0.422, hitR: 0.058, seats: [{ u: 0.320, v: 0.436, pose: 'sit_chair' }, { u: 0.358, v: 0.418, pose: 'sit_chair' }] }
+        { id: 'park_picnic', label: '🧺 체크 피크닉 돗자리에 마주 앉기', hitU: 0.168, hitV: 0.388, hitR: 0.072, seats: [{ u: 0.142, v: 0.395, pose: 'sit_bed_1', facing: 1 }, { u: 0.198, v: 0.386, pose: 'sit_bed_2', facing: -1 }] },
+        { id: 'park_bench',  label: '🪑 벚꽃 나무 아래 벤치 앉기',       hitU: 0.338, hitV: 0.422, hitR: 0.058, seats: [{ u: 0.320, v: 0.436, pose: 'sit_chair', facing: 1 }, { u: 0.358, v: 0.418, pose: 'sit_chair', facing: 1 }] }
       ],
       quickActions: [
         { id: 'sprint_boost',  label: '👟 산책 달리기' },
@@ -286,12 +291,12 @@
       charScale: 0.205,
       spawnGirl: { u: 0.44, v: 0.66 },
       spawnBoy:  { u: 0.56, v: 0.66 },
-      bounds: { minU: 0.12, maxU: 0.88, minV: 0.42, maxV: 0.93 },
+      bounds: { minU: 0.05, maxU: 0.95, minV: 0.39, maxV: 0.93 },
       hotspots: [
         { id: 'cafe_counter', label: '🍰 커피 & 수제 케이크 주문하기', hitU: 0.370, hitV: 0.335, hitR: 0.080, walkU: 0.385, walkV: 0.455, action: 'order_cafe' },
-        { id: 'cafe_table_l', label: '🪑 왼쪽 창가 원형 테이블 착석',   hitU: 0.072, hitV: 0.745, hitR: 0.075, seats: [{ u: 0.095, v: 0.685, pose: 'sit_chair' }, { u: 0.048, v: 0.830, pose: 'sit_chair' }] },
-        { id: 'cafe_table_r1',label: '🪑 테라스 햇살 테이블 착석',      hitU: 0.825, hitV: 0.435, hitR: 0.068, seats: [{ u: 0.808, v: 0.392, pose: 'sit_chair' }, { u: 0.842, v: 0.492, pose: 'sit_chair' }] },
-        { id: 'cafe_table_r2',label: '🪑 오른쪽 창가 테이블 착석',      hitU: 0.920, hitV: 0.750, hitR: 0.075, seats: [{ u: 0.900, v: 0.685, pose: 'sit_chair' }, { u: 0.946, v: 0.835, pose: 'sit_chair' }] }
+        { id: 'cafe_table_l', label: '🪑 왼쪽 창가 원형 테이블 마주 앉기', hitU: 0.072, hitV: 0.745, hitR: 0.078, tableU: 0.074, tableV: 0.740, seats: [{ u: 0.048, v: 0.815, pose: 'sit_chair', facing: 1 }, { u: 0.102, v: 0.695, pose: 'sit_chair', facing: -1 }] },
+        { id: 'cafe_table_r1',label: '🪑 테라스 햇살 테이블 마주 앉기',    hitU: 0.825, hitV: 0.435, hitR: 0.070, tableU: 0.825, tableV: 0.434, seats: [{ u: 0.798, v: 0.405, pose: 'sit_chair', facing: 1 }, { u: 0.852, v: 0.485, pose: 'sit_chair', facing: -1 }] },
+        { id: 'cafe_table_r2',label: '🪑 오른쪽 창가 테이블 마주 앉기',    hitU: 0.920, hitV: 0.750, hitR: 0.078, tableU: 0.922, tableV: 0.742, seats: [{ u: 0.892, v: 0.692, pose: 'sit_chair', facing: 1 }, { u: 0.946, v: 0.822, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
         { id: 'order_cafe',   label: '🍰 커피·케이크 주문' },
@@ -316,8 +321,8 @@
       hotspots: [
         { id: 'bc_shelf',   label: '📚 보드게임 골라 바로 시작하기',     hitU: 0.385, hitV: 0.350, hitR: 0.085, walkU: 0.400, walkV: 0.510, action: 'open_boardgames' },
         { id: 'bc_counter', label: '🥤 에이드 & 나초 스낵 주문',          hitU: 0.645, hitV: 0.415, hitR: 0.070, walkU: 0.635, walkV: 0.515, action: 'order_snack' },
-        { id: 'bc_table_l', label: '🪑 왼쪽 보드게임 테이블 마주 앉기',   hitU: 0.252, hitV: 0.645, hitR: 0.088, seats: [{ u: 0.155, v: 0.652, pose: 'sit_chair' }, { u: 0.345, v: 0.665, pose: 'sit_chair' }] },
-        { id: 'bc_table_r', label: '🪑 오른쪽 보드게임 테이블 마주 앉기', hitU: 0.748, hitV: 0.645, hitR: 0.088, seats: [{ u: 0.652, v: 0.665, pose: 'sit_chair' }, { u: 0.842, v: 0.652, pose: 'sit_chair' }] }
+        { id: 'bc_table_l', label: '🪑 왼쪽 보드게임 테이블 마주 앉기',   hitU: 0.252, hitV: 0.645, hitR: 0.088, tableU: 0.252, tableV: 0.635, seats: [{ u: 0.162, v: 0.652, pose: 'sit_chair', facing: 1 }, { u: 0.342, v: 0.662, pose: 'sit_chair', facing: -1 }] },
+        { id: 'bc_table_r', label: '🪑 오른쪽 보드게임 테이블 마주 앉기', hitU: 0.748, hitV: 0.645, hitR: 0.088, tableU: 0.748, tableV: 0.635, seats: [{ u: 0.655, v: 0.662, pose: 'sit_chair', facing: 1 }, { u: 0.838, v: 0.652, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
         { id: 'open_boardgames', label: '🎮 6종 보드·미니게임' },
@@ -337,12 +342,13 @@
       isWide: true,
       defaultZoom: 1.34,
       charScale: 0.194,
+      sleepTilt: -0.32,
       spawnGirl: { u: 0.43, v: 0.74 },
       spawnBoy:  { u: 0.52, v: 0.74 },
       bounds: { minU: 0.06, maxU: 0.94, minV: 0.34, maxV: 0.93 },
       hotspots: [
-        { id: 'beach_sunbeds', label: '🏖️ 파라솔 스트라이프 해변 썬베드 휴식', hitU: 0.205, hitV: 0.705, hitR: 0.095, seats: [{ u: 0.155, v: 0.735, pose: 'sit_bed_1' }, { u: 0.252, v: 0.678, pose: 'sit_bed_2' }] },
-        { id: 'beach_bonfire', label: '🔥 해변 통나무 모닥불 불멍 & 마시멜로', hitU: 0.680, hitV: 0.675, hitR: 0.095, seats: [{ u: 0.625, v: 0.635, pose: 'sit_chair' }, { u: 0.748, v: 0.635, pose: 'sit_chair' }] },
+        { id: 'beach_sunbeds', label: '🏖️ 파라솔 스트라이프 해변 썬베드 휴식', hitU: 0.205, hitV: 0.705, hitR: 0.095, seats: [{ u: 0.155, v: 0.735, pose: 'sit_bed_1', facing: -1 }, { u: 0.252, v: 0.678, pose: 'sit_bed_2', facing: -1 }] },
+        { id: 'beach_bonfire', label: '🔥 해변 통나무 모닥불 불멍 & 마시멜로', hitU: 0.680, hitV: 0.675, hitR: 0.095, seats: [{ u: 0.622, v: 0.640, pose: 'sit_chair', facing: 1 }, { u: 0.748, v: 0.640, pose: 'sit_chair', facing: -1 }] },
         { id: 'beach_pier',    label: '🌅 노을 오션뷰 나무 부두 전망대 & 불꽃놀이', hitU: 0.642, hitV: 0.355, hitR: 0.085, walkU: 0.635, walkV: 0.365, action: 'fireworks' }
       ],
       quickActions: [
@@ -368,9 +374,9 @@
       spawnBoy:  { u: 0.61, v: 0.74 },
       bounds: { minU: 0.18, maxU: 0.94, minV: 0.42, maxV: 0.93 },
       hotspots: [
-        { id: 'onsen_bath',   label: '♨️ 천연 암석 노천 온천탕 입욕하기!', hitU: 0.245, hitV: 0.665, hitR: 0.115, action: 'toggle_onsen_bath' },
-        { id: 'onsen_bench',  label: '🪣 편백나무 노천탕 벤치에 걸터앉기', hitU: 0.355, hitV: 0.785, hitR: 0.075, seats: [{ u: 0.325, v: 0.785, pose: 'sit_chair' }, { u: 0.388, v: 0.758, pose: 'sit_chair' }] },
-        { id: 'onsen_tatami', label: '🍵 료칸 다다미 다실 방석에 마주 앉기', hitU: 0.885, hitV: 0.575, hitR: 0.095, seats: [{ u: 0.842, v: 0.558, pose: 'sit_bed_1' }, { u: 0.932, v: 0.598, pose: 'sit_bed_2' }] }
+        { id: 'onsen_bath',   label: '♨️ 천연 암석 노천 온천탕 입욕하기!', hitU: 0.245, hitV: 0.665, hitR: 0.115, walkU: 0.315, walkV: 0.685, action: 'toggle_onsen_bath' },
+        { id: 'onsen_bench',  label: '🪣 편백나무 노천탕 벤치에 걸터앉기', hitU: 0.355, hitV: 0.785, hitR: 0.075, seats: [{ u: 0.325, v: 0.785, pose: 'sit_chair', facing: -1 }, { u: 0.388, v: 0.758, pose: 'sit_chair', facing: -1 }] },
+        { id: 'onsen_tatami', label: '🍵 료칸 다다미 다실 방석에 마주 앉기', hitU: 0.885, hitV: 0.575, hitR: 0.095, seats: [{ u: 0.842, v: 0.558, pose: 'sit_bed_1', facing: 1 }, { u: 0.932, v: 0.598, pose: 'sit_bed_2', facing: -1 }] }
       ],
       quickActions: [
         { id: 'toggle_onsen_bath', label: '♨️ 노천 온천 입욕!' },
@@ -390,20 +396,108 @@
       isWide: true,
       defaultZoom: 1.34,
       charScale: 0.195,
+      sleepTilt: -0.08,
       spawnGirl: { u: 0.44, v: 0.76 },
       spawnBoy:  { u: 0.53, v: 0.78 },
       bounds: { minU: 0.14, maxU: 0.92, minV: 0.46, maxV: 0.93 },
       hotspots: [
-        { id: 'camp_dome',      label: '⛺ 포근한 돔 글램핑 텐트 러그에 앉기', hitU: 0.258, hitV: 0.515, hitR: 0.095, seats: [{ u: 0.232, v: 0.508, pose: 'sit_bed_1' }, { u: 0.285, v: 0.518, pose: 'sit_bed_2' }] },
-        { id: 'camp_firepit',   label: '🔥 모닥불 캠핑 체어에 앉아 불멍하기',  hitU: 0.580, hitV: 0.685, hitR: 0.105, seats: [{ u: 0.520, v: 0.640, pose: 'sit_chair' }, { u: 0.662, v: 0.688, pose: 'sit_chair' }] },
-        { id: 'camp_bbq',       label: '🍖 캠핑 바비큐 테이블 요리 파티!',     hitU: 0.655, hitV: 0.512, hitR: 0.078, walkU: 0.635, walkV: 0.555, action: 'camp_bbq_party' },
-        { id: 'camp_telescope', label: '🔭 천체망원경으로 은하수 유성우 관측!', hitU: 0.845, hitV: 0.475, hitR: 0.088, walkU: 0.810, walkV: 0.555, action: 'camp_meteor_shower' }
+        { id: 'camp_dome',      label: '⛺ 포근한 돔 글램핑 텐트 러그에 마주 앉기', hitU: 0.258, hitV: 0.515, hitR: 0.095, seats: [{ u: 0.228, v: 0.510, pose: 'sit_bed_1', facing: 1 }, { u: 0.288, v: 0.520, pose: 'sit_bed_2', facing: -1 }] },
+        { id: 'camp_firepit',   label: '🔥 모닥불 캠핑 체어에 마주 앉아 불멍하기',  hitU: 0.580, hitV: 0.685, hitR: 0.105, seats: [{ u: 0.518, v: 0.642, pose: 'sit_chair', facing: 1 }, { u: 0.662, v: 0.688, pose: 'sit_chair', facing: -1 }] },
+        { id: 'camp_bbq',       label: '🍖 캠핑 바비큐 테이블 요리 파티!',          hitU: 0.655, hitV: 0.512, hitR: 0.078, walkU: 0.635, walkV: 0.555, action: 'camp_bbq_party' },
+        { id: 'camp_telescope', label: '🔭 천체망원경으로 은하수 유성우 관측!',      hitU: 0.845, hitV: 0.475, hitR: 0.088, walkU: 0.810, walkV: 0.555, action: 'camp_meteor_shower' }
       ],
       quickActions: [
         { id: 'camp_marshmallow',   label: '🔥 불멍 & 마시멜로' },
         { id: 'camp_bbq_party',     label: '🍖 바비큐 파티' },
         { id: 'camp_meteor_shower', label: '🌠 은하수 유성우!' },
         { id: 'photobooth',         label: '📸 글램핑 인생네컷' }
+      ]
+    },
+    cinema: {
+      id: 'cinema',
+      icon: '🎬',
+      name: '루프탑 별빛 야외 시네마',
+      shortName: '루프탑 시네마',
+      desc: '도심 야경 옥상에서 커플 빈백에 나란히 앉아 팝콘을 들고 대형 스크린 영화와 유튜브 같이보기를 즐겨요!',
+      tag: '신규 야외 시네마 · 빈백 & 팝콘',
+      img: 'assets/venue_cinema.jpg?v=14',
+      isWide: true,
+      defaultZoom: 1.33,
+      charScale: 0.196,
+      spawnGirl: { u: 0.44, v: 0.63 },
+      spawnBoy:  { u: 0.53, v: 0.65 },
+      bounds: { minU: 0.19, maxU: 0.88, minV: 0.51, maxV: 0.91 },
+      hotspots: [
+        { id: 'cinema_screen',   label: '🎬 대형 야외 스크린 상영 테마 전환!',       hitU: 0.572, hitV: 0.365, hitR: 0.115, action: 'cinema_change_film' },
+        { id: 'cinema_beanbags', label: '🛋️ 커플 빈백 소파에 나란히 앉아 스크린 감상', hitU: 0.398, hitV: 0.745, hitR: 0.115, seats: [{ u: 0.324, v: 0.706, pose: 'sit_bed_1', facing: 1 }, { u: 0.472, v: 0.785, pose: 'sit_bed_2', facing: 1 }] },
+        { id: 'cinema_popcorn',  label: '🍿 스트라이프 카트 카라멜 팝콘 & 콜라',      hitU: 0.145, hitV: 0.505, hitR: 0.095, walkU: 0.236, walkV: 0.585, action: 'cinema_popcorn' },
+        { id: 'cinema_wine',     label: '🍷 루프탑 캔들라이트 와인 테이블 마주 앉기',  hitU: 0.812, hitV: 0.748, hitR: 0.088, seats: [{ u: 0.758, v: 0.728, pose: 'sit_chair', facing: 1 }, { u: 0.865, v: 0.775, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'cinema_watch',       label: '🛋️ 빈백 영화 감상' },
+        { id: 'cinema_popcorn',     label: '🍿 팝콘 & 콜라' },
+        { id: 'cinema_change_film', label: '🎞️ 상영작 전환' },
+        { id: 'cinema_youtube',     label: '📺 유튜브 시네마' },
+        { id: 'cinema_wine',        label: '🍷 루프탑 와인' }
+      ]
+    },
+    nightmarket: {
+      id: 'nightmarket',
+      icon: '🏮',
+      name: '소원풍등 야시장 & 축제 거리',
+      shortName: '소원풍등 야시장',
+      desc: '홍등이 반짝이는 축제 거리에서 딸기 탕후루를 들고 산책하고, 인형 경품 게임과 밤하늘 소원 풍등을 날려보세요!',
+      tag: '신규 야시장 · 소원 풍등 & 탕후루',
+      img: 'assets/venue_nightmarket.jpg?v=14',
+      isWide: true,
+      defaultZoom: 1.34,
+      charScale: 0.198,
+      spawnGirl: { u: 0.45, v: 0.70 },
+      spawnBoy:  { u: 0.54, v: 0.72 },
+      bounds: { minU: 0.12, maxU: 0.95, minV: 0.47, maxV: 0.94 },
+      hotspots: [
+        { id: 'nm_lantern_terrace', label: '🏮 강변 달빛 테라스에서 밤하늘 소원 풍등 날리기!', hitU: 0.795, hitV: 0.415, hitR: 0.105, walkU: 0.775, walkV: 0.488, action: 'nm_release_lantern' },
+        { id: 'nm_tanghulu_stall',  label: '🍓 딸기 탕후루 & 타코야끼 포장마차',              hitU: 0.145, hitV: 0.515, hitR: 0.095, walkU: 0.215, walkV: 0.665, action: 'nm_tanghulu' },
+        { id: 'nm_candy_stall',     label: '🍭 구름 솜사탕 포장마차',                         hitU: 0.355, hitV: 0.445, hitR: 0.088, walkU: 0.395, walkV: 0.585, action: 'nm_cotton_candy' },
+        { id: 'nm_prize_booth',     label: '🧸 축제 인형 사격 경품 게임 도전!',                hitU: 0.542, hitV: 0.365, hitR: 0.092, walkU: 0.568, walkV: 0.508, action: 'nm_prize_game' },
+        { id: 'nm_table_upper',     label: '🪑 야시장 원형 나무 테이블 마주 앉기',             hitU: 0.918, hitV: 0.715, hitR: 0.085, tableU: 0.922, tableV: 0.680, seats: [{ u: 0.858, v: 0.732, pose: 'sit_chair', facing: 1 }, { u: 0.962, v: 0.785, pose: 'sit_chair', facing: -1 }] },
+        { id: 'nm_table_lower',     label: '🪑 야시장 앞쪽 원형 테이블 마주 앉기',             hitU: 0.776, hitV: 0.855, hitR: 0.088, tableU: 0.776, tableV: 0.822, seats: [{ u: 0.700, v: 0.862, pose: 'sit_chair', facing: 1 }, { u: 0.848, v: 0.925, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'nm_release_lantern', label: '🏮 소원 풍등 날리기!' },
+        { id: 'nm_tanghulu',        label: '🍓 딸기 탕후루' },
+        { id: 'nm_prize_game',      label: '🧸 인형 경품 게임' },
+        { id: 'nm_pocha_feast',     label: '🍢 야시장 테이블 야식' },
+        { id: 'photobooth',         label: '📸 야시장 인생네컷' }
+      ]
+    },
+    yacht: {
+      id: 'yacht',
+      icon: '🛥️',
+      name: '선셋 프라이빗 요트 크루즈',
+      shortName: '선셋 요트',
+      desc: '황금빛 노을 바다를 가르는 프라이빗 요트! 뱃머리 타이타닉 포즈, 조타석 운전, 돌고래 점프와 선상 샴페인을 즐겨요!',
+      tag: '신규 프라이빗 요트 · 타이타닉 & 돌고래',
+      img: 'assets/venue_yacht.jpg?v=14',
+      isWide: true,
+      defaultZoom: 1.34,
+      charScale: 0.188,
+      sleepTilt: -0.22,
+      spawnGirl: { u: 0.62, v: 0.58 },
+      spawnBoy:  { u: 0.68, v: 0.62 },
+      bounds: { minU: 0.15, maxU: 0.89, minV: 0.38, maxV: 0.83 },
+      hotspots: [
+        { id: 'yacht_bow_tip', label: '💞 요트 뱃머리 타이타닉 바닷바람 포즈!',    hitU: 0.165, hitV: 0.398, hitR: 0.082, walkU: 0.175, walkV: 0.405, action: 'yacht_titanic' },
+        { id: 'yacht_sunbed',  label: '🛋️ 선수 화이트 더블 썬베드 휴식',           hitU: 0.308, hitV: 0.442, hitR: 0.085, seats: [{ u: 0.285, v: 0.436, pose: 'sit_bed_1', facing: -1 }, { u: 0.335, v: 0.454, pose: 'sit_bed_2', facing: -1 }] },
+        { id: 'yacht_helm',    label: '☸️ 캡틴 조타석 핸들 잡고 요트 운전하기!',   hitU: 0.525, hitV: 0.485, hitR: 0.082, seats: [{ u: 0.542, v: 0.468, pose: 'sit_chair', facing: -1 }, { u: 0.522, v: 0.526, pose: 'sit_chair', facing: -1 }] },
+        { id: 'yacht_lounge',  label: '🥂 선미 티크 라운지 샴페인 & 과일 테이블',  hitU: 0.722, hitV: 0.618, hitR: 0.095, seats: [{ u: 0.662, v: 0.662, pose: 'sit_chair', facing: 1 }, { u: 0.752, v: 0.568, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'yacht_titanic',    label: '💞 뱃머리 타이타닉 포즈' },
+        { id: 'yacht_helm_drive', label: '☸️ 조타석 요트 운전' },
+        { id: 'yacht_sunbed_lie', label: '🛋️ 선수 썬베드 눕기' },
+        { id: 'yacht_dolphins',   label: '🐬 돌고래 점프!' },
+        { id: 'yacht_champagne',  label: '🥂 선상 샴페인 건배' }
       ]
     }
   };
@@ -534,6 +628,26 @@
   let onsenMatchaUntil = 0;
   let campShootingStars = [];
   let campBbqUntil = 0;
+
+  // v14 New Venues (Rooftop Cinema, Night Market Wish Lanterns, Sunset Yacht Dolphins & Titanic) + Walk-Then-Perform Choreography!
+  let cinemaChannel = 0; // 0: Starlight Romance, 1: Summer Fireworks Film, 2: Sunset Ocean Film
+  const CINEMA_FILMS = [
+    { title: '🌠 별빛 도심 로맨스', c0: '#0f172a', c1: '#312e81', c2: '#be185d' },
+    { title: '🎆 한여름 밤 불꽃축제', c0: '#1e1b4b', c1: '#4c1d95', c2: '#db2777' },
+    { title: '🌊 에메랄드 선셋 크루즈', c0: '#0c4a6e', c1: '#0284c7', c2: '#f97316' }
+  ];
+  const CINEMA_SCREEN_QUAD = [
+    { u: 0.468, v: 0.214 },
+    { u: 0.676, v: 0.258 },
+    { u: 0.674, v: 0.520 },
+    { u: 0.468, v: 0.456 }
+  ];
+  let skyLanterns = []; // { u, v, driftU, speedV, label, bornAt }
+  let nmTableFoodUntil = 0;
+  let yachtDolphins = []; // { u0, v0, du, apexV, dir, bornAt, duration }
+  let yachtTitanicUntil = 0;
+  let yachtHelmBoostUntil = 0;
+  const pendingVenueTasks = { girl: null, boy: null };
 
   // Interactive Smart Minimap v2 State!
   let minimapMode = localStorage.getItem('couple_minimap_mode') || 'normal'; // 'normal' | 'expanded' | 'collapsed'
@@ -679,13 +793,39 @@
   function clampVenuePoint(u, v, id = currentVenue) {
     const def = getDef(id);
     if (!def.bounds) return { u, v };
+    const cu = Math.max(def.bounds.minU, Math.min(def.bounds.maxU, u));
+
+    // Keep characters strictly inside the Sunset Yacht's diagonal wooden deck & railings (never on open water!)
+    if (id === 'yacht') {
+      const anchors = [
+        { u: 0.15, minV: 0.382, maxV: 0.422 },
+        { u: 0.32, minV: 0.410, maxV: 0.505 },
+        { u: 0.53, minV: 0.452, maxV: 0.562 },
+        { u: 0.73, minV: 0.538, maxV: 0.708 },
+        { u: 0.89, minV: 0.668, maxV: 0.828 }
+      ];
+      let seg = anchors[0];
+      let next = anchors[anchors.length - 1];
+      for (let i = 0; i < anchors.length - 1; i++) {
+        if (cu >= anchors[i].u && cu <= anchors[i + 1].u) {
+          seg = anchors[i];
+          next = anchors[i + 1];
+          break;
+        }
+      }
+      const t = next.u > seg.u ? (cu - seg.u) / (next.u - seg.u) : 0;
+      const deckMinV = seg.minV + (next.minV - seg.minV) * t;
+      const deckMaxV = seg.maxV + (next.maxV - seg.maxV) * t;
+      return { u: cu, v: Math.max(deckMinV, Math.min(deckMaxV, v)) };
+    }
+
     let minV = def.bounds.minV;
     // In Zoo, the stone promenade curves gently down on the right side in front of the wooden fence
     if (id === 'zoo') {
-      minV = Math.max(0.63, 0.63 + Math.max(0, u - 0.40) * 0.24);
+      minV = Math.max(0.63, 0.63 + Math.max(0, cu - 0.40) * 0.24);
     }
     return {
-      u: Math.max(def.bounds.minU, Math.min(def.bounds.maxU, u)),
+      u: cu,
       v: Math.max(minV, Math.min(def.bounds.maxV, v))
     };
   }
@@ -830,6 +970,26 @@
 
     if (currentVenue === 'home') return;
     ensureAmbientMotifs();
+
+    // Check Choreographed Walk-Then-Perform Venue Actions upon Arrival!
+    const myRoleForTask = bridge?.getMyRole?.();
+    if (myRoleForTask && pendingVenueTasks[myRoleForTask] && chars?.[myRoleForTask]) {
+      const task = pendingVenueTasks[myRoleForTask];
+      const meCh = chars[myRoleForTask];
+      if (Math.hypot((meCh.targetU ?? meCh.u) - task.targetU, (meCh.targetV ?? meCh.v) - task.targetV) > 0.055) {
+        // Cancelled cleanly because user manually steered elsewhere
+        pendingVenueTasks[myRoleForTask] = null;
+      } else if (
+        Math.hypot(meCh.u - task.targetU, meCh.v - task.targetV) <= 0.038 ||
+        meCh.pose !== 'walk' ||
+        (Date.now() - task.startedAt > 4800)
+      ) {
+        pendingVenueTasks[myRoleForTask] = null;
+        if (task.facing) meCh.facing = task.facing;
+        bridge?.publishMyCharacter?.(true);
+        task.cb?.();
+      }
+    }
 
     ambientMotifs.forEach(m => {
       m.v += m.speedV * dtSec;
@@ -1135,6 +1295,26 @@
         });
       }
       campShootingStars = campShootingStars.filter(s => nowMs - s.bornAt < s.duration);
+    }
+
+    // 4C. Night Market Rising Sky Wish Lanterns
+    if (currentVenue === 'nightmarket') {
+      for (let i = skyLanterns.length - 1; i >= 0; i--) {
+        const ln = skyLanterns[i];
+        ln.v -= ln.speedV * dtSec;
+        ln.u += (ln.driftU + Math.sin(nowMs * 0.0018 + ln.phase) * 0.012) * dtSec;
+        if (ln.v < -0.06 || Date.now() - ln.bornAt > 16000) {
+          skyLanterns.splice(i, 1);
+        }
+      }
+    }
+
+    // 4D. Sunset Yacht Ambient & Triggered Leaping Dolphins!
+    if (currentVenue === 'yacht') {
+      if (Math.random() < dtSec * 0.24 && yachtDolphins.length < 3) {
+        spawnYachtDolphinLeap(0, false);
+      }
+      yachtDolphins = yachtDolphins.filter(d => nowMs - d.bornAt < d.duration);
     }
 
     // 5. Ice Rink Blade Trails & Star Relay
@@ -2616,6 +2796,325 @@
     ctx.restore();
   }
 
+  function drawRooftopCinemaAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const ytActive = Boolean(window.CoupleYouTube?.isActive?.());
+    const film = CINEMA_FILMS[cinemaChannel % CINEMA_FILMS.length];
+    ctx.save();
+
+    // 1. Subtle Atmospheric Cinema Projector Light Cone onto Wooden Deck
+    const scCenter = uv2s(0.572, 0.48);
+    const deckTarget = uv2s(0.40, 0.74);
+    const coneGrad = ctx.createLinearGradient(scCenter.x, scCenter.y, deckTarget.x, deckTarget.y);
+    coneGrad.addColorStop(0, ytActive ? 'rgba(244, 63, 94, 0.14)' : 'rgba(125, 211, 252, 0.14)');
+    coneGrad.addColorStop(1, 'rgba(125, 211, 252, 0)');
+    ctx.fillStyle = coneGrad;
+    ctx.beginPath();
+    const bl = uv2s(CINEMA_SCREEN_QUAD[3].u, CINEMA_SCREEN_QUAD[3].v);
+    const br = uv2s(CINEMA_SCREEN_QUAD[2].u, CINEMA_SCREEN_QUAD[2].v);
+    ctx.moveTo(bl.x, bl.y);
+    ctx.lineTo(br.x, br.y);
+    ctx.lineTo(uv2s(0.58, 0.84).x, uv2s(0.58, 0.84).y);
+    ctx.lineTo(uv2s(0.25, 0.74).x, uv2s(0.25, 0.74).y);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. Live Animated Projection inside the Perspective Rooftop Truss Screen!
+    const tl = uv2s(CINEMA_SCREEN_QUAD[0].u, CINEMA_SCREEN_QUAD[0].v);
+    const tr = uv2s(CINEMA_SCREEN_QUAD[1].u, CINEMA_SCREEN_QUAD[1].v);
+    ctx.save();
+    ctx.beginPath();
+    CINEMA_SCREEN_QUAD.forEach((pt, idx) => {
+      const s = uv2s(pt.u, pt.v);
+      if (idx === 0) ctx.moveTo(s.x, s.y);
+      else ctx.lineTo(s.x, s.y);
+    });
+    ctx.closePath();
+    ctx.clip();
+
+    const logW = 240, logH = 140;
+    ctx.transform(
+      (tr.x - tl.x) / logW,
+      (tr.y - tl.y) / logW,
+      (bl.x - tl.x) / logH,
+      (bl.y - tl.y) / logH,
+      tl.x,
+      tl.y
+    );
+
+    const bg = ctx.createLinearGradient(0, 0, logW, logH);
+    bg.addColorStop(0, ytActive ? '#0f172a' : film.c0);
+    bg.addColorStop(0.55, ytActive ? '#1e1b4b' : film.c1);
+    bg.addColorStop(1, ytActive ? '#4c0519' : film.c2);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, logW, logH);
+
+    // Cinema widescreen letterbox bars
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
+    ctx.fillRect(0, 0, logW, 13);
+    ctx.fillRect(0, logH - 16, logW, 16);
+
+    if (ytActive) {
+      const pulse = 1 + Math.sin(nowMs * 0.005) * 0.05;
+      ctx.save();
+      ctx.translate(logW * 0.5, logH * 0.46);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.roundRect(-26, -17, 52, 34, 9); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(10, 0); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 10px "Pretendard Variable", Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('YOUTUBE WATCH PARTY LIVE', logW * 0.5, logH * 0.75);
+    } else if (cinemaChannel % 3 === 0) {
+      // Animated shooting stars & glowing moon over romantic city silhouette
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(186, 40, 13, 0, Math.PI * 2); ctx.fill();
+      for (let s = 0; s < 12; s++) {
+        const sx = (s * 23 + nowMs * 0.015) % logW;
+        const sy = 20 + (s * 17) % 62;
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath(); ctx.arc(sx, sy, 1.3 + (s % 2) * 0.8, 0, Math.PI * 2); ctx.fill();
+      }
+      const stT = (nowMs * 0.0009) % 1;
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.9)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(200 - stT * 130, 22 + stT * 48);
+      ctx.lineTo(222 - stT * 130, 14 + stT * 48);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      [18, 42, 70, 105, 136, 172, 202].forEach((bx, bi) => {
+        const bh = 22 + (bi % 3) * 12;
+        ctx.fillRect(bx, logH - 16 - bh, 20, bh);
+      });
+    } else if (cinemaChannel % 3 === 1) {
+      // Animated fireworks festival on the big screen
+      for (let f = 0; f < 3; f++) {
+        const ph = ((nowMs * 0.0008 + f * 0.33) % 1);
+        const cx = 55 + f * 65;
+        const cy = 46 + (f % 2) * 16;
+        const cols = ['#f472b6', '#fde047', '#38bdf8'];
+        ctx.fillStyle = cols[f];
+        ctx.globalAlpha = 1 - ph * 0.85;
+        for (let k = 0; k < 10; k++) {
+          const a = (k / 10) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * ph * 28, cy + Math.sin(a) * ph * 24, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+    } else {
+      // Animated golden sun & rolling turquoise ocean waves
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(logW * 0.5, 58, 19, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.65)';
+      ctx.fillRect(0, 74, logW, logH - 90);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 1.6;
+      for (let w = 0; w < 3; w++) {
+        const wy = 84 + w * 13;
+        const wx = ((nowMs * 0.03 + w * 40) % 70);
+        ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + 55, wy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(wx + 110, wy); ctx.lineTo(wx + 165, wy); ctx.stroke();
+      }
+    }
+
+    // Subtitle / progress bar
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fillRect(14, logH - 9, logW - 28, 2.5);
+    const prog = ((nowMs * 0.012) % 100) / 100;
+    ctx.fillStyle = ytActive ? '#ef4444' : '#38bdf8';
+    ctx.fillRect(14, logH - 9, (logW - 28) * prog, 2.5);
+    ctx.restore();
+
+    // 3. Warm Edison String Bulbs & Wine Table Candle Flicker
+    const candle = uv2s(0.813, 0.706);
+    const flk = 0.8 + Math.sin(nowMs * 0.014) * 0.2;
+    ctx.fillStyle = `rgba(253, 224, 71, ${(0.24 * flk).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(candle.x, candle.y, roomRect.w * 0.022, 0, Math.PI * 2); ctx.fill();
+
+    const scTop = uv2s(0.572, 0.165);
+    drawBannerPill(ctx, scTop.x, scTop.y, ytActive ? '📺 유튜브 동시 상영 중' : `🎬 ${film.title}`, 'rgba(15, 23, 42, 0.84)', 11);
+    ctx.restore();
+  }
+
+  function drawNightMarketAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Breathing Warm Festival Lantern Glows & Shimmering River Moon Reflections!
+    [[0.12, 0.17], [0.24, 0.12], [0.43, 0.06], [0.56, 0.11], [0.71, 0.17], [0.84, 0.23], [0.93, 0.25]].forEach(([lu, lv], idx) => {
+      const lp = uv2s(lu, lv);
+      const pulse = 0.76 + Math.sin(nowMs * 0.0038 + idx * 1.1) * 0.24;
+      ctx.fillStyle = `rgba(251, 146, 60, ${(0.18 * pulse).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(lp.x, lp.y, roomRect.w * 0.032, 0, Math.PI * 2); ctx.fill();
+    });
+
+    for (let r = 0; r < 7; r++) {
+      const ru = 0.74 + (r % 3) * 0.035;
+      const rv = 0.25 + r * 0.018;
+      const rp = uv2s(ru, rv);
+      const tw = (Math.sin(nowMs * 0.0045 + r * 1.3) + 1) * 0.5;
+      ctx.fillStyle = `rgba(254, 240, 138, ${(0.25 + tw * 0.45).toFixed(2)})`;
+      ctx.beginPath(); ctx.ellipse(rp.x, rp.y, 7 + tw * 5, 1.7, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 2. Street-Food Feast Platters on Round Wooden Tables!
+    if (Date.now() < nmTableFoodUntil) {
+      [[0.922, 0.675, '🍢🍓🍺'], [0.776, 0.822, '🐙🍡🥤']].forEach(([tu, tv, icons]) => {
+        const tp = uv2s(tu, tv);
+        ctx.font = `${Math.round(roomRect.h * 0.032)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(icons, tp.x, tp.y);
+      });
+    }
+
+    // 3. Rising Golden Sky Wish Lanterns Floating up into the Starry Sky!
+    skyLanterns.forEach((ln, idx) => {
+      const lp = uv2s(ln.u, ln.v);
+      const ageSec = (Date.now() - ln.bornAt) / 1000;
+      const scale = Math.max(0.52, 1 - ageSec * 0.032);
+      const lw = roomRect.w * 0.022 * scale;
+      const lh = lw * 1.32;
+      const sway = Math.sin(nowMs * 0.003 + ln.phase) * 0.08;
+
+      ctx.save();
+      ctx.translate(lp.x, lp.y);
+      ctx.rotate(sway);
+
+      const lg = ctx.createRadialGradient(0, 0, 2, 0, 0, lw * 2.1);
+      lg.addColorStop(0, 'rgba(253, 224, 71, 0.62)');
+      lg.addColorStop(0.5, 'rgba(251, 146, 60, 0.25)');
+      lg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(0, 0, lw * 2.1, 0, Math.PI * 2); ctx.fill();
+
+      const bodyG = ctx.createLinearGradient(0, -lh * 0.5, 0, lh * 0.5);
+      bodyG.addColorStop(0, '#ea580c');
+      bodyG.addColorStop(0.65, '#fb923c');
+      bodyG.addColorStop(1, '#fef08a');
+      ctx.fillStyle = bodyG;
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-lw * 0.5, -lh * 0.5, lw, lh, [lw * 0.42, lw * 0.42, 3, 3]);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, lh * 0.30, lw * 0.18, 0, Math.PI * 2); ctx.fill();
+
+      if (ln.label && scale > 0.72 && idx === skyLanterns.length - 1) {
+        ctx.rotate(-sway);
+        drawBannerPill(ctx, 0, -lh * 0.92, ln.label, 'rgba(124, 45, 18, 0.85)', 10.5);
+      }
+      ctx.restore();
+    });
+
+    const terLbl = uv2s(0.805, 0.345);
+    drawBannerPill(ctx, terLbl.x, terLbl.y + Math.sin(nowMs * 0.004) * 2, '🏮 소원 풍등 테라스', 'rgba(154, 52, 18, 0.86)', 11);
+    ctx.restore();
+  }
+
+  function drawSunsetYachtAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const turbo = Date.now() < yachtHelmBoostUntil;
+    ctx.save();
+
+    // 1. Streaming White Seafoam Bow Spray & Stern Wake Waves (Cruising Motion!)
+    const wakeSpeed = turbo ? 0.0024 : 0.0013;
+    for (let w = 0; w < 6; w++) {
+      const ph = ((nowMs * wakeSpeed + w * 0.165) % 1);
+      // Port-side hull foam streaming from bow (0.16, 0.56) toward stern (0.82, 0.93)
+      const wu1 = 0.18 + ph * 0.62;
+      const wv1 = 0.58 + ph * 0.34 + Math.sin(ph * 10 + w) * 0.008;
+      const p1 = uv2s(wu1, wv1);
+      const alpha = Math.sin(ph * Math.PI) * (turbo ? 0.72 : 0.50);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+      ctx.lineWidth = turbo ? 3.0 : 2.0;
+      ctx.beginPath();
+      ctx.moveTo(p1.x - 14, p1.y - 7);
+      ctx.lineTo(p1.x + 14, p1.y + 7);
+      ctx.stroke();
+
+      // Aft stern wake turbulence behind swim deck (0.91..0.99, 0.62..0.88)
+      const sp = uv2s(0.90 + ph * 0.09, 0.64 + (w % 3) * 0.08 + ph * 0.04);
+      ctx.fillStyle = `rgba(240, 249, 255, ${(alpha * 0.75).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(sp.x, sp.y, 8 + ph * 10, 3 + ph * 3, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Golden Sunset Ocean Sun-Path Glints
+    for (let g = 0; g < 12; g++) {
+      const gu = 0.06 + ((g * 0.078) % 0.88);
+      const gv = gu < 0.45 ? (0.72 + (g % 3) * 0.07) : (0.32 + (g % 4) * 0.045);
+      const gp = uv2s(gu, gv);
+      const tw = (Math.sin(nowMs * 0.0045 + g * 1.7) + 1) * 0.5;
+      ctx.fillStyle = `rgba(254, 240, 138, ${(tw * 0.75).toFixed(2)})`;
+      ctx.beginPath(); ctx.ellipse(gp.x, gp.y, 7.5 * tw, 2.0 * tw, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 3. Illustrated Leaping Dolphins Alongside the Yacht!
+    const dolImg = getImg('assets/fish_dolphin.png');
+    if (isImgReady(dolImg)) {
+      yachtDolphins.forEach(dl => {
+        const t = Math.min(1, (nowMs - dl.bornAt) / dl.duration);
+        const du = dl.u0 + dl.du * t;
+        const arc = Math.sin(t * Math.PI);
+        const dv = dl.v0 - arc * dl.apexV;
+        const dp = uv2s(du, dv);
+        const dw = roomRect.w * 0.076;
+        const dh = dw * (dolImg.naturalHeight / dolImg.naturalWidth);
+        // Pitch nose upward on ascent (t < 0.5), downward on dive (t > 0.5)!
+        const pitch = (t - 0.5) * 1.15;
+
+        // Entry & exit turquoise water splash rings
+        if (t < 0.18 || t > 0.82) {
+          const splashP = uv2s(du, dl.v0);
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.82)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.ellipse(splashP.x, splashP.y, 16, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.translate(dp.x, dp.y);
+        ctx.scale(dl.dir === 1 ? -1 : 1, 1);
+        ctx.rotate(-pitch);
+        ctx.drawImage(dolImg, -dw * 0.5, -dh * 0.5, dw, dh);
+        ctx.restore();
+      });
+    }
+
+    // 4. Titanic Bow Sea-Breeze Ribbons when Titanic Pose is Active!
+    if (Date.now() < yachtTitanicUntil) {
+      const bowP = uv2s(0.155, 0.365);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.68)';
+      ctx.lineWidth = 1.8;
+      for (let b = 0; b < 3; b++) {
+        const ph = ((nowMs * 0.0022 + b * 0.33) % 1);
+        const bx = bowP.x - 18 + ph * 68;
+        const by = bowP.y - 16 + b * 11 + Math.sin(ph * 6 + b) * 5;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.quadraticCurveTo(bx + 14, by - 4, bx + 28, by + 2);
+        ctx.stroke();
+      }
+      drawBannerPill(ctx, bowP.x + 12, bowP.y - 34, '💞 선셋 뱃머리 타이타닉 포즈 ♥', 'rgba(225, 29, 72, 0.88)', 11);
+    } else {
+      const bowLbl = uv2s(0.155, 0.328);
+      drawBannerPill(ctx, bowLbl.x, bowLbl.y + Math.sin(nowMs * 0.004) * 2, '💞 타이타닉 뱃머리', 'rgba(15, 23, 42, 0.78)', 10.5);
+    }
+
+    ctx.restore();
+  }
+
   function drawVenueWorldUnderCharacters(ctx, roomRect, nowMs) {
     const def = getDef();
     const bgImg = getImg(def.img);
@@ -2801,6 +3300,15 @@
     }
     if (currentVenue === 'camping') {
       drawCampingGlampingAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'cinema') {
+      drawRooftopCinemaAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'nightmarket') {
+      drawNightMarketAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'yacht') {
+      drawSunsetYachtAmbience(ctx, roomRect, nowMs);
     }
 
     // 5. ICE RINK
@@ -3439,7 +3947,8 @@
     const ch = bridge?.getCharacters?.()?.[role];
     const mountMult = bridge?.getMountSpeedMult?.(ch?.mountId) || 1.0;
     const animalMult = (!ch?.mountId && ch?.animalForm) ? (role === 'boy' ? 1.22 : 1.16) : 1.0;
-    return Math.min(0.76, base * Math.max(mountMult, animalMult));
+    const shMult = bridge?.getShashasakSpeedMult?.(role) || 1.0;
+    return Math.min(0.84, base * Math.max(mountMult, animalMult) * shMult);
   }
 
   function getSpinJumpTransform(role, nowMs) {
@@ -3680,6 +4189,32 @@
       feedLakeDucksAt(u, Math.min(0.24, Math.max(0.08, v)), true);
       return true;
     }
+
+    // 4. NIGHT MARKET: Clicking the moonlit river/sky walks to the terrace & releases a Sky Wish Lantern!
+    if (currentVenue === 'nightmarket' && u >= 0.66 && v <= 0.36) {
+      runVenueAction('nm_release_lantern');
+      return true;
+    }
+
+    // 5. SUNSET YACHT: Clicking open ocean water around the yacht summons a leaping Dolphin!
+    if (currentVenue === 'yacht') {
+      const cl = clampVenuePoint(u, v, 'yacht');
+      if (Math.hypot(u - cl.u, v - cl.v) > 0.075 && v >= 0.28) {
+        yachtDolphins.push({
+          u0: Math.max(0.16, Math.min(0.86, u + 0.06)),
+          v0: Math.max(0.34, Math.min(0.86, v)),
+          du: -0.14,
+          apexV: 0.10,
+          dir: -1,
+          bornAt: performance.now(),
+          duration: 1200
+        });
+        bridge?.playSfx?.('bubble');
+        bridge?.spawnParticles?.(u, v, ['🐬', '💦', '✨'], 7, 0.05);
+        bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'yacht_dolphins' });
+        return true;
+      }
+    }
     return false;
   }
 
@@ -3781,54 +4316,246 @@
     renderVenueActionBarUI();
   }
 
+  function spawnYachtDolphinLeap(delayMs = 0, fromRightSide = false) {
+    setTimeout(() => {
+      const topWater = fromRightSide || Math.random() > 0.55;
+      yachtDolphins.push({
+        u0: topWater ? (0.58 + Math.random() * 0.16) : (0.20 + Math.random() * 0.18),
+        v0: topWater ? (0.36 + Math.random() * 0.05) : (0.76 + Math.random() * 0.08),
+        du: -0.15,
+        apexV: 0.095 + Math.random() * 0.03,
+        dir: -1, // moving left alongside the cruising yacht bow!
+        bornAt: performance.now(),
+        duration: 1250
+      });
+    }, delayMs);
+  }
+
+  function releaseSkyWishLantern(label = '우리 영원히 행복하자 ♥', broadcast = true) {
+    const baseU = 0.75 + (Math.random() - 0.5) * 0.10;
+    const baseV = 0.41;
+    skyLanterns.push({
+      u: baseU,
+      v: baseV,
+      driftU: -0.010 + (Math.random() - 0.5) * 0.016,
+      speedV: 0.026 + Math.random() * 0.010,
+      phase: Math.random() * Math.PI * 2,
+      label,
+      bornAt: Date.now()
+    });
+    if (skyLanterns.length > 10) skyLanterns.shift();
+    bridge?.playSfx?.('love');
+    bridge?.spawnParticles?.(baseU, baseV, ['🏮', '✨', '🌕', '💗'], 11, 0.08);
+    if (broadcast) {
+      bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'sky_lantern', label });
+    }
+  }
+
+  // Natural Walk-Then-Perform Helper: walks to the actual spot/prop first, faces naturally, then executes!
+  function walkToAndPerform(targetU, targetV, facing, cb) {
+    const meRole = bridge?.getMyRole?.();
+    const chars = bridge?.getCharacters?.();
+    const me = meRole ? chars?.[meRole] : null;
+    if (!me || !meRole) { cb?.(); return; }
+
+    const clamped = clampVenuePoint(targetU, targetV);
+    const dist = Math.hypot(me.u - clamped.u, me.v - clamped.v);
+    if (dist <= 0.042) {
+      pendingVenueTasks[meRole] = null;
+      if (facing) me.facing = facing;
+      bridge.publishMyCharacter?.(true);
+      cb?.();
+      return;
+    }
+
+    bridge.walkToFloorPoint(clamped.u, clamped.v);
+    pendingVenueTasks[meRole] = {
+      targetU: clamped.u,
+      targetV: clamped.v,
+      facing,
+      startedAt: Date.now(),
+      cb
+    };
+  }
+
+  // Seats my character (and offline/hand-in-hand partner on the opposite facing chair!) + equips hand prop!
+  function seatAtHotspotAndEquip(spotId, propKey = '', cb = null) {
+    const def = getDef();
+    const spot = (def.hotspots || []).find(h => h.id === spotId && Array.isArray(h.seats));
+    const chars = bridge?.getCharacters?.();
+    const myRole = bridge?.getMyRole?.();
+    if (!spot || !chars || !myRole) { cb?.(); return; }
+
+    const pRole = myRole === 'girl' ? 'boy' : 'girl';
+    const partner = chars[pRole];
+    const both = Boolean(handInHand || !bridge.isPartnerOnline());
+
+    let myIdx = myRole === 'girl' ? 0 : (spot.seats[1] ? 1 : 0);
+    let chosen = spot.seats[myIdx];
+    if (!both && partner && Math.hypot(partner.u - chosen.u, partner.v - chosen.v) < 0.018 && spot.seats[1]) {
+      myIdx = myIdx === 0 ? 1 : 0;
+      chosen = spot.seats[myIdx];
+    }
+
+    pendingVenueTasks[myRole] = null;
+    bridge.walkToCustomSeat({
+      id: spot.id,
+      walkU: chosen.u,
+      walkV: clampVenuePoint(chosen.u, chosen.v + 0.025).v,
+      seatU: chosen.u,
+      seatV: chosen.v,
+      pose: chosen.pose || 'sit_chair',
+      facing: chosen.facing ?? (myIdx === 0 ? 1 : -1)
+    });
+
+    // If solo companion mode or hand-in-hand, seat partner naturally on the paired chair facing me!
+    if (both && partner?.inRoom && spot.seats[1]) {
+      const pIdx = myIdx === 0 ? 1 : 0;
+      const pSeat = spot.seats[pIdx];
+      partner.pose = 'walk';
+      partner.targetU = pSeat.u;
+      partner.targetV = pSeat.v;
+      partner.pendingSpot = {
+        id: spot.id + '_p',
+        seatU: pSeat.u,
+        seatV: pSeat.v,
+        pose: pSeat.pose || 'sit_chair',
+        facing: pSeat.facing ?? (pIdx === 0 ? 1 : -1)
+      };
+      partner.facing = pSeat.u >= partner.u ? 1 : -1;
+    }
+
+    if (propKey) {
+      bridge.setHeldProp?.(myRole, propKey, 65000, both);
+    }
+    cb?.(spot);
+  }
+
+  function handleVenueSleepToggle() {
+    const meRole = bridge?.getMyRole?.();
+    const chars = bridge?.getCharacters?.();
+    if (!meRole || !chars) return false;
+    const pRole = meRole === 'girl' ? 'boy' : 'girl';
+    const partner = chars[pRole];
+    const both = Boolean(handInHand || !bridge.isPartnerOnline());
+
+    const sleepConfigs = {
+      hotel: [
+        { u: 0.585, v: 0.505, pose: 'sleep_1', facing: 1 },
+        { u: 0.655, v: 0.525, pose: 'sleep_2', facing: -1 }
+      ],
+      yacht: [
+        { u: 0.285, v: 0.436, pose: 'sleep_1', facing: -1 },
+        { u: 0.335, v: 0.454, pose: 'sleep_2', facing: -1 }
+      ],
+      camping: [
+        { u: 0.235, v: 0.505, pose: 'sleep_1', facing: 1 },
+        { u: 0.285, v: 0.515, pose: 'sleep_2', facing: -1 }
+      ],
+      pool: [
+        { u: 0.178, v: 0.525, pose: 'sleep_1', facing: 1 },
+        { u: 0.122, v: 0.592, pose: 'sleep_2', facing: 1 }
+      ],
+      beach: [
+        { u: 0.155, v: 0.735, pose: 'sleep_1', facing: -1 },
+        { u: 0.252, v: 0.678, pose: 'sleep_2', facing: -1 }
+      ]
+    };
+
+    const cfg = sleepConfigs[currentVenue];
+    if (!cfg) return false;
+
+    hotelJacuzzi[meRole] = false;
+    onsenBathing[meRole] = false;
+    const myIdx = meRole === 'girl' ? 0 : 1;
+    const s = cfg[myIdx];
+    bridge.walkToCustomSeat({
+      id: `${currentVenue}_sleep_${meRole}`,
+      walkU: s.u,
+      walkV: clampVenuePoint(s.u, s.v + 0.03).v,
+      seatU: s.u,
+      seatV: s.v,
+      pose: s.pose,
+      facing: s.facing
+    });
+    if (both && partner?.inRoom) {
+      const ps = cfg[myIdx === 0 ? 1 : 0];
+      partner.pose = 'walk';
+      partner.targetU = ps.u;
+      partner.targetV = ps.v;
+      partner.pendingSpot = { id: `${currentVenue}_sleep_p`, seatU: ps.u, seatV: ps.v, pose: ps.pose, facing: ps.facing };
+    }
+    return true;
+  }
+
   function runVenueAction(actionId) {
     const meRole = bridge.getMyRole();
     const me = bridge.getCharacters()[meRole];
     const names = bridge.getNames();
+    const bothProps = Boolean(handInHand || !bridge.isPartnerOnline());
 
     if (actionId === 'open_worldmap') { openWorldMapDialog(); return; }
     if (actionId === 'photobooth') { openPhotoBoothDialog(); return; }
 
-    if (actionId === 'toggle_tank_dive') { toggleSnorkelTankDive(); return; }
+    if (actionId === 'toggle_tank_dive') {
+      if (!tankDive[meRole]?.active) {
+        walkToAndPerform(0.165, 0.668, -1, () => toggleSnorkelTankDive(true));
+      } else {
+        toggleSnorkelTankDive(false);
+      }
+      return;
+    }
     if (actionId === 'ride_sea_animal') { cycleRideableSeaCreature(); return; }
 
-    if (actionId === 'zoo_feed_savanna') { feedZooHabitat('savanna'); return; }
-    if (actionId === 'zoo_feed_panda')   { feedZooHabitat('panda'); return; }
-    if (actionId === 'zoo_feed_lagoon')  { feedZooHabitat('lagoon'); return; }
+    if (actionId === 'zoo_feed_savanna') {
+      walkToAndPerform(0.235, 0.645, -1, () => feedZooHabitat('savanna'));
+      return;
+    }
+    if (actionId === 'zoo_feed_panda') {
+      walkToAndPerform(0.485, 0.655, -1, () => feedZooHabitat('panda'));
+      return;
+    }
+    if (actionId === 'zoo_feed_lagoon') {
+      walkToAndPerform(0.785, 0.745, 1, () => feedZooHabitat('lagoon'));
+      return;
+    }
 
-    // Hotel Suite Actions
+    // Hotel Suite Actions (Natural Walk -> Bathe / Sleep / Lounge Table Champagne)
     if (actionId === 'toggle_jacuzzi') {
       const next = !hotelJacuzzi[meRole];
-      const both = Boolean(handInHand || !bridge.isPartnerOnline());
-      hotelJacuzzi[meRole] = next;
-      if (both) hotelJacuzzi[meRole === 'girl' ? 'boy' : 'girl'] = next;
-      bridge.playSfx(next ? 'bubble' : 'switch');
-      if (next) {
-        bridge.spawnParticles(0.21, 0.52, ['🛁', '🌹', '🫧', '💗'], 10, 0.08);
-        bridge.sendSpeechBubble('🛁 따뜻한 야경 장미 스파 최고다.. 피로가 사르르 녹아 ♥', false, true);
-        bridge.boostLove(10);
-      }
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'hotel_jacuzzi', role: meRole, both, active: next });
-      renderVenueActionBarUI();
+      const enterOrExit = () => {
+        const both = Boolean(handInHand || !bridge.isPartnerOnline());
+        hotelJacuzzi[meRole] = next;
+        if (both) hotelJacuzzi[meRole === 'girl' ? 'boy' : 'girl'] = next;
+        bridge.setHeldProp?.(meRole, '', 0, both);
+        bridge.playSfx(next ? 'bubble' : 'switch');
+        if (next) {
+          bridge.spawnParticles(0.21, 0.52, ['🛁', '🌹', '🫧', '💗'], 10, 0.08);
+          bridge.sendSpeechBubble('🛁 따뜻한 야경 장미 스파 최고다.. 피로가 사르르 녹아 ♥', false, true);
+          bridge.boostLove(10);
+        }
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'hotel_jacuzzi', role: meRole, both, active: next });
+        renderVenueActionBarUI();
+      };
+      if (next) walkToAndPerform(0.265, 0.625, -1, enterOrExit);
+      else enterOrExit();
       return;
     }
     if (actionId === 'hotel_bed_sleep') {
-      const spot = meRole === 'girl'
-        ? { id: 'hotel_sleep_g', walkU: 0.585, walkV: 0.56, seatU: 0.585, seatV: 0.505, pose: 'sleep_1', facing: 1 }
-        : { id: 'hotel_sleep_b', walkU: 0.655, walkV: 0.58, seatU: 0.655, seatV: 0.525, pose: 'sleep_2', facing: -1 };
-      hotelJacuzzi[meRole] = false;
-      bridge.walkToCustomSeat(spot);
+      handleVenueSleepToggle();
       bridge.sendSpeechBubble('🛌 호텔 침구 진짜 폭신폭신해.. 이리 와서 같이 눕자 ♥', false, true);
       return;
     }
     if (actionId === 'hotel_champagne') {
-      hotelPlatterUntil = Date.now() + 90000;
-      bridge.setActivity('eat');
-      bridge.playSfx('love');
-      bridge.spawnParticles(0.85, 0.68, ['🥂', '✨', '🥩', '💗'], 11, 0.08);
-      bridge.sendSpeechBubble('🥂 도심 야경 보면서 샴페인 건배! 우리 호캉스 너무 행복해 ♥', false, true);
-      bridge.boostLove(12);
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'hotel_champagne' });
+      hotelJacuzzi[meRole] = false;
+      seatAtHotspotAndEquip('hotel_dining', 'champagne', () => {
+        hotelPlatterUntil = Date.now() + 90000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.85, 0.70, ['🥂', '✨', '🥩', '💗'], 11, 0.08);
+        bridge.sendSpeechBubble('🥂 도심 야경 보면서 마주 앉아 샴페인 건배! 호캉스 너무 행복해 ♥', false, true);
+        bridge.boostLove(12);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'hotel_champagne' });
+      });
       return;
     }
     if (actionId === 'hotel_roses') {
@@ -3862,20 +4589,23 @@
       return;
     }
     if (actionId === 'pool_waterslide') {
-      poolSlides[meRole] = performance.now();
-      bridge.playSfx('love');
-      bridge.sendSpeechBubble('🛝 꺄아아~!! 워터슬라이드 내려간다 풍덩!! 💦', false, true);
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'pool_slide', role: meRole });
-      setTimeout(() => {
-        bridge.walkToFloorPoint(meRole === 'girl' ? 0.54 : 0.59, 0.58);
-        bridge.playSfx('bubble');
-        bridge.spawnParticles(0.62, 0.55, ['💦', '🌊', '🫧', '✨'], 14, 0.08);
-      }, 700);
+      walkToAndPerform(0.715, 0.505, -1, () => {
+        poolSlides[meRole] = performance.now();
+        bridge.playSfx('love');
+        bridge.sendSpeechBubble('🛝 꺄아아~!! 워터슬라이드 내려간다 풍덩!! 💦', false, true);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'pool_slide', role: meRole });
+        setTimeout(() => {
+          bridge.walkToFloorPoint(meRole === 'girl' ? 0.54 : 0.59, 0.58);
+          bridge.playSfx('bubble');
+          bridge.spawnParticles(0.62, 0.55, ['💦', '🌊', '🫧', '✨'], 14, 0.08);
+        }, 700);
+      });
       return;
     }
     if (actionId === 'pool_splash') {
       const pRole = meRole === 'girl' ? 'boy' : 'girl';
       const partner = bridge.getCharacters()[pRole];
+      me.facing = partner.u >= me.u ? 1 : -1;
       poolSplashArcs.push({ u0: me.u, v0: me.v - 0.05, u1: partner.u, v1: partner.v - 0.05, bornAt: performance.now() });
       bridge.playSfx('bubble');
       bridge.spawnParticles(partner.u, partner.v, ['💦', '😆', '💗'], 9, 0.06);
@@ -3885,12 +4615,14 @@
       return;
     }
     if (actionId === 'pool_cocktail') {
-      const drinks = ['🍹 시원한 파인애플 피나콜라다 건배!', '🥭 달콤한 생망고 스무디 최고야 ♥', '🥥 야자수 코코넛 & 블루하와이 칵테일!'];
-      bridge.setActivity('rest');
-      bridge.playSfx('love');
-      bridge.spawnParticles(me.u, me.v, ['🍹', '🍍', '🌺'], 8, 0.05);
-      bridge.sendSpeechBubble(drinks[Math.floor(Math.random() * drinks.length)], false, true);
-      bridge.boostLove(7);
+      walkToAndPerform(0.815, 0.625, 1, () => {
+        const drinks = ['🍹 시원한 파인애플 피나콜라다 손에 들고 건배!', '🥭 달콤한 생망고 칵테일 최고야 ♥', '🥥 야자수 코코넛 & 블루하와이 칵테일!'];
+        bridge.setHeldProp?.(meRole, 'cocktail', 60000, bothProps);
+        bridge.playSfx('love');
+        bridge.spawnParticles(me.u, me.v, ['🍹', '🍍', '🌺'], 8, 0.05);
+        bridge.sendSpeechBubble(drinks[Math.floor(Math.random() * drinks.length)], false, true);
+        bridge.boostLove(7);
+      });
       return;
     }
 
@@ -3927,29 +4659,36 @@
     }
 
     if (actionId === 'wish_coin') {
-      coinArcs.push({ u0: me.u, v0: me.v - 0.08, u1: 0.50, v1: 0.41, bornAt: performance.now() });
-      const fortunes = [
-        '🎯 [황금동전 정중앙 골인!!] 오늘 두 사람 행운 지수 200% 대박 ♥',
-        '🪙 [분수대 퐁당 성공!] 올해 소원 꼭 이루어진대요 ✨',
-        '💖 [하트 물보라 골인!] 우리 앞으로도 지금처럼 달달하게 사랑하자 ♥'
-      ];
-      const w = fortunes[Math.floor(Math.random() * fortunes.length)];
-      setTimeout(() => {
-        fountainWish = { text: w, expiresAt: Date.now() + 8500 };
-        bridge.playSfx('love');
-        bridge.spawnParticles(0.50, 0.42, ['🪙', '💦', '✨', '💗'], 12, 0.08);
-      }, 650);
-      bridge.sendSpeechBubble(w, false, true);
-      bridge.boostLove(8);
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'wish_coin', text: w, u0: me.u, v0: me.v - 0.08 });
+      walkToAndPerform(0.500, 0.548, -1, () => {
+        me.hopVel = 0.0038;
+        coinArcs.push({ u0: me.u, v0: me.v - 0.08, u1: 0.50, v1: 0.41, bornAt: performance.now() });
+        const fortunes = [
+          '🎯 [황금동전 정중앙 골인!!] 오늘 두 사람 행운 지수 200% 대박 ♥',
+          '🪙 [분수대 퐁당 성공!] 올해 소원 꼭 이루어진대요 ✨',
+          '💖 [하트 물보라 골인!] 우리 앞으로도 지금처럼 달달하게 사랑하자 ♥'
+        ];
+        const w = fortunes[Math.floor(Math.random() * fortunes.length)];
+        setTimeout(() => {
+          fountainWish = { text: w, expiresAt: Date.now() + 8500 };
+          bridge.playSfx('love');
+          bridge.spawnParticles(0.50, 0.42, ['🪙', '💦', '✨', '💗'], 12, 0.08);
+        }, 650);
+        bridge.sendSpeechBubble(w, false, true);
+        bridge.boostLove(8);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'wish_coin', text: w, u0: me.u, v0: me.v - 0.08 });
+      });
       return;
     }
 
     if (actionId === 'crepe') {
-      const items = ['🍓 생딸기 생크림 크레페 냠냠!', '☁️ 폭신폭신 구름 솜사탕 달콤해 ♥', '🧇 따뜻한 버터 와플 같이 먹자!'];
-      bridge.setActivity('eat');
-      bridge.sendSpeechBubble(items[Math.floor(Math.random() * items.length)], false, true);
-      bridge.boostLove(6);
+      walkToAndPerform(0.215, 0.688, -1, () => {
+        const items = ['🍓 푸드트럭에서 갓 구운 생딸기 크레페 받았어! 냠냠 ♥', '☁️ 폭신폭신 구름 솜사탕 들고 광장 산책하자 ♥', '🧇 따뜻한 버터 와플 & 아이스크림 같이 먹자!'];
+        bridge.setHeldProp?.(meRole, 'crepe', 60000, bothProps);
+        bridge.playSfx('love');
+        bridge.spawnParticles(me.u, me.v, ['🍓', '🍦', '✨'], 7, 0.05);
+        bridge.sendSpeechBubble(items[Math.floor(Math.random() * items.length)], false, true);
+        bridge.boostLove(6);
+      });
       return;
     }
 
@@ -3962,17 +4701,23 @@
     }
 
     if (actionId === 'hot_cocoa') {
-      bridge.setActivity('rest');
-      bridge.sendSpeechBubble('☕ 스케이트 타고 마시는 따뜻한 마시멜로 핫초코 최고야 ♥', false, true);
-      bridge.boostLove(6);
+      walkToAndPerform(0.365, 0.362, -1, () => {
+        bridge.setHeldProp?.(meRole, 'cocoa', 60000, bothProps);
+        bridge.playSfx('love');
+        bridge.spawnParticles(me.u, me.v, ['☕', '🤍', '✨'], 7, 0.05);
+        bridge.sendSpeechBubble('☕ 오두막에서 받은 김 모락모락 마시멜로 핫초코 최고야 ♥', false, true);
+        bridge.boostLove(6);
+      });
       return;
     }
 
     if (actionId === 'feed_tank_center') {
-      for (let i = 0; i < 4; i++) {
-        dropAquariumFood(0.32 + i * 0.11, 0.18 + (i % 2) * 0.05, true);
-      }
-      bridge.showToast('🍤 수조에 새우 먹이를 뿌렸어요! 물고기와 바다거북이 모여듭니다');
+      walkToAndPerform(0.485, 0.665, -1, () => {
+        for (let i = 0; i < 4; i++) {
+          dropAquariumFood(0.32 + i * 0.11, 0.18 + (i % 2) * 0.05, true);
+        }
+        bridge.showToast('🍤 수조 앞으로 다가가 새우 먹이를 뿌렸어요! 물고기와 바다거북이 모여듭니다');
+      });
       return;
     }
 
@@ -3995,59 +4740,73 @@
       return;
     }
 
+    // Theme Park Rides: walk naturally to boarding gate if far away, then hop aboard!
     if (actionId === 'ferris_ride') {
-      boardThemeParkRide('ferris', 17000, '🎡 대관람차 하트 캐빈 탑승!! 하늘 위로 올라간다 ♥', false, true);
+      walkToAndPerform(0.210, 0.515, -1, () => boardThemeParkRide('ferris', 17000, '🎡 대관람차 하트 캐빈 탑승!! 하늘 위로 올라간다 ♥', false, true));
       return;
     }
     if (actionId === 'carousel_ride') {
-      boardThemeParkRide('carousel', 15000, '🎠 황금 회전목마 탑승! 오르골 왈츠에 맞춰 빙글빙글 ✨', true, false);
+      walkToAndPerform(0.500, 0.560, -1, () => boardThemeParkRide('carousel', 15000, '🎠 황금 회전목마 탑승! 오르골 왈츠에 맞춰 빙글빙글 ✨', true, false));
       return;
     }
     if (actionId === 'viking_ride') {
-      boardThemeParkRide('viking', 15000, '🏴‍☠️ 꺄아아아!! 바이킹 최고 높이까지 올라간다!! 💨', false, false);
+      walkToAndPerform(0.250, 0.735, -1, () => boardThemeParkRide('viking', 15000, '🏴‍☠️ 꺄아아아!! 바이킹 최고 높이까지 올라간다!! 💨', false, false));
       return;
     }
     if (actionId === 'teacup_ride') {
-      boardThemeParkRide('teacup', 14000, '☕ 딸기 회전찻잔 안에서 빙글빙글~ 어지럽고 재밌다 ♥', false, false);
+      walkToAndPerform(0.660, 0.695, 1, () => boardThemeParkRide('teacup', 14000, '☕ 딸기 회전찻잔 안에서 빙글빙글~ 어지럽고 재밌다 ♥', false, false));
       return;
     }
     if (actionId === 'sky_balloon_ride') {
-      boardThemeParkRide('balloon', 17000, '🎈 별빛 열기구 타고 놀이동산 밤하늘 산책 중 ♥', false, true);
+      walkToAndPerform(0.760, 0.520, -1, () => boardThemeParkRide('balloon', 17000, '🎈 별빛 열기구 타고 놀이동산 밤하늘 산책 중 ♥', false, true));
       return;
     }
 
     if (actionId === 'fireworks') {
-      triggerLaunchFireworks(true);
-      bridge.boostLove(10);
+      if (currentVenue === 'beach') {
+        walkToAndPerform(0.635, 0.368, -1, () => {
+          triggerLaunchFireworks(true);
+          bridge.boostLove(10);
+        });
+      } else {
+        triggerLaunchFireworks(true);
+        bridge.boostLove(10);
+      }
       return;
     }
 
     if (actionId === 'balloon_churro') {
-      const palette = ['#ff8fab', '#7dd3fc', '#fde047', '#c4b5fd', '#86efac'];
-      const cur = balloonStacks[meRole] || [];
-      if (cur.length >= 3) cur.length = 0;
-      cur.push(palette[Math.floor(Math.random() * palette.length)]);
-      balloonStacks[meRole] = cur;
-      me.hopVel = 0.004 + cur.length * 0.0022;
-      bridge.playSfx('bubble');
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'balloon_stack', role: meRole, stack: cur });
-      bridge.showToast(cur.length === 3
-        ? '🎈🎈🎈 풍선 3개 완성! 이제 [Space키]를 누르면 둥실 높이 떠올라요!'
-        : `🎈 손에 풍선 ${cur.length}개를 달았어요! (3개 모으면 무중력 점프!)`);
+      walkToAndPerform(0.795, 0.520, 1, () => {
+        const palette = ['#ff8fab', '#7dd3fc', '#fde047', '#c4b5fd', '#86efac'];
+        const cur = balloonStacks[meRole] || [];
+        if (cur.length >= 3) cur.length = 0;
+        cur.push(palette[Math.floor(Math.random() * palette.length)]);
+        balloonStacks[meRole] = cur;
+        me.hopVel = 0.004 + cur.length * 0.0022;
+        bridge.setHeldProp?.(meRole, 'crepe', 45000, false);
+        bridge.playSfx('bubble');
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'balloon_stack', role: meRole, stack: cur });
+        bridge.showToast(cur.length === 3
+          ? '🎈🎈🎈 풍선 3개 완성! 이제 [Space키]를 누르면 둥실 높이 떠올라요!'
+          : `🎈 풍선 ${cur.length}개와 달콤한 간식을 챙겼어요! (3개 모으면 무중력 점프!)`);
+      });
       return;
     }
 
     if (actionId === 'feed_ducks') {
-      feedLakeDucksAt(0.60 + Math.random() * 0.18, 0.15 + Math.random() * 0.06, true);
-      bridge.showToast('🦆 호수에 빵조각을 던졌어요! 오리 가족이 헤엄쳐 옵니다');
+      walkToAndPerform(0.585, 0.335, 1, () => {
+        feedLakeDucksAt(0.62 + Math.random() * 0.16, 0.15 + Math.random() * 0.06, true);
+        bridge.showToast('🦆 호숫가로 다가가 빵조각을 던졌어요! 백조와 오리 가족이 헤엄쳐 옵니다');
+      });
       return;
     }
 
     if (actionId === 'picnic_basket') {
-      bridge.setActivity('eat');
-      bridge.spawnParticles(me.u, me.v, ['🥪', '🍓', '🧃'], 8, 0.06);
-      bridge.sendSpeechBubble('🧺 벚꽃 호수 보면서 수제 샌드위치랑 딸기 피크닉 타임 ♥', false, true);
-      bridge.boostLove(8);
+      seatAtHotspotAndEquip('park_picnic', 'crepe', () => {
+        bridge.spawnParticles(0.17, 0.39, ['🥪', '🍓', '🧃', '💗'], 9, 0.06);
+        bridge.sendSpeechBubble('🧺 돗자리에 마주 앉아 수제 샌드위치랑 딸기 피크닉 타임 ♥', false, true);
+        bridge.boostLove(8);
+      });
       return;
     }
 
@@ -4055,18 +4814,27 @@
       bridge.playSfx('love');
       bridge.spawnParticles(0.50, 0.35, ['🌸', '🌸', '✨', '💗'], 18, 0.35);
       bridge.sendPacket({ kind: 'venue_fx', fx: 'petal_breeze' });
-      bridge.showToast('🌸 분홍빛 벚꽃잎 바람이 산책로 가득 흩날려요');
+      bridge.showToast('🌸 분홍빛 벚꽃잎 바람이 가득 흩날려요');
       return;
     }
 
+    // Cafe: Seat facing partner at nearest table & place coffee/cake platter directly onto the tabletop!
     if (actionId === 'order_cafe') {
-      const pick = CAFE_MENUS[Math.floor(Math.random() * CAFE_MENUS.length)];
-      const ord = { u: Math.max(0.16, Math.min(0.84, me.u + 0.04)), v: me.v - 0.02, icon: pick.icon, expiresAt: Date.now() + 90000 };
-      cafeTableOrders.push(ord);
-      bridge.setActivity('rest');
-      bridge.sendSpeechBubble(`${pick.icon} [${pick.name}] 주문 완료! 같이 먹자 ♥`, false, true);
-      bridge.boostLove(8);
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'cafe_order', ord });
+      const def = getDef();
+      const tables = (def.hotspots || []).filter(h => h.tableU && Array.isArray(h.seats));
+      tables.sort((a, b) => Math.hypot(a.hitU - me.u, a.hitV - me.v) - Math.hypot(b.hitU - me.u, b.hitV - me.v));
+      const nearestTable = tables[0] || { id: 'cafe_table_r1', tableU: 0.825, tableV: 0.434 };
+      seatAtHotspotAndEquip(nearestTable.id, 'cocoa', () => {
+        const pick = CAFE_MENUS[Math.floor(Math.random() * CAFE_MENUS.length)];
+        const ord = { u: nearestTable.tableU, v: nearestTable.tableV - 0.015, icon: pick.icon, expiresAt: Date.now() + 90000 };
+        cafeTableOrders = cafeTableOrders.filter(o => Math.hypot(o.u - ord.u, o.v - ord.v) > 0.04);
+        cafeTableOrders.push(ord);
+        bridge.playSfx('love');
+        bridge.spawnParticles(ord.u, ord.v, ['☕', '🍰', '💗'], 8, 0.05);
+        bridge.sendSpeechBubble(`${pick.icon} [${pick.name}] 테이블에 세팅 완료! 마주 앉아 먹자 ♥`, false, true);
+        bridge.boostLove(8);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'cafe_order', ord });
+      });
       return;
     }
 
@@ -4089,14 +4857,22 @@
     }
 
     if (actionId === 'roll_dice') {
-      const d1 = 1 + Math.floor(Math.random() * 6);
-      const d2 = 1 + Math.floor(Math.random() * 6);
-      const txt = `🎲 ${names[meRole]}님의 주사위: [${d1}] + [${d2}] = 합계 ${d1 + d2}!${d1 === d2 ? ' (더블 잭팟!! 🎉)' : ''}`;
-      activeDiceBanner = { text: txt, expiresAt: Date.now() + 7500 };
-      bridge.playSfx('switch');
-      bridge.spawnParticles(me.u, me.v, ['🎲', '✨'], 7, 0.06);
-      bridge.sendSpeechBubble(txt, false, false);
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'dice', text: txt });
+      const nearestBc = me.u <= 0.5 ? 'bc_table_l' : 'bc_table_r';
+      const rollNow = () => {
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        const txt = `🎲 ${names[meRole]}님의 주사위: [${d1}] + [${d2}] = 합계 ${d1 + d2}!${d1 === d2 ? ' (더블 잭팟!! 🎉)' : ''}`;
+        activeDiceBanner = { text: txt, expiresAt: Date.now() + 7500 };
+        bridge.playSfx('switch');
+        bridge.spawnParticles(me.u <= 0.5 ? 0.252 : 0.748, 0.635, ['🎲', '✨'], 8, 0.05);
+        bridge.sendSpeechBubble(txt, false, false);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'dice', text: txt });
+      };
+      if (me.pose !== 'sit_chair') {
+        seatAtHotspotAndEquip(nearestBc, '', rollNow);
+      } else {
+        rollNow();
+      }
       return;
     }
 
@@ -4108,20 +4884,28 @@
     }
 
     if (actionId === 'order_snack') {
-      bridge.setActivity('eat');
-      bridge.sendSpeechBubble('🥤 치즈 나초랑 자몽 에이드 시켰어! 보드게임 하면서 먹자 ♥', false, true);
-      bridge.boostLove(6);
+      const nearestBc = me.u <= 0.5 ? 'bc_table_l' : 'bc_table_r';
+      seatAtHotspotAndEquip(nearestBc, 'popcorn', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(me.u, me.v, ['🥤', '🧀', '🍿'], 7, 0.05);
+        bridge.sendSpeechBubble('🥤 치즈 나초랑 팝콘·에이드 테이블로 가져왔어! 보드게임 하면서 먹자 ♥', false, true);
+        bridge.boostLove(6);
+      });
       return;
     }
 
-    // Plaza Bird Feeding
+    // Plaza Bird Feeding (walk gently toward central plaza doves first!)
     if (actionId === 'feed_plaza_birds') {
-      tossPlazaBirdseed(Math.max(0.28, Math.min(0.72, me.u + 0.03)), Math.max(0.36, Math.min(0.68, me.v + 0.02)), true);
-      bridge.boostLove(5);
+      const seedU = Math.max(0.36, Math.min(0.64, me.u));
+      const seedV = Math.max(0.46, Math.min(0.62, me.v));
+      walkToAndPerform(seedU, seedV, 1, () => {
+        tossPlazaBirdseed(seedU + 0.02, seedV - 0.01, true);
+        bridge.boostLove(5);
+      });
       return;
     }
 
-    // Sunset Ocean Beach Actions
+    // Sunset Ocean Beach Actions (Real Marshmallow Roasting Skewers & Coconut Drink!)
     if (actionId === 'beach_wade') {
       const wu = meRole === 'girl' ? 0.36 : 0.44;
       const wv = 0.42;
@@ -4133,18 +4917,16 @@
       return;
     }
     if (actionId === 'beach_bonfire') {
-      const seat = meRole === 'girl'
-        ? { id: 'beach_log_g', walkU: 0.625, walkV: 0.66, seatU: 0.625, seatV: 0.635, pose: 'sit_chair', facing: 1 }
-        : { id: 'beach_log_b', walkU: 0.748, walkV: 0.66, seatU: 0.748, seatV: 0.635, pose: 'sit_chair', facing: -1 };
-      bridge.walkToCustomSeat(seat);
-      bridge.playSfx('love');
-      bridge.spawnParticles(0.682, 0.66, ['🔥', '🍡', '✨', '💗'], 10, 0.07);
-      bridge.sendSpeechBubble('🔥 파도 소리 들으면서 모닥불 마시멜로 구워 먹자 ♥', false, true);
-      bridge.boostLove(10);
+      seatAtHotspotAndEquip('beach_bonfire', 'marshmallow', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.682, 0.66, ['🔥', '🍡', '✨', '💗'], 10, 0.07);
+        bridge.sendSpeechBubble('🔥 모닥불 마주 앉아 꼬치에 마시멜로 노릇노릇 구워 먹자 ♥', false, true);
+        bridge.boostLove(10);
+      });
       return;
     }
     if (actionId === 'beach_coconut') {
-      bridge.setActivity('rest');
+      bridge.setHeldProp?.(meRole, 'cocktail', 60000, bothProps);
       bridge.playSfx('love');
       bridge.spawnParticles(me.u, me.v, ['🥥', '🍹', '🌺', '🌅'], 9, 0.06);
       bridge.sendSpeechBubble('🥥 선셋 비치에서 마시는 달콤한 코코넛 스무디 최고야 ♥', false, true);
@@ -4155,60 +4937,259 @@
     // Starlit Outdoor Onsen Ryokan Actions
     if (actionId === 'toggle_onsen_bath') {
       const next = !onsenBathing[meRole];
-      const both = Boolean(handInHand || !bridge.isPartnerOnline());
-      onsenBathing[meRole] = next;
-      if (both) onsenBathing[meRole === 'girl' ? 'boy' : 'girl'] = next;
-      bridge.playSfx(next ? 'bubble' : 'switch');
-      if (next) {
-        bridge.spawnParticles(0.245, 0.65, ['♨️', '🌸', '🍶', '💗'], 12, 0.09);
-        bridge.sendSpeechBubble('♨️ 밤벚꽃 내리는 따뜻한 노천탕이라니.. 머리 수건 올리고 힐링 중 ♥', false, true);
-        bridge.boostLove(12);
-      }
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'onsen_bath', role: meRole, both, active: next });
-      renderVenueActionBarUI();
+      const enterOrExitBath = () => {
+        const both = Boolean(handInHand || !bridge.isPartnerOnline());
+        onsenBathing[meRole] = next;
+        if (both) onsenBathing[meRole === 'girl' ? 'boy' : 'girl'] = next;
+        bridge.setHeldProp?.(meRole, '', 0, both);
+        bridge.playSfx(next ? 'bubble' : 'switch');
+        if (next) {
+          bridge.spawnParticles(0.245, 0.65, ['♨️', '🌸', '🍶', '💗'], 12, 0.09);
+          bridge.sendSpeechBubble('♨️ 밤벚꽃 내리는 따뜻한 노천탕이라니.. 머리 수건 올리고 힐링 중 ♥', false, true);
+          bridge.boostLove(12);
+        }
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'onsen_bath', role: meRole, both, active: next });
+        renderVenueActionBarUI();
+      };
+      if (next) walkToAndPerform(0.315, 0.685, -1, enterOrExitBath);
+      else enterOrExitBath();
       return;
     }
     if (actionId === 'onsen_matcha') {
       onsenMatchaUntil = Date.now() + 90000;
       onsenBathing[meRole] = false;
-      const seat = meRole === 'girl'
-        ? { id: 'onsen_tea_g', walkU: 0.842, walkV: 0.59, seatU: 0.842, seatV: 0.558, pose: 'sit_bed_1', facing: 1 }
-        : { id: 'onsen_tea_b', walkU: 0.932, walkV: 0.63, seatU: 0.932, seatV: 0.598, pose: 'sit_bed_2', facing: -1 };
-      bridge.walkToCustomSeat(seat);
-      bridge.playSfx('love');
-      bridge.spawnParticles(0.888, 0.55, ['🍵', '🍡', '🌸', '💗'], 10, 0.07);
-      bridge.sendSpeechBubble('🍵 온천 끝내고 다다미 방에서 먹는 따뜻한 말차랑 삼색당고 꿀맛이야 ♥', false, true);
-      bridge.boostLove(10);
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'onsen_matcha' });
+      if (bothProps) onsenBathing[meRole === 'girl' ? 'boy' : 'girl'] = false;
+      seatAtHotspotAndEquip('onsen_tatami', 'matcha', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.888, 0.55, ['🍵', '🍡', '🌸', '💗'], 10, 0.07);
+        bridge.sendSpeechBubble('🍵 온천 끝내고 다다미 방에 마주 앉아 먹는 따뜻한 말차랑 삼색당고 꿀맛이야 ♥', false, true);
+        bridge.boostLove(10);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'onsen_matcha' });
+      });
       return;
     }
 
     // Starlit Fairy-Light Glamping & Campfire Actions
     if (actionId === 'camp_marshmallow') {
-      const seat = meRole === 'girl'
-        ? { id: 'camp_ch_g', walkU: 0.520, walkV: 0.67, seatU: 0.520, seatV: 0.640, pose: 'sit_chair', facing: 1 }
-        : { id: 'camp_ch_b', walkU: 0.662, walkV: 0.72, seatU: 0.662, seatV: 0.688, pose: 'sit_chair', facing: -1 };
-      bridge.walkToCustomSeat(seat);
-      bridge.playSfx('love');
-      bridge.spawnParticles(0.575, 0.69, ['🔥', '🍫', '✨', '💗'], 11, 0.07);
-      bridge.sendSpeechBubble('🔥 타닥타닥 장작불 불멍하면서 스모어 마시멜로 구워 먹자 ♥', false, true);
-      bridge.boostLove(10);
+      seatAtHotspotAndEquip('camp_firepit', 'marshmallow', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.575, 0.69, ['🔥', '🍫', '✨', '💗'], 11, 0.07);
+        bridge.sendSpeechBubble('🔥 타닥타닥 장작불 앞에 마주 앉아 스모어 마시멜로 구워 먹자 ♥', false, true);
+        bridge.boostLove(10);
+      });
       return;
     }
     if (actionId === 'camp_bbq_party') {
-      campBbqUntil = Date.now() + 90000;
-      bridge.setActivity('eat');
-      bridge.playSfx('love');
-      bridge.spawnParticles(0.655, 0.50, ['🥩', '🌽', '🍢', '🥂'], 11, 0.08);
-      bridge.sendSpeechBubble('🍖 글램핑 바비큐 등심이랑 버터 옥수수 다 익었어! 많이 먹어 ♥', false, true);
-      bridge.boostLove(11);
-      bridge.sendPacket({ kind: 'venue_fx', fx: 'camp_bbq' });
+      walkToAndPerform(0.635, 0.555, 1, () => {
+        campBbqUntil = Date.now() + 90000;
+        bridge.setHeldProp?.(meRole, 'champagne', 55000, bothProps);
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.655, 0.50, ['🥩', '🌽', '🍢', '🥂'], 11, 0.08);
+        bridge.sendSpeechBubble('🍖 글램핑 바비큐 등심이랑 버터 옥수수 다 익었어! 건배 ♥', false, true);
+        bridge.boostLove(11);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'camp_bbq' });
+      });
       return;
     }
     if (actionId === 'camp_meteor_shower') {
-      triggerMeteorShowerBurst(true);
-      bridge.sendSpeechBubble('🌠 우와!! 하늘에 별똥별 유성우가 쏟아지고 있어! 빨리 소원 빌자 ♥', false, true);
-      bridge.boostLove(14);
+      walkToAndPerform(0.810, 0.555, 1, () => {
+        triggerMeteorShowerBurst(true);
+        bridge.sendSpeechBubble('🌠 천체망원경 너머로 별똥별 유성우가 쏟아지고 있어! 빨리 소원 빌자 ♥', false, true);
+        bridge.boostLove(14);
+      });
+      return;
+    }
+
+    // ========================================================================
+    // NEW V14 VENUE 1: ROOFTOP STARLIGHT OUTDOOR CINEMA (cinema)
+    // ========================================================================
+    if (actionId === 'cinema_watch') {
+      seatAtHotspotAndEquip('cinema_beanbags', 'popcorn', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.42, 0.72, ['🎬', '🍿', '✨', '💗'], 10, 0.08);
+        bridge.sendSpeechBubble('🛋️ 폭신한 커플 빈백에 나란히 앉아 팝콘 먹으며 야외 영화 감상 중 ♥', false, true);
+        bridge.boostLove(11);
+      });
+      return;
+    }
+    if (actionId === 'cinema_popcorn') {
+      walkToAndPerform(0.236, 0.585, -1, () => {
+        bridge.setHeldProp?.(meRole, 'popcorn', 65000, bothProps);
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.18, 0.52, ['🍿', '🥤', '✨'], 9, 0.06);
+        bridge.sendSpeechBubble('🍿 갓 튀긴 달콤 고소 카라멜 팝콘이랑 시원한 콜라 받아왔어! ♥', false, true);
+        bridge.boostLove(7);
+      });
+      return;
+    }
+    if (actionId === 'cinema_change_film') {
+      cinemaChannel = (cinemaChannel + 1) % CINEMA_FILMS.length;
+      const film = CINEMA_FILMS[cinemaChannel];
+      bridge.playSfx('switch');
+      bridge.spawnParticles(0.57, 0.36, ['🎬', '🎞️', '✨'], 9, 0.10);
+      bridge.showToast(`🎬 루프탑 대형 스크린 상영작 전환: [${film.title}]`);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'cinema_film', channel: cinemaChannel });
+      return;
+    }
+    if (actionId === 'cinema_youtube') {
+      window.CoupleYouTube?.open?.();
+      bridge.showToast('📺 유튜브 같이보기가 루프탑 시네마 스크린과 연동되었어요!');
+      return;
+    }
+    if (actionId === 'cinema_wine') {
+      seatAtHotspotAndEquip('cinema_wine', 'champagne', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.812, 0.72, ['🍷', '🕯️', '✨', '💗'], 10, 0.07);
+        bridge.sendSpeechBubble('🍷 야경 보이는 루프탑 캔들 테이블에서 와인 한 잔 건배 ♥', false, true);
+        bridge.boostLove(10);
+      });
+      return;
+    }
+
+    // ========================================================================
+    // NEW V14 VENUE 2: WISH-LANTERN NIGHT MARKET & FESTIVAL (nightmarket)
+    // ========================================================================
+    if (actionId === 'nm_release_lantern') {
+      const destU = meRole === 'girl' ? 0.752 : 0.812;
+      const destV = meRole === 'girl' ? 0.486 : 0.502;
+      if (bothProps) {
+        const pRole = meRole === 'girl' ? 'boy' : 'girl';
+        const partner = bridge.getCharacters()[pRole];
+        if (partner?.inRoom) {
+          partner.pose = 'walk';
+          partner.pendingSpot = null;
+          partner.targetU = pRole === 'girl' ? 0.752 : 0.812;
+          partner.targetV = pRole === 'girl' ? 0.486 : 0.502;
+          partner.facing = 1;
+        }
+      }
+      bridge.setHeldProp?.(meRole, 'lantern', 18000, bothProps);
+      walkToAndPerform(destU, destV, 1, () => {
+        const wishes = [
+          `${names.girl} ♥ ${names.boy} 영원히 사랑하자`,
+          '올해 우리 소원 모두 이루어지길 ✨',
+          '매일매일 오늘처럼 행복하자 ♥'
+        ];
+        const w = wishes[Math.floor(Math.random() * wishes.length)];
+        setTimeout(() => {
+          releaseSkyWishLantern(w, true);
+          if (bothProps) setTimeout(() => releaseSkyWishLantern('소원 성취 ♥', true), 420);
+          bridge.setHeldProp?.(meRole, '', 0, bothProps);
+        }, 520);
+        bridge.sendSpeechBubble(`🏮 밤하늘로 우리 소원 풍등을 띄워 보냈어! "${w}" ♥`, false, true);
+        bridge.boostLove(14);
+      });
+      return;
+    }
+    if (actionId === 'nm_tanghulu') {
+      walkToAndPerform(0.215, 0.665, -1, () => {
+        bridge.setHeldProp?.(meRole, 'tanghulu', 65000, bothProps);
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.18, 0.58, ['🍓', '🐙', '✨', '💗'], 9, 0.06);
+        bridge.sendSpeechBubble('🍓 바삭 달콤한 생딸기 탕후루랑 따끈한 타코야끼 샀어! 들고 구경하자 ♥', false, true);
+        bridge.boostLove(8);
+      });
+      return;
+    }
+    if (actionId === 'nm_cotton_candy') {
+      walkToAndPerform(0.395, 0.585, -1, () => {
+        bridge.setHeldProp?.(meRole, 'crepe', 65000, bothProps);
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.37, 0.52, ['🍭', '☁️', '💗'], 8, 0.05);
+        bridge.sendSpeechBubble('🍭 파스텔 구름 솜사탕 너무 귀엽고 달콤해 ♥', false, true);
+        bridge.boostLove(7);
+      });
+      return;
+    }
+    if (actionId === 'nm_prize_game') {
+      walkToAndPerform(0.568, 0.508, -1, () => {
+        me.hopVel = 0.0048;
+        bridge.setHeldProp?.(meRole, 'plushie', 75000, false);
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.55, 0.42, ['🧸', '🎯', '🎉', '💗'], 12, 0.08);
+        bridge.sendSpeechBubble('🧸 명중!! 야시장 경품 게임에서 왕곰돌이 인형 뽑았어! 선물할게 ♥', false, true);
+        bridge.boostLove(12);
+      });
+      return;
+    }
+    if (actionId === 'nm_pocha_feast') {
+      const targetTbl = me.v < 0.78 ? 'nm_table_upper' : 'nm_table_lower';
+      seatAtHotspotAndEquip(targetTbl, 'champagne', () => {
+        nmTableFoodUntil = Date.now() + 90000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.84, 0.76, ['🍢', '🐙', '🍓', '🥂'], 10, 0.08);
+        bridge.sendSpeechBubble('🍢 밤바람 솔솔 부는 야시장 테이블에 마주 앉아 야식 타임 최고야 ♥', false, true);
+        bridge.boostLove(10);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'nm_feast' });
+      });
+      return;
+    }
+
+    // ========================================================================
+    // NEW V14 VENUE 3: SUNSET PRIVATE YACHT CRUISE (yacht)
+    // ========================================================================
+    if (actionId === 'yacht_titanic') {
+      const bowU = meRole === 'girl' ? 0.165 : 0.194;
+      const bowV = meRole === 'girl' ? 0.400 : 0.412;
+      if (bothProps) {
+        const pRole = meRole === 'girl' ? 'boy' : 'girl';
+        const partner = bridge.getCharacters()[pRole];
+        if (partner?.inRoom) {
+          partner.pose = 'walk';
+          partner.pendingSpot = null;
+          partner.targetU = pRole === 'girl' ? 0.165 : 0.194;
+          partner.targetV = pRole === 'girl' ? 0.400 : 0.412;
+          partner.facing = -1;
+        }
+      }
+      walkToAndPerform(bowU, bowV, -1, () => {
+        yachtTitanicUntil = Date.now() + 14000;
+        spawnYachtDolphinLeap(150, false);
+        spawnYachtDolphinLeap(480, true);
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.17, 0.37, ['💞', '🌅', '🕊️', '✨'], 14, 0.09);
+        bridge.sendSpeechBubble('💞 요트 뱃머리에서 노을 바닷바람 맞으며 타이타닉 포즈!! 영화 속 주인공 같아 ♥', false, true);
+        bridge.boostLove(15);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'yacht_titanic' });
+      });
+      return;
+    }
+    if (actionId === 'yacht_helm_drive') {
+      seatAtHotspotAndEquip('yacht_helm', '', () => {
+        yachtHelmBoostUntil = Date.now() + 10000;
+        bridge.playSfx('dress');
+        bridge.spawnParticles(0.51, 0.45, ['☸️', '🌊', '💨', '✨'], 10, 0.07);
+        bridge.sendSpeechBubble('☸️ 캡틴 조타석 탑승! 황금빛 선셋 바다로 전속력 출항합니다~!! 🛥️💨', false, true);
+        bridge.boostLove(10);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'yacht_helm' });
+      });
+      return;
+    }
+    if (actionId === 'yacht_sunbed_lie') {
+      handleVenueSleepToggle();
+      bridge.playSfx('love');
+      bridge.sendSpeechBubble('🛋️ 요트 앞쪽 썬베드에 누워 노을 구름 보니까 천국이 따로 없네 ♥', false, true);
+      bridge.boostLove(10);
+      return;
+    }
+    if (actionId === 'yacht_dolphins') {
+      spawnYachtDolphinLeap(0, false);
+      spawnYachtDolphinLeap(280, true);
+      spawnYachtDolphinLeap(560, false);
+      bridge.playSfx('bubble');
+      bridge.spawnParticles(0.32, 0.68, ['🐬', '💦', '✨', '💗'], 12, 0.12);
+      bridge.sendSpeechBubble('🐬 우와아!! 요트 옆으로 돌고래 떼가 점프하면서 같이 달리고 있어!! ♥', false, true);
+      bridge.boostLove(12);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'yacht_dolphins' });
+      return;
+    }
+    if (actionId === 'yacht_champagne') {
+      seatAtHotspotAndEquip('yacht_lounge', 'champagne', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.722, 0.60, ['🥂', '🍍', '🍓', '🌅', '💗'], 12, 0.08);
+        bridge.sendSpeechBubble('🥂 프라이빗 선셋 요트 위에서 샴페인 건배! 평생 잊지 못할 데이트야 ♥', false, true);
+        bridge.boostLove(13);
+      });
       return;
     }
   }
@@ -4252,6 +5233,10 @@
     onsenBathing.boy  = false;
     poolSlides.girl = 0;
     poolSlides.boy  = 0;
+    pendingVenueTasks.girl = null;
+    pendingVenueTasks.boy  = null;
+    yachtTitanicUntil = 0;
+    yachtHelmBoostUntil = 0;
     minimapHoverInfo = '';
 
     ambientMotifs.length = 0;
@@ -4793,6 +5778,7 @@
     },
     drawEquippedIceSkates,
     handleStageBackgroundClick,
+    handleVenueSleepToggle,
 
     openWorldMapDialog,
     openPhotoBoothDialog,
@@ -4824,26 +5810,15 @@
         return true;
       }
       if (Array.isArray(spot.seats)) {
-        const chars = bridge.getCharacters();
-        const myRole = bridge.getMyRole();
-        const partner = chars[myRole === 'girl' ? 'boy' : 'girl'];
-        let chosen = myRole === 'girl' ? spot.seats[0] : (spot.seats[1] || spot.seats[0]);
-        if (partner && Math.hypot(partner.u - chosen.u, partner.v - chosen.v) < 0.015 && spot.seats[1]) {
-          chosen = chosen === spot.seats[0] ? spot.seats[1] : spot.seats[0];
-        }
-        bridge.walkToCustomSeat({
-          id: spot.id,
-          walkU: chosen.u,
-          walkV: Math.min(0.92, chosen.v + 0.03),
-          seatU: chosen.u,
-          seatV: chosen.v,
-          pose: chosen.pose || 'sit_chair',
-          facing: 1
-        });
+        // Equip contextual prop automatically when clicking special bonfire / cinema / champagne hotspots!
+        let autoProp = '';
+        if (spot.id === 'beach_bonfire' || spot.id === 'camp_firepit') autoProp = 'marshmallow';
+        else if (spot.id === 'cinema_beanbags') autoProp = 'popcorn';
+        else if (spot.id === 'cinema_wine' || spot.id === 'yacht_lounge' || spot.id === 'hotel_dining') autoProp = 'champagne';
+        seatAtHotspotAndEquip(spot.id, autoProp);
         return true;
       }
       if (spot.action) {
-        if (spot.walkU && spot.walkV) bridge.walkToFloorPoint(spot.walkU, spot.walkV);
         runVenueAction(spot.action);
         return true;
       }
@@ -4967,6 +5942,21 @@
           campBbqUntil = Date.now() + 90000;
         } else if (pkt.fx === 'camp_meteors') {
           triggerMeteorShowerBurst(false);
+        } else if (pkt.fx === 'cinema_film') {
+          cinemaChannel = Number(pkt.channel || 0) % CINEMA_FILMS.length;
+        } else if (pkt.fx === 'sky_lantern') {
+          releaseSkyWishLantern(pkt.label || '소원 성취 ♥', false);
+        } else if (pkt.fx === 'nm_feast') {
+          nmTableFoodUntil = Date.now() + 90000;
+        } else if (pkt.fx === 'yacht_titanic') {
+          yachtTitanicUntil = Date.now() + 14000;
+          spawnYachtDolphinLeap(150, false);
+        } else if (pkt.fx === 'yacht_helm') {
+          yachtHelmBoostUntil = Date.now() + 10000;
+        } else if (pkt.fx === 'yacht_dolphins') {
+          spawnYachtDolphinLeap(0, false);
+          spawnYachtDolphinLeap(280, true);
+          spawnYachtDolphinLeap(560, false);
         }
       }
     }
