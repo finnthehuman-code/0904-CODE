@@ -649,6 +649,159 @@
   let yachtHelmBoostUntil = 0;
   const pendingVenueTasks = { girl: null, boy: null };
 
+  // ==========================================================================
+  // v15: MAPLESTORY CONTINENT GRAPH, EDGE LIGHT-PILLAR PORTALS & SMOOTH WARP
+  // ==========================================================================
+  const WORLD_MAP_REGIONS = {
+    town:   { id: 'town',   label: '🏘️ 중앙 하트타운',     color: '#f97316' },
+    nature: { id: 'nature', label: '🌸 호수·사파리·숲',    color: '#10b981' },
+    snow:   { id: 'snow',   label: '❄️ 설산·노천온천',     color: '#38bdf8' },
+    city:   { id: 'city',   label: '🎡 별빛 시티·축제',    color: '#a855f7' },
+    ocean:  { id: 'ocean',  label: '🌊 선셋 해안·바다',    color: '#0ea5e9' }
+  };
+
+  // Calibrated 1:1 against assets/maple_worldmap.jpg landmarks!
+  const WORLD_MAP_NODES = {
+    home:        { id: 'home',        u: 0.495, v: 0.628, region: 'town',   isHub: true,  neighbors: ['plaza', 'camping', 'beach', 'pool', 'nightmarket'] },
+    plaza:       { id: 'plaza',       u: 0.495, v: 0.488, region: 'town',   isHub: true,  neighbors: ['home', 'cafe', 'boardcafe', 'park', 'rink'] },
+    cafe:        { id: 'cafe',        u: 0.388, v: 0.515, region: 'town',   isHub: false, neighbors: ['plaza', 'park', 'camping'] },
+    boardcafe:   { id: 'boardcafe',   u: 0.608, v: 0.505, region: 'town',   isHub: false, neighbors: ['plaza', 'nightmarket', 'onsen'] },
+    park:        { id: 'park',        u: 0.335, v: 0.285, region: 'nature', isHub: false, neighbors: ['plaza', 'cafe', 'zoo', 'rink'] },
+    zoo:         { id: 'zoo',         u: 0.155, v: 0.395, region: 'nature', isHub: false, neighbors: ['park', 'camping'] },
+    camping:     { id: 'camping',     u: 0.212, v: 0.618, region: 'nature', isHub: false, neighbors: ['zoo', 'cafe', 'home', 'beach'] },
+    rink:        { id: 'rink',        u: 0.560, v: 0.258, region: 'snow',   isHub: false, neighbors: ['plaza', 'park', 'onsen'] },
+    onsen:       { id: 'onsen',       u: 0.708, v: 0.325, region: 'snow',   isHub: false, neighbors: ['rink', 'boardcafe', 'amusement'] },
+    amusement:   { id: 'amusement',   u: 0.858, v: 0.365, region: 'city',   isHub: false, neighbors: ['onsen', 'hotel', 'cinema'] },
+    hotel:       { id: 'hotel',       u: 0.835, v: 0.535, region: 'city',   isHub: false, neighbors: ['amusement', 'nightmarket', 'cinema'] },
+    cinema:      { id: 'cinema',      u: 0.896, v: 0.602, region: 'city',   isHub: false, neighbors: ['hotel', 'amusement', 'aquarium'] },
+    nightmarket: { id: 'nightmarket', u: 0.732, v: 0.598, region: 'city',   isHub: false, neighbors: ['boardcafe', 'hotel', 'aquarium', 'home'] },
+    beach:       { id: 'beach',       u: 0.368, v: 0.775, region: 'ocean',  isHub: false, neighbors: ['camping', 'yacht', 'pool', 'home'] },
+    yacht:       { id: 'yacht',       u: 0.228, v: 0.862, region: 'ocean',  isHub: false, neighbors: ['beach', 'pool', 'aquarium'] },
+    pool:        { id: 'pool',        u: 0.605, v: 0.818, region: 'ocean',  isHub: false, neighbors: ['home', 'beach', 'aquarium', 'yacht'] },
+    aquarium:    { id: 'aquarium',    u: 0.812, v: 0.768, region: 'ocean',  isHub: false, neighbors: ['nightmarket', 'pool', 'cinema', 'yacht'] }
+  };
+
+  // Bidirectional MapleStory Glowing Edge Portals for all 15 Date Venues!
+  const VENUE_EDGE_PORTALS = {
+    rink: [
+      { id: 'ep_rink_park',  portalTo: 'park',        hitU: 0.145, hitV: 0.665, inwardU: 0.215, inwardV: 0.665, badge: '◂ 🌳 호수공원',   label: '🚪 [벚꽃 호수공원] 포털 (클릭: 이동 / 더블클릭·E: 즉시 워프)' },
+      { id: 'ep_rink_onsen', portalTo: 'onsen',       hitU: 0.865, hitV: 0.665, inwardU: 0.795, inwardV: 0.665, badge: '♨️ 노천 온천 ▸',  label: '🚪 [별빛 노천 온천] 포털 (클릭: 이동 / 더블클릭·E: 즉시 워프)' },
+      { id: 'ep_rink_plaza', portalTo: 'plaza',       hitU: 0.505, hitV: 0.885, inwardU: 0.505, inwardV: 0.815, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+    ],
+    onsen: [
+      { id: 'ep_ons_rink',   portalTo: 'rink',        hitU: 0.215, hitV: 0.865, inwardU: 0.285, inwardV: 0.840, badge: '◂ ⛸️ 스케이트장', label: '🚪 [겨울 스케이트장] 설산 포털' },
+      { id: 'ep_ons_amuse',  portalTo: 'amusement',   hitU: 0.905, hitV: 0.835, inwardU: 0.835, inwardV: 0.815, badge: '🎡 놀이동산 ▸',   label: '🚪 [별빛 놀이동산] 대나무길 포털' },
+      { id: 'ep_ons_plaza',  portalTo: 'plaza',       hitU: 0.565, hitV: 0.905, inwardU: 0.565, inwardV: 0.835, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+    ],
+    amusement: [
+      { id: 'ep_amu_onsen',  portalTo: 'onsen',       hitU: 0.090, hitV: 0.835, inwardU: 0.165, inwardV: 0.815, badge: '◂ ♨️ 노천 온천',  label: '🚪 [별빛 노천 온천] 포털' },
+      { id: 'ep_amu_hotel',  portalTo: 'hotel',       hitU: 0.912, hitV: 0.665, inwardU: 0.840, inwardV: 0.680, badge: '🏨 호캉스 호텔 ▸', label: '🚪 [스카이뷰 호텔] 시티 포털' },
+      { id: 'ep_amu_plaza',  portalTo: 'plaza',       hitU: 0.500, hitV: 0.912, inwardU: 0.500, inwardV: 0.840, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 정문 포털' }
+    ],
+    hotel: [
+      { id: 'ep_hot_nm',     portalTo: 'nightmarket', hitU: 0.150, hitV: 0.845, inwardU: 0.225, inwardV: 0.825, badge: '◂ 🏮 소원 야시장', label: '🚪 [소원풍등 야시장] 거리 포털' },
+      { id: 'ep_hot_cinema', portalTo: 'cinema',      hitU: 0.805, hitV: 0.560, inwardU: 0.745, inwardV: 0.610, badge: '🎬 루프탑 시네마 ▴', label: '🚪 [루프탑 야외 시네마] 옥상 연결 포털' },
+      { id: 'ep_hot_plaza',  portalTo: 'plaza',       hitU: 0.485, hitV: 0.915, inwardU: 0.485, inwardV: 0.840, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 로비 포털' }
+    ],
+    cinema: [
+      { id: 'ep_cin_hotel',  portalTo: 'hotel',       hitU: 0.215, hitV: 0.815, inwardU: 0.285, inwardV: 0.785, badge: '◂ 🏨 호캉스 호텔', label: '🚪 [스카이뷰 호텔] 스위트룸 포털' },
+      { id: 'ep_cin_aqua',   portalTo: 'aquarium',    hitU: 0.855, hitV: 0.615, inwardU: 0.785, inwardV: 0.635, badge: '🐠 아쿠아리움 ▸', label: '🚪 [심해 아쿠아리움] 해안 엘리베이터 포털' },
+      { id: 'ep_cin_plaza',  portalTo: 'plaza',       hitU: 0.565, hitV: 0.890, inwardU: 0.545, inwardV: 0.820, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+    ],
+    nightmarket: [
+      { id: 'ep_nm_bc',      portalTo: 'boardcafe',   hitU: 0.155, hitV: 0.825, inwardU: 0.230, inwardV: 0.800, badge: '◂ 🎲 보드게임카페', label: '🚪 [보드게임 카페] 돌다리 포털' },
+      { id: 'ep_nm_hotel',   portalTo: 'hotel',       hitU: 0.905, hitV: 0.565, inwardU: 0.835, inwardV: 0.585, badge: '🏨 호캉스 호텔 ▸', label: '🚪 [스카이뷰 호텔] 포털' },
+      { id: 'ep_nm_aqua',    portalTo: 'aquarium',    hitU: 0.465, hitV: 0.915, inwardU: 0.465, inwardV: 0.840, badge: '🐠 아쿠아리움 ▾', label: '🚪 [심해 아쿠아리움] 강변 선착장 포털' }
+    ],
+    aquarium: [
+      { id: 'ep_aq_pool',    portalTo: 'pool',        hitU: 0.098, hitV: 0.845, inwardU: 0.175, inwardV: 0.825, badge: '◂ 🏊 리조트 수영장', label: '🚪 [트로피컬 리조트 수영장] 해안 포털' },
+      { id: 'ep_aq_nm',      portalTo: 'nightmarket', hitU: 0.902, hitV: 0.845, inwardU: 0.825, inwardV: 0.825, badge: '🏮 소원 야시장 ▸',  label: '🚪 [소원풍등 야시장] 포털' },
+      { id: 'ep_aq_plaza',   portalTo: 'plaza',       hitU: 0.500, hitV: 0.918, inwardU: 0.500, inwardV: 0.845, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+    ],
+    pool: [
+      { id: 'ep_pl_beach',   portalTo: 'beach',       hitU: 0.115, hitV: 0.865, inwardU: 0.190, inwardV: 0.860, badge: '◂ 🏖️ 오션뷰 해변', label: '🚪 [노을빛 오션뷰 해변] 해안 산책로 포털' },
+      { id: 'ep_pl_aqua',    portalTo: 'aquarium',    hitU: 0.885, hitV: 0.865, inwardU: 0.810, inwardV: 0.860, badge: '🐠 아쿠아리움 ▸',  label: '🚪 [심해 아쿠아리움] 포털' },
+      { id: 'ep_pl_home',    portalTo: 'home',        hitU: 0.500, hitV: 0.918, inwardU: 0.500, inwardV: 0.865, badge: '🏠 우리 방 ▾',     label: '🚪 [우리 방] 정원 귀가 포털' }
+    ],
+    beach: [
+      { id: 'ep_bc_yacht',   portalTo: 'yacht',       hitU: 0.095, hitV: 0.845, inwardU: 0.175, inwardV: 0.825, badge: '◂ 🛥️ 선셋 요트',   label: '🚪 [선셋 프라이빗 요트] 선착장 승선 포털' },
+      { id: 'ep_bc_pool',    portalTo: 'pool',        hitU: 0.895, hitV: 0.825, inwardU: 0.820, inwardV: 0.810, badge: '🏊 리조트 수영장 ▸', label: '🚪 [리조트 수영장] 포털' },
+      { id: 'ep_bc_camp',    portalTo: 'camping',     hitU: 0.885, hitV: 0.545, inwardU: 0.815, inwardV: 0.585, badge: '⛺ 별빛 글램핑 ▴',  label: '🚪 [별빛 글램핑 캠핑장] 숲길 포털' }
+    ],
+    yacht: [
+      { id: 'ep_yc_beach',   portalTo: 'beach',       hitU: 0.872, hitV: 0.755, inwardU: 0.795, inwardV: 0.695, badge: '🏖️ 노을 해변 ▸',   label: '🚪 [노을빛 오션뷰 해변] 선착장 하선 포털' },
+      { id: 'ep_yc_pool',    portalTo: 'pool',        hitU: 0.825, hitV: 0.635, inwardU: 0.745, inwardV: 0.615, badge: '🏊 리조트 수영장 ▴', label: '🚪 [트로피컬 리조트 수영장] 크루즈 항로 포털' }
+    ],
+    camping: [
+      { id: 'ep_cp_zoo',     portalTo: 'zoo',         hitU: 0.165, hitV: 0.765, inwardU: 0.240, inwardV: 0.765, badge: '◂ 🦁 사파리 동물원', label: '🚪 [사파리 & 힐링 동물원] 숲길 포털' },
+      { id: 'ep_cp_home',    portalTo: 'home',        hitU: 0.892, hitV: 0.765, inwardU: 0.815, inwardV: 0.765, badge: '🏠 우리 방 ▸',      label: '🚪 [우리 방] 나무다리 귀가 포털' },
+      { id: 'ep_cp_beach',   portalTo: 'beach',       hitU: 0.485, hitV: 0.908, inwardU: 0.485, inwardV: 0.835, badge: '🏖️ 오션뷰 해변 ▾', label: '🚪 [노을빛 오션뷰 해변] 해안길 포털' }
+    ],
+    zoo: [
+      { id: 'ep_zo_camp',    portalTo: 'camping',     hitU: 0.092, hitV: 0.745, inwardU: 0.170, inwardV: 0.755, badge: '◂ ⛺ 별빛 글램핑',  label: '🚪 [별빛 글램핑 캠핑장] 포털' },
+      { id: 'ep_zo_park',    portalTo: 'park',        hitU: 0.905, hitV: 0.865, inwardU: 0.830, inwardV: 0.850, badge: '🌳 호수공원 ▸',     label: '🚪 [벚꽃 호수공원] 산책로 포털' },
+      { id: 'ep_zo_plaza',   portalTo: 'plaza',       hitU: 0.485, hitV: 0.912, inwardU: 0.485, inwardV: 0.840, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+    ],
+    park: [
+      { id: 'ep_pk_zoo',     portalTo: 'zoo',         hitU: 0.090, hitV: 0.665, inwardU: 0.170, inwardV: 0.665, badge: '◂ 🦁 사파리 동물원', label: '🚪 [사파리 & 힐링 동물원] 포털' },
+      { id: 'ep_pk_rink',    portalTo: 'rink',        hitU: 0.912, hitV: 0.645, inwardU: 0.835, inwardV: 0.645, badge: '⛸️ 스케이트장 ▸',  label: '🚪 [겨울 스케이트장] 설산 포털' },
+      { id: 'ep_pk_cafe',    portalTo: 'cafe',        hitU: 0.525, hitV: 0.910, inwardU: 0.525, inwardV: 0.835, badge: '☕ 테라스 카페 ▾',  label: '🚪 [햇살 테라스 카페 · 광장] 다리 포털' }
+    ],
+    cafe: [
+      { id: 'ep_cf_park',    portalTo: 'park',        hitU: 0.215, hitV: 0.895, inwardU: 0.285, inwardV: 0.835, badge: '◂ 🌳 호수공원',    label: '🚪 [벚꽃 호수공원] 산책다리 포털' },
+      { id: 'ep_cf_plaza',   portalTo: 'plaza',       hitU: 0.785, hitV: 0.895, inwardU: 0.715, inwardV: 0.835, badge: '⛲ 중앙 광장 ▸',   label: '🚪 [중앙 데이트 광장] 정문 포털' }
+    ],
+    boardcafe: [
+      { id: 'ep_bc_plaza',   portalTo: 'plaza',       hitU: 0.205, hitV: 0.895, inwardU: 0.275, inwardV: 0.835, badge: '◂ ⛲ 중앙 광장',   label: '🚪 [중앙 데이트 광장] 정문 포털' },
+      { id: 'ep_bc_nm',      portalTo: 'nightmarket', hitU: 0.795, hitV: 0.895, inwardU: 0.725, inwardV: 0.835, badge: '🏮 소원 야시장 ▸',  label: '🚪 [소원풍등 야시장] 돌다리 포털' }
+    ]
+  };
+
+  function injectConnectedEdgePortals() {
+    Object.entries(VENUE_EDGE_PORTALS).forEach(([vId, portals]) => {
+      const def = VENUE_DEFS[vId];
+      if (!def) return;
+      if (!Array.isArray(def.hotspots)) def.hotspots = [];
+      portals.forEach(pt => {
+        if (!def.hotspots.some(h => h.id === pt.id)) {
+          def.hotspots.push({
+            ...pt,
+            hitR: pt.hitR || 0.064,
+            isEdgePortal: true
+          });
+        }
+      });
+    });
+  }
+  injectConnectedEdgePortals();
+
+  let worldMapViewMode = 'maple'; // 'maple' | 'cards'
+  let worldMapRegionFilter = 'all';
+  let selectedMapVenue = 'plaza';
+  let isTransitioningVenue = false;
+  let areaCrestTimer = null;
+  let portalPushState = { spotId: '', charge: 0 };
+
+  function findShortestWorldPath(startId, goalId) {
+    if (!WORLD_MAP_NODES[startId] || !WORLD_MAP_NODES[goalId]) return [goalId];
+    if (startId === goalId) return [startId];
+    const queue = [[startId]];
+    const visited = new Set([startId]);
+    while (queue.length) {
+      const path = queue.shift();
+      const last = path[path.length - 1];
+      const neighbors = WORLD_MAP_NODES[last]?.neighbors || [];
+      for (const nb of neighbors) {
+        if (nb === goalId) return [...path, nb];
+        if (!visited.has(nb) && WORLD_MAP_NODES[nb]) {
+          visited.add(nb);
+          queue.push([...path, nb]);
+        }
+      }
+    }
+    return [startId, goalId];
+  }
+
   // Interactive Smart Minimap v2 State!
   let minimapMode = localStorage.getItem('couple_minimap_mode') || 'normal'; // 'normal' | 'expanded' | 'collapsed'
   let minimapHoverInfo = '';
@@ -693,6 +846,8 @@
   }
 
   function preloadVenueImages() {
+    getImg('assets/maple_worldmap.jpg?v=15');
+    getImg('assets/room_iso.png');
     Object.values(VENUE_DEFS).forEach(v => { if (v.img) getImg(v.img); });
     [
       'assets/fish_whaleshark.png', 'assets/fish_mantaray.png', 'assets/fish_turtle.png',
@@ -988,6 +1143,36 @@
         if (task.facing) meCh.facing = task.facing;
         bridge?.publishMyCharacter?.(true);
         task.cb?.();
+      }
+    }
+
+    // Hands-Free MapleStory Edge-Portal Walk-Through! (Hold WASD/Arrows into a portal ring for 0.28s to glide seamlessly into next map!)
+    if (!isTransitioningVenue && myRoleForTask && chars?.[myRoleForTask] && !(currentVenue === 'aquarium' && tankDive[myRoleForTask]?.active)) {
+      const meCh = chars[myRoleForTask];
+      const kbMoving = Boolean(bridge?.isKeyboardMoving?.());
+      let pushedPortal = null;
+      if (kbMoving && meCh.inRoom) {
+        const def = getDef();
+        for (const sp of (def.hotspots || [])) {
+          if (sp.portalTo && Math.hypot(meCh.u - sp.hitU, meCh.v - sp.hitV) < 0.052) {
+            pushedPortal = sp;
+            break;
+          }
+        }
+      }
+      if (pushedPortal) {
+        if (portalPushState.spotId !== pushedPortal.id) {
+          portalPushState.spotId = pushedPortal.id;
+          portalPushState.charge = 0;
+        }
+        portalPushState.charge = Math.min(1, portalPushState.charge + dtSec / 0.28);
+        if (portalPushState.charge >= 1) {
+          portalPushState.charge = 0;
+          switchToVenue(pushedPortal.portalTo, false, travelTogether);
+        }
+      } else {
+        portalPushState.charge = Math.max(0, portalPushState.charge - dtSec * 4.5);
+        if (portalPushState.charge === 0) portalPushState.spotId = '';
       }
     }
 
@@ -3252,8 +3437,7 @@
       def.hotspots.forEach(sp => {
         if (!sp.badge) return;
         const p = uv2s(sp.hitU, sp.hitV);
-        const bob = Math.sin(nowMs * 0.004 + sp.hitU * 8) * 3.5;
-        drawBannerPill(ctx, p.x, p.y + bob, sp.badge, 'rgba(15, 23, 42, 0.84)', 12);
+        drawMaplePortalColumn(ctx, p.x, p.y, roomRect, sp, nowMs, 0.72);
       });
     }
 
@@ -3475,6 +3659,97 @@
       ctx.beginPath(); ctx.arc(np.x, np.y, rad, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
+
+    // Draw MapleStory Glowing Light-Column Edge Portals in All 15 Date Venues!
+    if (currentVenue !== 'plaza' && currentVenue !== 'home') {
+      (def.hotspots || []).forEach(sp => {
+        if (!sp.portalTo) return;
+        const p = uv2s(sp.hitU, sp.hitV);
+        drawMaplePortalColumn(ctx, p.x, p.y, roomRect, sp, nowMs, 1.0);
+      });
+    }
+  }
+
+  function drawMaplePortalColumn(ctx, px, py, roomRect, sp, nowMs, sizeMult = 1.0) {
+    const myRole = bridge?.getMyRole?.();
+    const me = myRole ? bridge?.getCharacters?.()?.[myRole] : null;
+    const dist = (me && me.inRoom) ? Math.hypot(me.u - sp.hitU, me.v - sp.hitV) : 1;
+    const isNear = dist < 0.095;
+    const charge = (portalPushState.spotId === sp.id) ? portalPushState.charge : 0;
+
+    const isHubDest = sp.portalTo === 'home' || sp.portalTo === 'plaza';
+    const baseRx = Math.max(18, roomRect.w * 0.025 * sizeMult) * (isNear ? 1.14 : 1.0);
+    const baseRy = baseRx * 0.39;
+    const beamH = Math.max(44, roomRect.h * 0.092 * sizeMult) * (isNear ? 1.16 : 1.0);
+    const pulse = 0.78 + Math.sin(nowMs * 0.0048 + sp.hitU * 9) * 0.22;
+
+    ctx.save();
+
+    // 1. Vertical Shimmering Aurora Light Beam
+    const beamG = ctx.createLinearGradient(px, py + 2, px, py - beamH);
+    if (isHubDest) {
+      beamG.addColorStop(0, `rgba(250, 204, 21, ${(0.34 * pulse).toFixed(2)})`);
+      beamG.addColorStop(0.48, `rgba(251, 146, 60, ${(0.14 * pulse).toFixed(2)})`);
+      beamG.addColorStop(1, 'rgba(250, 204, 21, 0)');
+    } else {
+      beamG.addColorStop(0, `rgba(56, 189, 248, ${(0.36 * pulse).toFixed(2)})`);
+      beamG.addColorStop(0.5, `rgba(168, 85, 247, ${(0.15 * pulse).toFixed(2)})`);
+      beamG.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    }
+    ctx.fillStyle = beamG;
+    ctx.beginPath();
+    ctx.moveTo(px - baseRx * 0.88, py);
+    ctx.lineTo(px - baseRx * 0.58, py - beamH);
+    ctx.lineTo(px + baseRx * 0.58, py - beamH);
+    ctx.lineTo(px + baseRx * 0.88, py);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. Glowing Elliptical Ground Portal Ring
+    ctx.strokeStyle = isHubDest ? 'rgba(254, 240, 138, 0.92)' : 'rgba(125, 211, 252, 0.92)';
+    ctx.lineWidth = isNear ? 2.6 : 1.8;
+    ctx.beginPath();
+    ctx.ellipse(px, py, baseRx, baseRy, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = isHubDest ? 'rgba(254, 240, 138, 0.22)' : 'rgba(56, 189, 248, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(px, py, baseRx * 0.68, baseRy * 0.68, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Charge progress ring when pushing into edge portal with WASD / Arrow keys!
+    if (charge > 0.04) {
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.ellipse(px, py, baseRx * 1.15, baseRy * 1.15, 0, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * charge);
+      ctx.stroke();
+    }
+
+    // 3. Rising Portal Sparkle Motes
+    for (let m = 0; m < 3; m++) {
+      const ph = ((nowMs * 0.0014 + m * 0.33 + sp.hitU) % 1);
+      const mx = px + Math.sin(ph * Math.PI * 2 + m * 2.1) * baseRx * 0.55;
+      const my = py - 3 - ph * (beamH * 0.82);
+      ctx.fillStyle = isHubDest
+        ? `rgba(254, 249, 195, ${((1 - ph) * 0.9).toFixed(2)})`
+        : `rgba(224, 242, 254, ${((1 - ph) * 0.9).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, 2.1 * (1 - ph * 0.35), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. Floating Destination Badge Pill above Light Column
+    if (sp.badge) {
+      const bob = Math.sin(nowMs * 0.0042 + sp.hitU * 8) * 3;
+      const labelText = isNear ? `${sp.badge} [E/클릭]` : sp.badge;
+      const pillBg = isNear
+        ? (isHubDest ? 'rgba(202, 138, 4, 0.95)' : 'rgba(2, 132, 199, 0.95)')
+        : 'rgba(15, 23, 42, 0.82)';
+      drawBannerPill(ctx, px, py - beamH * 0.62 + bob, labelText, pillBg, isNear ? 11.5 : 11);
+    }
+
+    ctx.restore();
   }
 
   function drawEquippedIceSkates(ctx, baseW, baseH, boosted, nowMs) {
@@ -3677,7 +3952,7 @@
     bridge?.showToast?.(`🗺️ ${modeNames[minimapMode]} (단축키 M)`);
   }
 
-  function warpBesidePartner() {
+  function warpBesidePartner(instantTeleport = false) {
     const chars = bridge?.getCharacters?.();
     const myRole = bridge?.getMyRole?.();
     if (!chars || !myRole) return;
@@ -3688,38 +3963,98 @@
       return;
     }
     const pPos = getCharacterRideOverrideUV(pRole) || partner;
-    const dest = clampVenuePoint(pPos.u + (myRole === 'girl' ? -0.038 : 0.038), pPos.v);
+    const dest = currentVenue === 'home'
+      ? { u: Math.max(0.28, Math.min(0.76, pPos.u + (myRole === 'girl' ? -0.045 : 0.045))), v: Math.max(0.46, Math.min(0.76, pPos.v)) }
+      : clampVenuePoint(pPos.u + (myRole === 'girl' ? -0.038 : 0.038), pPos.v);
     camU = dest.u;
     camV = dest.v;
-    bridge.walkToFloorPoint(dest.u, dest.v);
-    bridge.playSfx('love');
-    bridge.spawnParticles(dest.u, dest.v, ['💘', '✨'], 6, 0.04);
-    bridge.showToast('💘 연인 위치로 바로 이동합니다!');
+    if (instantTeleport && bridge.teleportToPoint) {
+      bridge.teleportToPoint(dest.u, dest.v);
+      bridge.showToast('⚡ 연인 옆으로 즉시 순간이동했어요! ♥');
+    } else {
+      bridge.walkToFloorPoint(dest.u, dest.v);
+      bridge.playSfx('love');
+      bridge.spawnParticles(dest.u, dest.v, ['💘', '✨'], 6, 0.04);
+      bridge.showToast('💘 연인 위치로 이동합니다! (더블클릭 시 즉시 순간이동)');
+    }
+  }
+
+  function getMinimapQuickDestinations() {
+    const node = WORLD_MAP_NODES[currentVenue] || WORLD_MAP_NODES.home;
+    const picks = [];
+    const pushUnique = id => {
+      if (id && id !== currentVenue && VENUE_DEFS[id] && !picks.includes(id)) picks.push(id);
+    };
+    if (currentVenue !== 'home') pushUnique('home');
+    if (currentVenue !== 'plaza') pushUnique('plaza');
+    (node.neighbors || []).forEach(pushUnique);
+    ['beach', 'amusement', 'nightmarket', 'yacht'].forEach(pushUnique);
+    return picks.slice(0, minimapMode === 'expanded' ? 5 : 3);
+  }
+
+  function drawHomePortalAndMinimap(ctx, roomRect, nowMs, chars, myRole, hoveredSpot) {
+    // 1. Subtle MapleStory Exit Portal Aura at Middle Sliding Door when hovered or approached!
+    const me = myRole ? chars?.[myRole] : null;
+    const doorU = 0.558, doorV = 0.485;
+    const dist = (me && me.inRoom) ? Math.hypot(me.u - doorU, me.v - doorV) : 1;
+    const isDoorHovered = hoveredSpot?.id === 'middle_door';
+    if (dist < 0.14 || isDoorHovered) {
+      const dp = { x: roomRect.x + doorU * roomRect.w, y: roomRect.y + doorV * roomRect.h };
+      drawMaplePortalColumn(
+        ctx,
+        dp.x,
+        dp.y,
+        roomRect,
+        { id: 'home_door_portal', hitU: doorU, hitV: doorV, portalTo: 'plaza', badge: '⛲ 데이트 광장 (더블클릭)' },
+        nowMs,
+        0.78
+      );
+    }
+    // 2. Functional MapleStory Minimap v3 right inside Home Room too!
+    drawMiniMapRadar(ctx, roomRect, chars, myRole);
   }
 
   function drawMiniMapRadar(ctx, roomRect, chars, myRole) {
-    const def = getDef();
-    if (!def.isWide || window.innerWidth < 680) {
+    if (window.innerWidth < 680) {
       lastMinimapLayout = null;
       return;
     }
+    const def = getDef();
+    const isHome = currentVenue === 'home';
 
     const isExpanded = minimapMode === 'expanded';
     const isCollapsed = minimapMode === 'collapsed';
-    const mw = isCollapsed ? 168 : (isExpanded ? 286 : 186);
+    const mw = isCollapsed ? 182 : (isExpanded ? 314 : 210);
     const headerH = 26;
-    const mapH = isCollapsed ? 0 : (isExpanded ? 162 : 105);
-    const totalH = headerH + mapH;
+    const mapH = isCollapsed ? 0 : (isExpanded ? 168 : 110);
+    const quickBarH = isCollapsed ? 25 : 27;
+    const totalH = headerH + mapH + quickBarH;
     const rightOffset = window.innerWidth > 920 ? 128 : 14;
     const mx = Math.max(12, window.innerWidth - mw - rightOffset);
     const my = 78;
 
-    const btnSizeW = 24, btnMapW = 34, btnPartnerW = 44;
+    const btnSizeW = 24, btnMapW = 40, btnPartnerW = 44;
     const btnY = my + 3, btnH = 20;
     const btnSizeRect    = { x: mx + mw - 4 - btnSizeW, y: btnY, w: btnSizeW, h: btnH };
     const btnWorldRect   = { x: btnSizeRect.x - 3 - btnMapW, y: btnY, w: btnMapW, h: btnH };
     const btnPartnerRect = { x: btnWorldRect.x - 3 - btnPartnerW, y: btnY, w: btnPartnerW, h: btnH };
     const mapRect        = { x: mx, y: my + headerH, w: mw, h: mapH };
+    const quickBarY      = my + headerH + mapH;
+
+    // Compute 1-Click Connected Neighbor Quick-Switch Pills!
+    const quickDestIds = getMinimapQuickDestinations();
+    const quickChipRects = [];
+    const padX = 5, gapX = 4;
+    const chipW = quickDestIds.length ? (mw - padX * 2 - gapX * (quickDestIds.length - 1)) / quickDestIds.length : 0;
+    quickDestIds.forEach((vid, idx) => {
+      quickChipRects.push({
+        venueId: vid,
+        x: mx + padX + idx * (chipW + gapX),
+        y: quickBarY + 3,
+        w: chipW,
+        h: quickBarH - 6
+      });
+    });
 
     lastMinimapLayout = {
       box: { x: mx, y: my, w: mw, h: totalH },
@@ -3727,22 +4062,23 @@
       btnSizeRect,
       btnWorldRect,
       btnPartnerRect,
+      quickChipRects,
       isCollapsed,
       isExpanded
     };
 
     ctx.save();
 
-    // Outer Rounded Glass Card
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-    ctx.strokeStyle = isExpanded ? 'rgba(56, 189, 248, 0.55)' : 'rgba(255, 255, 255, 0.28)';
+    // Outer Rounded Maple Glass Window
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.strokeStyle = isExpanded ? 'rgba(250, 204, 21, 0.68)' : 'rgba(255, 255, 255, 0.28)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(mx, my, mw, totalH, 12);
     ctx.fill();
     ctx.stroke();
 
-    // Header Bar & Interactive Micro Buttons ([💘연인] [🗺️맵] [±])
+    // Header Bar & Interactive Micro Buttons ([💘연인] [🗺️월드] [⤢])
     ctx.fillStyle = '#f8fafc';
     ctx.font = '800 10.5px "Pretendard Variable", Pretendard, sans-serif';
     ctx.textAlign = 'left';
@@ -3759,24 +4095,31 @@
       ctx.textAlign = 'center';
       ctx.fillText(label, r.x + r.w * 0.5, r.y + r.h * 0.5 + 0.5);
     };
-    drawMiniBtn(btnPartnerRect, '💘연인', 'rgba(244, 63, 94, 0.82)');
-    drawMiniBtn(btnWorldRect, '🗺️맵', 'rgba(59, 130, 246, 0.78)');
+    drawMiniBtn(btnPartnerRect, '💘연인', 'rgba(244, 63, 94, 0.84)');
+    drawMiniBtn(btnWorldRect, '🗺️월드', 'rgba(59, 130, 246, 0.84)');
     drawMiniBtn(btnSizeRect, isCollapsed ? '▼' : (isExpanded ? '🗕' : '⤢'), 'rgba(255, 255, 255, 0.16)');
 
     if (!isCollapsed) {
-      // Clip Map Body cleanly inside bottom rounded corners!
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(mapRect.x + 1.5, mapRect.y, mapRect.w - 3, mapRect.h - 1.5, [0, 0, 10, 10]);
+      ctx.rect(mapRect.x + 1.5, mapRect.y, mapRect.w - 3, mapRect.h);
       ctx.clip();
 
-      // 1. Real Venue Map Thumbnail Background!
-      const bgImg = getImg(def.img);
+      // 1. Real Venue / Home Room Map Thumbnail Background!
+      const bgImg = getImg(def.img || def.thumb);
       if (isImgReady(bgImg)) {
-        ctx.globalAlpha = 0.86;
-        ctx.drawImage(bgImg, mapRect.x, mapRect.y, mapRect.w, mapRect.h);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(mapRect.x, mapRect.y, mapRect.w, mapRect.h);
+        ctx.globalAlpha = 0.88;
+        if (isHome) {
+          const fitH = mapRect.h * 0.96;
+          const fitW = fitH * (bgImg.naturalWidth / bgImg.naturalHeight);
+          ctx.drawImage(bgImg, mapRect.x + (mapRect.w - fitW) * 0.5, mapRect.y + (mapRect.h - fitH) * 0.5, fitW, fitH);
+        } else {
+          ctx.drawImage(bgImg, mapRect.x, mapRect.y, mapRect.w, mapRect.h);
+        }
         ctx.globalAlpha = 1;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
         ctx.fillRect(mapRect.x, mapRect.y, mapRect.w, mapRect.h);
       }
 
@@ -3793,23 +4136,35 @@
         ctx.setLineDash([]);
       }
 
-      // 3. Hotspot & Portal Pins on Minimap!
-      (def.hotspots || []).forEach(sp => {
+      // 3. Hotspot & Glowing Maple Portal Rings on Minimap!
+      const spotsToDraw = isHome
+        ? [{ hitU: 0.558, hitV: 0.485, portalTo: 'plaza', badge: '⛲ 광장 포털' }]
+        : (def.hotspots || []);
+      const pPulse = (Math.sin(performance.now() * 0.007) + 1) * 0.5;
+
+      spotsToDraw.forEach(sp => {
         const px = mapRect.x + sp.hitU * mapRect.w;
         const py = mapRect.y + sp.hitV * mapRect.h;
         const isPortal = Boolean(sp.portalTo);
-        ctx.fillStyle = isPortal ? '#fbbf24' : (sp.action ? '#38bdf8' : 'rgba(255, 255, 255, 0.72)');
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.lineWidth = 1.1;
+        if (isPortal) {
+          ctx.strokeStyle = `rgba(250, 204, 21, ${(0.45 + pPulse * 0.45).toFixed(2)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(px, py, (isExpanded ? 6.2 : 4.6) + pPulse * 1.4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = isPortal ? '#38bdf8' : (sp.action ? '#a78bfa' : 'rgba(255, 255, 255, 0.70)');
+        ctx.strokeStyle = isPortal ? '#fef08a' : 'rgba(15, 23, 42, 0.85)';
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.arc(px, py, isExpanded ? (isPortal ? 4.2 : 3.4) : (isPortal ? 3.0 : 2.2), 0, Math.PI * 2);
+        ctx.arc(px, py, isExpanded ? (isPortal ? 4.3 : 3.2) : (isPortal ? 3.2 : 2.1), 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
         if (isExpanded && sp.badge) {
           ctx.font = '700 8.5px "Pretendard Variable", Pretendard, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
           const tw = ctx.measureText(sp.badge).width + 6;
           ctx.fillRect(px - tw * 0.5, py - 14, tw, 10);
           ctx.fillStyle = '#fef08a';
@@ -3817,14 +4172,16 @@
         }
       });
 
-      // 4. Camera Viewport Frame
-      const vLeft = Math.max(0, Math.min(1, -roomRect.x / Math.max(1, roomRect.w)));
-      const vTop = Math.max(0, Math.min(1, -roomRect.y / Math.max(1, roomRect.h)));
-      const vW = Math.min(1 - vLeft, window.innerWidth / Math.max(1, roomRect.w));
-      const vH = Math.min(1 - vTop, window.innerHeight / Math.max(1, roomRect.h));
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
-      ctx.lineWidth = 1.3;
-      ctx.strokeRect(mapRect.x + vLeft * mapRect.w, mapRect.y + vTop * mapRect.h, vW * mapRect.w, vH * mapRect.h);
+      // 4. Camera Viewport Frame (wide maps)
+      if (!isHome) {
+        const vLeft = Math.max(0, Math.min(1, -roomRect.x / Math.max(1, roomRect.w)));
+        const vTop = Math.max(0, Math.min(1, -roomRect.y / Math.max(1, roomRect.h)));
+        const vW = Math.min(1 - vLeft, window.innerWidth / Math.max(1, roomRect.w));
+        const vH = Math.min(1 - vTop, window.innerHeight / Math.max(1, roomRect.h));
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.80)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(mapRect.x + vLeft * mapRect.w, mapRect.y + vTop * mapRect.h, vW * mapRect.w, vH * mapRect.h);
+      }
 
       // 5. My Dotted Navigation Path & Target Destination Ping!
       const me = myRole ? chars?.[myRole] : null;
@@ -3869,22 +4226,46 @@
         ctx.stroke();
       });
 
-      // Bottom subtle click-to-move guide bar in expanded mode
       if (isExpanded) {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.68)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.74)';
         ctx.fillRect(mapRect.x, mapRect.y + mapRect.h - 15, mapRect.w, 15);
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '700 9px "Pretendard Variable", Pretendard, sans-serif';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 8.8px "Pretendard Variable", Pretendard, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('미니맵 클릭·드래그로 즉시 이동 · 노란 점 클릭 시 포털 이동 (M: 크기)', mapRect.x + mapRect.w * 0.5, mapRect.y + mapRect.h - 7.5);
+        ctx.fillText('클릭: 이동 · 더블클릭: ⚡순간이동 · 하늘색 링: 포털 워프', mapRect.x + mapRect.w * 0.5, mapRect.y + mapRect.h - 7.5);
       }
 
       ctx.restore();
     }
 
-    // Hover Tooltip below Minimap!
-    if (minimapHoverInfo && !isCollapsed) {
-      drawBannerPill(ctx, mx + mw * 0.5, my + totalH + 16, minimapHoverInfo, 'rgba(15, 23, 42, 0.92)', 10.5);
+    // 7. Bottom 1-Click Connected Venue Quick-Switch Bar! ("바로바로 전환 가능하게")
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+    ctx.beginPath();
+    ctx.roundRect(mx + 1.5, quickBarY, mw - 3, quickBarH - 1.5, [0, 0, 10, 10]);
+    ctx.fill();
+
+    quickChipRects.forEach(cr => {
+      const vDef = getDef(cr.venueId);
+      const isHub = cr.venueId === 'home' || cr.venueId === 'plaza';
+      ctx.fillStyle = isHub ? 'rgba(250, 204, 21, 0.18)' : 'rgba(56, 189, 248, 0.16)';
+      ctx.strokeStyle = isHub ? 'rgba(250, 204, 21, 0.42)' : 'rgba(125, 211, 252, 0.34)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(cr.x, cr.y, cr.w, cr.h, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isHub ? '#fef08a' : '#e0f2fe';
+      ctx.font = '800 9.5px "Pretendard Variable", Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const maxChars = isExpanded ? 5 : 4;
+      const lbl = vDef.shortName.replace(/\s+/g, '').slice(0, maxChars);
+      ctx.fillText(`${vDef.icon}${lbl}`, cr.x + cr.w * 0.5, cr.y + cr.h * 0.5 + 0.5);
+    });
+
+    if (minimapHoverInfo) {
+      drawBannerPill(ctx, mx + mw * 0.5, my + totalH + 15, minimapHoverInfo, 'rgba(15, 23, 42, 0.94)', 10.5);
     }
 
     ctx.restore();
@@ -3895,9 +4276,14 @@
   }
 
   function findMinimapHotspotNear(u, v) {
+    if (currentVenue === 'home') {
+      return Math.hypot(u - 0.558, v - 0.485) <= 0.065
+        ? { id: 'home_door_portal', hitU: 0.558, hitV: 0.485, portalTo: 'plaza', label: '🚪 데이트 광장으로 나가기' }
+        : null;
+    }
     const def = getDef();
     let best = null, bestD = Infinity;
-    const hitRadius = minimapMode === 'expanded' ? 0.052 : 0.036;
+    const hitRadius = minimapMode === 'expanded' ? 0.056 : 0.042;
     (def.hotspots || []).forEach(sp => {
       const d = Math.hypot(u - sp.hitU, v - sp.hitV);
       if (d <= hitRadius && d < bestD) { bestD = d; best = sp; }
@@ -3905,20 +4291,21 @@
     return best;
   }
 
-  function steerFromMinimapPoint(sx, sy, allowHotspotTrigger) {
+  function steerFromMinimapPoint(sx, sy, allowHotspotTrigger, isDoubleClick = false) {
     if (!lastMinimapLayout || lastMinimapLayout.isCollapsed) return;
     const mr = lastMinimapLayout.mapRect;
     const u = Math.max(0.02, Math.min(0.98, (sx - mr.x) / Math.max(1, mr.w)));
     const v = Math.max(0.02, Math.min(0.98, (sy - mr.y) / Math.max(1, mr.h)));
 
-    if (allowHotspotTrigger) {
+    if (allowHotspotTrigger || isDoubleClick) {
       const sp = findMinimapHotspotNear(u, v);
       if (sp) {
-        if (sp.portalTo && minimapMode === 'expanded') {
+        if (sp.portalTo) {
+          // Clicking or double-clicking a portal ring on the minimap immediately transitions to that venue!
           switchToVenue(sp.portalTo, false, travelTogether);
           return;
         }
-        if (window.CoupleVenues.handleHotspotClick(sp)) {
+        if (!isDoubleClick && window.CoupleVenues.handleHotspotClick(sp)) {
           camU = sp.hitU;
           camV = sp.hitV;
           return;
@@ -3926,10 +4313,18 @@
       }
     }
 
-    const clamped = clampVenuePoint(u, v);
+    const clamped = currentVenue === 'home'
+      ? { u: Math.max(0.26, Math.min(0.78, u)), v: Math.max(0.45, Math.min(0.76, v)) }
+      : clampVenuePoint(u, v);
     camU = clamped.u;
     camV = clamped.v;
-    bridge?.walkToFloorPoint?.(clamped.u, clamped.v);
+
+    if (isDoubleClick && bridge?.teleportToPoint) {
+      bridge.teleportToPoint(clamped.u, clamped.v);
+      bridge.showToast?.('⚡ 미니맵 더블클릭으로 즉시 순간이동했어요!');
+    } else {
+      bridge?.walkToFloorPoint?.(clamped.u, clamped.v);
+    }
   }
 
   function isRoleSpeedBoosted(role) {
@@ -5215,11 +5610,27 @@
   }
 
   // ==========================================================================
-  // VENUE SWITCHING, CAMERA & UI
+  // VENUE SWITCHING (SMOOTH 60FPS PORTAL VEIL & DIRECTIONAL SPAWN), CAMERA & UI
   // ==========================================================================
-  function switchToVenue(venueId, fromRemote = false, moveBoth = travelTogether) {
-    if (!VENUE_DEFS[venueId]) return;
-    const prevVenue = currentVenue;
+  function showRpgAreaCrest(def) {
+    const crest = document.getElementById('rpg-area-crest');
+    const regEl = document.getElementById('rpg-crest-region');
+    const ttlEl = document.getElementById('rpg-crest-title');
+    if (!crest || !regEl || !ttlEl) return;
+
+    const node = WORLD_MAP_NODES[def.id];
+    const reg = WORLD_MAP_REGIONS[node?.region || 'town']?.label || def.tag;
+    regEl.textContent = reg;
+    ttlEl.textContent = `${def.icon} ${def.name}`;
+    crest.classList.remove('hidden', 'is-fading');
+    clearTimeout(areaCrestTimer);
+    areaCrestTimer = setTimeout(() => {
+      crest.classList.add('is-fading');
+      setTimeout(() => crest.classList.add('hidden'), 340);
+    }, 1850);
+  }
+
+  function performImmediateVenueSwap(venueId, fromRemote, moveBoth, prevVenue) {
     currentVenue = venueId;
     const def = getDef(venueId);
 
@@ -5235,6 +5646,8 @@
     poolSlides.boy  = 0;
     pendingVenueTasks.girl = null;
     pendingVenueTasks.boy  = null;
+    portalPushState.spotId = '';
+    portalPushState.charge = 0;
     yachtTitanicUntil = 0;
     yachtHelmBoostUntil = 0;
     minimapHoverInfo = '';
@@ -5254,29 +5667,56 @@
         targetZoom = 1.0;
         camZoom = 1.0;
         handInHand = false;
-        const applyHomeSpawn = (r, u, v) => {
+        const applyHomeSpawn = (r, u, v, targetU, targetV) => {
           chars[r].inRoom = true;
-          chars[r].pose = 'idle';
           chars[r].pendingSpot = null;
           chars[r].u = u; chars[r].v = v;
-          chars[r].targetU = u; chars[r].targetV = v;
+          chars[r].targetU = targetU; chars[r].targetV = targetV;
+          chars[r].pose = Math.hypot(targetU - u, targetV - v) > 0.01 ? 'walk' : 'idle';
+          chars[r].facing = targetU >= u ? 1 : -1;
         };
+        // Step smoothly out from the middle doorway into our room!
         if (moveBoth || fromRemote) {
-          applyHomeSpawn('girl', 0.458, 0.568);
-          applyHomeSpawn('boy', 0.538, 0.515);
+          applyHomeSpawn('girl', 0.542, 0.492, 0.468, 0.575);
+          applyHomeSpawn('boy',  0.568, 0.488, 0.542, 0.532);
         } else {
-          applyHomeSpawn(myRole, myRole === 'girl' ? 0.458 : 0.538, myRole === 'girl' ? 0.568 : 0.515);
+          applyHomeSpawn(myRole, 0.555, 0.490, myRole === 'girl' ? 0.468 : 0.542, myRole === 'girl' ? 0.575 : 0.532);
         }
+        bridge?.spawnParticles?.(0.54, 0.51, ['✨', '🏠'], 6, 0.05);
       } else {
         targetZoom = cameraFollow ? (def.defaultZoom || 1.38) : 1.0;
+        // Gentle zoom-settle effect on arrival!
+        camZoom = cameraFollow ? Math.min(1.82, targetZoom * 1.05) : 1.0;
+
+        // Directional Portal Arrival: spawn at the connected return portal and take 3 smooth steps inward!
+        const arrivalPortal = prevVenue
+          ? (def.hotspots || []).find(h => h.portalTo === prevVenue && h.isEdgePortal)
+          : null;
+
         const applyVenueSpawn = (r) => {
-          const sp = r === 'girl' ? def.spawnGirl : def.spawnBoy;
+          const defaultSp = r === 'girl' ? def.spawnGirl : def.spawnBoy;
+          const sideOff = r === 'girl' ? -0.024 : 0.024;
+          let startPt = defaultSp;
+          let walkInPt = defaultSp;
+
+          if (arrivalPortal) {
+            startPt = clampVenuePoint(arrivalPortal.hitU + sideOff * 0.5, arrivalPortal.hitV, venueId);
+            const inU = arrivalPortal.inwardU ?? (arrivalPortal.hitU < 0.3 ? arrivalPortal.hitU + 0.075 : (arrivalPortal.hitU > 0.7 ? arrivalPortal.hitU - 0.075 : arrivalPortal.hitU));
+            const inV = arrivalPortal.inwardV ?? (arrivalPortal.hitV > 0.8 ? arrivalPortal.hitV - 0.065 : arrivalPortal.hitV);
+            walkInPt = clampVenuePoint(inU + sideOff, inV, venueId);
+          }
+
           chars[r].inRoom = true;
-          chars[r].pose = 'idle';
           chars[r].pendingSpot = null;
-          chars[r].u = sp.u; chars[r].v = sp.v;
-          chars[r].targetU = sp.u; chars[r].targetV = sp.v;
+          chars[r].u = startPt.u;
+          chars[r].v = startPt.v;
+          chars[r].targetU = walkInPt.u;
+          chars[r].targetV = walkInPt.v;
+          const willWalk = Math.hypot(walkInPt.u - startPt.u, walkInPt.v - startPt.v) > 0.012;
+          chars[r].pose = willWalk ? 'walk' : 'idle';
+          if (willWalk) chars[r].facing = walkInPt.u >= startPt.u ? 1 : -1;
         };
+
         if (moveBoth || fromRemote) {
           applyVenueSpawn('girl');
           applyVenueSpawn('boy');
@@ -5285,17 +5725,18 @@
         }
         camU = chars[myRole].u;
         camV = chars[myRole].v;
+        bridge?.spawnParticles?.(chars[myRole].u, chars[myRole].v, ['✨', '🌀'], 7, 0.05);
       }
       bridge?.onVenueChanged?.(venueId, prevVenue);
     }
 
     renderVenueActionBarUI();
     renderWorldMapCards();
+    renderMapleWorldMapUI();
+    showRpgAreaCrest(def);
 
     if (!fromRemote && bridge) {
       const names = bridge.getNames();
-      bridge.playSfx('door');
-      bridge.showToast(`${def.icon} [${def.name}](으)로 이동했어요!`);
       bridge.sendPacket({
         kind: 'venue_travel',
         venueId,
@@ -5306,9 +5747,120 @@
       bridge.publishMyCharacter?.(true);
       bridge.bumpMeta?.();
     }
+  }
 
+  function switchToVenue(venueId, fromRemote = false, moveBoth = travelTogether) {
+    if (!VENUE_DEFS[venueId]) return;
     const dlg = document.getElementById('worldmap-dialog');
     if (dlg?.open) dlg.close();
+
+    if (venueId === currentVenue) return;
+    if (isTransitioningVenue) return;
+
+    const prevVenue = currentVenue;
+    const prevDef = getDef(prevVenue);
+    const destDef = getDef(venueId);
+    const overlay = document.getElementById('venue-transition-overlay');
+
+    // Close modal & play crisp portal whoosh immediately
+    if (!fromRemote) bridge?.playSfx?.('door');
+
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (!overlay || prefersReduced) {
+      performImmediateVenueSwap(venueId, fromRemote, moveBoth, prevVenue);
+      return;
+    }
+
+    isTransitioningVenue = true;
+    const regTag = document.getElementById('vt-region-tag');
+    const ttlEl = document.getElementById('vt-venue-title');
+    const subEl = document.getElementById('vt-route-sub');
+    const destNode = WORLD_MAP_NODES[venueId];
+    if (regTag) regTag.textContent = WORLD_MAP_REGIONS[destNode?.region || 'town']?.label || destDef.tag;
+    if (ttlEl) ttlEl.textContent = `${destDef.icon} ${destDef.name}`;
+    if (subEl) subEl.textContent = `${prevDef.icon} ${prevDef.shortName}  ➔  ${destDef.icon} ${destDef.shortName}`;
+
+    overlay.classList.add('is-active');
+
+    // Pre-decode destination HD map texture while the 185ms portal veil closes -> zero white flash!
+    const bgImg = destDef.img ? getImg(destDef.img) : null;
+    const decodePromise = (bgImg && typeof bgImg.decode === 'function' && !isImgReady(bgImg))
+      ? Promise.race([bgImg.decode().catch(() => {}), new Promise(r => setTimeout(r, 230))])
+      : Promise.resolve();
+    const minVeilPromise = new Promise(r => setTimeout(r, 185));
+
+    Promise.all([decodePromise, minVeilPromise]).then(() => {
+      performImmediateVenueSwap(venueId, fromRemote, moveBoth, prevVenue);
+      requestAnimationFrame(() => {
+        overlay.classList.remove('is-active');
+        setTimeout(() => {
+          isTransitioningVenue = false;
+        }, 190);
+      });
+    });
+  }
+
+  function walkToPortalAndWarp(spot) {
+    if (!spot?.portalTo) return;
+    const myRole = bridge?.getMyRole?.();
+    const chars = bridge?.getCharacters?.();
+    const me = myRole ? chars?.[myRole] : null;
+    if (!me || !myRole) {
+      switchToVenue(spot.portalTo, false, travelTogether);
+      return;
+    }
+
+    const destPt = clampVenuePoint(spot.hitU, spot.hitV);
+    const dist = Math.hypot(me.u - destPt.u, me.v - destPt.v);
+    if (dist <= 0.062) {
+      me.hopVel = 0.0042;
+      bridge?.spawnParticles?.(me.u, me.v, ['🌀', '✨'], 6, 0.04);
+      switchToVenue(spot.portalTo, false, travelTogether);
+      return;
+    }
+
+    const targetDef = getDef(spot.portalTo);
+    bridge?.showToast?.(`🚪 [${targetDef.shortName}] 포털로 이동 중... (포털 더블클릭 시 즉시 워프!)`);
+    walkToAndPerform(destPt.u, destPt.v, destPt.u >= me.u ? 1 : -1, () => {
+      me.hopVel = 0.0042;
+      bridge?.spawnParticles?.(me.u, me.v, ['🌀', '✨'], 6, 0.04);
+      switchToVenue(spot.portalTo, false, travelTogether);
+    });
+  }
+
+  function tryEnterNearbyPortal() {
+    if (currentVenue === 'home') return false;
+    const myRole = bridge?.getMyRole?.();
+    const me = myRole ? bridge?.getCharacters?.()?.[myRole] : null;
+    if (!me || !me.inRoom) return false;
+
+    const def = getDef();
+    let best = null, bestD = Infinity;
+    (def.hotspots || []).forEach(sp => {
+      if (!sp.portalTo) return;
+      const d = Math.hypot(me.u - sp.hitU, me.v - sp.hitV);
+      if (d < 0.095 && d < bestD) {
+        bestD = d;
+        best = sp;
+      }
+    });
+    if (best) {
+      me.hopVel = 0.0042;
+      switchToVenue(best.portalTo, false, travelTogether);
+      return true;
+    }
+    return false;
+  }
+
+  function handleStageDoubleClick(u, v) {
+    if (currentVenue === 'home') return false;
+    const sp = window.CoupleVenues.findVenueHotspotAt(u, v);
+    if (sp && sp.portalTo) {
+      pendingVenueTasks[bridge?.getMyRole?.()] = null;
+      switchToVenue(sp.portalTo, false, travelTogether);
+      return true;
+    }
+    return false;
   }
 
   function computeVenueRect(vw, vh, leftReserve, rightReserve, topReserve, botReserve, focusChar, outRect) {
@@ -5452,6 +6004,9 @@
     grid.textContent = '';
 
     Object.values(VENUE_DEFS).forEach(v => {
+      const node = WORLD_MAP_NODES[v.id];
+      if (worldMapRegionFilter !== 'all' && node?.region !== worldMapRegionFilter) return;
+
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'worldmap-card' + (currentVenue === v.id ? ' active' : '');
@@ -5464,7 +6019,7 @@
       img.loading = 'lazy';
       const tag = document.createElement('span');
       tag.className = 'worldmap-tag-pill';
-      tag.textContent = v.tag;
+      tag.textContent = WORLD_MAP_REGIONS[node?.region || 'town']?.label || v.tag;
       thumbWrap.append(img, tag);
 
       const meta = document.createElement('div');
@@ -5488,12 +6043,225 @@
     });
   }
 
+  function updateWorldMapInspector(venueId) {
+    const def = getDef(venueId);
+    const node = WORLD_MAP_NODES[venueId] || WORLD_MAP_NODES.plaza;
+    const regInfo = WORLD_MAP_REGIONS[node.region] || WORLD_MAP_REGIONS.town;
+
+    const imgEl = document.getElementById('wm-insp-img');
+    const regEl = document.getElementById('wm-insp-region');
+    const hereEl = document.getElementById('wm-insp-here-badge');
+    const ttlEl = document.getElementById('wm-insp-title');
+    const dscEl = document.getElementById('wm-insp-desc');
+    const routeEl = document.getElementById('wm-insp-route');
+    const actsEl = document.getElementById('wm-insp-activities');
+    const nbEl = document.getElementById('wm-insp-neighbors');
+    const btnEl = document.getElementById('wm-insp-travel-btn');
+
+    if (imgEl) {
+      imgEl.src = def.img || def.thumb;
+      imgEl.alt = def.name;
+    }
+    if (regEl) regEl.textContent = regInfo.label;
+    if (hereEl) hereEl.classList.toggle('hidden', venueId !== currentVenue);
+    if (ttlEl) ttlEl.textContent = `${def.icon} ${def.name}`;
+    if (dscEl) dscEl.textContent = def.desc;
+
+    if (routeEl) {
+      if (venueId === currentVenue) {
+        routeEl.textContent = `📍 현재 우리가 머물고 있는 장소예요!`;
+      } else {
+        const path = findShortestWorldPath(currentVenue, venueId);
+        routeEl.textContent = path.map(id => `${getDef(id).icon} ${getDef(id).shortName}`).join('  ➔  ');
+      }
+    }
+
+    if (actsEl) {
+      actsEl.textContent = '';
+      const qas = def.quickActions || [
+        { label: '🛏️ 침대 휴식' },
+        { label: '🎮 실시간 TV 미니게임' },
+        { label: '🎵 컴퓨터 뮤직·ASMR' },
+        { label: '🎨 커플 도화지 낙서' }
+      ];
+      qas.slice(0, 4).forEach(qa => {
+        const tag = document.createElement('span');
+        tag.className = 'wm-act-tag';
+        tag.textContent = qa.label;
+        actsEl.appendChild(tag);
+      });
+    }
+
+    if (nbEl) {
+      nbEl.textContent = '';
+      (node.neighbors || []).forEach(nid => {
+        const nDef = getDef(nid);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'wm-neighbor-chip';
+        chip.textContent = `${nDef.icon} ${nDef.shortName}`;
+        chip.title = '클릭 시 경로 확인 · 더블클릭 시 즉시 이동';
+        chip.addEventListener('click', () => {
+          selectedMapVenue = nid;
+          renderMapleWorldMapUI();
+        });
+        chip.addEventListener('dblclick', () => {
+          switchToVenue(nid, false, travelTogether);
+        });
+        nbEl.appendChild(chip);
+      });
+    }
+
+    if (btnEl) {
+      const isHere = venueId === currentVenue;
+      btnEl.disabled = isHere;
+      btnEl.textContent = isHere ? '📍 현재 머무는 장소입니다' : `⚡ [${def.shortName}] 바로 이동하기`;
+      btnEl.onclick = () => {
+        if (!isHere) switchToVenue(venueId, false, travelTogether);
+      };
+    }
+  }
+
+  function renderMapleWorldMapUI() {
+    const svg = document.getElementById('maple-routes-svg');
+    const nodesLayer = document.getElementById('maple-nodes-layer');
+    if (!svg || !nodesLayer) return;
+
+    if (!VENUE_DEFS[selectedMapVenue]) selectedMapVenue = currentVenue;
+    const W = 1000, H = 562.5;
+    const ns = 'http://www.w3.org/2000/svg';
+
+    svg.textContent = '';
+    const drawnEdges = new Set();
+    const makeCurvePathD = (a, b) => {
+      const x1 = a.u * W, y1 = a.v * H;
+      const x2 = b.u * W, y2 = b.v * H;
+      const mx = (x1 + x2) * 0.5;
+      const my = (y1 + y2) * 0.5 - Math.min(24, Math.hypot(x2 - x1, y2 - y1) * 0.12);
+      return `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    };
+
+    // 1. Base Dotted Continent Roads
+    Object.values(WORLD_MAP_NODES).forEach(node => {
+      (node.neighbors || []).forEach(nbId => {
+        const nb = WORLD_MAP_NODES[nbId];
+        if (!nb) return;
+        const edgeKey = node.id < nbId ? `${node.id}|${nbId}` : `${nbId}|${node.id}`;
+        if (drawnEdges.has(edgeKey)) return;
+        drawnEdges.add(edgeKey);
+
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('class', 'maple-route-base');
+        p.setAttribute('d', makeCurvePathD(node, nb));
+        svg.appendChild(p);
+      });
+    });
+
+    // 2. Highlighted Shortest Travel Route from Current Venue -> Selected Node!
+    if (selectedMapVenue && selectedMapVenue !== currentVenue) {
+      const activePath = findShortestWorldPath(currentVenue, selectedMapVenue);
+      for (let i = 0; i < activePath.length - 1; i++) {
+        const a = WORLD_MAP_NODES[activePath[i]];
+        const b = WORLD_MAP_NODES[activePath[i + 1]];
+        if (!a || !b) continue;
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('class', 'maple-route-active');
+        p.setAttribute('d', makeCurvePathD(a, b));
+        svg.appendChild(p);
+      }
+    }
+
+    // 3. Interactive MapleStory Node Gems + Live Couple Avatar Pins!
+    nodesLayer.textContent = '';
+    const chars = bridge?.getCharacters?.();
+
+    Object.values(WORLD_MAP_NODES).forEach(node => {
+      const def = getDef(node.id);
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      const isCur = currentVenue === node.id;
+      const isSel = selectedMapVenue === node.id;
+      const isDimmed = worldMapRegionFilter !== 'all' && node.region !== worldMapRegionFilter;
+
+      pin.className = 'maple-node-pin'
+        + (node.isHub ? ' is-hub' : '')
+        + (isCur ? ' is-current' : '')
+        + (isSel ? ' is-selected' : '')
+        + (isDimmed ? ' is-dimmed' : '');
+      pin.dataset.region = node.region;
+      pin.style.left = `${(node.u * 100).toFixed(2)}%`;
+      pin.style.top = `${(node.v * 100).toFixed(2)}%`;
+      pin.title = `${def.icon} ${def.name} (클릭: 경로·정보 / 더블클릭: 즉시 이동!)`;
+
+      const gem = document.createElement('span');
+      gem.className = 'maple-gem';
+      gem.textContent = def.icon;
+
+      if (isCur) {
+        const avWrap = document.createElement('span');
+        avWrap.className = 'maple-node-avatars';
+        if (chars?.girl?.inRoom !== false) {
+          const gIm = document.createElement('img');
+          gIm.src = 'assets/avatar_girl.png';
+          gIm.className = 'is-girl';
+          gIm.alt = '';
+          avWrap.appendChild(gIm);
+        }
+        if (chars?.boy?.inRoom !== false) {
+          const bIm = document.createElement('img');
+          bIm.src = 'assets/avatar_boy.png';
+          bIm.className = 'is-boy';
+          bIm.alt = '';
+          avWrap.appendChild(bIm);
+        }
+        gem.appendChild(avWrap);
+      }
+
+      const lbl = document.createElement('span');
+      lbl.className = 'maple-node-label';
+      lbl.textContent = def.shortName;
+
+      pin.append(gem, lbl);
+
+      pin.addEventListener('click', () => {
+        selectedMapVenue = node.id;
+        bridge?.playSfx?.('switch');
+        renderMapleWorldMapUI();
+      });
+      pin.addEventListener('dblclick', e => {
+        e.preventDefault();
+        switchToVenue(node.id, false, travelTogether);
+      });
+
+      nodesLayer.appendChild(pin);
+    });
+
+    updateWorldMapInspector(selectedMapVenue);
+  }
+
+  function setWorldMapViewMode(mode) {
+    worldMapViewMode = mode === 'cards' ? 'cards' : 'maple';
+    document.getElementById('wm-view-maple-btn')?.classList.toggle('active', worldMapViewMode === 'maple');
+    document.getElementById('wm-view-cards-btn')?.classList.toggle('active', worldMapViewMode === 'cards');
+    document.getElementById('wm-maple-pane')?.classList.toggle('hidden', worldMapViewMode !== 'maple');
+    document.getElementById('worldmap-cards-grid')?.classList.toggle('hidden', worldMapViewMode !== 'cards');
+    if (worldMapViewMode === 'maple') renderMapleWorldMapUI();
+    else renderWorldMapCards();
+  }
+
   function openWorldMapDialog() {
+    const dlg = document.getElementById('worldmap-dialog');
+    if (dlg?.open) {
+      dlg.close();
+      return;
+    }
     preloadVenueImages();
-    renderWorldMapCards();
+    selectedMapVenue = currentVenue;
     const tog = document.getElementById('worldmap-together-check');
     if (tog) tog.checked = travelTogether;
-    const dlg = document.getElementById('worldmap-dialog');
+    setWorldMapViewMode(worldMapViewMode);
+    renderWorldMapCards();
+    renderMapleWorldMapUI();
     if (dlg && !dlg.open) dlg.showModal();
   }
 
@@ -5611,16 +6379,40 @@
       document.getElementById('worldmap-together-check')?.addEventListener('change', e => {
         travelTogether = Boolean(e.target.checked);
       });
+      document.getElementById('wm-view-maple-btn')?.addEventListener('click', () => {
+        bridge?.playSfx?.('switch');
+        setWorldMapViewMode('maple');
+      });
+      document.getElementById('wm-view-cards-btn')?.addEventListener('click', () => {
+        bridge?.playSfx?.('switch');
+        setWorldMapViewMode('cards');
+      });
+      document.querySelectorAll('[data-wm-region]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          worldMapRegionFilter = btn.dataset.wmRegion || 'all';
+          document.querySelectorAll('[data-wm-region]').forEach(b => b.classList.toggle('active', b === btn));
+          bridge?.playSfx?.('switch');
+          renderMapleWorldMapUI();
+          renderWorldMapCards();
+        });
+      });
 
       window.addEventListener('keydown', e => {
         const tag = document.activeElement?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || document.querySelector('dialog[open]')) return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        const wmDlg = document.getElementById('worldmap-dialog');
+        if (wmDlg?.open && (e.code === 'KeyG' || e.code === 'Tab')) {
+          e.preventDefault();
+          wmDlg.close();
+          return;
+        }
+        if (document.querySelector('dialog[open]')) return;
         if (e.key === 'Shift') {
           shiftHeld = true;
         } else if (e.code === 'Space') {
           e.preventDefault();
           triggerCharacterJump();
-        } else if ((e.key === 'm' || e.key === 'M') && currentVenue !== 'home') {
+        } else if (e.key === 'm' || e.key === 'M') {
           e.preventDefault();
           cycleMinimapMode();
         }
@@ -5630,9 +6422,9 @@
       });
 
       const canvas = document.getElementById('room-canvas');
-      // Capture-phase Smart Minimap v2 Hit-Testing & Drag-Steering (intercepts before stage floor clicks!)
+      // Capture-phase Functional Minimap v3 Hit-Testing, Double-Click Flash Teleport & 1-Click Quick Switch!
       canvas?.addEventListener('pointerdown', e => {
-        if (e.button !== 0 || currentVenue === 'home' || !lastMinimapLayout) return;
+        if (e.button !== 0 || !lastMinimapLayout) return;
         const rect = canvas.getBoundingClientRect();
         const sx = e.clientX - rect.left;
         const sy = e.clientY - rect.top;
@@ -5650,18 +6442,44 @@
           return;
         }
         if (isPtInRect(sx, sy, lastMinimapLayout.btnPartnerRect)) {
-          warpBesidePartner();
+          warpBesidePartner(false);
           return;
+        }
+        // Check 1-Click Neighbor Venue Quick-Switch Pills!
+        for (const cr of (lastMinimapLayout.quickChipRects || [])) {
+          if (isPtInRect(sx, sy, cr)) {
+            switchToVenue(cr.venueId, false, travelTogether);
+            return;
+          }
         }
         if (!lastMinimapLayout.isCollapsed && isPtInRect(sx, sy, lastMinimapLayout.mapRect)) {
           minimapDragging = true;
           try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-          steerFromMinimapPoint(sx, sy, true);
+          steerFromMinimapPoint(sx, sy, true, false);
+        }
+      }, { capture: true });
+
+      canvas?.addEventListener('dblclick', e => {
+        if (!lastMinimapLayout) return;
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        if (!isPtInRect(sx, sy, lastMinimapLayout.box)) return;
+
+        e.stopImmediatePropagation();
+        e.preventDefault();
+
+        if (isPtInRect(sx, sy, lastMinimapLayout.btnPartnerRect)) {
+          warpBesidePartner(true);
+          return;
+        }
+        if (!lastMinimapLayout.isCollapsed && isPtInRect(sx, sy, lastMinimapLayout.mapRect)) {
+          steerFromMinimapPoint(sx, sy, true, true);
         }
       }, { capture: true });
 
       canvas?.addEventListener('pointermove', e => {
-        if (currentVenue === 'home' || !lastMinimapLayout) {
+        if (!lastMinimapLayout) {
           minimapHoverInfo = '';
           return;
         }
@@ -5672,15 +6490,22 @@
         if (minimapDragging) {
           e.stopImmediatePropagation();
           e.preventDefault();
-          steerFromMinimapPoint(sx, sy, false);
+          steerFromMinimapPoint(sx, sy, false, false);
           return;
         }
 
         if (isPtInRect(sx, sy, lastMinimapLayout.box)) {
-          if (isPtInRect(sx, sy, lastMinimapLayout.btnPartnerRect)) {
-            minimapHoverInfo = '💘 연인 옆으로 즉시 이동';
+          let hitQuick = null;
+          for (const cr of (lastMinimapLayout.quickChipRects || [])) {
+            if (isPtInRect(sx, sy, cr)) { hitQuick = cr; break; }
+          }
+          if (hitQuick) {
+            const qDef = getDef(hitQuick.venueId);
+            minimapHoverInfo = `⚡ 클릭하여 [${qDef.icon} ${qDef.name}] 즉시 이동!`;
+          } else if (isPtInRect(sx, sy, lastMinimapLayout.btnPartnerRect)) {
+            minimapHoverInfo = '💘 연인에게 이동 (더블클릭: 즉시 순간이동!)';
           } else if (isPtInRect(sx, sy, lastMinimapLayout.btnWorldRect)) {
-            minimapHoverInfo = '🗺️ 전체 데이트 월드맵 열기';
+            minimapHoverInfo = '🗺️ 메이플 대륙 월드맵 열기 (단축키 G / Tab)';
           } else if (isPtInRect(sx, sy, lastMinimapLayout.btnSizeRect)) {
             minimapHoverInfo = '⤢ 미니맵 크기 전환 (단축키 M)';
           } else if (!lastMinimapLayout.isCollapsed && isPtInRect(sx, sy, lastMinimapLayout.mapRect)) {
@@ -5688,7 +6513,9 @@
             const hu = (sx - mr.x) / Math.max(1, mr.w);
             const hv = (sy - mr.y) / Math.max(1, mr.h);
             const sp = findMinimapHotspotNear(hu, hv);
-            minimapHoverInfo = sp ? `${sp.label} (클릭)` : '📍 클릭·드래그하여 이 위치로 이동';
+            minimapHoverInfo = sp
+              ? (sp.portalTo ? `${sp.label} (클릭 즉시 이동!)` : `${sp.label}`)
+              : '📍 클릭: 이동 · 더블클릭: ⚡즉시 순간이동!';
           } else {
             minimapHoverInfo = '';
           }
@@ -5778,7 +6605,10 @@
     },
     drawEquippedIceSkates,
     handleStageBackgroundClick,
+    handleStageDoubleClick,
+    tryEnterNearbyPortal,
     handleVenueSleepToggle,
+    drawHomePortalAndMinimap,
 
     openWorldMapDialog,
     openPhotoBoothDialog,
@@ -5806,7 +6636,7 @@
     handleHotspotClick(spot) {
       if (!spot) return false;
       if (spot.portalTo) {
-        switchToVenue(spot.portalTo, false, travelTogether);
+        walkToPortalAndWarp(spot);
         return true;
       }
       if (Array.isArray(spot.seats)) {

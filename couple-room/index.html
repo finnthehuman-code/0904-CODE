@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body data-lighting="day">
   <div class="app-shell" id="app-shell">
@@ -49,7 +49,7 @@
           <span>초대</span>
         </button>
 
-        <button type="button" class="hud-icon-pill worldmap-pill-btn" id="open-worldmap-btn" title="데이트 광장 및 6대 데이트 장소로 이동하기">
+        <button type="button" class="hud-icon-pill worldmap-pill-btn" id="open-worldmap-btn" title="메이플 대륙 월드맵 열기 (단축키 G 또는 Tab)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
             <line x1="9" y1="3" x2="9" y2="18"/>
@@ -446,7 +446,22 @@
       </div>
 
       <div class="control-guide-toast" id="control-guide-toast">
-        <span>마우스 클릭 또는 WASD·방향키 이동 (Shift: 스케이트 부스터·달리기 / Space: 점프) · 상단 [장소 이동]으로 데이트 월드를 탐험해보세요!</span>
+        <span>클릭·WASD 이동 (Shift: 달리기 / F: 샤샤삭 / R: 라이딩) · 포털 입구로 걸어가거나 미니맵 더블클릭·월드맵(G/Tab)으로 즉시 이동해보세요!</span>
+      </div>
+
+      <!-- Non-Blocking RPG Map Arrival Crest Banner -->
+      <div class="rpg-area-crest hidden" id="rpg-area-crest" aria-live="polite">
+        <span class="rpg-crest-region" id="rpg-crest-region">중앙 하트타운</span>
+        <strong class="rpg-crest-title" id="rpg-crest-title">⛲ 중앙 데이트 광장</strong>
+      </div>
+
+      <!-- Smooth 60fps Portal & World-Map Transition Veil -->
+      <div class="venue-transition-overlay" id="venue-transition-overlay" aria-hidden="true">
+        <div class="vt-portal-card">
+          <span class="vt-region-tag" id="vt-region-tag">데이트 아일랜드 포털</span>
+          <strong class="vt-venue-title" id="vt-venue-title">⛲ 중앙 데이트 광장</strong>
+          <span class="vt-route-sub" id="vt-route-sub">빛의 포털을 통과해 이동 중...</span>
+        </div>
       </div>
     </main>
 
@@ -1345,30 +1360,89 @@
     </div>
   </dialog>
 
-  <!-- 11. Open-World Date Plaza & 6 Date Venues World Map Dialog -->
-  <dialog id="worldmap-dialog" class="app-dialog wide-dialog" closedby="any" aria-labelledby="worldmap-dialog-title">
-    <div class="dialog-sheet">
+  <!-- 11. MapleStory-Style Interactive Continent World Map Dialog (v15) -->
+  <dialog id="worldmap-dialog" class="app-dialog wide-dialog maple-worldmap-dialog" closedby="any" aria-labelledby="worldmap-dialog-title">
+    <div class="dialog-sheet maple-worldmap-sheet">
       <div class="dialog-header">
         <div>
-          <h1 id="worldmap-dialog-title">🗺️ 우리 데이트 월드맵 &amp; 광장 이동</h1>
-          <p class="dialog-subtitle">오픈월드 데이트 광장과 루프탑 시네마·소원풍등 야시장·선셋 요트·노을 해변·노천 온천·글램핑 등 15가지 데이트 코스로 떠나보세요</p>
+          <h1 id="worldmap-dialog-title">🗺️ 커플 데이트 아일랜드 월드맵</h1>
+          <p class="dialog-subtitle">노드 클릭 시 최단 경로·상세 정보 확인, <strong>노드 더블클릭 시 즉시 워프!</strong> (단축키 G 또는 Tab)</p>
         </div>
-        <button type="button" class="dialog-close-btn" data-close-dialog="worldmap-dialog" aria-label="닫기">✕</button>
+        <div class="wm-header-right">
+          <div class="wm-view-tabs" role="tablist" aria-label="월드맵 보기 방식">
+            <button type="button" class="wm-view-tab active" id="wm-view-maple-btn">🗺️ 대륙 지도</button>
+            <button type="button" class="wm-view-tab" id="wm-view-cards-btn">📋 카드 목록</button>
+          </div>
+          <button type="button" class="dialog-close-btn" data-close-dialog="worldmap-dialog" aria-label="닫기">✕</button>
+        </div>
       </div>
 
       <div class="dialog-body worldmap-dialog-body">
-        <label class="worldmap-together-bar">
-          <div class="together-bar-left">
-            <span class="together-heart-icon">💑</span>
-            <div>
-              <strong>연인과 두 손 잡고 함께 이동하기</strong>
-              <span>체크하면 내가 고른 데이트 장소로 두 캐릭터가 실시간으로 동시에 도착합니다</span>
+        <div class="wm-top-toolbar">
+          <div class="wm-region-chips" id="wm-region-filters" role="group" aria-label="대륙 권역 필터">
+            <button type="button" class="wm-region-chip active" data-wm-region="all">전체 17곳</button>
+            <button type="button" class="wm-region-chip" data-wm-region="town">🏘️ 하트타운</button>
+            <button type="button" class="wm-region-chip" data-wm-region="nature">🌸 호수·사파리·숲</button>
+            <button type="button" class="wm-region-chip" data-wm-region="snow">❄️ 설산·노천온천</button>
+            <button type="button" class="wm-region-chip" data-wm-region="city">🎡 시티·야시장</button>
+            <button type="button" class="wm-region-chip" data-wm-region="ocean">🌊 선셋 해안·바다</button>
+          </div>
+
+          <label class="worldmap-together-compact" title="체크하면 이동할 때 연인 캐릭터도 함께 포털을 통과합니다">
+            <input type="checkbox" id="worldmap-together-check" class="ios-switch" checked>
+            <span>💑 연인과 함께 이동</span>
+          </label>
+        </div>
+
+        <!-- Pane 1: MapleStory Interactive Illustrated Continent Map + Right Inspector -->
+        <div class="wm-maple-layout" id="wm-maple-pane">
+          <div class="maple-map-stage" id="maple-map-stage">
+            <img src="assets/maple_worldmap.jpg?v=15" alt="커플 데이트 아일랜드 전체 지도" class="maple-continent-img" draggable="false">
+            <svg id="maple-routes-svg" class="maple-routes-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="maple-nodes-layer" class="maple-nodes-layer"></div>
+            <div class="maple-map-legend" aria-hidden="true">
+              <span><i class="lg-dot is-hub"></i>타운 거점</span>
+              <span><i class="lg-dot is-field"></i>데이트 필드</span>
+              <span><i class="lg-line"></i>연결 포털 경로</span>
+              <span>⚡ 더블클릭: 즉시 이동</span>
             </div>
           </div>
-          <input type="checkbox" id="worldmap-together-check" class="ios-switch" checked>
-        </label>
 
-        <div class="worldmap-cards-grid" id="worldmap-cards-grid"></div>
+          <aside class="maple-inspector-card" id="maple-inspector-card" aria-live="polite">
+            <div class="wm-insp-thumb-wrap">
+              <img id="wm-insp-img" src="assets/venue_plaza.jpg" alt="선택한 장소 미리보기">
+              <span class="wm-insp-region-pill" id="wm-insp-region">🏘️ 중앙 하트타운</span>
+              <span class="wm-insp-here-badge hidden" id="wm-insp-here-badge">현재 위치</span>
+            </div>
+
+            <div class="wm-insp-body">
+              <h2 id="wm-insp-title">⛲ 중앙 데이트 광장</h2>
+              <p id="wm-insp-desc">15곳의 데이트 명소로 이어지는 오픈월드 분수대 광장 허브</p>
+
+              <div class="wm-insp-section">
+                <span class="wm-insp-label">🧭 최단 포털 이동 경로</span>
+                <div class="wm-insp-route" id="wm-insp-route"></div>
+              </div>
+
+              <div class="wm-insp-section">
+                <span class="wm-insp-label">✨ 주요 데이트 활동</span>
+                <div class="wm-insp-tags" id="wm-insp-activities"></div>
+              </div>
+
+              <div class="wm-insp-section">
+                <span class="wm-insp-label">🚪 연결된 이웃 포털 (클릭 시 선택)</span>
+                <div class="wm-insp-neighbors" id="wm-insp-neighbors"></div>
+              </div>
+            </div>
+
+            <button type="button" class="primary-block-btn wm-travel-cta-btn" id="wm-insp-travel-btn">
+              ⚡ 이 장소로 바로 이동하기
+            </button>
+          </aside>
+        </div>
+
+        <!-- Pane 2: Full Card Grid View -->
+        <div class="worldmap-cards-grid hidden" id="worldmap-cards-grid"></div>
       </div>
     </div>
   </dialog>
@@ -1463,12 +1537,12 @@
 
   <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle, Venues & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
-  <script src="music.js?v=14" defer></script>
-  <script src="youtube_sync.js?v=14" defer></script>
-  <script src="ai_hub.js?v=14" defer></script>
-  <script src="arcade.js?v=14" defer></script>
-  <script src="doodle.js?v=14" defer></script>
-  <script src="venues.js?v=14" defer></script>
-  <script src="script.js?v=14" defer></script>
+  <script src="music.js?v=15" defer></script>
+  <script src="youtube_sync.js?v=15" defer></script>
+  <script src="ai_hub.js?v=15" defer></script>
+  <script src="arcade.js?v=15" defer></script>
+  <script src="doodle.js?v=15" defer></script>
+  <script src="venues.js?v=15" defer></script>
+  <script src="script.js?v=15" defer></script>
 </body>
 </html>

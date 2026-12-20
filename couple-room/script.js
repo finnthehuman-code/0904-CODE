@@ -1186,7 +1186,7 @@
     if (spot.id === 'middle_door') {
       if (!me.inRoom) enterRoom();
       else if (sx && sy) openMenuAt('door-context-menu', sx, sy);
-      else startWalkToExitDoor();
+      else window.CoupleVenues?.switchToVenue?.('plaza', false);
       return;
     }
     if ((spot.id === 'bed_1' || spot.id === 'bed_2') && sx && sy) {
@@ -2175,6 +2175,24 @@
       } else if (!state.grabSession.active) {
         openMenuAt('partner-context-menu', sx, sy);
       }
+    }
+  });
+
+  canvas.addEventListener('dblclick', e => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const { u, v } = screenToUv(sx, sy);
+
+    if (window.CoupleVenues?.isHome?.()) {
+      const doorSpot = HOTSPOTS.find(h => h.id === 'middle_door');
+      if (doorSpot && Math.hypot(u - doorSpot.hitU, v - doorSpot.hitV) <= doorSpot.hitR * 1.25) {
+        hideContextMenus();
+        window.CoupleVenues.switchToVenue('plaza', false);
+        return;
+      }
+    } else if (window.CoupleVenues?.handleStageDoubleClick?.(u, v)) {
+      return;
     }
   });
 
@@ -4405,6 +4423,7 @@
 
     if (inHome) {
       drawRoomAmbientLighting(nowMs);
+      window.CoupleVenues?.drawHomePortalAndMinimap?.(ctx, roomRect, nowMs, state.characters, state.myRole, state.hoveredHotspot);
     } else {
       window.CoupleVenues.drawVenueWorldOverCharacters(ctx, roomRect, nowMs, state.characters, state.myRole);
     }
@@ -6466,6 +6485,20 @@
       } else if (e.code === 'KeyF') {
         e.preventDefault();
         toggleShashasakEffect(undefined, false);
+      } else if (e.code === 'KeyG' || e.code === 'Tab') {
+        e.preventDefault();
+        window.CoupleVenues?.openWorldMapDialog?.();
+      } else if (e.code === 'KeyE') {
+        if (window.CoupleVenues?.isHome?.()) {
+          const me = getMe();
+          if (me.inRoom && Math.hypot(me.u - MIDDLE_DOOR_WALK.u, me.v - MIDDLE_DOOR_WALK.v) < 0.14) {
+            e.preventDefault();
+            hideContextMenus();
+            window.CoupleVenues.switchToVenue('plaza', false);
+          }
+        } else if (window.CoupleVenues?.tryEnterNearbyPortal?.()) {
+          e.preventDefault();
+        }
       }
     });
 
@@ -6544,6 +6577,46 @@
       getCoupleImg: type => getCoupleSprite(state.outfits[state.myRole], type),
       walkToCustomSeat: spot => startWalkToFurnitureSpot(spot),
       walkToFloorPoint: (u, v) => commandMoveToFloor(u, v),
+      teleportToPoint: (u, v) => {
+        const me = getMe();
+        if (!me.inRoom) enterRoom();
+        cancelCombinedInteractionIfMine();
+        window.CoupleVenues?.disembarkRide?.(state.myRole);
+        const dest = clampToFloor(u, v);
+        me.u = dest.u;
+        me.v = dest.v;
+        me.targetU = dest.u;
+        me.targetV = dest.v;
+        me.pendingSpot = null;
+        me.pendingCoupleAction = null;
+        me.pose = 'idle';
+        me.hopVel = 0.0042;
+        spawnClickRipple(dest.u, dest.v, '#38bdf8');
+        spawnParticles(dest.u, dest.v, ['⚡', '✨', '💨'], 7, 0.05);
+        playSfx('dress');
+        if (window.CoupleVenues?.isHandInHand?.()) {
+          const partner = getPartner();
+          if (partner.inRoom && !partner.grabbedBy) {
+            const pDest = clampToFloor(dest.u + (state.myRole === 'girl' ? 0.048 : -0.048), dest.v + 0.004);
+            partner.u = pDest.u;
+            partner.v = pDest.v;
+            partner.targetU = pDest.u;
+            partner.targetV = pDest.v;
+            partner.pose = 'idle';
+            publishRealtimeEvent({
+              kind: 'hand_move',
+              id: 'hm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+              role: partner.role,
+              targetU: Number(pDest.u.toFixed(4)),
+              targetV: Number(pDest.v.toFixed(4)),
+              facing: me.facing
+            });
+          }
+        }
+        updateDockActiveStates();
+        publishMyCharacter(true);
+      },
+      isKeyboardMoving: () => heldMoveKeys.size > 0,
       setActivity: act => setMyActivityStatus(act),
       sendSpeechBubble,
       spawnParticles,

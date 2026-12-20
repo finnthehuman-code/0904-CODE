@@ -4925,3 +4925,589 @@ body.screen-pen-mode #ephemeral-doodle-canvas {
   border-color: transparent;
   color: #ffffff;
 }
+
+/* ==========================================================================
+   v15: MapleStory-Style Interactive Continent World Map & Smooth Portal FX
+   ========================================================================== */
+.venue-transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 52%, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.94) 68%),
+    #090d1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(1.03);
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.venue-transition-overlay.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.vt-portal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 28px;
+  border-radius: 22px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1.5px solid rgba(125, 211, 252, 0.45);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48), 0 0 28px rgba(56, 189, 248, 0.25);
+  text-align: center;
+  transform: translateY(8px);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.venue-transition-overlay.is-active .vt-portal-card {
+  transform: translateY(0);
+}
+
+.vt-region-tag {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(56, 189, 248, 0.20);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.vt-venue-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.vt-route-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.rpg-area-crest {
+  position: fixed;
+  left: 50%;
+  top: 78px;
+  z-index: 36;
+  pointer-events: none;
+  transform: translate3d(-50%, 0, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 22px 10px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.86));
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(10px);
+  opacity: 1;
+  transition: opacity 320ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rpg-area-crest.is-fading {
+  opacity: 0;
+  transform: translate3d(-50%, -10px, 0);
+}
+
+.rpg-crest-region {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fde047;
+  letter-spacing: 0.04em;
+}
+
+.rpg-crest-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .venue-transition-overlay,
+  .vt-portal-card,
+  .rpg-area-crest {
+    transition-duration: 60ms;
+    transform: none;
+  }
+  .rpg-area-crest,
+  .rpg-area-crest.is-fading {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* MapleStory Continent World Map Modal */
+.maple-worldmap-dialog .maple-worldmap-sheet {
+  width: min(1140px, calc(100vw - 24px));
+  max-width: 1140px;
+}
+
+.wm-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wm-view-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  gap: 3px;
+}
+
+.wm-view-tab {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.wm-view-tab.active {
+  background: var(--accent-blue);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(49, 130, 246, 0.30);
+}
+
+.wm-top-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wm-region-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wm-region-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.wm-region-chip {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 99px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-secondary);
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.wm-region-chip.active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: var(--surface-solid);
+}
+
+.worldmap-together-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, rgba(255, 77, 109, 0.12), rgba(49, 130, 246, 0.12));
+  border: 1px solid var(--border-hairline);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.wm-maple-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+@media (max-width: 920px) {
+  .wm-maple-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.maple-map-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0f172a;
+  border: 2px solid rgba(250, 204, 21, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 12px 32px rgba(15, 23, 42, 0.22);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.maple-continent-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.maple-routes-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.maple-route-base {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.62);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 7;
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.55));
+}
+
+.maple-route-active {
+  fill: none;
+  stroke: #fde047;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 9 7;
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .maple-route-active {
+    animation: maple-dash-flow 0.9s linear infinite;
+  }
+}
+
+@keyframes maple-dash-flow {
+  to { stroke-dashoffset: -32; }
+}
+
+.maple-nodes-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.maple-node-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: transparent;
+  border: 0;
+  padding: 2px;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+}
+
+.maple-node-pin.is-dimmed {
+  opacity: 0.32;
+}
+
+.maple-node-pin:hover,
+.maple-node-pin:focus-visible,
+.maple-node-pin.is-selected {
+  transform: translate(-50%, -54%) scale(1.10);
+  z-index: 6;
+}
+
+.maple-node-pin.is-current {
+  z-index: 5;
+}
+
+.maple-gem {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #93c5fd, #2563eb 68%, #1e3a8a);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.maple-node-pin.is-hub .maple-gem {
+  width: 36px;
+  height: 36px;
+  background: radial-gradient(circle at 32% 28%, #fef08a, #f97316 62%, #be123c);
+  border-color: #fef9c3;
+  box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.35), 0 6px 14px rgba(15, 23, 42, 0.5);
+  font-size: 16px;
+}
+
+.maple-node-pin[data-region="nature"] .maple-gem {
+  background: radial-gradient(circle at 32% 28%, #bbf7d0, #10b981 66%, #065f46);
+}
+.maple-node-pin[data-region="snow"] .maple-gem {
+  background: radial-gradient(circle at 32% 28%, #e0f2fe, #38bdf8 64%, #0369a1);
+}
+.maple-node-pin[data-region="city"] .maple-gem {
+  background: radial-gradient(circle at 32% 28%, #f5d0fe, #a855f7 66%, #581c87);
+}
+.maple-node-pin[data-region="ocean"] .maple-gem {
+  background: radial-gradient(circle at 32% 28%, #fed7aa, #0ea5e9 66%, #0c4a6e);
+}
+
+.maple-node-pin.is-selected .maple-gem {
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.85), 0 6px 16px rgba(15, 23, 42, 0.55);
+}
+
+.maple-node-pin.is-current .maple-gem::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid #fde047;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .maple-node-pin.is-current .maple-gem::after {
+    animation: maple-here-pulse 1.5s ease-out infinite;
+  }
+}
+
+@keyframes maple-here-pulse {
+  0% { transform: scale(0.88); opacity: 0.95; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+.maple-node-label {
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #f8fafc;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.maple-node-pin.is-selected .maple-node-label,
+.maple-node-pin.is-current .maple-node-label {
+  background: #fde047;
+  border-color: #ca8a04;
+  color: #1e293b;
+}
+
+.maple-node-avatars {
+  position: absolute;
+  top: -13px;
+  right: -12px;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.maple-node-avatars img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.maple-node-avatars img.is-girl { border-color: #ff4d6d; }
+.maple-node-avatars img.is-boy  { border-color: #38bdf8; margin-left: -6px; }
+
+.maple-map-legend {
+  position: absolute;
+  left: 10px;
+  bottom: 9px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.80);
+  backdrop-filter: blur(6px);
+  color: #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.lg-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: -1px;
+  border: 1.5px solid #ffffff;
+}
+.lg-dot.is-hub   { background: #f97316; }
+.lg-dot.is-field { background: #3b82f6; }
+.lg-line {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2.5px dashed #fde047;
+  margin-right: 4px;
+  vertical-align: 3px;
+}
+
+/* Right Maple Map Inspector Panel */
+.maple-inspector-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px;
+  border-radius: 18px;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--border-hairline);
+}
+
+.wm-insp-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.wm-insp-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wm-insp-region-pill {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.wm-insp-here-badge {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: #eab308;
+  color: #1e293b;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+
+.wm-insp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.wm-insp-body h2 {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: var(--ink-primary);
+  margin: 0;
+}
+
+.wm-insp-body p {
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.wm-insp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wm-insp-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink-tertiary);
+}
+
+.wm-insp-route {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-blue);
+  background: var(--surface-solid);
+  border: 1px solid var(--border-hairline);
+  border-radius: 9px;
+  padding: 5px 8px;
+  line-height: 1.35;
+}
+
+.wm-insp-tags,
+.wm-insp-neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.wm-act-tag {
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-hairline);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.wm-neighbor-chip {
+  height: 25px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.wm-neighbor-chip:hover {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+}
+
+.wm-travel-cta-btn {
+  height: 40px;
+  font-size: 13.5px;
+  font-weight: 900;
+}
