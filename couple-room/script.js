@@ -248,6 +248,8 @@
       typingUntil: 0,
       hopOffset: 0,
       hopVel: 0,
+      iceVx: 0,
+      iceVy: 0,
       lastActiveAt: 0,
       sessionId: ''
     };
@@ -1008,8 +1010,11 @@
       return;
     }
 
+    window.CoupleVenues?.disembarkRide?.(state.myRole);
     const dest = clampToFloor(rawU, rawV);
     me.pose = 'walk';
+    me.iceVx = 0;
+    me.iceVy = 0;
     me.pendingSpot = null;
     me.pendingCoupleAction = null;
     me.targetU = dest.u;
@@ -1945,6 +1950,10 @@
       return;
     }
 
+    if (window.CoupleVenues?.handleStageBackgroundClick?.(u, v)) {
+      return;
+    }
+
     commandMoveToFloor(u, v);
   });
 
@@ -1989,7 +1998,20 @@
       hintEl.style.top = `${sy}px`;
       hintEl.classList.remove('hidden');
     } else if (hintEl) {
-      hintEl.classList.add('hidden');
+      const curVenue = window.CoupleVenues?.getCurrentVenue?.();
+      if (curVenue === 'aquarium' && v >= 0.05 && v <= 0.58 && u >= 0.05 && u <= 0.93) {
+        hintEl.textContent = '🍤 클릭하여 수조 물고기·바다거북에게 먹이 주기';
+        hintEl.style.left = `${sx}px`;
+        hintEl.style.top = `${sy}px`;
+        hintEl.classList.remove('hidden');
+      } else if (curVenue === 'park' && u >= 0.45 && v <= 0.28) {
+        hintEl.textContent = '🍞 클릭하여 헤엄치는 오리 가족에게 먹이 주기';
+        hintEl.style.left = `${sx}px`;
+        hintEl.style.top = `${sy}px`;
+        hintEl.classList.remove('hidden');
+      } else {
+        hintEl.classList.add('hidden');
+      }
     }
   });
 
@@ -2019,8 +2041,39 @@
   });
 
   // --------------------------------------------------------------------------
-  // 11. 60fps Game Loop & Realistic Isometric Screen Projection
+  // 11. 60fps Game Loop, WASD/Arrow Keyboard Controls & Isometric Projection
   // --------------------------------------------------------------------------
+  const MOVE_KEY_MAP = {
+    KeyW: 'up', ArrowUp: 'up',
+    KeyS: 'down', ArrowDown: 'down',
+    KeyA: 'left', ArrowLeft: 'left',
+    KeyD: 'right', ArrowRight: 'right'
+  };
+  const heldMoveKeys = new Set();
+  let wasKeyboardMoving = false;
+  let handKeySyncTimer = 0;
+
+  window.addEventListener('keydown', e => {
+    const dir = MOVE_KEY_MAP[e.code];
+    if (!dir || e.ctrlKey || e.metaKey || e.altKey) return;
+    const active = document.activeElement;
+    const tag = active?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || active?.isContentEditable || document.querySelector('dialog[open]')) {
+      return;
+    }
+    e.preventDefault();
+    heldMoveKeys.add(dir);
+  });
+
+  window.addEventListener('keyup', e => {
+    const dir = MOVE_KEY_MAP[e.code];
+    if (dir) heldMoveKeys.delete(dir);
+  });
+
+  window.addEventListener('blur', () => {
+    heldMoveKeys.clear();
+  });
+
   let lastFrameTime = performance.now();
   let bedHeartTimer = 0;
   let musicNoteTimer = 0;
@@ -2031,6 +2084,80 @@
     const dtSec = Math.min(0.05, dt / 1000);
     const isIceRink = window.CoupleVenues?.getCurrentVenue?.() === 'rink';
     window.CoupleVenues?.updateVenueSimulation?.(dtSec, nowMs, state.characters);
+
+    // Continuous WASD / Arrow-Key Movement (+ Shift Turbo Booster & Hand-in-Hand Sync!)
+    const me = getMe();
+    const kx = (heldMoveKeys.has('right') ? 1 : 0) - (heldMoveKeys.has('left') ? 1 : 0);
+    const ky = (heldMoveKeys.has('down') ? 1 : 0) - (heldMoveKeys.has('up') ? 1 : 0);
+
+    if ((kx !== 0 || ky !== 0) && me.inRoom && !me.grabbedBy && !state.grabSession.active) {
+      dismissGuideOnce();
+      window.CoupleVenues?.disembarkRide?.(state.myRole);
+      cancelCombinedInteractionIfMine();
+
+      const kLen = Math.hypot(kx, ky);
+      const nx = kx / kLen;
+      const ny = ky / kLen;
+      const mySpeed = window.CoupleVenues?.getMovementSpeedForRole?.(state.myRole) ?? (isIceRink ? 0.39 : 0.245);
+      const nextPt = clampToFloor(me.u + nx * mySpeed * dtSec, me.v + ny * mySpeed * dtSec);
+
+      const prevStepIdx = Math.floor(me.walkPhase / Math.PI);
+      me.u = nextPt.u;
+      me.v = nextPt.v;
+      me.targetU = nextPt.u;
+      me.targetV = nextPt.v;
+      me.pendingSpot = null;
+      me.pendingCoupleAction = null;
+      me.pose = 'walk';
+      me.walkPhase += dtSec * (isIceRink ? 19.5 : 16.5);
+      const nextStepIdx = Math.floor(me.walkPhase / Math.PI);
+
+      if (Math.abs(nx) > 0.01) me.facing = nx >= 0 ? 1 : -1;
+      if (isIceRink) {
+        me.iceVx = nx * mySpeed * 0.46;
+        me.iceVy = ny * mySpeed * 0.46;
+      }
+      if (nextStepIdx !== prevStepIdx) spawnStepDust(me.u, me.v);
+
+      if (window.CoupleVenues?.isHandInHand?.()) {
+        const partner = getPartner();
+        if (partner.inRoom && !partner.grabbedBy) {
+          const sideOffset = state.myRole === 'girl' ? 0.052 : -0.052;
+          const pDest = clampToFloor(me.u + sideOffset, me.v + 0.004);
+          partner.targetU = pDest.u;
+          partner.targetV = pDest.v;
+          partner.pose = 'walk';
+          partner.facing = me.facing;
+          handKeySyncTimer += dt;
+          if (handKeySyncTimer >= 160) {
+            handKeySyncTimer = 0;
+            publishRealtimeEvent({
+              kind: 'hand_move',
+              id: 'hm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+              role: partner.role,
+              targetU: Number(pDest.u.toFixed(4)),
+              targetV: Number(pDest.v.toFixed(4)),
+              facing: me.facing
+            });
+          }
+        }
+      }
+
+      wasKeyboardMoving = true;
+      walkStreamTimer += dt;
+      if (walkStreamTimer >= 110) {
+        walkStreamTimer = 0;
+        publishMyCharacter(false);
+      }
+    } else if (wasKeyboardMoving) {
+      wasKeyboardMoving = false;
+      if (me.pose === 'walk' && Math.hypot(me.targetU - me.u, me.targetV - me.v) < 0.004) {
+        me.pose = 'idle';
+        me.walkPhase = 0;
+        updateDockActiveStates();
+        publishMyCharacter(true);
+      }
+    }
 
     ['girl', 'boy'].forEach(role => {
       const ch = state.characters[role];
@@ -2050,11 +2177,15 @@
         }
       }
 
+      if (role === state.myRole && wasKeyboardMoving) {
+        return;
+      }
+
       if (ch.pose === 'walk') {
         const du = ch.targetU - ch.u;
         const dv = ch.targetV - ch.v;
         const dist = Math.hypot(du, dv);
-        const speed = isIceRink ? 0.305 : 0.245;
+        const speed = window.CoupleVenues?.getMovementSpeedForRole?.(role) ?? (isIceRink ? 0.39 : 0.245);
 
         if (dist <= speed * dtSec || dist < 0.003) {
           ch.u = ch.targetU;
@@ -2062,6 +2193,8 @@
           ch.walkPhase = 0;
 
           if (ch.pendingSpot) {
+            ch.iceVx = 0;
+            ch.iceVy = 0;
             const sp = ch.pendingSpot;
             ch.pendingSpot = null;
             if (sp.id === 'exit_now') {
@@ -2085,6 +2218,8 @@
               publishMyCharacter(true);
             }
           } else if (ch.pendingCoupleAction && role === state.myRole) {
+            ch.iceVx = 0;
+            ch.iceVy = 0;
             const act = ch.pendingCoupleAction;
             ch.pendingCoupleAction = null;
             ch.pose = 'idle';
@@ -2099,9 +2234,15 @@
           }
         } else {
           const prevStepIdx = Math.floor(ch.walkPhase / Math.PI);
-          ch.u += (du / dist) * speed * dtSec;
-          ch.v += (dv / dist) * speed * dtSec;
-          ch.walkPhase += dtSec * 16.5;
+          const dirU = du / dist;
+          const dirV = dv / dist;
+          ch.u += dirU * speed * dtSec;
+          ch.v += dirV * speed * dtSec;
+          ch.walkPhase += dtSec * (isIceRink ? 19.5 : 16.5);
+          if (isIceRink) {
+            ch.iceVx = dirU * speed * 0.42;
+            ch.iceVy = dirV * speed * 0.42;
+          }
           const nextStepIdx = Math.floor(ch.walkPhase / Math.PI);
 
           if (Math.abs(du) > 0.002) ch.facing = du >= 0 ? 1 : -1;
@@ -2115,6 +2256,25 @@
             }
           }
         }
+      } else if (isIceRink && ch.pose === 'idle' && !ch.pendingSpot) {
+        // Realistic Ice-Skating Inertia Glide on Stop!
+        const glideMag = Math.hypot(ch.iceVx || 0, ch.iceVy || 0);
+        if (glideMag > 0.008) {
+          const glided = clampToFloor(ch.u + ch.iceVx * dtSec, ch.v + ch.iceVy * dtSec);
+          ch.u = glided.u;
+          ch.v = glided.v;
+          ch.targetU = glided.u;
+          ch.targetV = glided.v;
+          const friction = Math.pow(0.90, dt / 16.67);
+          ch.iceVx *= friction;
+          ch.iceVy *= friction;
+        } else {
+          ch.iceVx = 0;
+          ch.iceVy = 0;
+        }
+      } else if (!isIceRink) {
+        ch.iceVx = 0;
+        ch.iceVy = 0;
       }
     });
 
@@ -2572,6 +2732,7 @@
     if (!inter || !COMBINED_INTERACTIONS.has(inter.type)) return false;
     if (!state.characters.girl.inRoom || !state.characters.boy.inRoom) return false;
     if (state.characters.girl.grabbedBy || state.characters.boy.grabbedBy) return false;
+    if (window.CoupleVenues?.getCharacterRideOverrideUV?.('girl') || window.CoupleVenues?.getCharacterRideOverrideUV?.('boy')) return false;
     return Boolean(getCoupleSprite(inter.outfit, inter.type));
   }
 
@@ -2639,6 +2800,8 @@
 
   function drawCharacter(ch, nowMs) {
     if (!ch.inRoom) return;
+    // Skip standing ground sprite when character is boarded inside rotating Ferris cabin or Carousel horse!
+    if (window.CoupleVenues?.getCharacterRideOverrideUV?.(ch.role)) return;
     const outfit = validOutfit(state.outfits[ch.role]);
     const acc = validAcc(state.accessories[ch.role]);
     const pos = uvToScreen(ch.u, ch.v);
@@ -2820,6 +2983,13 @@
     ctx.scale(flipX * scaleMagX, scaleY);
 
     ctx.drawImage(sprite, -baseW * 0.5, -baseH, baseW, baseH);
+    window.CoupleVenues?.drawEquippedIceSkates?.(
+      ctx,
+      baseW,
+      baseH,
+      Boolean(window.CoupleVenues?.isRoleSpeedBoosted?.(ch.role)),
+      nowMs
+    );
 
     // Draw warm rising steam wisps above mug when resting!
     if (poseKey === 'rest') {
@@ -3144,8 +3314,15 @@
       hudEl.classList.remove('hidden');
 
       let headX = 0, headY = 0, footOffset = 0;
+      const rideOverride = window.CoupleVenues?.getCharacterRideOverrideUV?.(role);
 
-      if (combinedActive && inter) {
+      if (rideOverride) {
+        const rPos = uvToScreen(rideOverride.u, rideOverride.v);
+        const rH = roomRect.h * (rideOverride.ride === 'ferris' ? 0.058 : 0.118);
+        headX = rPos.x;
+        headY = rPos.y - rH;
+        footOffset = rH + 14;
+      } else if (combinedActive && inter) {
         const cPos = uvToScreen(inter.u, inter.v);
         const depthScale = 0.88 + inter.v * 0.22;
         const heightFactor = inter.type === 'shower' ? 0.246 : 0.224;
@@ -3157,8 +3334,11 @@
         headY = cPos.y - cH;
         footOffset = cH + 6;
       } else {
-        const depthScale = 0.88 + ch.v * 0.22;
-        const baseH = roomRect.h * 0.215 * depthScale;
+        const venueDef = window.CoupleVenues?.getDef?.();
+        const inHome = !venueDef || venueDef.id === 'home';
+        const depthScale = inHome ? (0.88 + ch.v * 0.22) : (0.76 + ch.v * 0.34);
+        const charScaleFactor = inHome ? 0.215 : (venueDef.charScale || 0.195);
+        const baseH = roomRect.h * charScaleFactor * depthScale;
         const pos = uvToScreen(ch.u, ch.v);
         const liftOffset = ch.grabbedBy ? roomRect.h * 0.048 : 0;
 
@@ -3204,7 +3384,13 @@
         const emoteTag = (!combinedActive && ch.emote && EMOTE_META[ch.emote] && now < ch.emoteUntil)
           ? EMOTE_META[ch.emote].label
           : '';
-        const lbl = combinedActive ? '' : (emoteTag || poseLabels[ch.pose] || '');
+        const rideTag = rideOverride
+          ? (rideOverride.ride === 'ferris' ? '· 🎡 관람차 탑승' : '· 🎠 회전목마 탑승')
+          : '';
+        const skateTag = (!rideTag && window.CoupleVenues?.getCurrentVenue?.() === 'rink' && !poseLabels[ch.pose])
+          ? (window.CoupleVenues.isRoleSpeedBoosted(role) ? '· ⚡ 부스터!' : '· ⛸️ 스케이트')
+          : '';
+        const lbl = combinedActive ? '' : (rideTag || emoteTag || poseLabels[ch.pose] || skateTag || '');
         poseEl.textContent = lbl;
         poseEl.classList.toggle('hidden', !lbl);
       }
@@ -3256,7 +3442,7 @@
       }
       drawRealisticScreens(nowMs);
     } else {
-      window.CoupleVenues.drawVenueWorldUnderCharacters(ctx, roomRect, nowMs);
+      window.CoupleVenues.drawVenueWorldUnderCharacters(ctx, roomRect, nowMs, state.characters);
     }
 
     drawHotspotHoverRing(nowMs);
