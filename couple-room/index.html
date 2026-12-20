@@ -129,6 +129,27 @@
         <span class="love-count-text" id="love-count-text">45%</span>
       </div>
 
+      <button type="button" class="micro-fab" id="toggle-screen-pen-btn" title="방 화면 위에 펜으로 일시적 실시간 낙서하기 (자동으로 사라짐)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+          <path d="M2 2l7.586 7.586"/>
+        </svg>
+        <span class="micro-fab-label" id="screen-pen-side-label">화면 펜 낙서</span>
+      </button>
+
+      <button type="button" class="micro-fab" id="open-sketchpad-side-btn" title="커플 도화지 켜서 함께 그림 그리고 낙서 남기기">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="13.5" cy="6.5" r="1.5"/>
+          <circle cx="17.5" cy="10.5" r="1.5"/>
+          <circle cx="8.5" cy="7.5" r="1.5"/>
+          <circle cx="6.5" cy="12.5" r="1.5"/>
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+        </svg>
+        <span class="micro-fab-label">커플 도화지</span>
+        <span class="unread-dot hidden" id="sketchpad-badge">0</span>
+      </button>
+
       <button type="button" class="micro-fab" id="open-gemini-side-btn" title="제미나이 AI 커플 공동 채팅">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
@@ -180,9 +201,10 @@
         <span class="micro-fab-label" id="current-outfit-chip">데일리룩</span>
       </button>
 
-      <button type="button" class="micro-fab" id="toggle-lighting-btn" title="방 조명 분위기 전환 (낮 / 노을 / 밤)">
-        <span id="lighting-icon" style="font-size:14px;">☀️</span>
-        <span class="micro-fab-label" id="lighting-label">낮 햇살</span>
+      <button type="button" class="micro-fab" id="toggle-lighting-btn" title="실내 노란 무드등 켜기 및 방 불 밝기 조절">
+        <span id="lighting-icon" style="font-size:14px;">💡</span>
+        <span class="micro-fab-label" id="lighting-label">조명 · 100%</span>
+        <span class="warm-lamp-dot hidden" id="warm-mood-dot"></span>
       </button>
 
       <button type="button" class="micro-fab" id="open-fridge-btn" title="냉장고 포스트잇 메모장">
@@ -206,6 +228,68 @@
         <span id="sound-icon" style="font-size:14px;">🔊</span>
       </button>
     </aside>
+
+    <!-- Floating Smart Room Lighting & Warm Yellow Mood Lamp Controller -->
+    <section class="lighting-popover hidden" id="lighting-popover" aria-label="실내 노란 무드등 및 방 밝기 조절">
+      <div class="lighting-pop-header">
+        <strong>💡 실내 조명 &amp; 노란 무드등</strong>
+        <button type="button" class="dialog-close-btn" id="lighting-popover-close-btn" aria-label="닫기" style="width:26px;height:26px;font-size:12px;">✕</button>
+      </div>
+
+      <button type="button" class="warm-mood-card" id="warm-mood-toggle-btn">
+        <div class="warm-mood-card-left">
+          <span class="warm-bulb-icon">🕯️</span>
+          <div>
+            <strong>실내 노란빛 무드등</strong>
+            <span>포근한 2700K 노란 조명을 방 안에 켜요</span>
+          </div>
+        </div>
+        <span class="warm-state-pill" id="warm-mood-state-pill">OFF</span>
+      </button>
+
+      <div class="lighting-slider-group">
+        <div class="lighting-slider-head">
+          <span>💡 방 불 밝기</span>
+          <strong id="room-brightness-val">100%</strong>
+        </div>
+        <input type="range" id="room-brightness-slider" min="0" max="100" value="100" aria-label="방 불 밝기 조절">
+      </div>
+
+      <div class="lighting-slider-group">
+        <div class="lighting-slider-head">
+          <span>✨ 노란 무드등 세기</span>
+          <strong id="warm-intensity-val">82%</strong>
+        </div>
+        <input type="range" id="warm-intensity-slider" min="20" max="100" value="82" aria-label="노란 무드등 세기 조절">
+      </div>
+
+      <div class="lighting-presets-grid">
+        <button type="button" class="light-preset-chip" data-light-preset="bright">☀️ 환한 기본등</button>
+        <button type="button" class="light-preset-chip" data-light-preset="cozy_yellow">🕯️ 노란 무드등</button>
+        <button type="button" class="light-preset-chip" data-light-preset="sunset_warm">🌅 노을빛 감성</button>
+        <button type="button" class="light-preset-chip" data-light-preset="cinema_night">🌙 심야 시네마</button>
+      </div>
+    </section>
+
+    <!-- Floating Ephemeral Screen Pen Toolbar (Temporary Live Screen Doodle) -->
+    <div class="screen-pen-toolbar hidden" id="screen-pen-toolbar" role="toolbar" aria-label="화면 일시 낙서 펜 도구">
+      <span class="pen-mode-badge">🪄 화면 펜 (잠시 후 자동 소멸)</span>
+      <div class="pen-color-dots">
+        <button type="button" class="pen-dot active" data-ephem-color="#ff4d6d" style="background:#ff4d6d" aria-label="핑크"></button>
+        <button type="button" class="pen-dot" data-ephem-color="#FEE500" style="background:#FEE500" aria-label="옐로우"></button>
+        <button type="button" class="pen-dot" data-ephem-color="#38bdf8" style="background:#38bdf8" aria-label="스카이"></button>
+        <button type="button" class="pen-dot" data-ephem-color="#4ade80" style="background:#4ade80" aria-label="민트"></button>
+        <button type="button" class="pen-dot" data-ephem-color="#c084fc" style="background:#c084fc" aria-label="퍼플"></button>
+        <button type="button" class="pen-dot" data-ephem-color="#ffffff" style="background:#ffffff" aria-label="화이트"></button>
+      </div>
+      <div class="pen-size-pills">
+        <button type="button" class="pen-size-btn" data-ephem-size="3">세필</button>
+        <button type="button" class="pen-size-btn active" data-ephem-size="5.5">보통</button>
+        <button type="button" class="pen-size-btn" data-ephem-size="10">네온형광</button>
+      </div>
+      <button type="button" class="pen-util-btn" id="screen-pen-clear-btn" title="화면의 일시 낙서 즉시 지우기">🧹 지우기</button>
+      <button type="button" class="pen-close-pill" id="screen-pen-close-btn">✕ 펜 끄기</button>
+    </div>
 
     <!-- Non-Blocking Floating Draggable & Minimizable YouTube Watch Party Cinema -->
     <section class="yt-watch-panel hidden" id="yt-watch-panel" aria-label="유튜브 실시간 같이 보기 플레이어">
@@ -252,6 +336,7 @@
     <!-- Main Interactive Room Stage -->
     <main class="room-stage" id="room-stage">
       <canvas id="room-canvas"></canvas>
+      <canvas id="ephemeral-doodle-canvas" aria-label="실시간 화면 일시 낙서 레이어"></canvas>
 
       <!-- Crisp DOM Overlay for Character Speech Bubbles, Name Tags & Contextual Menus -->
       <div class="world-overlay" id="world-overlay">
@@ -361,6 +446,8 @@
           aria-label="말풍선 메시지 입력"
         >
 
+        <button type="button" class="text-chip-btn doodle-inline-btn" id="composer-screen-pen-btn" title="방 화면 위에 일시적으로 펜 낙서하기">🪄 펜</button>
+        <button type="button" class="text-chip-btn doodle-inline-btn" id="composer-sketchpad-btn" title="커플 도화지 켜서 낙서 남기기">🎨 도화지</button>
         <button type="button" class="text-chip-btn ai-inline-btn" id="open-gemini-composer-btn" title="연인과 함께 쓰는 제미나이 AI 채팅 열기">✨ AI</button>
 
         <label class="pin-toggle-label" title="내가 자리를 비워도 머리 위에 상태 말풍선을 계속 띄워둡니다">
@@ -1042,12 +1129,90 @@
     </div>
   </dialog>
 
-  <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub & Multiplayer Arcade Engines -->
+  <!-- 10. Persistent Shared Couple Sketchpad & Doodle Gallery Dialog -->
+  <dialog id="sketchpad-dialog" class="app-dialog wide-dialog" closedby="any" aria-labelledby="sketchpad-dialog-title">
+    <div class="dialog-sheet">
+      <div class="dialog-header">
+        <div>
+          <h1 id="sketchpad-dialog-title">🎨 우리 커플 도화지 &amp; 낙서장</h1>
+          <p class="dialog-subtitle">연인과 실시간으로 함께 그리거나, 도화지에 그림·손글씨 낙서를 남겨 보관할 수 있어요</p>
+        </div>
+        <button type="button" class="dialog-close-btn" data-close-dialog="sketchpad-dialog" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="dialog-body sketchpad-dialog-body">
+        <!-- Top Drawing Tool Palette -->
+        <div class="sketch-toolbar">
+          <div class="sketch-tool-group">
+            <button type="button" class="sketch-tool-btn active" data-sketch-tool="pen">✏️ 펜</button>
+            <button type="button" class="sketch-tool-btn" data-sketch-tool="marker">🖍️ 형광펜</button>
+            <button type="button" class="sketch-tool-btn" data-sketch-tool="eraser">🧽 지우개</button>
+          </div>
+
+          <div class="sketch-color-group">
+            <button type="button" class="sketch-swatch active" data-sketch-color="#191f28" style="background:#191f28" aria-label="검정"></button>
+            <button type="button" class="sketch-swatch" data-sketch-color="#ff4d6d" style="background:#ff4d6d" aria-label="로즈"></button>
+            <button type="button" class="sketch-swatch" data-sketch-color="#fb923c" style="background:#fb923c" aria-label="오렌지"></button>
+            <button type="button" class="sketch-swatch" data-sketch-color="#eab308" style="background:#eab308" aria-label="옐로우"></button>
+            <button type="button" class="sketch-swatch" data-sketch-color="#22c55e" style="background:#22c55e" aria-label="그린"></button>
+            <button type="button" class="sketch-swatch" data-sketch-color="#38bdf8" style="background:#38bdf8" aria-label="스카이"></button>
+            <button type="button" class="sketch-swatch" data-sketch-color="#6366f1" style="background:#6366f1" aria-label="인디고"></button>
+            <button type="button" class="sketch-swatch" data-sketch-color="#a855f7" style="background:#a855f7" aria-label="퍼플"></button>
+            <button type="button" class="sketch-swatch" data-sketch-color="#ffffff" style="background:#ffffff;border:1px solid #cbd5e1;" aria-label="화이트"></button>
+            <input type="color" id="sketch-custom-color" value="#ff4d6d" title="원하는 색상 직접 고르기" aria-label="사용자 지정 색상">
+          </div>
+
+          <div class="sketch-tool-group">
+            <button type="button" class="sketch-size-chip" data-sketch-size="3">얇게</button>
+            <button type="button" class="sketch-size-chip active" data-sketch-size="6">보통</button>
+            <button type="button" class="sketch-size-chip" data-sketch-size="13">굵게</button>
+          </div>
+
+          <div class="sketch-tool-group">
+            <button type="button" class="sketch-paper-chip active" data-paper-theme="grid">📒 모눈</button>
+            <button type="button" class="sketch-paper-chip" data-paper-theme="white">🤍 순백</button>
+            <button type="button" class="sketch-paper-chip" data-paper-theme="pink">🩷 핑크</button>
+            <button type="button" class="sketch-paper-chip" data-paper-theme="chalk">🖤 칠판</button>
+          </div>
+
+          <div class="sketch-tool-group">
+            <button type="button" class="text-chip-btn" id="sketch-undo-btn" title="내 마지막 획 되돌리기">↩ 취소</button>
+            <button type="button" class="text-chip-btn" id="sketch-clear-btn" title="도화지 비우기">🗑️ 새 종이</button>
+            <button type="button" class="text-chip-btn" id="sketch-download-btn" title="그림 PNG 파일로 다운로드">💾 저장</button>
+          </div>
+        </div>
+
+        <!-- Main Shared Drawing Paper -->
+        <div class="sketchpad-stage-wrap">
+          <canvas id="sketchpad-canvas"></canvas>
+          <div class="sketch-partner-cursor hidden" id="sketch-partner-cursor">✏️ 연인</div>
+        </div>
+
+        <!-- Leave Doodle in Couple Album Form -->
+        <form class="sketch-save-bar" id="sketch-save-album-form" autocomplete="off">
+          <input type="text" id="sketch-caption-input" placeholder="도화지 낙서 제목이나 메시지 입력 (예: 먼저 자러 갈게 사랑해 ♥)" maxlength="50">
+          <button type="submit" class="primary-pill-btn">📌 낙서 남기기 (보관함 저장)</button>
+        </form>
+
+        <!-- Saved Couple Doodles Gallery -->
+        <div class="field-section">
+          <div class="saved-doodles-header">
+            <span class="section-label">🖼️ 우리가 남긴 도화지 낙서 보관함</span>
+            <span class="helper-caption" id="saved-doodles-count">0장 보관됨</span>
+          </div>
+          <div class="saved-doodles-grid" id="saved-doodles-grid"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
   <script src="music.js" defer></script>
   <script src="youtube_sync.js" defer></script>
   <script src="ai_hub.js" defer></script>
   <script src="arcade.js" defer></script>
+  <script src="doodle.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>

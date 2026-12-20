@@ -3499,3 +3499,482 @@ body[data-lighting="night"] .kakao-chat-form input {
     top: 72px;
   }
 }
+
+/* ==========================================================================
+   v8 Upgrades:
+   1) Smart Indoor Yellow Mood Lamp & Room Brightness Dimmer Popover
+   2) Ephemeral Live Screen Pen Overlay & Floating Toolbar
+   3) Persistent Shared Couple Sketchpad & Saved Doodle Gallery
+   ========================================================================== */
+
+.warm-lamp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 8px 2px rgba(251, 191, 36, 0.75);
+  flex-shrink: 0;
+}
+
+.lighting-popover {
+  position: fixed;
+  right: 146px;
+  top: 230px;
+  z-index: 44;
+  width: min(308px, calc(100vw - 24px));
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-dialog);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: toast-in 180ms ease-out both;
+}
+
+.lighting-pop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--ink-primary);
+}
+
+.warm-mood-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--border-hairline);
+  text-align: left;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.warm-mood-card.is-on {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.14));
+  border-color: #f59e0b;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.20);
+}
+
+.warm-mood-card-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.warm-bulb-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.warm-mood-card-left div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.warm-mood-card-left strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.warm-mood-card-left span {
+  font-size: 10.5px;
+  color: var(--ink-tertiary);
+}
+
+.warm-state-pill {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--surface-solid);
+  color: var(--ink-tertiary);
+  flex-shrink: 0;
+}
+
+.warm-mood-card.is-on .warm-state-pill {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+.lighting-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lighting-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.lighting-slider-head strong {
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.lighting-slider-group input[type="range"] {
+  width: 100%;
+  accent-color: #f59e0b;
+  cursor: pointer;
+}
+
+.lighting-presets-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.light-preset-chip {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.light-preset-chip:hover {
+  border-color: #f59e0b;
+  background: rgba(251, 191, 36, 0.14);
+}
+
+/* 2. Ephemeral Live Screen Pen Layer & Toolbar */
+#ephemeral-doodle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 14;
+  pointer-events: none;
+  touch-action: none;
+}
+
+body.screen-pen-mode #ephemeral-doodle-canvas {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.micro-fab.is-active-pen,
+.doodle-inline-btn.is-active-pen {
+  background: var(--accent-rose) !important;
+  color: #ffffff !important;
+  border-color: var(--accent-rose) !important;
+  box-shadow: 0 6px 18px rgba(255, 77, 109, 0.35);
+}
+
+.doodle-inline-btn {
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.screen-pen-toolbar {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(16px);
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100vw - 20px);
+}
+
+.pen-mode-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fda4af;
+  padding-left: 3px;
+  white-space: nowrap;
+}
+
+.pen-color-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pen-dot {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.pen-dot.active {
+  transform: scale(1.22);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 77, 109, 0.6);
+}
+
+.pen-size-pills {
+  display: inline-flex;
+  gap: 3px;
+  background: rgba(255, 255, 255, 0.09);
+  padding: 2px;
+  border-radius: 99px;
+}
+
+.pen-size-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.pen-size-btn.active {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.pen-util-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pen-close-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: #ff4d6d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* 3. Persistent Shared Couple Sketchpad & Doodle Gallery Dialog */
+.sketchpad-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 10px;
+}
+
+.sketch-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 15px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.sketch-tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.sketch-tool-btn,
+.sketch-size-chip,
+.sketch-paper-chip {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-hairline);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.sketch-tool-btn.active,
+.sketch-size-chip.active,
+.sketch-paper-chip.active {
+  background: var(--accent-blue);
+  color: #ffffff;
+  border-color: var(--accent-blue);
+}
+
+.sketch-color-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sketch-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: transform 130ms ease;
+}
+
+.sketch-swatch.active {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 2px var(--accent-blue);
+}
+
+#sketch-custom-color {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.sketchpad-stage-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 800 / 480;
+  max-height: 44dvh;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05);
+  background: #fffdf7;
+}
+
+#sketchpad-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sketch-partner-cursor {
+  position: absolute;
+  transform: translate(6px, -110%);
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--accent-rose);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+
+.sketch-save-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sketch-save-bar input {
+  flex: 1;
+  min-width: 180px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-solid);
+  color: var(--ink-primary);
+  font-size: 13px;
+}
+
+.saved-doodles-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.saved-doodles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.saved-doodle-card {
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.saved-doodle-thumb {
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  border-radius: 9px;
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  background: #ffffff;
+}
+
+.saved-doodle-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.saved-doodle-meta strong {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saved-doodle-meta span {
+  font-size: 10.5px;
+  color: var(--ink-tertiary);
+}
+
+.saved-doodle-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+@media (max-width: 640px) {
+  .lighting-popover {
+    right: 12px;
+    top: 76px;
+  }
+
+  .doodle-inline-btn {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+}

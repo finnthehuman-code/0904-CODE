@@ -173,8 +173,13 @@
       hitU: 0.472, hitV: 0.380, hitR: 0.048
     },
     {
+      id: 'sketch_table',
+      label: '🎨 원목 테이블 · 커플 도화지 낙서장 열기',
+      hitU: 0.266, hitV: 0.588, hitR: 0.036
+    },
+    {
       id: 'floor_lamp',
-      label: '스탠드 무드등 켜기/끄기',
+      label: '🕯️ 스탠드 노란 무드등 켜기/끄기',
       hitU: 0.648, hitV: 0.415, hitR: 0.044
     },
     {
@@ -258,6 +263,9 @@
     aiCompanion: localStorage.getItem('couple_ai_companion') !== 'off',
     lighting: localStorage.getItem('couple_lighting') || 'day',
     lampOn: true,
+    warmMoodOn: localStorage.getItem('couple_warm_mood') === '1',
+    warmMoodIntensity: Math.max(0.2, Math.min(1, Number(localStorage.getItem('couple_warm_int') || '0.82') || 0.82)),
+    roomBrightness: Math.max(0, Math.min(100, Number(localStorage.getItem('couple_room_bright') ?? '100'))),
     tvOn: false,
     pcOn: true,
     loveScore: 45,
@@ -680,6 +688,7 @@
     roomRect.h = Math.round(ROOM_NATIVE_H * fitScale);
     roomRect.x = Math.round(leftReserve + (availW - roomRect.w) * 0.5);
     roomRect.y = Math.round(topReserve + (availH - roomRect.h) * 0.5);
+    window.CoupleDoodle?.onResize?.();
   }
 
   window.addEventListener('resize', resizeCanvas);
@@ -758,6 +767,7 @@
     document.getElementById('partner-context-menu')?.classList.add('hidden');
     document.getElementById('door-context-menu')?.classList.add('hidden');
     document.getElementById('bed-context-menu')?.classList.add('hidden');
+    document.getElementById('lighting-popover')?.classList.add('hidden');
   }
 
   function openMenuAt(menuId, sx, sy) {
@@ -1012,15 +1022,23 @@
       window.CoupleArcade?.open?.();
       return;
     }
+    if (spot.id === 'sketch_table') {
+      playSfx('switch');
+      window.CoupleDoodle?.openSketchpad?.();
+      return;
+    }
     if (spot.id === 'fridge') {
       openFridgeDialog();
       return;
     }
     if (spot.id === 'floor_lamp') {
-      state.lampOn = !state.lampOn;
+      state.warmMoodOn = !state.warmMoodOn;
+      state.lampOn = state.warmMoodOn;
+      persistLightingPrefs();
+      syncLightingPopoverUI();
       playSfx('switch');
-      showToast(state.lampOn ? '스탠드 무드등을 켰어요' : '스탠드 무드등을 껐어요');
-      bumpAndPublishMeta();
+      showToast(state.warmMoodOn ? '🕯️ 실내 노란빛 무드등을 켰어요' : '실내 노란빛 무드등을 껐어요');
+      broadcastLightingRealtime(true);
       return;
     }
     if (spot.id === 'middle_door') {
@@ -2726,31 +2744,168 @@
     ctx.restore();
   }
 
-  function drawRoomAmbientLighting() {
-    if (state.lighting === 'sunset') {
-      ctx.save();
-      ctx.globalCompositeOperation = 'multiply';
-      ctx.fillStyle = 'rgba(255, 224, 196, 0.28)';
-      ctx.fillRect(roomRect.x, roomRect.y, roomRect.w, roomRect.h);
-      ctx.restore();
-    } else if (state.lighting === 'night') {
-      ctx.save();
-      ctx.fillStyle = 'rgba(12, 20, 38, 0.34)';
-      ctx.fillRect(roomRect.x, roomRect.y, roomRect.w, roomRect.h);
-      ctx.restore();
+  // Offscreen Alpha-Masked Isometric Room Lighting Buffer (0.0px bleed outside room walls!)
+  const roomLightCanvas = document.createElement('canvas');
+  roomLightCanvas.width = 486;
+  roomLightCanvas.height = 427;
+  const roomLightCtx = roomLightCanvas.getContext('2d');
+
+  function drawRoomAmbientLighting(nowMs) {
+    if (!isReady(roomImg)) return;
+    const lw = roomLightCanvas.width;
+    const lh = roomLightCanvas.height;
+    const bright = Math.max(0, Math.min(100, Number(state.roomBrightness ?? 100)));
+    const sliderDim = (100 - bright) / 100; // 0.0 (100% bright) .. 1.0 (0% dark)
+    const modeBaseDim = state.lighting === 'night' ? 0.24 : (state.lighting === 'sunset' ? 0.06 : 0);
+    const totalDim = Math.min(0.84, sliderDim * 0.80 + modeBaseDim * (1 - sliderDim * 0.65));
+
+    // 1. Interior Room Dimming & Active Light Source Cutouts (Strictly masked to room_iso alpha!)
+    if (totalDim > 0.008 || state.lighting === 'sunset') {
+      roomLightCtx.save();
+      roomLightCtx.globalCompositeOperation = 'source-over';
+      roomLightCtx.clearRect(0, 0, lw, lh);
+
+      if (state.lighting === 'sunset') {
+        roomLightCtx.fillStyle = 'rgba(255, 168, 102, 0.16)';
+        roomLightCtx.fillRect(0, 0, lw, lh);
+      }
+
+      if (totalDim > 0.008) {
+        roomLightCtx.fillStyle = `rgba(9, 14, 28, ${totalDim.toFixed(3)})`;
+        roomLightCtx.fillRect(0, 0, lw, lh);
+
+        // Punch realistic light pools out of room darkness around active light sources!
+        roomLightCtx.globalCompositeOperation = 'destination-out';
+
+        if (state.warmMoodOn) {
+          const wInt = state.warmMoodIntensity || 0.82;
+          // Standing lamp + bed warm light cutout
+          const lx = 0.615 * lw, ly = 0.485 * lh, lr = 0.44 * lw;
+          const lg = roomLightCtx.createRadialGradient(lx, ly, 4, lx, ly, lr);
+          lg.addColorStop(0, `rgba(0,0,0,${(0.76 * wInt).toFixed(3)})`);
+          lg.addColorStop(0.55, `rgba(0,0,0,${(0.38 * wInt).toFixed(3)})`);
+          lg.addColorStop(1, 'rgba(0,0,0,0)');
+          roomLightCtx.fillStyle = lg;
+          roomLightCtx.beginPath();
+          roomLightCtx.arc(lx, ly, lr, 0, Math.PI * 2);
+          roomLightCtx.fill();
+
+          // Desk & room center soft indirect cutout
+          const dx = 0.355 * lw, dy = 0.515 * lh, dr = 0.30 * lw;
+          const dg = roomLightCtx.createRadialGradient(dx, dy, 4, dx, dy, dr);
+          dg.addColorStop(0, `rgba(0,0,0,${(0.42 * wInt).toFixed(3)})`);
+          dg.addColorStop(1, 'rgba(0,0,0,0)');
+          roomLightCtx.fillStyle = dg;
+          roomLightCtx.beginPath();
+          roomLightCtx.arc(dx, dy, dr, 0, Math.PI * 2);
+          roomLightCtx.fill();
+        }
+
+        const ytActive = Boolean(window.CoupleYouTube?.isActive?.());
+        if (state.tvOn || ytActive) {
+          const tx = 0.751 * lw, ty = 0.442 * lh, tr = 0.16 * lw;
+          const tg = roomLightCtx.createRadialGradient(tx, ty, 3, tx, ty, tr);
+          tg.addColorStop(0, 'rgba(0,0,0,0.72)');
+          tg.addColorStop(1, 'rgba(0,0,0,0)');
+          roomLightCtx.fillStyle = tg;
+          roomLightCtx.beginPath();
+          roomLightCtx.arc(tx, ty, tr, 0, Math.PI * 2);
+          roomLightCtx.fill();
+        }
+
+        if (state.pcOn || window.CoupleMusic?.isPlaying?.()) {
+          const px = 0.302 * lw, py = 0.348 * lh, pr = 0.15 * lw;
+          const pg = roomLightCtx.createRadialGradient(px, py, 3, px, py, pr);
+          pg.addColorStop(0, 'rgba(0,0,0,0.70)');
+          pg.addColorStop(1, 'rgba(0,0,0,0)');
+          roomLightCtx.fillStyle = pg;
+          roomLightCtx.beginPath();
+          roomLightCtx.arc(px, py, pr, 0, Math.PI * 2);
+          roomLightCtx.fill();
+        }
+      }
+
+      // Clip strictly to isometric room silhouette!
+      roomLightCtx.globalCompositeOperation = 'destination-in';
+      roomLightCtx.drawImage(roomImg, 0, 0, lw, lh);
+      roomLightCtx.restore();
+
+      ctx.drawImage(roomLightCanvas, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
     }
 
-    if (state.lampOn && (state.lighting === 'night' || state.lighting === 'sunset')) {
-      const lampPos = uvToScreen(0.638, 0.425);
-      const rad = roomRect.w * 0.24;
-      const lg = ctx.createRadialGradient(lampPos.x, lampPos.y, 4, lampPos.x, lampPos.y + rad * 0.3, rad);
-      lg.addColorStop(0, 'rgba(255, 214, 130, 0.44)');
-      lg.addColorStop(0.5, 'rgba(255, 196, 100, 0.16)');
-      lg.addColorStop(1, 'rgba(255, 196, 100, 0)');
-      ctx.fillStyle = lg;
+    // 2. Warm 2700K Indoor Yellow Mood Light (실내 노란빛 무드등 — visible at ANY room brightness!)
+    if (state.warmMoodOn) {
+      const shimmer = 1 + Math.sin((nowMs || 0) * 0.0026) * 0.02;
+      const wInt = Math.max(0.2, Math.min(1, state.warmMoodIntensity || 0.82)) * shimmer;
+
+      // 2A. Warm Golden-Amber Color Wash (Multiply pass warms white walls & wood floor even at 100% brightness!)
+      roomLightCtx.save();
+      roomLightCtx.globalCompositeOperation = 'source-over';
+      roomLightCtx.clearRect(0, 0, lw, lh);
+      roomLightCtx.fillStyle = `rgba(255, 214, 132, ${(0.34 * wInt).toFixed(3)})`;
+      roomLightCtx.fillRect(0, 0, lw, lh);
+      roomLightCtx.globalCompositeOperation = 'destination-in';
+      roomLightCtx.drawImage(roomImg, 0, 0, lw, lh);
+      roomLightCtx.restore();
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.drawImage(roomLightCanvas, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+      ctx.restore();
+
+      // 2B. Luminous 2700K Golden Lamp Cones (Screen pass illuminates floor lamp, bed, characters & desk!)
+      roomLightCtx.save();
+      roomLightCtx.globalCompositeOperation = 'source-over';
+      roomLightCtx.clearRect(0, 0, lw, lh);
+
+      // Soft room-wide golden glow
+      roomLightCtx.fillStyle = `rgba(255, 196, 76, ${(0.14 * wInt).toFixed(3)})`;
+      roomLightCtx.fillRect(0, 0, lw, lh);
+
+      // Primary floor lamp downward golden cone
+      const lx = 0.636 * lw, ly = 0.430 * lh, lr = 0.46 * lw;
+      const cone = roomLightCtx.createRadialGradient(lx, ly - 0.04 * lh, 2, lx - 0.04 * lw, ly + 0.07 * lh, lr);
+      cone.addColorStop(0, `rgba(255, 234, 148, ${(0.72 * wInt).toFixed(3)})`);
+      cone.addColorStop(0.32, `rgba(255, 198, 82, ${(0.40 * wInt).toFixed(3)})`);
+      cone.addColorStop(0.68, `rgba(255, 172, 52, ${(0.16 * wInt).toFixed(3)})`);
+      cone.addColorStop(1, 'rgba(255, 160, 40, 0)');
+      roomLightCtx.fillStyle = cone;
+      roomLightCtx.beginPath();
+      roomLightCtx.arc(lx - 0.04 * lw, ly + 0.07 * lh, lr, 0, Math.PI * 2);
+      roomLightCtx.fill();
+
+      // Secondary warm bedside & desk indirect glow
+      const bx = 0.415 * lw, by = 0.565 * lh, br = 0.34 * lw;
+      const bounce = roomLightCtx.createRadialGradient(bx, by, 4, bx, by, br);
+      bounce.addColorStop(0, `rgba(255, 206, 98, ${(0.28 * wInt).toFixed(3)})`);
+      bounce.addColorStop(1, 'rgba(255, 180, 64, 0)');
+      roomLightCtx.fillStyle = bounce;
+      roomLightCtx.beginPath();
+      roomLightCtx.arc(bx, by, br, 0, Math.PI * 2);
+      roomLightCtx.fill();
+
+      roomLightCtx.globalCompositeOperation = 'destination-in';
+      roomLightCtx.drawImage(roomImg, 0, 0, lw, lh);
+      roomLightCtx.restore();
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(roomLightCanvas, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+      ctx.restore();
+
+      // 2C. Crisp Glowing Warm Bulb Core inside Standing Lamp Shade
+      const bulbPos = uvToScreen(0.635, 0.382);
+      const bRad = roomRect.w * 0.036;
+      const bg = ctx.createRadialGradient(bulbPos.x, bulbPos.y, 1, bulbPos.x, bulbPos.y, bRad);
+      bg.addColorStop(0, `rgba(255, 248, 205, ${(0.88 * wInt).toFixed(3)})`);
+      bg.addColorStop(0.45, `rgba(255, 204, 88, ${(0.42 * wInt).toFixed(3)})`);
+      bg.addColorStop(1, 'rgba(255, 190, 60, 0)');
+      ctx.save();
+      ctx.fillStyle = bg;
       ctx.beginPath();
-      ctx.arc(lampPos.x, lampPos.y + rad * 0.2, rad, 0, Math.PI * 2);
+      ctx.arc(bulbPos.x, bulbPos.y, bRad, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
   }
 
@@ -2972,9 +3127,16 @@
     ctx.imageSmoothingQuality = 'high';
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
+    // Smoothly harmonize outer canvas backdrop when room brightness is dimmed
+    const outerDim = ((100 - Math.max(0, Math.min(100, Number(state.roomBrightness ?? 100)))) / 100) * 0.56;
+    if (outerDim > 0.01) {
+      ctx.fillStyle = `rgba(8, 12, 24, ${outerDim.toFixed(3)})`;
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+
     if (isReady(roomImg)) {
       ctx.save();
-      ctx.shadowColor = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.55)' : 'rgba(15, 23, 42, 0.09)';
+      ctx.shadowColor = (state.lighting === 'night' || state.roomBrightness < 55) ? 'rgba(0, 0, 0, 0.55)' : 'rgba(15, 23, 42, 0.09)';
       ctx.shadowBlur = 34;
       ctx.shadowOffsetY = 12;
       ctx.drawImage(roomImg, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
@@ -2994,8 +3156,9 @@
       ordered.forEach(ch => drawCharacter(ch, nowMs));
     }
 
-    drawRoomAmbientLighting();
+    drawRoomAmbientLighting(nowMs);
     drawParticlesAndBadges(nowMs);
+    window.CoupleDoodle?.renderEphemeralFrame?.();
     syncCharacterDOMOverlays();
 
     requestAnimationFrame(renderFrame);
@@ -3679,11 +3842,15 @@
       accessories: state.accessories,
       lighting: state.lighting,
       lampOn: state.lampOn,
+      warmMoodOn: state.warmMoodOn,
+      warmMoodIntensity: state.warmMoodIntensity,
+      roomBrightness: state.roomBrightness,
       tvOn: state.tvOn,
       pcOn: state.pcOn,
       music: window.CoupleMusic?.serialize?.() || null,
       youtube: window.CoupleYouTube?.serializeMeta?.() || null,
       aiHub: window.CoupleAIHub?.serializeMeta?.() || null,
+      doodle: window.CoupleDoodle?.serializeMeta?.() || null,
       loveScore: state.loveScore,
       dateEvents: state.dateEvents,
       stickyNotes: state.stickyNotes,
@@ -3761,6 +3928,9 @@
       if (data.accessories.boy) state.accessories.boy = validAcc(data.accessories.boy);
     }
     if (typeof data.lampOn === 'boolean') state.lampOn = data.lampOn;
+    if (typeof data.warmMoodOn === 'boolean') state.warmMoodOn = data.warmMoodOn;
+    if (typeof data.warmMoodIntensity === 'number') state.warmMoodIntensity = Math.max(0.2, Math.min(1, data.warmMoodIntensity));
+    if (typeof data.roomBrightness === 'number') state.roomBrightness = Math.max(0, Math.min(100, data.roomBrightness));
     if (typeof data.tvOn === 'boolean') state.tvOn = data.tvOn;
     if (typeof data.pcOn === 'boolean') state.pcOn = data.pcOn;
     if (data.music && data.updatedBy !== clientSessionId) {
@@ -3772,11 +3942,16 @@
     if (data.aiHub) {
       window.CoupleAIHub?.applyRemoteMeta?.(data.aiHub);
     }
+    if (data.doodle && data.updatedBy !== clientSessionId) {
+      window.CoupleDoodle?.applyRemoteMeta?.(data.doodle);
+    }
     if (typeof data.loveScore === 'number') {
       state.loveScore = data.loveScore;
       updateLoveMeterUI();
     }
     if (data.lighting && data.lighting !== state.lighting) applyLightingMode(data.lighting, false);
+    persistLightingPrefs();
+    syncLightingPopoverUI();
     if (Array.isArray(data.dateEvents)) state.dateEvents = data.dateEvents;
     if (Array.isArray(data.stickyNotes)) { state.stickyNotes = data.stickyNotes; renderStickyNotes(); }
     if (Array.isArray(data.timeline) && data.timeline.length) { state.timeline = data.timeline; renderTimelineList(); }
@@ -3915,6 +4090,21 @@
     if (ev.kind === 'yt' && ev.pkt) {
       if (ev.pkt?.state?.active) state.tvOn = true;
       window.CoupleYouTube?.onPacket?.(ev.pkt);
+      return;
+    }
+
+    if (ev.kind === 'doodle' && ev.pkt) {
+      window.CoupleDoodle?.onPacket?.(ev.pkt);
+      return;
+    }
+
+    if (ev.kind === 'lighting_sync') {
+      if (ev.lighting) applyLightingMode(ev.lighting, false);
+      if (typeof ev.warmMoodOn === 'boolean') state.warmMoodOn = ev.warmMoodOn;
+      if (typeof ev.warmMoodIntensity === 'number') state.warmMoodIntensity = Math.max(0.2, Math.min(1, ev.warmMoodIntensity));
+      if (typeof ev.roomBrightness === 'number') state.roomBrightness = Math.max(0, Math.min(100, ev.roomBrightness));
+      persistLightingPrefs();
+      syncLightingPopoverUI();
       return;
     }
 
@@ -4086,15 +4276,64 @@
   // --------------------------------------------------------------------------
   // 15. UI Event Bindings, Music & Arcade Initialization
   // --------------------------------------------------------------------------
+  function persistLightingPrefs() {
+    localStorage.setItem('couple_lighting', state.lighting);
+    localStorage.setItem('couple_warm_mood', state.warmMoodOn ? '1' : '0');
+    localStorage.setItem('couple_warm_int', String(state.warmMoodIntensity));
+    localStorage.setItem('couple_room_bright', String(Math.round(state.roomBrightness)));
+  }
+
+  function syncLightingPopoverUI() {
+    const iconEl = document.getElementById('lighting-icon');
+    const lblEl = document.getElementById('lighting-label');
+    const dotEl = document.getElementById('warm-mood-dot');
+    const cardEl = document.getElementById('warm-mood-toggle-btn');
+    const pillEl = document.getElementById('warm-mood-state-pill');
+    const bSlider = document.getElementById('room-brightness-slider');
+    const bVal = document.getElementById('room-brightness-val');
+    const wSlider = document.getElementById('warm-intensity-slider');
+    const wVal = document.getElementById('warm-intensity-val');
+
+    const bPct = Math.round(state.roomBrightness);
+    const wPct = Math.round((state.warmMoodIntensity || 0.82) * 100);
+
+    if (iconEl) iconEl.textContent = state.warmMoodOn ? '🕯️' : (bPct <= 35 ? '🌙' : (state.lighting === 'sunset' ? '🌅' : '💡'));
+    if (lblEl) lblEl.textContent = state.warmMoodOn ? `무드등 · ${bPct}%` : `조명 · ${bPct}%`;
+    if (dotEl) dotEl.classList.toggle('hidden', !state.warmMoodOn);
+
+    if (cardEl) cardEl.classList.toggle('is-on', Boolean(state.warmMoodOn));
+    if (pillEl) pillEl.textContent = state.warmMoodOn ? 'ON' : 'OFF';
+    if (bSlider) bSlider.value = String(bPct);
+    if (bVal) bVal.textContent = `${bPct}%`;
+    if (wSlider) wSlider.value = String(wPct);
+    if (wVal) wVal.textContent = `${wPct}%`;
+  }
+
+  let lightingSyncDebounce = null;
+  function broadcastLightingRealtime(commitMeta = false) {
+    publishRealtimeEvent({
+      kind: 'lighting_sync',
+      id: commitMeta ? ('lt_' + Date.now()) : '',
+      lighting: state.lighting,
+      warmMoodOn: state.warmMoodOn,
+      warmMoodIntensity: Number(state.warmMoodIntensity.toFixed(2)),
+      roomBrightness: Math.round(state.roomBrightness)
+    }, !commitMeta);
+
+    if (commitMeta) {
+      bumpAndPublishMeta();
+    } else {
+      clearTimeout(lightingSyncDebounce);
+      lightingSyncDebounce = setTimeout(() => bumpAndPublishMeta(), 350);
+    }
+  }
+
   function applyLightingMode(mode, shouldSync = true) {
     state.lighting = mode;
-    localStorage.setItem('couple_lighting', mode);
-    document.body.dataset.lighting = mode;
-    const iconMap = { day: '☀️', sunset: '🌅', night: '🌙' };
-    const labelMap = { day: '낮 햇살', sunset: '노을 감성', night: '무드등 밤' };
-    document.getElementById('lighting-icon').textContent = iconMap[mode] || '☀️';
-    document.getElementById('lighting-label').textContent = labelMap[mode] || '낮 햇살';
-    if (shouldSync) bumpAndPublishMeta();
+    document.body.dataset.lighting = (mode === 'night' || state.roomBrightness <= 38) ? 'night' : mode;
+    persistLightingPrefs();
+    syncLightingPopoverUI();
+    if (shouldSync) broadcastLightingRealtime(true);
   }
 
   function buildShareUrl() {
@@ -4469,11 +4708,121 @@
       initWeatherWithGeo();
     });
 
+    // Dual Doodle Systems: (1) Ephemeral Screen Pen & (2) Persistent Couple Sketchpad
+    window.CoupleDoodle?.init?.({
+      getMyRole: () => state.myRole,
+      getNames: () => state.names,
+      getRoomCode: () => state.roomCode,
+      uvToScreen,
+      screenToUv,
+      sendPacket: (pkt, highFreq = false) => {
+        publishRealtimeEvent({
+          kind: 'doodle',
+          id: highFreq ? '' : ('dd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+          pkt
+        }, highFreq);
+      },
+      syncMeta: () => bumpAndPublishMeta(),
+      playSfx,
+      showToast,
+      onDoodleLeft: title => {
+        state.loveScore = Math.min(100, state.loveScore + 8);
+        updateLoveMeterUI();
+        addTimelineEntry(state.myRole, `🎨 커플 도화지에 새 낙서를 남겼어요: "${title}"`);
+      }
+    });
+
+    // Smart Indoor Yellow Mood Lamp & Room Brightness Popover Controls
     document.getElementById('toggle-lighting-btn').addEventListener('click', () => {
-      const order = ['day', 'sunset', 'night'];
-      const next = order[(order.indexOf(state.lighting) + 1) % order.length];
+      const pop = document.getElementById('lighting-popover');
+      if (!pop) return;
+      const willOpen = pop.classList.contains('hidden');
+      hideContextMenus();
+      if (willOpen) {
+        syncLightingPopoverUI();
+        pop.classList.remove('hidden');
+        playSfx('switch');
+      }
+    });
+
+    document.getElementById('lighting-popover-close-btn')?.addEventListener('click', () => {
+      document.getElementById('lighting-popover')?.classList.add('hidden');
+    });
+
+    document.getElementById('warm-mood-toggle-btn')?.addEventListener('click', () => {
+      state.warmMoodOn = !state.warmMoodOn;
+      state.lampOn = state.warmMoodOn;
+      persistLightingPrefs();
+      syncLightingPopoverUI();
       playSfx('switch');
-      applyLightingMode(next, true);
+      showToast(state.warmMoodOn ? '🕯️ 실내 노란빛 무드등을 켰어요' : '실내 노란빛 무드등을 껐어요');
+      broadcastLightingRealtime(true);
+    });
+
+    let lastLightStreamAt = 0;
+    document.getElementById('room-brightness-slider')?.addEventListener('input', e => {
+      state.roomBrightness = Math.max(0, Math.min(100, Number(e.target.value)));
+      document.body.dataset.lighting = (state.lighting === 'night' || state.roomBrightness <= 38) ? 'night' : state.lighting;
+      persistLightingPrefs();
+      syncLightingPopoverUI();
+      const now = performance.now();
+      if (now - lastLightStreamAt > 75) {
+        lastLightStreamAt = now;
+        broadcastLightingRealtime(false);
+      }
+    });
+    document.getElementById('room-brightness-slider')?.addEventListener('change', () => {
+      broadcastLightingRealtime(true);
+    });
+
+    document.getElementById('warm-intensity-slider')?.addEventListener('input', e => {
+      state.warmMoodIntensity = Math.max(0.2, Math.min(1, Number(e.target.value) / 100));
+      if (!state.warmMoodOn) {
+        state.warmMoodOn = true;
+        state.lampOn = true;
+      }
+      persistLightingPrefs();
+      syncLightingPopoverUI();
+      const now = performance.now();
+      if (now - lastLightStreamAt > 75) {
+        lastLightStreamAt = now;
+        broadcastLightingRealtime(false);
+      }
+    });
+    document.getElementById('warm-intensity-slider')?.addEventListener('change', () => {
+      broadcastLightingRealtime(true);
+    });
+
+    document.querySelectorAll('[data-light-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pr = btn.dataset.lightPreset;
+        if (pr === 'bright') {
+          state.lighting = 'day';
+          state.roomBrightness = 100;
+          state.warmMoodOn = false;
+        } else if (pr === 'cozy_yellow') {
+          state.lighting = 'day';
+          state.roomBrightness = 42;
+          state.warmMoodOn = true;
+          state.warmMoodIntensity = 0.88;
+        } else if (pr === 'sunset_warm') {
+          state.lighting = 'sunset';
+          state.roomBrightness = 74;
+          state.warmMoodOn = true;
+          state.warmMoodIntensity = 0.72;
+        } else if (pr === 'cinema_night') {
+          state.lighting = 'night';
+          state.roomBrightness = 16;
+          state.warmMoodOn = true;
+          state.warmMoodIntensity = 0.42;
+        }
+        state.lampOn = state.warmMoodOn;
+        document.body.dataset.lighting = (state.lighting === 'night' || state.roomBrightness <= 38) ? 'night' : state.lighting;
+        persistLightingPrefs();
+        syncLightingPopoverUI();
+        playSfx('switch');
+        broadcastLightingRealtime(true);
+      });
     });
 
     document.getElementById('open-fridge-btn').addEventListener('click', openFridgeDialog);
@@ -4516,6 +4865,7 @@
       ];
       renderKakaoChatDrawer();
       window.CoupleAIHub?.reloadForRoom?.();
+      window.CoupleDoodle?.reloadForRoom?.();
       connectRealtimeRoom(cleaned);
       showToast(`[${cleaned.toUpperCase()}] 커플 방으로 연결되었어요`);
     };
@@ -4670,6 +5020,9 @@
           chatInput.focus();
         }
       } else if (e.key === 'Escape') {
+        if (window.CoupleDoodle?.isScreenPenActive?.()) {
+          window.CoupleDoodle.setScreenPenMode(false);
+        }
         if (state.grabSession.active) {
           const p = getPartner();
           finishDroppingPartner(p.u, p.v);
