@@ -699,7 +699,7 @@
     firedragon: { id: 'firedragon', name: '홍련의 화염 드래곤',  icon: '🔥', desc: '거대한 불꽃 날개를 펄럭이며 비상하는 카리스마 레드 와이번', img: 'assets/mount_firedragon.png', speedMult: 1.98, widthH: 0.242, seatX:  0.01, seatY: 0.53, hoverPx: 12, floatAmp: 7.5, style: 'gallop', rideMode: 'straddle' },
     dragon:     { id: 'dragon',     name: '천공의 청룡 드래곤',  icon: '🐉', desc: '황금 안장에 올라타 창공을 가르는 신비로운 푸른 하늘용',     img: 'assets/mount_dragon.png',     speedMult: 1.96, widthH: 0.246, seatX: -0.02, seatY: 0.46, hoverPx: 13, floatAmp: 7.5, style: 'gallop', rideMode: 'straddle' },
     robot:      { id: 'robot',      name: '슈팅스타 메카 로봇',  icon: '🤖', desc: '오픈 조종석(콕핏) 안에 직접 탑승해 제트 부스터로 비행!',    img: 'assets/mount_robot.png',      speedMult: 1.96, widthH: 0.248, seatX: -0.02, seatY: 0.67, hoverPx:  9, floatAmp: 5.0, style: 'hover',  rideMode: 'cockpit', fgTopRatio: 0.35 },
-    car:        { id: 'car',        name: '로즈핑크 오픈카',     icon: '🏎️', desc: '유리 윈드실드 뒤 운전석에 쏙 앉아 달리는 감성 스포츠카',    img: 'assets/mount_car.png',        speedMult: 1.94, widthH: 0.145, seatX:  0.14, seatY: 0.55, hoverPx:  0, floatAmp: 1.2, style: 'wheel',  rideMode: 'car_cockpit' },
+    car:        { id: 'car',        name: '로즈핑크 오픈카',     icon: '🏎️', desc: '유리 윈드실드 뒤 운전석에 쏙 앉아 달리는 감성 스포츠카',    img: 'assets/mount_car.png?v=17',   speedMult: 1.94, widthH: 0.145, seatX:  0.14, seatY: 0.55, hoverPx:  0, floatAmp: 1.2, style: 'wheel',  rideMode: 'car_cockpit' },
     tiger:      { id: 'tiger',      name: '영험한 신수 백호',    icon: '🐯', desc: '황금 갑주 안장을 얹고 대지를 힘차게 질주하는 수호 백호',   img: 'assets/mount_tiger.png',      speedMult: 1.92, widthH: 0.172, seatX:  0.01, seatY: 0.70, hoverPx:  0, floatAmp: 5.0, style: 'gallop', rideMode: 'straddle' },
     unicorn:    { id: 'unicorn',    name: '파스텔 날개 유니콘',  icon: '🦄', desc: '무지개 갈기를 휘날리며 달리는 로맨틱 페가수스',             img: 'assets/mount_unicorn.png',    speedMult: 1.88, widthH: 0.214, seatX:  0.06, seatY: 0.56, hoverPx:  5, floatAmp: 5.5, style: 'gallop', rideMode: 'straddle' },
     scooter:    { id: 'scooter',    name: '민트 베스파 스쿠터',  icon: '🛵', desc: '핸들 뒤 발판에 다리를 쏙 넣고 달리는 레트로 스쿠터',        img: 'assets/mount_scooter.png',    speedMult: 1.82, widthH: 0.205, seatX:  0.15, seatY: 0.58, hoverPx:  0, floatAmp: 1.3, style: 'wheel',  rideMode: 'shield' },
@@ -6704,6 +6704,7 @@
     // Gemini AI Couple Chat & AI JP/EN Vocabulary Hub
     window.CoupleAIHub?.init?.({
       getMyRole: () => state.myRole,
+      getHoveredHotspot: () => state.hoveredHotspot,
       getNames: () => state.names,
       getRoomCode: () => state.roomCode,
       isPartnerOnline: () => isPartnerLiveOnline(),
@@ -6773,6 +6774,7 @@
 
     window.CoupleArcade?.init?.({
       getMyRole: () => state.myRole,
+      getHoveredHotspot: () => state.hoveredHotspot,
       getNames: () => state.names,
       isPartnerOnline: () => isPartnerLiveOnline(),
       sendPacket: (pkt, highFreq = false) => {
@@ -7042,6 +7044,7 @@
     // Open-World Date Plaza & 6 Date Venues Engine
     window.CoupleVenues?.init?.({
       getMyRole: () => state.myRole,
+      getHoveredHotspot: () => state.hoveredHotspot,
       getNames: () => state.names,
       getCharacters: () => state.characters,
       isPartnerOnline: () => isPartnerLiveOnline(),
@@ -7131,6 +7134,7 @@
     // Dual Doodle Systems: (1) Ephemeral Screen Pen & (2) Persistent Couple Sketchpad
     window.CoupleDoodle?.init?.({
       getMyRole: () => state.myRole,
+      getHoveredHotspot: () => state.hoveredHotspot,
       getNames: () => state.names,
       getRoomCode: () => state.roomCode,
       uvToScreen,

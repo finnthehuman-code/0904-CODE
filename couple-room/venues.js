@@ -26,10 +26,17 @@
     [{ u: 0.7931, v: 0.2025 }, { u: 0.9337, v: 0.2125 }, { u: 0.9337, v: 0.5720 }, { u: 0.7931, v: 0.5760 }]
   ];
 
-  const FERRIS_HUB = { u: 0.171, v: 0.136 };
-  const CAROUSEL_STAGE = { u: 0.500, v: 0.454, rxU: 0.088, ryV: 0.024 };
-  const VIKING_PIVOT = { u: 0.152, v: 0.505 };
-  const TEACUP_STAGE = { u: 0.742, v: 0.648, rxU: 0.064, ryV: 0.022 };
+  const FERRIS_HUB = { u: 0.304, v: 0.194 };
+  const CAROUSEL_STAGE = { u: 0.500, v: 0.448, rxU: 0.102, ryV: 0.026 };
+  const VIKING_PIVOT = { u: 0.168, v: 0.136 };
+  const TEACUP_STAGE = { u: 0.736, v: 0.652, rxU: 0.068, ryV: 0.023 };
+
+  const ASSET_PORTAL_PEDESTAL = 'assets/portal_pedestal.png?v=17';
+  const ASSET_FERRIS_RIM      = 'assets/ride_ferris_rim.png?v=17';
+  const ASSET_FERRIS_CABIN    = 'assets/ride_ferris_cabin.png?v=17';
+  const ASSET_HORSE_WHITE     = 'assets/ride_horse_white.png?v=17';
+  const ASSET_HORSE_PINK      = 'assets/ride_horse_pink.png?v=17';
+  const ASSET_TEACUP_DECK     = 'assets/ride_teacup_deck.png?v=17';
 
   const VENUE_DEFS = {
     home: {
@@ -57,27 +64,27 @@
       spawnBoy:  { u: 0.54, v: 0.63 },
       bounds: { minU: 0.06, maxU: 0.94, minV: 0.20, maxV: 0.94 },
       hotspots: [
-        { id: 'portal_rink',        label: '⛸️ 겨울 스케이트장으로 입장',          hitU: 0.135, hitV: 0.355, hitR: 0.062, portalTo: 'rink',        badge: '⛸️ 스케이트장' },
-        { id: 'portal_beach',       label: '🏖️ 노을빛 오션뷰 해변으로 이동',       hitU: 0.135, hitV: 0.505, hitR: 0.062, portalTo: 'beach',       badge: '🏖️ 노을 해변' },
-        { id: 'portal_camping',     label: '⛺ 별빛 감성 글램핑 캠핑장 입장',      hitU: 0.145, hitV: 0.805, hitR: 0.064, portalTo: 'camping',     badge: '⛺ 별빛 글램핑' },
-        { id: 'portal_cinema',      label: '🎬 루프탑 별빛 야외 시네마 입장',      hitU: 0.295, hitV: 0.855, hitR: 0.064, portalTo: 'cinema',      badge: '🎬 루프탑 시네마' },
-        { id: 'portal_amusement',   label: '🎡 별빛 놀이동산으로 입장',            hitU: 0.195, hitV: 0.215, hitR: 0.064, portalTo: 'amusement',   badge: '🎡 놀이동산' },
-        { id: 'portal_zoo',         label: '🦁 사파리 & 힐링 동물원 입장',         hitU: 0.345, hitV: 0.225, hitR: 0.062, portalTo: 'zoo',         badge: '🦁 사파리 동물원' },
-        { id: 'portal_park',        label: '🌳 벚꽃 호수공원으로 산책 가기',       hitU: 0.485, hitV: 0.185, hitR: 0.062, portalTo: 'park',        badge: '🌳 호수공원' },
-        { id: 'portal_yacht',       label: '🛥️ 선셋 프라이빗 요트 크루즈 승선',   hitU: 0.610, hitV: 0.190, hitR: 0.062, portalTo: 'yacht',       badge: '🛥️ 선셋 요트' },
-        { id: 'portal_pool',        label: '🏊 트로피컬 리조트 수영장 입장',       hitU: 0.725, hitV: 0.200, hitR: 0.062, portalTo: 'pool',        badge: '🏊 리조트 수영장' },
-        { id: 'portal_hotel',       label: '🏨 스카이뷰 호캉스 호텔 스위트 입장',   hitU: 0.840, hitV: 0.195, hitR: 0.064, portalTo: 'hotel',       badge: '🏨 스카이뷰 호텔' },
-        { id: 'portal_aquarium',    label: '🐠 심해 아쿠아리움으로 입장',          hitU: 0.840, hitV: 0.330, hitR: 0.064, portalTo: 'aquarium',    badge: '🐠 아쿠아리움' },
-        { id: 'portal_onsen',       label: '♨️ 별빛 노천 온천 료칸으로 입장',      hitU: 0.848, hitV: 0.460, hitR: 0.064, portalTo: 'onsen',       badge: '♨️ 노천 온천' },
-        { id: 'portal_cafe',        label: '☕ 감성 테라스 카페로 들어가기',        hitU: 0.848, hitV: 0.605, hitR: 0.064, portalTo: 'cafe',        badge: '☕ 감성 카페' },
-        { id: 'portal_boardcafe',   label: '🎲 보드게임 카페로 들어가기',           hitU: 0.855, hitV: 0.775, hitR: 0.066, portalTo: 'boardcafe',   badge: '🎲 보드게임 카페' },
-        { id: 'portal_nightmarket', label: '🏮 소원풍등 야시장 & 축제 거리 입장',   hitU: 0.705, hitV: 0.855, hitR: 0.064, portalTo: 'nightmarket', badge: '🏮 소원풍등 야시장' },
-        { id: 'portal_home',        label: '🏠 우리 방으로 돌아가기',              hitU: 0.500, hitV: 0.915, hitR: 0.072, portalTo: 'home',        badge: '🏠 우리 방 귀가' },
+        { id: 'portal_cafe',        label: '☕ 감성 테라스 카페로 들어가기',        hitU: 0.114, hitV: 0.342, hitR: 0.058, portalTo: 'cafe',        badge: '☕ 감성 카페' },
+        { id: 'portal_zoo',         label: '🦁 사파리 & 힐링 동물원 입장',         hitU: 0.302, hitV: 0.295, hitR: 0.056, portalTo: 'zoo',         badge: '🦁 사파리 동물원' },
+        { id: 'portal_park',        label: '🌳 벚꽃 호수공원으로 산책 가기',       hitU: 0.442, hitV: 0.238, hitR: 0.056, portalTo: 'park',        badge: '🌳 호수공원' },
+        { id: 'portal_onsen',       label: '♨️ 별빛 노천 온천 료칸으로 입장',      hitU: 0.565, hitV: 0.238, hitR: 0.056, portalTo: 'onsen',       badge: '♨️ 노천 온천' },
+        { id: 'portal_boardcafe',   label: '🎲 보드게임 카페로 들어가기',           hitU: 0.666, hitV: 0.295, hitR: 0.058, portalTo: 'boardcafe',   badge: '🎲 보드게임 카페' },
+        { id: 'portal_hotel',       label: '🏨 스카이뷰 호캉스 호텔 스위트 입장',   hitU: 0.796, hitV: 0.322, hitR: 0.058, portalTo: 'hotel',       badge: '🏨 스카이뷰 호텔' },
+        { id: 'portal_aquarium',    label: '🐠 심해 아쿠아리움으로 입장',          hitU: 0.886, hitV: 0.362, hitR: 0.058, portalTo: 'aquarium',    badge: '🐠 아쿠아리움' },
+        { id: 'portal_amusement',   label: '🎡 별빛 놀이동산으로 입장',            hitU: 0.088, hitV: 0.585, hitR: 0.060, portalTo: 'amusement',   badge: '🎡 놀이동산' },
+        { id: 'portal_pool',        label: '🏊 트로피컬 리조트 수영장 입장',       hitU: 0.088, hitV: 0.740, hitR: 0.060, portalTo: 'pool',        badge: '🏊 리조트 수영장' },
+        { id: 'portal_rink',        label: '⛸️ 겨울 스케이트장으로 입장',          hitU: 0.912, hitV: 0.585, hitR: 0.060, portalTo: 'rink',        badge: '⛸️ 스케이트장' },
+        { id: 'portal_cinema',      label: '🎬 루프탑 별빛 야외 시네마 입장',      hitU: 0.912, hitV: 0.740, hitR: 0.060, portalTo: 'cinema',      badge: '🎬 루프탑 시네마' },
+        { id: 'portal_yacht',       label: '🛥️ 선셋 프라이빗 요트 크루즈 승선',   hitU: 0.135, hitV: 0.885, hitR: 0.062, portalTo: 'yacht',       badge: '🛥️ 선셋 요트' },
+        { id: 'portal_beach',       label: '🏖️ 노을빛 오션뷰 해변으로 이동',       hitU: 0.310, hitV: 0.908, hitR: 0.062, portalTo: 'beach',       badge: '🏖️ 노을 해변' },
+        { id: 'portal_home',        label: '🏠 우리 방으로 돌아가기',              hitU: 0.500, hitV: 0.920, hitR: 0.068, portalTo: 'home',        badge: '🏠 우리 방 귀가' },
+        { id: 'portal_camping',     label: '⛺ 별빛 감성 글램핑 캠핑장 입장',      hitU: 0.690, hitV: 0.908, hitR: 0.062, portalTo: 'camping',     badge: '⛺ 별빛 글램핑' },
+        { id: 'portal_nightmarket', label: '🏮 소원풍등 야시장 & 축제 거리 입장',   hitU: 0.865, hitV: 0.885, hitR: 0.062, portalTo: 'nightmarket', badge: '🏮 소원풍등 야시장' },
         { id: 'plaza_fountain',     label: '🪙 분수대에 행운의 동전 던지기',       hitU: 0.500, hitV: 0.435, hitR: 0.088, walkU: 0.500, walkV: 0.548, action: 'wish_coin' },
-        { id: 'plaza_crepe',        label: '🍓 핑크 푸드트럭 딸기 크레페',         hitU: 0.145, hitV: 0.650, hitR: 0.072, walkU: 0.215, walkV: 0.688, action: 'crepe' },
-        { id: 'plaza_photo',        label: '📸 LOVE 하트 포토존 인생네컷',         hitU: 0.662, hitV: 0.320, hitR: 0.068, walkU: 0.662, walkV: 0.385, action: 'photobooth' },
-        { id: 'plaza_bench_l',      label: '🪑 광장 왼쪽 나무 벤치 앉기',          hitU: 0.342, hitV: 0.365, hitR: 0.055, seats: [{ u: 0.326, v: 0.376, pose: 'sit_chair', facing: 1 }, { u: 0.360, v: 0.366, pose: 'sit_chair', facing: 1 }] },
-        { id: 'plaza_bench_r',      label: '🪑 광장 오른쪽 벤치 앉기',             hitU: 0.678, hitV: 0.585, hitR: 0.055, seats: [{ u: 0.662, v: 0.582, pose: 'sit_chair', facing: -1 }, { u: 0.695, v: 0.598, pose: 'sit_chair', facing: -1 }] }
+        { id: 'plaza_photo',        label: '📸 네컷 포토부스 커플 인생네컷 촬영',   hitU: 0.220, hitV: 0.305, hitR: 0.062, walkU: 0.222, walkV: 0.362, action: 'photobooth' },
+        { id: 'plaza_crepe',        label: '🍓 민트 디저트카트 딸기 크레페 & 솜사탕', hitU: 0.372, hitV: 0.260, hitR: 0.058, walkU: 0.372, walkV: 0.325, action: 'crepe' },
+        { id: 'plaza_bench_l',      label: '🪑 광장 왼쪽 나무 벤치 앉기',          hitU: 0.105, hitV: 0.452, hitR: 0.054, seats: [{ u: 0.084, v: 0.464, pose: 'sit_chair', facing: 1 }, { u: 0.128, v: 0.445, pose: 'sit_chair', facing: 1 }] },
+        { id: 'plaza_bench_r',      label: '🪑 광장 오른쪽 나무 벤치 앉기',        hitU: 0.895, hitV: 0.452, hitR: 0.054, seats: [{ u: 0.872, v: 0.445, pose: 'sit_chair', facing: -1 }, { u: 0.916, v: 0.464, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
         { id: 'feed_plaza_birds', label: '🕊️ 광장 새 모이주기' },
@@ -154,13 +161,13 @@
       spawnBoy:  { u: 0.56, v: 0.74 },
       bounds: { minU: 0.06, maxU: 0.94, minV: 0.48, maxV: 0.94 },
       hotspots: [
-        { id: 'amuse_wheel',    label: '🎡 별빛 대관람차 하트 캐빈 탑승하기!',   hitU: 0.175, hitV: 0.340, hitR: 0.105, walkU: 0.210, walkV: 0.515, action: 'ferris_ride' },
-        { id: 'amuse_viking',   label: '🏴‍☠️ 스릴 만점 바이킹 함선 탑승하기!',   hitU: 0.152, hitV: 0.655, hitR: 0.095, walkU: 0.250, walkV: 0.735, action: 'viking_ride' },
-        { id: 'amuse_carousel', label: '🎠 황금 오르골 회전목마 탑승하기!',      hitU: 0.500, hitV: 0.415, hitR: 0.110, walkU: 0.500, walkV: 0.560, action: 'carousel_ride' },
-        { id: 'amuse_teacup',   label: '☕ 딸기 포슬린 회전찻잔 탑승하기!',      hitU: 0.742, hitV: 0.648, hitR: 0.092, walkU: 0.660, walkV: 0.695, action: 'teacup_ride' },
-        { id: 'amuse_balloon',  label: '🎈 로맨틱 하늘 열기구 탑승하기!',        hitU: 0.760, hitV: 0.180, hitR: 0.095, walkU: 0.760, walkV: 0.520, action: 'sky_balloon_ride' },
-        { id: 'amuse_churro',   label: '🎈 손풍선 달기 (부유 점프!) & 츄러스',   hitU: 0.835, hitV: 0.390, hitR: 0.080, walkU: 0.795, walkV: 0.520, action: 'balloon_churro' },
-        { id: 'amuse_bench',    label: '🪑 가로등 나무 벤치 앉기',               hitU: 0.875, hitV: 0.790, hitR: 0.065, seats: [{ u: 0.855, v: 0.782, pose: 'sit_chair', facing: -1 }, { u: 0.895, v: 0.805, pose: 'sit_chair', facing: -1 }] }
+        { id: 'amuse_wheel',    label: '🎡 별빛 대관람차 VIP 하트 캐빈 탑승하기!', hitU: 0.304, hitV: 0.255, hitR: 0.105, walkU: 0.304, walkV: 0.488, action: 'ferris_ride' },
+        { id: 'amuse_viking',   label: '🏴‍☠️ 스릴 만점 바이킹 함선 탑승하기!',     hitU: 0.168, hitV: 0.445, hitR: 0.095, walkU: 0.205, walkV: 0.535, action: 'viking_ride' },
+        { id: 'amuse_carousel', label: '🎠 황금 오르골 회전목마 탑승하기!',        hitU: 0.500, hitV: 0.415, hitR: 0.115, walkU: 0.500, walkV: 0.560, action: 'carousel_ride' },
+        { id: 'amuse_teacup',   label: '☕ 딸기 포슬린 회전찻잔 탑승하기!',        hitU: 0.736, hitV: 0.652, hitR: 0.095, walkU: 0.660, walkV: 0.690, action: 'teacup_ride' },
+        { id: 'amuse_balloon',  label: '🎈 로맨틱 하늘 열기구 탑승하기!',          hitU: 0.680, hitV: 0.165, hitR: 0.105, walkU: 0.760, walkV: 0.520, action: 'sky_balloon_ride' },
+        { id: 'amuse_churro',   label: '🎈 손풍선 달기 (부유 점프!) & 츄러스',     hitU: 0.835, hitV: 0.390, hitR: 0.080, walkU: 0.795, walkV: 0.520, action: 'balloon_churro' },
+        { id: 'amuse_bench',    label: '🪑 가로등 나무 벤치 앉기',                 hitU: 0.875, hitV: 0.790, hitR: 0.065, seats: [{ u: 0.855, v: 0.782, pose: 'sit_chair', facing: -1 }, { u: 0.895, v: 0.805, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
         { id: 'ferris_ride',      label: '🎡 대관람차' },
@@ -684,14 +691,14 @@
   // Bidirectional MapleStory Glowing Edge Portals for all 15 Date Venues!
   const VENUE_EDGE_PORTALS = {
     rink: [
-      { id: 'ep_rink_park',  portalTo: 'park',        hitU: 0.145, hitV: 0.665, inwardU: 0.215, inwardV: 0.665, badge: '◂ 🌳 호수공원',   label: '🚪 [벚꽃 호수공원] 포털 (클릭: 이동 / 더블클릭·E: 즉시 워프)' },
-      { id: 'ep_rink_onsen', portalTo: 'onsen',       hitU: 0.865, hitV: 0.665, inwardU: 0.795, inwardV: 0.665, badge: '♨️ 노천 온천 ▸',  label: '🚪 [별빛 노천 온천] 포털 (클릭: 이동 / 더블클릭·E: 즉시 워프)' },
-      { id: 'ep_rink_plaza', portalTo: 'plaza',       hitU: 0.505, hitV: 0.885, inwardU: 0.505, inwardV: 0.815, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+      { id: 'ep_rink_park',  portalTo: 'park',        hitU: 0.405, hitV: 0.405, inwardU: 0.435, inwardV: 0.485, badge: '🌳 호수공원 ▴',   label: '🚪 [벚꽃 호수공원] 나무데크 포털 (클릭: 이동 / 더블클릭·E: 즉시 워프)' },
+      { id: 'ep_rink_onsen', portalTo: 'onsen',       hitU: 0.848, hitV: 0.605, inwardU: 0.775, inwardV: 0.615, badge: '♨️ 노천 온천 ▸',  label: '🚪 [별빛 노천 온천] 설산 포털 (클릭: 이동 / 더블클릭·E: 즉시 워프)' },
+      { id: 'ep_rink_plaza', portalTo: 'plaza',       hitU: 0.385, hitV: 0.875, inwardU: 0.415, inwardV: 0.805, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 귀환 포털' }
     ],
     onsen: [
-      { id: 'ep_ons_rink',   portalTo: 'rink',        hitU: 0.215, hitV: 0.865, inwardU: 0.285, inwardV: 0.840, badge: '◂ ⛸️ 스케이트장', label: '🚪 [겨울 스케이트장] 설산 포털' },
-      { id: 'ep_ons_amuse',  portalTo: 'amusement',   hitU: 0.905, hitV: 0.835, inwardU: 0.835, inwardV: 0.815, badge: '🎡 놀이동산 ▸',   label: '🚪 [별빛 놀이동산] 대나무길 포털' },
-      { id: 'ep_ons_plaza',  portalTo: 'plaza',       hitU: 0.565, hitV: 0.905, inwardU: 0.565, inwardV: 0.835, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+      { id: 'ep_ons_rink',   portalTo: 'rink',        hitU: 0.295, hitV: 0.425, inwardU: 0.355, inwardV: 0.485, badge: '◂ ⛸️ 스케이트장', label: '🚪 [겨울 스케이트장] 정원문 포털' },
+      { id: 'ep_ons_amuse',  portalTo: 'amusement',   hitU: 0.835, hitV: 0.885, inwardU: 0.775, inwardV: 0.825, badge: '🎡 놀이동산 ▸',   label: '🚪 [별빛 놀이동산] 돌담길 포털' },
+      { id: 'ep_ons_plaza',  portalTo: 'plaza',       hitU: 0.565, hitV: 0.898, inwardU: 0.565, inwardV: 0.825, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 귀환 포털' }
     ],
     amusement: [
       { id: 'ep_amu_onsen',  portalTo: 'onsen',       hitU: 0.090, hitV: 0.835, inwardU: 0.165, inwardV: 0.815, badge: '◂ ♨️ 노천 온천',  label: '🚪 [별빛 노천 온천] 포털' },
@@ -748,8 +755,8 @@
       { id: 'ep_pk_cafe',    portalTo: 'cafe',        hitU: 0.525, hitV: 0.910, inwardU: 0.525, inwardV: 0.835, badge: '☕ 테라스 카페 ▾',  label: '🚪 [햇살 테라스 카페 · 광장] 다리 포털' }
     ],
     cafe: [
-      { id: 'ep_cf_park',    portalTo: 'park',        hitU: 0.215, hitV: 0.895, inwardU: 0.285, inwardV: 0.835, badge: '◂ 🌳 호수공원',    label: '🚪 [벚꽃 호수공원] 산책다리 포털' },
-      { id: 'ep_cf_plaza',   portalTo: 'plaza',       hitU: 0.785, hitV: 0.895, inwardU: 0.715, inwardV: 0.835, badge: '⛲ 중앙 광장 ▸',   label: '🚪 [중앙 데이트 광장] 정문 포털' }
+      { id: 'ep_cf_park',    portalTo: 'park',        hitU: 0.652, hitV: 0.408, inwardU: 0.652, inwardV: 0.482, badge: '🌳 호수공원 테라스 ▴', label: '🚪 [벚꽃 호수공원] 유리 테라스문 포털' },
+      { id: 'ep_cf_plaza',   portalTo: 'plaza',       hitU: 0.500, hitV: 0.898, inwardU: 0.500, inwardV: 0.825, badge: '⛲ 중앙 광장 ▾',      label: '🚪 [중앙 데이트 광장] 정문 포털' }
     ],
     boardcafe: [
       { id: 'ep_bc_plaza',   portalTo: 'plaza',       hitU: 0.205, hitV: 0.895, inwardU: 0.275, inwardV: 0.835, badge: '◂ ⛲ 중앙 광장',   label: '🚪 [중앙 데이트 광장] 정문 포털' },
@@ -854,7 +861,8 @@
       'assets/fish_jellyfish.png', 'assets/fish_clown.png', 'assets/fish_tang.png',
       'assets/fish_dolphin.png', 'assets/fish_shark.png', 'assets/fish_penguin.png',
       'assets/fish_seahorse.png', 'assets/fish_octopus.png', 'assets/fish_angelfish.png',
-      'assets/ride_horse_white.png', 'assets/ride_horse_pink.png', 'assets/ride_ferris_cabin.png',
+      ASSET_PORTAL_PEDESTAL, ASSET_FERRIS_RIM, ASSET_FERRIS_CABIN,
+      ASSET_HORSE_WHITE, ASSET_HORSE_PINK, ASSET_TEACUP_DECK,
       'assets/ride_viking_ship.png', 'assets/ride_teacup.png', 'assets/ride_sky_balloon.png',
       'assets/zoo_giraffe.png', 'assets/zoo_elephant.png', 'assets/zoo_panda.png',
       'assets/zoo_capybara.png', 'assets/zoo_penguin.png', 'assets/zoo_flamingo.png',
@@ -1044,11 +1052,11 @@
     if (!rType) return null;
 
     if (rType === 'ferris') {
-      const R_u = 0.084;
-      const R_v = 0.084 * (16 / 9);
+      const R_u = 0.083;
+      const R_v = 0.083 * (16 / 9);
       return {
         u: FERRIS_HUB.u + Math.cos(ferrisAngle) * R_u,
-        v: FERRIS_HUB.v + Math.sin(ferrisAngle) * R_v + 0.035,
+        v: FERRIS_HUB.v + Math.sin(ferrisAngle) * R_v + 0.032,
         ride: 'ferris',
         label: '· 🎡 대관람차 탑승'
       };
@@ -1058,17 +1066,17 @@
       const theta = carouselAngle + horseIdx * (Math.PI / 3);
       return {
         u: CAROUSEL_STAGE.u + Math.cos(theta) * CAROUSEL_STAGE.rxU,
-        v: CAROUSEL_STAGE.v + Math.sin(theta) * CAROUSEL_STAGE.ryV - 0.03 + Math.sin(carouselAngle * 3 + horseIdx * 1.4) * 0.016,
+        v: CAROUSEL_STAGE.v + Math.sin(theta) * CAROUSEL_STAGE.ryV - 0.032 + Math.sin(carouselAngle * 3 + horseIdx * 1.4) * 0.015,
         ride: 'carousel',
         label: '· 🎠 회전목마 탑승'
       };
     }
     if (rType === 'viking') {
-      const armU = 0.095;
-      const armV = 0.145;
+      const armU = 0.156;
+      const armV = 0.278;
       return {
         u: VIKING_PIVOT.u - Math.sin(vikingAngle) * armU,
-        v: VIKING_PIVOT.v + Math.cos(vikingAngle) * armV,
+        v: VIKING_PIVOT.v + Math.cos(vikingAngle) * armV - 0.012,
         ride: 'viking',
         label: '· 🏴‍☠️ 바이킹 탑승!'
       };
@@ -1571,13 +1579,48 @@
   }
 
   // ==========================================================================
-  // STUDIO-GRADE ILLUSTRATED RIDE & ECOSYSTEM RENDERERS
+  // STUDIO-GRADE ILLUSTRATED RIDE & ECOSYSTEM RENDERERS (v17 NEXON AAA PASS)
   // ==========================================================================
-  function drawRiderPortraitInBox(ctx, role, cx, cy, targetH) {
+  function drawVenueBgPolygon(ctx, bgImg, roomRect, uvPoly) {
+    if (!isImgReady(bgImg) || !Array.isArray(uvPoly) || uvPoly.length < 3) return;
+    ctx.save();
+    ctx.beginPath();
+    uvPoly.forEach((pt, idx) => {
+      const sx = roomRect.x + pt.u * roomRect.w;
+      const sy = roomRect.y + pt.v * roomRect.h;
+      if (idx === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    });
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(bgImg, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+    ctx.restore();
+  }
+
+  function drawCelSteelBeam(ctx, x1, y1, x2, y2, outerW, innerCol, hiCol) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#4a3238';
+    ctx.lineWidth = outerW;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+    ctx.strokeStyle = innerCol;
+    ctx.lineWidth = Math.max(1.5, outerW * 0.58);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+    if (hiCol) {
+      ctx.strokeStyle = hiCol;
+      ctx.lineWidth = Math.max(0.9, outerW * 0.20);
+      ctx.beginPath(); ctx.moveTo(x1 - 0.8, y1 - 0.8); ctx.lineTo(x2 - 0.8, y2 - 0.8); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRiderPortraitInBox(ctx, role, cx, cy, targetH, poseOverride = 'emote_love') {
     const ch = bridge?.getCharacters?.()?.[role];
     const rImg = ch?.animalForm
       ? bridge?.getAnimalImg?.(role, 'idle')
-      : bridge?.getCharImg?.(role, 'emote_love');
+      : bridge?.getCharImg?.(role, poseOverride);
     if (!isImgReady(rImg)) return;
     const dh = ch?.animalForm ? targetH * 0.80 : targetH;
     const dw = dh * (rImg.naturalWidth / rImg.naturalHeight);
@@ -1587,94 +1630,73 @@
   function drawRotatingFerrisWheel(ctx, roomRect, nowMs) {
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
     const hub = uv2s(FERRIS_HUB.u, FERRIS_HUB.v);
-    const groundL = uv2s(FERRIS_HUB.u - 0.058, 0.345);
-    const groundR = uv2s(FERRIS_HUB.u + 0.058, 0.345);
-    const R = roomRect.w * 0.084;
-    const cabImg = getImg('assets/ride_ferris_cabin.png');
+    const groundL = uv2s(FERRIS_HUB.u - 0.048, 0.418);
+    const groundR = uv2s(FERRIS_HUB.u + 0.048, 0.418);
+    const R = roomRect.w * 0.094;
+    const rimImg = getImg(ASSET_FERRIS_RIM);
+    const cabImg = getImg(ASSET_FERRIS_CABIN);
+    const bgImg = getImg(getDef('amusement').img);
     const numCabins = 8;
 
     ctx.save();
 
-    // Warm twilight wheel aura
-    const glow = ctx.createRadialGradient(hub.x, hub.y, R * 0.1, hub.x, hub.y, R * 1.32);
-    glow.addColorStop(0, 'rgba(244, 114, 182, 0.28)');
-    glow.addColorStop(0.6, 'rgba(251, 191, 36, 0.12)');
+    // 1. Soft Twilight Skyline Glow behind Grand Ferris Wheel
+    const glow = ctx.createRadialGradient(hub.x, hub.y, R * 0.12, hub.x, hub.y, R * 1.30);
+    glow.addColorStop(0, 'rgba(244, 114, 182, 0.25)');
+    glow.addColorStop(0.58, 'rgba(251, 191, 36, 0.11)');
     glow.addColorStop(1, 'rgba(244, 114, 182, 0)');
     ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(hub.x, hub.y, R * 1.32, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(hub.x, hub.y, R * 1.30, 0, Math.PI * 2); ctx.fill();
 
-    // Rear Victorian A-Frame Support Tower Anchored to Boarding Deck!
-    ctx.fillStyle = 'rgba(74, 50, 58, 0.24)';
-    ctx.beginPath();
-    ctx.ellipse((groundL.x + groundR.x) * 0.5, groundL.y + 4, roomRect.w * 0.072, roomRect.h * 0.016, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // 2. Rear Victorian Pastel-Rose & Gold A-Frame Tower (rises from behind park hedge!)
+    const rearLegW = Math.max(4.4, roomRect.w * 0.0048);
+    drawCelSteelBeam(ctx, groundL.x + 6, groundL.y, hub.x, hub.y, rearLegW, '#c08497', null);
+    drawCelSteelBeam(ctx, groundR.x - 6, groundR.y, hub.x, hub.y, rearLegW, '#c08497', null);
+    // Horizontal cross-brace
+    const braceY = hub.y + (groundL.y - hub.y) * 0.62;
+    const braceHalfX = (groundR.x - hub.x) * 0.60;
+    drawCelSteelBeam(ctx, hub.x - braceHalfX, braceY, hub.x + braceHalfX, braceY, rearLegW * 0.78, '#d98a9c', '#fce7f3');
 
-    ctx.strokeStyle = '#523640';
-    ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(4.5, roomRect.w * 0.0048);
-    ctx.beginPath();
-    ctx.moveTo(groundL.x + 7, groundL.y - 4); ctx.lineTo(hub.x, hub.y);
-    ctx.moveTo(groundR.x - 7, groundR.y - 4); ctx.lineTo(hub.x, hub.y);
-    ctx.stroke();
-
-    // Counter-Rotating Inner Star Filigree Ring (adds real mechanical depth!)
-    ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(hub.x, hub.y, R * 0.44, 0, Math.PI * 2); ctx.stroke();
-    for (let s = 0; s < 8; s++) {
-      const sa = -ferrisAngle * 1.5 + (s * Math.PI) / 4;
-      ctx.beginPath();
-      ctx.moveTo(hub.x + Math.cos(sa) * R * 0.18, hub.y + Math.sin(sa) * R * 0.18);
-      ctx.lineTo(hub.x + Math.cos(sa + 0.38) * R * 0.44, hub.y + Math.sin(sa + 0.38) * R * 0.44);
-      ctx.stroke();
+    // 3. Studio-Illustrated Ornate Victorian Double-Truss Ferris Rim!
+    if (isImgReady(rimImg)) {
+      const rimSize = R * 2.12;
+      ctx.save();
+      ctx.translate(hub.x, hub.y);
+      ctx.rotate(ferrisAngle);
+      ctx.drawImage(rimImg, -rimSize * 0.5, -rimSize * 0.5, rimSize, rimSize);
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = '#5c3d46';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(hub.x, hub.y, R * 0.88, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // Ornate Double Victorian Truss Rim
-    ctx.strokeStyle = '#5c3d46';
-    ctx.lineWidth = Math.max(4.2, roomRect.w * 0.0052);
-    ctx.beginPath(); ctx.arc(hub.x, hub.y, R, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = '#f9a8d4';
-    ctx.lineWidth = Math.max(2.4, roomRect.w * 0.003);
-    ctx.beginPath(); ctx.arc(hub.x, hub.y, R, 0, Math.PI * 2); ctx.stroke();
-
-    ctx.strokeStyle = '#fde68a';
-    ctx.lineWidth = Math.max(1.8, roomRect.w * 0.0022);
-    ctx.beginPath(); ctx.arc(hub.x, hub.y, R * 0.72, 0, Math.PI * 2); ctx.stroke();
-
-    // Truss cross-bracing + 16 spokes + sequential chasing rainbow-gold Edison bulbs
-    const ledPalette = ['#fef08a', '#f9a8d4', '#7dd3fc', '#c4b5fd'];
+    // Sequential Chasing Warm Carnival Rim Lights
+    const ledPalette = ['#fef08a', '#fbcfe8', '#bae6fd', '#fde68a'];
+    const spokeR = R * 0.885;
     for (let i = 0; i < 16; i++) {
-      const a1 = ferrisAngle + (i * Math.PI * 2) / 16;
-      const a2 = ferrisAngle + ((i + 1) * Math.PI * 2) / 16;
-      const ox = hub.x + Math.cos(a1) * R, oy = hub.y + Math.sin(a1) * R;
-      const ix = hub.x + Math.cos(a2) * (R * 0.72), iy = hub.y + Math.sin(a2) * (R * 0.72);
-
-      ctx.strokeStyle = 'rgba(253, 230, 138, 0.58)';
-      ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      ctx.moveTo(ox, oy); ctx.lineTo(ix, iy);
-      ctx.moveTo(hub.x, hub.y); ctx.lineTo(ox, oy);
-      ctx.stroke();
-
-      const chaseIdx = (i + Math.floor(nowMs * 0.006)) % 4;
-      const pulse = (Math.sin(nowMs * 0.008 - i * 0.55) + 1) * 0.5;
+      const a = ferrisAngle + (i * Math.PI * 2) / 16;
+      const ox = hub.x + Math.cos(a) * spokeR;
+      const oy = hub.y + Math.sin(a) * spokeR;
+      const chaseIdx = (i + Math.floor(nowMs * 0.0055)) % 4;
+      const pulse = (Math.sin(nowMs * 0.007 - i * 0.55) + 1) * 0.5;
       ctx.fillStyle = ledPalette[chaseIdx];
       ctx.beginPath();
-      ctx.arc(ox, oy, 2.3 + pulse * 1.5, 0, Math.PI * 2);
+      ctx.arc(ox, oy, 1.8 + pulse * 1.2, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 8 Real Illustrated Heart Gondola Cabins with Gravity-Damped Pendulum Physics!
-    const cabW = Math.max(28, roomRect.w * 0.036);
-    const cabH = isImgReady(cabImg) ? cabW * (cabImg.naturalHeight / cabImg.naturalWidth) : cabW * 1.15;
+    // 4. 8 Translucent-Glass Heart Gondolas with Gravity-Damped Pendulum Suspension!
+    const cabW = Math.max(29, roomRect.w * 0.037);
+    const cabH = isImgReady(cabImg) ? cabW * (cabImg.naturalHeight / cabImg.naturalWidth) : cabW * 1.12;
     const girlRiding = getThemeRideActiveType('girl') === 'ferris';
     const boyRiding = getThemeRideActiveType('boy') === 'ferris';
 
     for (let i = 0; i < numCabins; i++) {
       const a = ferrisAngle + (i * Math.PI * 2) / numCabins;
-      const px = hub.x + Math.cos(a) * R;
-      const py = hub.y + Math.sin(a) * R;
-      const tilt = Math.sin(nowMs * 0.0026 + i * 1.1) * 0.055;
+      const px = hub.x + Math.cos(a) * spokeR;
+      const py = hub.y + Math.sin(a) * spokeR;
+      const tilt = Math.sin(nowMs * 0.0024 + i * 1.1) * 0.045;
       const isVip = i === 0 && (girlRiding || boyRiding);
 
       if (isImgReady(cabImg)) {
@@ -1682,91 +1704,92 @@
         ctx.translate(px, py);
         ctx.rotate(tilt);
 
-        // Cabin hanger bracket
-        ctx.strokeStyle = '#fde68a';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, cabH * 0.14); ctx.stroke();
+        // Cel-shaded brass hanger yoke & pivot pin
+        drawCelSteelBeam(ctx, 0, 0, 0, cabH * 0.13, 3.2, '#fbbf24', '#fef9c3');
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#4a3238';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        const cy = cabH * 0.44;
+        const cy = cabH * 0.52;
         if (isVip) {
+          // Warm interior cabin glow + Couple seated INSIDE behind translucent glass panes!
           ctx.save();
-          ctx.fillStyle = '#fff1f5';
+          ctx.fillStyle = 'rgba(255, 241, 245, 0.72)';
           ctx.beginPath();
-          ctx.roundRect(-cabW * 0.36, cy - cabH * 0.25, cabW * 0.72, cabH * 0.38, 5);
+          ctx.roundRect(-cabW * 0.34, cy - cabH * 0.22, cabW * 0.68, cabH * 0.34, 4);
           ctx.fill();
           ctx.clip();
           if (girlRiding) {
-            drawRiderPortraitInBox(ctx, 'girl', -(boyRiding ? cabW * 0.16 : 0), cy - cabH * 0.02, cabH * 0.62);
+            drawRiderPortraitInBox(ctx, 'girl', -(boyRiding ? cabW * 0.15 : 0), cy - cabH * 0.01, cabH * 0.58, 'emote_love');
           }
           if (boyRiding) {
-            drawRiderPortraitInBox(ctx, 'boy', (girlRiding ? cabW * 0.16 : 0), cy - cabH * 0.02, cabH * 0.62);
+            drawRiderPortraitInBox(ctx, 'boy', (girlRiding ? cabW * 0.15 : 0), cy - cabH * 0.01, cabH * 0.58, 'emote_love');
           }
           ctx.restore();
         }
 
-        ctx.drawImage(cabImg, -cabW * 0.5, cy - cabH * 0.48, cabW, cabH);
+        // Gondola body (window panes have genuine alpha=50 glass translucency & specular sheen!)
+        ctx.drawImage(cabImg, -cabW * 0.5, cy - cabH * 0.46, cabW, cabH);
 
         if (isVip) {
-          ctx.font = `${Math.round(cabW * 0.38)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.fillText('💗', 0, cy - cabH * 0.56);
+          const tw = 0.65 + 0.35 * Math.sin(nowMs * 0.01);
+          drawFourPointStar(ctx, -cabW * 0.46, cy - cabH * 0.36, 4.8, '#fef08a', tw);
+          drawFourPointStar(ctx,  cabW * 0.46, cy - cabH * 0.24, 4.0, '#fbcfe8', tw);
         }
         ctx.restore();
       }
     }
 
-    // Front Victorian A-Frame Legs & Central Golden Hub Medallion
-    ctx.strokeStyle = '#4a3238';
-    ctx.lineWidth = Math.max(5.5, roomRect.w * 0.0058);
-    ctx.beginPath();
-    ctx.moveTo(groundL.x, groundL.y); ctx.lineTo(hub.x, hub.y);
-    ctx.moveTo(groundR.x, groundR.y); ctx.lineTo(hub.x, hub.y);
-    ctx.stroke();
-    ctx.strokeStyle = '#f4a4b8';
-    ctx.lineWidth = Math.max(2.6, roomRect.w * 0.0028);
-    ctx.beginPath();
-    ctx.moveTo(groundL.x, groundL.y); ctx.lineTo(hub.x, hub.y);
-    ctx.moveTo(groundR.x, groundR.y); ctx.lineTo(hub.x, hub.y);
-    ctx.stroke();
+    // 5. Front Victorian A-Frame Support Struts & Golden Star Axle Cap
+    const frontLegW = Math.max(5.2, roomRect.w * 0.0054);
+    drawCelSteelBeam(ctx, groundL.x, groundL.y, hub.x, hub.y, frontLegW, '#f4a4b8', '#ffe4e6');
+    drawCelSteelBeam(ctx, groundR.x, groundR.y, hub.x, hub.y, frontLegW, '#f4a4b8', '#ffe4e6');
 
-    ctx.fillStyle = '#f4a4b8';
+    const capR = Math.max(7.5, roomRect.w * 0.0092);
+    ctx.fillStyle = '#fbbf24';
     ctx.strokeStyle = '#4a3540';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.arc(hub.x, hub.y, Math.max(8, roomRect.w * 0.010), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fef08a';
-    ctx.beginPath(); ctx.arc(hub.x, hub.y, Math.max(3.5, roomRect.w * 0.0042), 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.arc(hub.x, hub.y, capR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    drawFourPointStar(ctx, hub.x, hub.y, capR * 0.72, '#fef9c3', 0.95);
+
+    // 6. True 3D Foreground Occlusion: Solid Park Hedge & Carousel Left Roof Eave in front of distant wheel!
+    drawVenueBgPolygon(ctx, bgImg, roomRect, [
+      { u: 0.225, v: 0.412 }, { u: 0.255, v: 0.402 }, { u: 0.295, v: 0.404 },
+      { u: 0.348, v: 0.402 }, { u: 0.348, v: 0.448 }, { u: 0.225, v: 0.448 }
+    ]);
+    drawVenueBgPolygon(ctx, bgImg, roomRect, [
+      { u: 0.326, v: 0.236 }, { u: 0.435, v: 0.132 },
+      { u: 0.435, v: 0.292 }, { u: 0.336, v: 0.288 }
+    ]);
 
     ctx.restore();
   }
 
   function drawAnimatedCarousel(ctx, roomRect) {
-    const horseWhite = getImg('assets/ride_horse_white.png');
-    const horsePink = getImg('assets/ride_horse_pink.png');
+    const horseWhite = getImg(ASSET_HORSE_WHITE);
+    const horsePink = getImg(ASSET_HORSE_PINK);
     if (!isImgReady(horseWhite) && !isImgReady(horsePink)) return;
 
     const nowMs = performance.now();
+    const bgImg = getImg(getDef('amusement').img);
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
     const center = uv2s(CAROUSEL_STAGE.u, CAROUSEL_STAGE.v);
     const rx = roomRect.w * CAROUSEL_STAGE.rxU;
     const ry = roomRect.h * CAROUSEL_STAGE.ryV;
-    const roofBottomY = roomRect.y + 0.295 * roomRect.h;
+    const roofBottomY = roomRect.y + 0.284 * roomRect.h;
 
     ctx.save();
-    // 1. Rotating Golden Carousel Turntable Deck Rim & Canopy Twinkle Bulbs!
-    for (let b = 0; b < 10; b++) {
-      const ba = carouselAngle + (b * Math.PI * 2) / 10;
-      const bx = center.x + Math.cos(ba) * rx * 1.15;
-      const by = center.y + Math.sin(ba) * ry * 1.18 + 6;
-      const tw = (Math.sin(nowMs * 0.009 + b) + 1) * 0.5;
-      ctx.fillStyle = tw > 0.4 ? '#fef08a' : '#f9a8d4';
-      ctx.beginPath(); ctx.arc(bx, by, 2.0 + tw * 1.2, 0, Math.PI * 2); ctx.fill();
-    }
-    for (let c = 0; c < 9; c++) {
-      const cu = 0.405 + c * 0.0235;
-      const cp = uv2s(cu, 0.294 + Math.sin((c / 8) * Math.PI) * 0.008);
-      const tw = (Math.sin(nowMs * 0.007 + c * 0.9) + 1) * 0.5;
-      ctx.fillStyle = tw > 0.45 ? '#fde047' : '#fbcfe8';
-      ctx.beginPath(); ctx.arc(cp.x, cp.y, 2.1 + tw * 1.2, 0, Math.PI * 2); ctx.fill();
+
+    // 1. Warm Twinkling Carnival Bulbs along Turntable Rim & Scalloped Valance
+    for (let b = 0; b < 12; b++) {
+      const ba = carouselAngle + (b * Math.PI * 2) / 12;
+      const bx = center.x + Math.cos(ba) * rx * 1.14;
+      const by = center.y + Math.sin(ba) * ry * 1.20 + 6;
+      if (Math.sin(ba) < -0.15) continue; // Only visible along front half of deck rim
+      const tw = (Math.sin(nowMs * 0.008 + b) + 1) * 0.5;
+      ctx.fillStyle = tw > 0.4 ? '#fef08a' : '#fbcfe8';
+      ctx.beginPath(); ctx.arc(bx, by, 1.9 + tw * 1.1, 0, Math.PI * 2); ctx.fill();
     }
 
     const horses = [];
@@ -1779,8 +1802,8 @@
         depth: Math.sin(theta),
         x: center.x + Math.cos(theta) * rx,
         floorY: center.y + Math.sin(theta) * ry,
-        bob: Math.sin(bobPhase) * (roomRect.h * 0.017),
-        pitch: Math.cos(bobPhase) * 0.065
+        bob: Math.sin(bobPhase) * (roomRect.h * 0.013),
+        pitch: Math.cos(bobPhase) * 0.055
       });
     }
     horses.sort((a, b) => a.depth - b.depth);
@@ -1790,37 +1813,30 @@
       1: getThemeRideActiveType('boy') === 'carousel' ? 'boy' : ''
     };
 
-    const pillarLeft = roomRect.x + 0.465 * roomRect.w;
-    const pillarRight = roomRect.x + 0.535 * roomRect.w;
-
-    horses.forEach(h => {
-      const scale = 0.84 + (h.depth + 1) * 0.13;
-      const hy = h.floorY - roomRect.h * 0.052 + h.bob;
+    const drawSingleCarouselHorse = (h) => {
+      const scale = 0.85 + (h.depth + 1) * 0.13;
       const sprite = (h.idx % 2 === 0 ? horseWhite : horsePink) || horseWhite;
-      const hw = roomRect.w * 0.064 * scale;
+      // Tight-cropped pole-free royal carousel steed proportioned naturally to chibi riders!
+      const hw = roomRect.w * 0.102 * scale;
       const hh = hw * (sprite.naturalHeight / sprite.naturalWidth);
+      const hy = h.floorY - hh * 0.60 - roomRect.h * 0.012 + h.bob;
+      const poleW = Math.max(3.0, 3.8 * scale);
 
       ctx.save();
-      if (h.depth < -0.15) {
-        ctx.beginPath();
-        ctx.rect(0, 0, pillarLeft, window.innerHeight);
-        ctx.rect(pillarRight, 0, window.innerWidth - pillarRight, window.innerHeight);
-        ctx.clip();
-      }
 
-      // Spiraling Golden Brass Pole connecting pavilion ceiling & floor!
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = Math.max(2.2, 3.0 * scale);
-      ctx.beginPath(); ctx.moveTo(h.x, roofBottomY); ctx.lineTo(h.x, h.floorY + 3); ctx.stroke();
-      ctx.strokeStyle = '#fef08a';
-      ctx.lineWidth = Math.max(1.0, 1.3 * scale);
-      ctx.beginPath(); ctx.moveTo(h.x - 0.8, roofBottomY); ctx.lineTo(h.x - 0.8, h.floorY + 3); ctx.stroke();
+      // Floor brass flange & soft warm contact shadow on wooden carousel deck
+      ctx.fillStyle = 'rgba(120, 53, 15, 0.22)';
+      ctx.beginPath(); ctx.ellipse(h.x, h.floorY + 3, hw * 0.30, hw * 0.085, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Warm floor shadow on wooden carousel deck
-      ctx.fillStyle = 'rgba(120, 53, 15, 0.20)';
-      ctx.beginPath(); ctx.ellipse(h.x, h.floorY + 3, hw * 0.34, hw * 0.10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#4a3540';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(h.x, h.floorY + 2, poleW * 1.45, poleW * 0.58, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      // Tangent direction: front half (sin(theta) > 0) moves LEFT (flip=1), back half moves RIGHT (flip=-1)!
+      // Lower brass pole (from horse belly down into deck flange)
+      drawCelSteelBeam(ctx, h.x, hy, h.x, h.floorY + 1, poleW, '#eab308', '#fef9c3');
+
+      // Tangent direction: front half (sin(theta) >= 0) moves LEFT (flip=1), back half moves RIGHT (flip=-1)
       const flip = h.depth >= 0 ? 1 : -1;
       ctx.save();
       ctx.translate(h.x, hy);
@@ -1829,7 +1845,10 @@
       ctx.drawImage(sprite, -hw * 0.5, -hh * 0.5, hw, hh);
       ctx.restore();
 
-      // Draw riding character seated naturally in 3/4 side-saddle (`sit`) facing horse travel direction!
+      // Upper spiraled brass pole rising out of the golden saddle into pavilion ceiling!
+      drawCelSteelBeam(ctx, h.x, roofBottomY, h.x, hy - hh * 0.12, poleW, '#eab308', '#fef9c3');
+
+      // Anatomically proportioned rider seated gracefully on the saddle!
       const riderRole = riders[h.idx];
       if (riderRole) {
         const ch = bridge?.getCharacters?.()?.[riderRole];
@@ -1837,30 +1856,49 @@
           ? bridge?.getAnimalImg?.(riderRole, 'idle')
           : bridge?.getCharImg?.(riderRole, 'sit');
         if (isImgReady(rImg)) {
-          const rh = roomRect.h * (ch?.animalForm ? 0.088 : 0.138) * scale;
+          const rh = roomRect.h * (ch?.animalForm ? 0.078 : 0.112) * scale;
           const rw = rh * (rImg.naturalWidth / rImg.naturalHeight);
           ctx.save();
-          ctx.translate(h.x + flip * hw * 0.04, hy + hh * 0.10);
+          ctx.translate(h.x + flip * hw * 0.03, hy + hh * 0.06);
           ctx.scale(flip, 1);
-          ctx.rotate(h.pitch * 0.7);
-          ctx.drawImage(rImg, -rw * 0.5, -rh * 0.90, rw, rh);
+          ctx.rotate(h.pitch * 0.65);
+          ctx.drawImage(rImg, -rw * 0.5, -rh * 0.88, rw, rh);
           ctx.restore();
         }
       }
 
       ctx.restore();
-    });
+    };
 
-    // Floating Waltz Music Notes around Carousel Pavilion!
-    ctx.font = `${Math.round(roomRect.h * 0.022)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-    ctx.textAlign = 'center';
-    for (let m = 0; m < 2; m++) {
-      const mp = ((nowMs * 0.00045 + m * 0.5) % 1);
-      const mx = center.x + (m === 0 ? -rx * 0.95 : rx * 0.95) + Math.sin(mp * 6) * 8;
-      const my = roofBottomY + 18 - mp * 28;
-      ctx.globalAlpha = Math.sin(mp * Math.PI) * 0.85;
-      ctx.fillText(m === 0 ? '🎵' : '🎶', mx, my);
+    // 2. Back Horses (depth < 0) pass BEHIND the painted central gilded mirror column!
+    horses.filter(h => h.depth < 0).forEach(drawSingleCarouselHorse);
+
+    // 3. Exact 3D Occlusion Cutout of Painted Central Gilded Mirror Column!
+    drawVenueBgPolygon(ctx, bgImg, roomRect, [
+      { u: 0.456, v: 0.286 }, { u: 0.544, v: 0.286 },
+      { u: 0.538, v: 0.346 }, { u: 0.538, v: 0.480 },
+      { u: 0.500, v: 0.487 }, { u: 0.462, v: 0.480 },
+      { u: 0.462, v: 0.346 }
+    ]);
+
+    // 4. Front Horses (depth >= 0) pass IN FRONT OF the central mirror column!
+    horses.filter(h => h.depth >= 0).forEach(drawSingleCarouselHorse);
+
+    // 5. Overdraw Upper Scalloped Canopy Valance so brass pole tops tuck cleanly under the roof!
+    drawVenueBgPolygon(ctx, bgImg, roomRect, [
+      { u: 0.336, v: 0.236 }, { u: 0.664, v: 0.236 },
+      { u: 0.660, v: 0.287 }, { u: 0.500, v: 0.294 },
+      { u: 0.340, v: 0.287 }
+    ]);
+
+    for (let c = 0; c < 9; c++) {
+      const cu = 0.405 + c * 0.0235;
+      const cp = uv2s(cu, 0.292 + Math.sin((c / 8) * Math.PI) * 0.007);
+      const tw = (Math.sin(nowMs * 0.007 + c * 0.9) + 1) * 0.5;
+      ctx.fillStyle = tw > 0.45 ? '#fde047' : '#fbcfe8';
+      ctx.beginPath(); ctx.arc(cp.x, cp.y, 1.9 + tw * 1.0, 0, Math.PI * 2); ctx.fill();
     }
+
     ctx.restore();
   }
 
@@ -1870,98 +1908,98 @@
 
     const nowMs = performance.now();
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    // Anchored 1:1 to the actual painted pink Viking A-frame rotary hub in venue_amusement.jpg!
     const pivot = uv2s(VIKING_PIVOT.u, VIKING_PIVOT.v);
-    const baseL = uv2s(VIKING_PIVOT.u - 0.068, 0.728);
-    const baseR = uv2s(VIKING_PIVOT.u + 0.068, 0.728);
-    const armLen = roomRect.h * 0.155;
+    const frontFootL = uv2s(0.098, 0.518);
+    const frontFootR = uv2s(0.250, 0.472);
+    const armLen = roomRect.h * 0.276;
 
     ctx.save();
 
-    // High-Speed Pendulum Wind-Whoosh Slipstream Arcs!
-    const swingIntensity = Math.min(1, Math.abs(Math.cos(Date.now() / 1000 * 1.85)));
-    if (swingIntensity > 0.35) {
-      ctx.strokeStyle = `rgba(255, 255, 255, ${(swingIntensity * 0.32).toFixed(2)})`;
-      ctx.lineWidth = 2.0;
+    // 1. Dynamic Ground Shadow under Swinging Hull inside Painted Boarding Area
+    const shadowU = VIKING_PIVOT.u - Math.sin(vikingAngle) * 0.095;
+    const shadowP = uv2s(Math.max(0.08, Math.min(0.26, shadowU)), 0.482);
+    const heightLift = 1 - Math.cos(vikingAngle);
+    ctx.fillStyle = `rgba(45, 26, 40, ${(0.24 - heightLift * 0.14).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.ellipse(shadowP.x, shadowP.y, roomRect.w * (0.062 - heightLift * 0.02), roomRect.h * 0.015, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. High-Speed Pendulum Wind-Whoosh Slipstream Arc
+    const swingIntensity = Math.min(1, Math.abs(Math.cos((Date.now() / 1000) * 1.85)));
+    if (swingIntensity > 0.38) {
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(swingIntensity * 0.28).toFixed(2)})`;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(pivot.x, pivot.y, armLen * 1.04, Math.PI * 0.5 - vikingAngle - 0.28, Math.PI * 0.5 - vikingAngle + 0.28);
+      ctx.arc(pivot.x, pivot.y, armLen * 1.02, Math.PI * 0.5 - vikingAngle - 0.22, Math.PI * 0.5 - vikingAngle + 0.22);
       ctx.stroke();
     }
 
-    // Back A-frame support beam & warm wooden boarding deck
-    ctx.fillStyle = 'rgba(30, 20, 35, 0.20)';
-    ctx.beginPath();
-    ctx.ellipse((baseL.x + baseR.x) * 0.5, baseL.y + 4, roomRect.w * 0.082, roomRect.h * 0.022, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = '#4a3238';
-    ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(6, roomRect.w * 0.0065);
-    ctx.beginPath();
-    ctx.moveTo(baseL.x + 8, baseL.y - 6); ctx.lineTo(pivot.x, pivot.y);
-    ctx.moveTo(baseR.x - 8, baseR.y - 6); ctx.lineTo(pivot.x, pivot.y);
-    ctx.stroke();
-
-    // Rotating Pendulum Arm + Illustrated Wooden Dragon Viking Ship!
+    // 3. Rotating Twin Steel Suspension Struts + Wooden Dragon Viking Hull + Seated Riders!
     ctx.save();
     ctx.translate(pivot.x, pivot.y);
     ctx.rotate(vikingAngle);
 
-    const shipW = roomRect.w * 0.145;
+    const shipW = roomRect.w * 0.138;
     const shipH = shipW * (shipImg.naturalHeight / shipImg.naturalWidth);
-    ctx.strokeStyle = '#92400e';
-    ctx.lineWidth = Math.max(3, roomRect.w * 0.0032);
-    ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.lineTo(-shipW * 0.22, armLen);
-    ctx.moveTo(0, 0); ctx.lineTo(shipW * 0.22, armLen);
-    ctx.stroke();
+    const strutW = Math.max(3.6, roomRect.w * 0.0036);
+    drawCelSteelBeam(ctx, 0, 0, -shipW * 0.19, armLen - shipH * 0.06, strutW, '#e598ad', '#ffe4e6');
+    drawCelSteelBeam(ctx, 0, 0,  shipW * 0.19, armLen - shipH * 0.06, strutW, '#e598ad', '#ffe4e6');
 
     const girlViking = getThemeRideActiveType('girl') === 'viking';
     const boyViking = getThemeRideActiveType('boy') === 'viking';
-    if (girlViking) {
-      drawRiderPortraitInBox(ctx, 'girl', -shipW * 0.06, armLen - shipH * 0.18, shipH * 0.68);
-    }
-    if (boyViking) {
-      drawRiderPortraitInBox(ctx, 'boy', shipW * 0.10, armLen - shipH * 0.20, shipH * 0.68);
+    if (girlViking || boyViking) {
+      // Clip riders at wooden gunwale line so lower bodies sit naturally INSIDE the Viking boat!
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-shipW * 0.34, armLen - shipH * 0.72, shipW * 0.68, shipH * 0.66);
+      ctx.clip();
+      if (girlViking) {
+        drawRiderPortraitInBox(ctx, 'girl', -shipW * 0.07, armLen - shipH * 0.14, shipH * 0.62, 'sit');
+      }
+      if (boyViking) {
+        drawRiderPortraitInBox(ctx, 'boy', shipW * 0.09, armLen - shipH * 0.15, shipH * 0.62, 'sit');
+      }
+      ctx.restore();
     }
 
     ctx.drawImage(shipImg, -shipW * 0.5, armLen - shipH * 0.52, shipW, shipH);
     ctx.restore();
 
-    // Front A-frame cel-shaded rose-timber legs + Glowing Carnival String Bulbs!
-    ctx.strokeStyle = '#4a3238';
-    ctx.lineWidth = Math.max(7, roomRect.w * 0.0075);
-    ctx.beginPath();
-    ctx.moveTo(baseL.x, baseL.y); ctx.lineTo(pivot.x, pivot.y);
-    ctx.moveTo(baseR.x, baseR.y); ctx.lineTo(pivot.x, pivot.y);
-    ctx.stroke();
+    // 4. True 3D Front A-Frame Tower Struts (aligned 1:1 over the painted front pink tower legs so the boat swings INSIDE the tower!)
+    const legW = Math.max(7.2, roomRect.w * 0.0076);
+    drawCelSteelBeam(ctx, frontFootL.x, frontFootL.y, pivot.x, pivot.y, legW, '#e598ad', '#fce7f3');
+    drawCelSteelBeam(ctx, frontFootR.x, frontFootR.y, pivot.x, pivot.y, legW, '#e598ad', '#fce7f3');
 
-    ctx.strokeStyle = '#d98a9c';
-    ctx.lineWidth = Math.max(4, roomRect.w * 0.0044);
-    ctx.beginPath();
-    ctx.moveTo(baseL.x, baseL.y); ctx.lineTo(pivot.x, pivot.y);
-    ctx.moveTo(baseR.x, baseR.y); ctx.lineTo(pivot.x, pivot.y);
-    ctx.stroke();
+    // Horizontal painted tower cross-beam at v ~ 0.302
+    const crossL = uv2s(0.135, 0.304);
+    const crossR = uv2s(0.206, 0.300);
+    drawCelSteelBeam(ctx, crossL.x, crossL.y, crossR.x, crossR.y, legW * 0.74, '#e598ad', '#fce7f3');
 
     for (let b = 1; b <= 4; b++) {
       const t = b / 5;
       const pulse = (Math.sin(nowMs * 0.008 + b) + 1) * 0.5;
-      ctx.fillStyle = pulse > 0.45 ? '#fef08a' : '#f9a8d4';
+      ctx.fillStyle = pulse > 0.45 ? '#fef08a' : '#fbcfe8';
       ctx.beginPath();
-      ctx.arc(baseL.x + (pivot.x - baseL.x) * t, baseL.y + (pivot.y - baseL.y) * t, 2.2, 0, Math.PI * 2);
-      ctx.arc(baseR.x + (pivot.x - baseR.x) * t, baseR.y + (pivot.y - baseR.y) * t, 2.2, 0, Math.PI * 2);
+      ctx.arc(frontFootL.x + (pivot.x - frontFootL.x) * t, frontFootL.y + (pivot.y - frontFootL.y) * t, 2.0, 0, Math.PI * 2);
+      ctx.arc(frontFootR.x + (pivot.x - frontFootR.x) * t, frontFootR.y + (pivot.y - frontFootR.y) * t, 2.0, 0, Math.PI * 2);
       ctx.fill();
     }
 
+    const axleR = Math.max(7.5, roomRect.w * 0.0082);
     ctx.fillStyle = '#fbbf24';
     ctx.strokeStyle = '#4a3238';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(pivot.x, pivot.y, Math.max(6, roomRect.w * 0.007), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.arc(pivot.x, pivot.y, axleR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fef9c3';
+    ctx.beginPath(); ctx.arc(pivot.x, pivot.y, axleR * 0.42, 0, Math.PI * 2); ctx.fill();
 
     ctx.restore();
   }
 
   function drawSpinningTeacupsRide(ctx, roomRect) {
     const cupImg = getImg('assets/ride_teacup.png');
+    const deckImg = getImg(ASSET_TEACUP_DECK);
     if (!isImgReady(cupImg)) return;
 
     const nowMs = performance.now();
@@ -1971,68 +2009,39 @@
     const ry = roomRect.h * TEACUP_STAGE.ryV;
 
     ctx.save();
-    // Ornamental pastel turntable platform with rotating golden floral spokes!
-    ctx.fillStyle = 'rgba(253, 242, 248, 0.82)';
-    ctx.strokeStyle = '#d98a9c';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.ellipse(center.x, center.y + 6, rx * 1.52, ry * 1.76, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-    ctx.lineWidth = 1.4;
-    for (let s = 0; s < 6; s++) {
-      const sa = teacupAngle + (s * Math.PI) / 3;
+    // 1. Studio-Illustrated Victorian Pastel-Pink & Gold Turntable Platform Deck!
+    const deckW = roomRect.w * 0.228;
+    const deckH = isImgReady(deckImg) ? deckW * (deckImg.naturalHeight / deckImg.naturalWidth) : ry * 4.2;
+    const deckTop = center.y - deckH * 0.60;
+    if (isImgReady(deckImg)) {
+      ctx.fillStyle = 'rgba(45, 25, 42, 0.22)';
       ctx.beginPath();
-      ctx.moveTo(center.x, center.y + 6);
-      ctx.lineTo(center.x + Math.cos(sa) * rx * 1.45, center.y + 6 + Math.sin(sa) * ry * 1.65);
-      ctx.stroke();
+      ctx.ellipse(center.x, center.y + deckH * 0.10, deckW * 0.47, deckH * 0.26, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(deckImg, center.x - deckW * 0.5, deckTop, deckW, deckH);
     }
 
-    const items = [0, 1, 2].map(i => {
+    const cups = [0, 1, 2].map(i => {
       const th = teacupAngle + (i * Math.PI * 2) / 3;
-      const selfSpin = -teacupAngle * 2.6 + i * 2.1;
+      const selfSpin = -teacupAngle * 2.5 + i * 2.1;
       return {
-        kind: 'cup',
         idx: i,
         depth: Math.sin(th),
         x: center.x + Math.cos(th) * rx,
-        y: center.y + Math.sin(th) * ry,
-        wobble: Math.sin(selfSpin) * 0.085,
-        spinSquash: 0.94 + Math.cos(selfSpin) * 0.06
+        y: center.y + Math.sin(th) * ry + 4,
+        wobble: Math.sin(selfSpin) * 0.075,
+        spinSquash: 0.95 + Math.cos(selfSpin) * 0.05
       };
     });
-    // Center Golden Porcelain Teapot Hub (sorted cleanly by depth among the 3 orbiting cups!)
-    items.push({ kind: 'teapot', depth: 0, x: center.x, y: center.y + 2 });
-    items.sort((a, b) => a.depth - b.depth);
+    cups.sort((a, b) => a.depth - b.depth);
 
     const girlCup = getThemeRideActiveType('girl') === 'teacup';
     const boyCup = getThemeRideActiveType('boy') === 'teacup';
 
-    items.forEach(c => {
-      if (c.kind === 'teapot') {
-        const pr = Math.max(11, roomRect.w * 0.014);
-        ctx.save();
-        ctx.fillStyle = '#fef3c7';
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.ellipse(c.x, c.y - pr * 0.3, pr, pr * 0.82, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f472b6';
-        ctx.beginPath(); ctx.arc(c.x, c.y - pr * 1.08, pr * 0.36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        for (let st = 0; st < 2; st++) {
-          const ph = ((nowMs * 0.0014 + st * 0.5) % 1);
-          ctx.fillStyle = `rgba(255, 255, 255, ${((1 - ph) * 0.55).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(c.x + Math.sin(ph * 6) * 4, c.y - pr * 1.5 - ph * 16, 2.5 + ph * 3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-        return;
-      }
-
+    const drawSingleCup = (c) => {
       const sc = 0.90 + (c.depth + 1) * 0.10;
-      const cw = roomRect.w * 0.064 * sc;
+      const cw = roomRect.w * 0.065 * sc;
       const ch = cw * (cupImg.naturalHeight / cupImg.naturalWidth);
 
       ctx.save();
@@ -2040,23 +2049,62 @@
       ctx.rotate(c.wobble);
       ctx.scale(c.spinSquash, 1);
 
-      // Individual spinning saucer shadow
-      ctx.fillStyle = 'rgba(157, 23, 77, 0.16)';
-      ctx.beginPath(); ctx.ellipse(0, 4, cw * 0.44, cw * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(131, 24, 67, 0.18)';
+      ctx.beginPath(); ctx.ellipse(0, 3, cw * 0.42, cw * 0.13, 0, 0, Math.PI * 2); ctx.fill();
 
-      ctx.drawImage(cupImg, -cw * 0.5, -ch * 0.65, cw, ch);
+      // Base porcelain cup & back rim
+      ctx.drawImage(cupImg, -cw * 0.5, -ch * 0.66, cw, ch);
 
+      // Riders seated INSIDE cup 0, occluded by front porcelain cup wall overdraw!
       if (c.idx === 0 && (girlCup || boyCup)) {
         ctx.save();
         ctx.beginPath();
-        ctx.ellipse(0, -ch * 0.48, cw * 0.36, ch * 0.38, 0, 0, Math.PI * 2);
+        ctx.rect(-cw * 0.38, -ch * 1.05, cw * 0.76, ch * 0.78);
         ctx.clip();
-        if (girlCup) drawRiderPortraitInBox(ctx, 'girl', boyCup ? -cw * 0.12 : 0, -ch * 0.38, ch * 0.78);
-        if (boyCup)  drawRiderPortraitInBox(ctx, 'boy',  girlCup ? cw * 0.12 : 0, -ch * 0.38, ch * 0.78);
+        if (girlCup) drawRiderPortraitInBox(ctx, 'girl', boyCup ? -cw * 0.13 : 0, -ch * 0.48, ch * 0.78, 'emote_laugh');
+        if (boyCup)  drawRiderPortraitInBox(ctx, 'boy',  girlCup ? cw * 0.13 : 0, -ch * 0.48, ch * 0.78, 'emote_laugh');
         ctx.restore();
+
+        // Overdraw front lower porcelain cup wall (bottom 63% of sprite) so riders sit genuinely INSIDE the teacup!
+        const sy = Math.round(cupImg.naturalHeight * 0.37);
+        const sh = cupImg.naturalHeight - sy;
+        ctx.drawImage(
+          cupImg,
+          0, sy, cupImg.naturalWidth, sh,
+          -cw * 0.5, -ch * 0.66 + ch * 0.37, cw, ch * 0.63
+        );
       }
       ctx.restore();
-    });
+    };
+
+    // 2. Back Cups (depth < 0) pass BEHIND the Center Strawberry Porcelain Teapot!
+    cups.filter(c => c.depth < 0).forEach(drawSingleCup);
+
+    // 3. Overdraw Center Porcelain Teapot Sculpture from ride_teacup_deck.png + Soft Tea-Aroma Steam!
+    if (isImgReady(deckImg)) {
+      const nw = deckImg.naturalWidth;
+      const nh = deckImg.naturalHeight;
+      const sx = Math.round(nw * 0.35), sw = Math.round(nw * 0.30);
+      const sy = 0, sh = Math.round(nh * 0.54);
+      ctx.drawImage(
+        deckImg,
+        sx, sy, sw, sh,
+        center.x - deckW * 0.5 + deckW * 0.35,
+        deckTop,
+        deckW * 0.30,
+        deckH * 0.54
+      );
+      for (let st = 0; st < 2; st++) {
+        const ph = ((nowMs * 0.0012 + st * 0.5) % 1);
+        ctx.fillStyle = `rgba(255, 255, 255, ${((1 - ph) * 0.48).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(center.x + Math.sin(ph * 6) * 3.5, deckTop + 4 - ph * 15, 2.2 + ph * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 4. Front Cups (depth >= 0) pass IN FRONT OF the Center Teapot!
+    cups.filter(c => c.depth >= 0).forEach(drawSingleCup);
 
     ctx.restore();
   }
@@ -2069,47 +2117,341 @@
     const p = { x: roomRect.x + skyBalloonPos.u * roomRect.w, y: roomRect.y + skyBalloonPos.v * roomRect.h };
     const girlBal = getThemeRideActiveType('girl') === 'balloon';
     const boyBal = getThemeRideActiveType('boy') === 'balloon';
-    const bw = roomRect.w * ((girlBal || boyBal) ? 0.088 : 0.066);
+    const bw = roomRect.w * ((girlBal || boyBal) ? 0.090 : 0.068);
     const bh = bw * (balImg.naturalHeight / balImg.naturalWidth);
 
     ctx.save();
-    // Drifting soft pastel sky clouds in parallax around the balloon!
-    for (let cl = 0; cl < 2; cl++) {
-      const cu = ((nowMs * 0.000018 * (cl + 1) + cl * 0.45) % 1.1) - 0.05;
-      const cx = roomRect.x + cu * roomRect.w;
-      const cy = roomRect.y + (0.10 + cl * 0.055) * roomRect.h;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, roomRect.w * 0.045, roomRect.h * 0.014, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + 14, cy - 4, roomRect.w * 0.030, roomRect.h * 0.012, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
     ctx.translate(p.x, p.y);
-    ctx.rotate(Math.sin(nowMs * 0.0014) * 0.04);
+    ctx.rotate(Math.sin(nowMs * 0.0014) * 0.038);
 
-    // Periodic Warm Golden Burner Flame Glow illuminating balloon throat!
+    // 1. Base Illustrated Hot-Air Balloon & Wicker Basket
+    ctx.drawImage(balImg, -bw * 0.5, -bh * 0.5, bw, bh);
+
+    // 2. Periodic Warm Golden Burner Flame Glow Illuminating Balloon Throat!
     const burnerPulse = Math.max(0, Math.sin(nowMs * 0.0032));
-    if (burnerPulse > 0.25) {
-      const fg = ctx.createRadialGradient(0, bh * 0.16, 2, 0, bh * 0.08, bw * 0.48);
-      fg.addColorStop(0, `rgba(254, 240, 138, ${(burnerPulse * 0.65).toFixed(2)})`);
-      fg.addColorStop(0.5, `rgba(251, 146, 60, ${(burnerPulse * 0.30).toFixed(2)})`);
+    if (burnerPulse > 0.22) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const fg = ctx.createRadialGradient(0, bh * 0.17, 1.5, 0, bh * 0.08, bw * 0.42);
+      fg.addColorStop(0, `rgba(254, 240, 138, ${(burnerPulse * 0.58).toFixed(2)})`);
+      fg.addColorStop(0.5, `rgba(251, 146, 60, ${(burnerPulse * 0.26).toFixed(2)})`);
       fg.addColorStop(1, 'rgba(251, 146, 60, 0)');
       ctx.fillStyle = fg;
-      ctx.beginPath(); ctx.arc(0, bh * 0.08, bw * 0.48, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, bh * 0.08, bw * 0.42, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
+    // 3. Couple Standing INSIDE the Wicker Gondola Basket (front basket wall overdrawn over lower waists!)
     if (girlBal || boyBal) {
-      const basketY = bh * 0.34;
-      if (girlBal) drawRiderPortraitInBox(ctx, 'girl', boyBal ? -bw * 0.08 : 0, basketY, bh * 0.25);
-      if (boyBal)  drawRiderPortraitInBox(ctx, 'boy',  girlBal ? bw * 0.08 : 0, basketY, bh * 0.25);
+      const basketY = bh * 0.30;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-bw * 0.24, bh * 0.10, bw * 0.48, bh * 0.32);
+      ctx.clip();
+      if (girlBal) drawRiderPortraitInBox(ctx, 'girl', boyBal ? -bw * 0.075 : 0, basketY, bh * 0.26, 'emote_love');
+      if (boyBal)  drawRiderPortraitInBox(ctx, 'boy',  girlBal ? bw * 0.075 : 0, basketY, bh * 0.26, 'emote_love');
+      ctx.restore();
+
+      const sy = Math.round(balImg.naturalHeight * 0.80);
+      const sh = balImg.naturalHeight - sy;
+      ctx.drawImage(
+        balImg,
+        0, sy, balImg.naturalWidth, sh,
+        -bw * 0.5, -bh * 0.5 + bh * 0.80, bw, bh * 0.20
+      );
     }
 
-    ctx.drawImage(balImg, -bw * 0.5, -bh * 0.5, bw, bh);
     ctx.restore();
   }
 
-  // Draw Cute Anime Dive Mask (잠수경) & J-Snorkel Tube on Diving Character!
+  function drawCelGlossyHeart(ctx, x, y, r) {
+    ctx.save();
+    ctx.translate(x, y);
+    const hg = ctx.createLinearGradient(0, -r, 0, r);
+    hg.addColorStop(0, '#ff758f');
+    hg.addColorStop(1, '#e11d48');
+    ctx.fillStyle = hg;
+    ctx.strokeStyle = '#4a2535';
+    ctx.lineWidth = Math.max(1.3, r * 0.20);
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.88);
+    ctx.bezierCurveTo(-r * 1.25, r * 0.10, -r * 1.05, -r * 0.92, 0, -r * 0.32);
+    ctx.bezierCurveTo(r * 1.05, -r * 0.92, r * 1.25, r * 0.10, 0, r * 0.88);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.36, -r * 0.30, r * 0.20, r * 0.11, -0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCelStarCrystal(ctx, x, y, r, variant, nowMs) {
+    ctx.save();
+    ctx.translate(x, y);
+    const spin = Math.sin(nowMs * 0.005 + x * 0.02) * 0.14;
+    ctx.rotate(spin);
+
+    if (variant === 2) {
+      drawCelGlossyHeart(ctx, 0, 0, r * 0.86);
+    } else if (variant === 1) {
+      // Faceted Sky-Cyan Diamond Gem
+      const dg = ctx.createLinearGradient(-r, -r, r, r);
+      dg.addColorStop(0, '#e0f2fe');
+      dg.addColorStop(0.45, '#38bdf8');
+      dg.addColorStop(1, '#0284c7');
+      ctx.fillStyle = dg;
+      ctx.strokeStyle = '#1e3a5f';
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.lineTo(r * 0.78, -r * 0.18);
+      ctx.lineTo(0, r);
+      ctx.lineTo(-r * 0.78, -r * 0.18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.82);
+      ctx.lineTo(r * 0.44, -r * 0.18);
+      ctx.lineTo(0, -r * 0.05);
+      ctx.lineTo(-r * 0.44, -r * 0.18);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // 5-Point Golden Star Crystal
+      const sg = ctx.createLinearGradient(0, -r, 0, r);
+      sg.addColorStop(0, '#fef9c3');
+      sg.addColorStop(0.5, '#facc15');
+      sg.addColorStop(1, '#ea580c');
+      ctx.fillStyle = sg;
+      ctx.strokeStyle = '#4a3222';
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI * 0.5 + (i * Math.PI) / 5;
+        const rad = i % 2 === 0 ? r : r * 0.46;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.beginPath();
+      ctx.arc(-r * 0.18, -r * 0.22, r * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    drawFourPointStar(ctx, x + r * 0.75, y - r * 0.65, r * 0.40, '#ffffff', 0.85);
+  }
+
+  function drawCelCuteCrab(ctx, x, y, r, nowMs) {
+    ctx.save();
+    ctx.translate(x, y);
+    const wiggle = Math.sin(nowMs * 0.015) * 1.6;
+    ctx.strokeStyle = '#4a2525';
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+
+    // Tiny scurrying legs
+    [-1, 1].forEach(side => {
+      for (let l = 0; l < 3; l++) {
+        const ly = -1 + l * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(side * r * 0.6, ly);
+        ctx.lineTo(side * (r * 1.05 + (l % 2 === 0 ? wiggle : -wiggle) * 0.35), ly + 2.4);
+        ctx.stroke();
+      }
+      // Raised cute claws
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(side * r * 0.82, -r * 0.58 + (side > 0 ? wiggle : -wiggle) * 0.25, r * 0.30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Oval coral shell
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.78, r * 0.54, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Specular & cute anime dot eyes
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.beginPath(); ctx.ellipse(-r * 0.25, -r * 0.20, r * 0.22, r * 0.11, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#29151a';
+    ctx.beginPath();
+    ctx.arc(-r * 0.24, -r * 0.08, 1.3, 0, Math.PI * 2);
+    ctx.arc( r * 0.24, -r * 0.08, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCelZooTreat(ctx, x, y, r, kind) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if (kind === '🐟' || kind === 'lagoon') {
+      // Cute cel-shaded silvery-blue snack fish
+      ctx.fillStyle = '#7dd3fc';
+      ctx.strokeStyle = '#1e3a5f';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.85, 0);
+      ctx.quadraticCurveTo(0, -r * 0.65, -r * 0.55, 0);
+      ctx.lineTo(-r * 0.95, -r * 0.42);
+      ctx.lineTo(-r * 0.95, r * 0.42);
+      ctx.lineTo(-r * 0.55, 0);
+      ctx.quadraticCurveTo(0, r * 0.65, r * 0.85, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(r * 0.42, -r * 0.10, 1.3, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === '🎋' || kind === 'panda') {
+      // Cel-shaded emerald bamboo stalk & leaf
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.7); ctx.lineTo(r * 0.25, -r * 0.7); ctx.stroke();
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.7); ctx.lineTo(r * 0.25, -r * 0.7); ctx.stroke();
+      ctx.fillStyle = '#22c55e';
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(r * 0.48, -r * 0.32, r * 0.42, r * 0.18, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      // Fresh green acacia leaf sprig
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-r * 0.6, r * 0.5); ctx.quadraticCurveTo(0, 0, r * 0.6, -r * 0.5); ctx.stroke();
+      ctx.fillStyle = '#4ade80';
+      [[-0.2, 0.15, -0.6], [0.22, -0.18, -0.5], [0.52, -0.45, -0.2]].forEach(([lx, ly, rot]) => {
+        ctx.beginPath(); ctx.ellipse(r * lx, r * ly, r * 0.36, r * 0.18, rot, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
+  function drawCelTableFeast(ctx, x, y, sc, kind) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    if (kind === 'onsen_sake') {
+      // White porcelain tokkuri sake carafe & cup
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#4a3540';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.ellipse(-2, 1, 4.5, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(-5, -1, 6, 2.2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(-3.8, -7.5, 3.6, 4.5, 1.2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(5.5, 3, 2.8, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // Porcelain / Wooden Platter Base
+    const isWood = kind === 'camping' || kind === 'nightmarket_1' || kind === 'nightmarket_2';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.20)';
+    ctx.beginPath(); ctx.ellipse(0, 5, 16, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = isWood ? '#d97706' : '#fffbeb';
+    ctx.strokeStyle = '#4a3540';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(0, 3, 15, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    if (kind === 'onsen_matcha') {
+      // Tri-color Hanami Dango Skewer + Ceramic Matcha Cup
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-11, 4); ctx.lineTo(3, -3); ctx.stroke();
+      [['#86efac', -7, 2], ['#ffffff', -3.5, 0.2], ['#f9a8d4', 0, -1.6]].forEach(([col, dx, dy]) => {
+        ctx.fillStyle = col;
+        ctx.strokeStyle = '#4a3540';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(dx, dy, 3.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = '#365314';
+      ctx.beginPath(); ctx.roundRect(4.5, -5, 7.5, 7.5, [1, 1, 3.5, 3.5]); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#84cc16';
+      ctx.beginPath(); ctx.ellipse(8.2, -4.5, 3.2, 1.4, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'hotel') {
+      // Sparkling Champagne Flutes & Crimson Strawberries
+      [-5.5, 5.5].forEach(gx => {
+        ctx.strokeStyle = '#4a3540';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(gx, 2); ctx.lineTo(gx, -3); ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.roundRect(gx - 2.6, -11, 5.2, 8, [1, 1, 2.5, 2.5]); ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath(); ctx.arc(0, 2.2, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (kind === 'camping' || kind === 'nightmarket_1' || kind === 'nightmarket_2') {
+      // Sizzling Grilled Skewers, Golden Corn/Takoyaki & Berry Tanghulu
+      ctx.fillStyle = '#991b1b';
+      ctx.strokeStyle = '#4a3540';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.ellipse(-4, 1.5, 6.5, 3.6, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = kind === 'camping' ? '#facc15' : '#fb7185';
+      ctx.beginPath(); ctx.arc(5, 1.5, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(8.5, -0.5, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      // Cafe Strawberry Shortcake Slice & Warm Latte Mug
+      ctx.fillStyle = '#fff1f2';
+      ctx.strokeStyle = '#4a3540';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-9, 3); ctx.lineTo(-1, -4); ctx.lineTo(1, 3); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.arc(-3.5, -3.5, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath(); ctx.roundRect(3.5, -4.5, 7.5, 7.2, [1, 1, 3, 3]); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath(); ctx.ellipse(7.2, -4.0, 3.0, 1.3, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawInteractiveGlint(ctx, x, y, nowMs, color = '#fef08a') {
+    const pulse = (Math.sin(nowMs * 0.0045 + x * 0.02) + 1) * 0.5;
+    const r = 4.2 + pulse * 2.2;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const g = ctx.createRadialGradient(x, y, 0.5, x, y, r * 2.4);
+    g.addColorStop(0, `rgba(255, 255, 255, ${(0.42 + pulse * 0.32).toFixed(2)})`);
+    g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    drawFourPointStar(ctx, x, y, r, color, 0.58 + pulse * 0.38);
+  }
+
   function drawSnorkelMaskOverlay(ctx, dw, dh, isAnimal) {
     ctx.save();
     const maskY = isAnimal ? -dh * 0.62 : -dh * 0.70;
@@ -2409,9 +2751,10 @@
       ctx.restore();
 
       if (isFed) {
-        ctx.font = `${Math.round(roomRect.h * 0.028)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText('🌿💛', gp.x + (g.dir === 1 ? 18 : -18), gp.y - gh - 6 + Math.sin(nowMs * 0.008) * 3);
+        const fx = gp.x + (g.dir === 1 ? 18 : -18);
+        const fy = gp.y - gh - 10 + Math.sin(nowMs * 0.008) * 3;
+        drawCelZooTreat(ctx, fx - 8, fy, 9, 'savanna');
+        drawCelGlossyHeart(ctx, fx + 8, fy - 2, 6.5);
       }
     }
 
@@ -2488,9 +2831,9 @@
       ctx.restore();
 
       if (isFed) {
-        ctx.font = `${Math.round(roomRect.h * 0.025)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText('🎋💗', pp.x, pp.y - ph - 8 - happyHop);
+        const fy = pp.y - ph - 12 - happyHop;
+        drawCelZooTreat(ctx, pp.x - 8, fy, 8.5, 'panda');
+        drawCelGlossyHeart(ctx, pp.x + 8, fy - 1, 6.2);
       }
     }
 
@@ -2598,13 +2941,12 @@
       });
     }
 
-    // Tossed Zoo Snacks!
+    // Tossed Cel-Shaded Zoo Snacks!
     if (zooState.treats.length) {
-      ctx.font = `${Math.round(roomRect.h * 0.032)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-      ctx.textAlign = 'center';
+      const trR = Math.max(8, roomRect.h * 0.014);
       zooState.treats.forEach(tr => {
         const tp = uv2s(tr.u, tr.v);
-        ctx.fillText(tr.icon, tp.x, tp.y);
+        drawCelZooTreat(ctx, tp.x, tp.y, trR, tr.icon);
       });
     }
 
@@ -2679,12 +3021,12 @@
 
     if (Date.now() < hotelPlatterUntil) {
       const tp = uv2s(0.848, 0.715);
-      ctx.font = `${Math.round(roomRect.h * 0.036)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText('🥩🥂🍓', tp.x, tp.y);
+      drawCelTableFeast(ctx, tp.x, tp.y, Math.max(0.85, roomRect.h / 700), 'hotel');
     }
 
-    drawBannerPill(ctx, jacCenter.x, jacCenter.y - roomRect.h * 0.085, '🛁 야경 자쿠지 스파', 'rgba(15, 23, 42, 0.78)', 11);
+    if (!hotelJacuzzi.girl && !hotelJacuzzi.boy) {
+      drawInteractiveGlint(ctx, jacCenter.x, jacCenter.y - roomRect.h * 0.035, nowMs, '#fbcfe8');
+    }
     ctx.restore();
   }
 
@@ -2739,8 +3081,8 @@
       }
     });
 
-    const slideLbl = uv2s(0.705, 0.375);
-    drawBannerPill(ctx, slideLbl.x, slideLbl.y + Math.sin(nowMs * 0.004) * 2.5, '🛝 워터슬라이드', 'rgba(236, 72, 153, 0.88)', 11);
+    const slideLbl = uv2s(0.705, 0.435);
+    drawInteractiveGlint(ctx, slideLbl.x, slideLbl.y, nowMs, '#fef08a');
     ctx.restore();
   }
 
@@ -2812,12 +3154,10 @@
       ctx.beginPath(); ctx.arc(ex, ey, 2.0 * (1 - ep * 0.5), 0, Math.PI * 2); ctx.fill();
     }
 
-    // Cute tiny beach crab scurrying near shoreline!
+    // Cute cel-shaded beach crab scurrying near shoreline!
     const crabU = 0.39 + Math.sin(nowMs * 0.0012) * 0.045;
     const crabP = uv2s(crabU, 0.515);
-    ctx.font = `${Math.round(roomRect.h * 0.024)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.fillText('🦀', crabP.x, crabP.y);
+    drawCelCuteCrab(ctx, crabP.x, crabP.y, Math.max(8, roomRect.h * 0.013), nowMs);
 
     ctx.restore();
   }
@@ -2884,20 +3224,18 @@
       }
     });
 
-    // Floating Wooden Hinoki Tray with Sake/Matcha bobbing on the hot-spring water!
+    // Floating Wooden Hinoki Tray with Porcelain Sake Carafe bobbing on the hot-spring water!
     if (onsenBathing.girl || onsenBathing.boy) {
       const trayP = uv2s(bothBathing ? 0.245 : 0.248, 0.695);
       const tbob = Math.sin(nowMs * 0.0034) * 2.2;
       ctx.fillStyle = '#d97706';
-      ctx.strokeStyle = '#78350f';
+      ctx.strokeStyle = '#4a3540';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.ellipse(trayP.x, trayP.y + tbob, roomRect.w * 0.019, roomRect.h * 0.012, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.font = `${Math.round(roomRect.h * 0.022)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText('🍶', trayP.x, trayP.y - 2 + tbob);
+      drawCelTableFeast(ctx, trayP.x, trayP.y - 3 + tbob, Math.max(0.75, roomRect.h / 760), 'onsen_sake');
     }
 
     // 3. Warm Lantern Glows & Matcha/Dango Platter on Tatami Table (0.888, 0.555)
@@ -2910,13 +3248,13 @@
 
     if (Date.now() < onsenMatchaUntil) {
       const mp = uv2s(0.888, 0.548);
-      ctx.font = `${Math.round(roomRect.h * 0.032)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText('🍵🍡', mp.x, mp.y);
+      drawCelTableFeast(ctx, mp.x, mp.y, Math.max(0.85, roomRect.h / 720), 'onsen_matcha');
     }
 
-    const bathLbl = uv2s(0.242, 0.535);
-    drawBannerPill(ctx, bathLbl.x, bathLbl.y + Math.sin(nowMs * 0.004) * 2, '♨️ 별빛 노천 온천탕', 'rgba(15, 23, 42, 0.80)', 11);
+    if (!onsenBathing.girl && !onsenBathing.boy) {
+      const bathGlint = uv2s(0.245, 0.645);
+      drawInteractiveGlint(ctx, bathGlint.x, bathGlint.y, nowMs, '#fde68a');
+    }
     ctx.restore();
   }
 
@@ -2970,14 +3308,12 @@
     }
 
     if (Date.now() < campBbqUntil) {
-      const bp = uv2s(0.655, 0.482);
-      ctx.font = `${Math.round(roomRect.h * 0.032)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText('🥩🌽🍢', bp.x, bp.y);
+      const bp = uv2s(0.655, 0.486);
+      drawCelTableFeast(ctx, bp.x, bp.y, Math.max(0.85, roomRect.h / 720), 'camping');
     }
 
-    const scopeLbl = uv2s(0.848, 0.355);
-    drawBannerPill(ctx, scopeLbl.x, scopeLbl.y + Math.sin(nowMs * 0.004) * 2, '🔭 은하수 전망대', 'rgba(30, 41, 59, 0.84)', 11);
+    const scopeGlint = uv2s(0.846, 0.435);
+    drawInteractiveGlint(ctx, scopeGlint.x, scopeGlint.y, nowMs, '#bae6fd');
     ctx.restore();
   }
 
@@ -3150,13 +3486,11 @@
       ctx.beginPath(); ctx.ellipse(rp.x, rp.y, 7 + tw * 5, 1.7, 0, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 2. Street-Food Feast Platters on Round Wooden Tables!
+    // 2. Cel-Shaded Street-Food Feast Platters on Round Wooden Tables!
     if (Date.now() < nmTableFoodUntil) {
-      [[0.922, 0.675, '🍢🍓🍺'], [0.776, 0.822, '🐙🍡🥤']].forEach(([tu, tv, icons]) => {
+      [[0.922, 0.678, 'nightmarket_1'], [0.776, 0.822, 'nightmarket_2']].forEach(([tu, tv, kind]) => {
         const tp = uv2s(tu, tv);
-        ctx.font = `${Math.round(roomRect.h * 0.032)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText(icons, tp.x, tp.y);
+        drawCelTableFeast(ctx, tp.x, tp.y, Math.max(0.85, roomRect.h / 720), kind);
       });
     }
 
@@ -3202,8 +3536,8 @@
       ctx.restore();
     });
 
-    const terLbl = uv2s(0.805, 0.345);
-    drawBannerPill(ctx, terLbl.x, terLbl.y + Math.sin(nowMs * 0.004) * 2, '🏮 소원 풍등 테라스', 'rgba(154, 52, 18, 0.86)', 11);
+    const terGlint = uv2s(0.798, 0.395);
+    drawInteractiveGlint(ctx, terGlint.x, terGlint.y, nowMs, '#fde047');
     ctx.restore();
   }
 
@@ -3293,8 +3627,8 @@
       }
       drawBannerPill(ctx, bowP.x + 12, bowP.y - 34, '💞 선셋 뱃머리 타이타닉 포즈 ♥', 'rgba(225, 29, 72, 0.88)', 11);
     } else {
-      const bowLbl = uv2s(0.155, 0.328);
-      drawBannerPill(ctx, bowLbl.x, bowLbl.y + Math.sin(nowMs * 0.004) * 2, '💞 타이타닉 뱃머리', 'rgba(15, 23, 42, 0.78)', 10.5);
+      const bowGlint = uv2s(0.165, 0.388);
+      drawInteractiveGlint(ctx, bowGlint.x, bowGlint.y, nowMs, '#fef08a');
     }
 
     ctx.restore();
@@ -3453,15 +3787,8 @@
     // 3. AQUARIUM: 12 Marine Species + Snorkel Underwater Divers Clipped inside 5 Glass Panes!
     if (currentVenue === 'aquarium') {
       drawLivingAquariumTank(ctx, roomRect, nowMs);
-      const diveEntry = uv2s(0.145, 0.650);
-      drawBannerPill(
-        ctx,
-        diveEntry.x,
-        diveEntry.y + Math.sin(nowMs * 0.004) * 3,
-        '🤿 수조 다이빙 입수',
-        'rgba(2, 132, 199, 0.88)',
-        11.5
-      );
+      const diveEntry = uv2s(0.145, 0.642);
+      drawInteractiveGlint(ctx, diveEntry.x, diveEntry.y, nowMs, '#7dd3fc');
     }
 
     // 4. SAFARI & HEALING ZOO: 6 Living Animated Animals Across 3 Scenic Habitats!
@@ -3532,15 +3859,13 @@
       });
 
       if (starGame.active) {
-        ctx.font = `${Math.round(roomRect.h * 0.038)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        const gemR = Math.max(9.5, roomRect.h * 0.019);
         starGame.stars.forEach((st, idx) => {
           const sp = uv2s(st.u, st.v);
           const bob = Math.sin(nowMs * 0.006 + idx) * 5;
-          ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
-          ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 8, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillText(st.icon, sp.x, sp.y + bob);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
+          ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 8, 12, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+          drawCelStarCrystal(ctx, sp.x, sp.y + bob, gemR, idx % 3, nowMs);
         });
       }
       ctx.restore();
@@ -3635,12 +3960,10 @@
       }
 
       if (cafeTableOrders.length) {
-        ctx.font = `${Math.round(roomRect.h * 0.034)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        const sc = Math.max(0.85, roomRect.h / 720);
         cafeTableOrders.forEach(ord => {
           const op = uv2s(ord.u, ord.v);
-          ctx.fillText(ord.icon, op.x, op.y);
+          drawCelTableFeast(ctx, op.x, op.y, sc, 'cafe');
         });
       }
       ctx.restore();
@@ -3670,83 +3993,279 @@
     }
   }
 
+  // Pre-baked Volumetric Gaussian-Feathered MapleStory Portal Beam Textures (Zero sharp trapezoid edges!)
+  const portalBeamCache = { hub: null, field: null };
+  function getPortalBeamSprite(isHub) {
+    const key = isHub ? 'hub' : 'field';
+    if (portalBeamCache[key]) return portalBeamCache[key];
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    const w = 128, h = 192;
+    const cvs = document.createElement('canvas');
+    cvs.width = w;
+    cvs.height = h;
+    const bCtx = cvs.getContext('2d');
+    if (!bCtx || typeof bCtx.createImageData !== 'function') return null;
+    const imgData = bCtx.createImageData(w, h);
+    const d = imgData.data;
+
+    for (let y = 0; y < h; y++) {
+      const v = 1 - y / (h - 1); // 0 at pedestal base -> 1 at top fade
+      const halfW = 0.84 - v * 0.24;
+      const vFade = Math.pow(1 - v, 1.32) * Math.min(1, v * 15 + 0.24);
+      for (let x = 0; x < w; x++) {
+        const u = (x / (w - 1)) * 2 - 1;
+        const nu = Math.abs(u) / halfW;
+        if (nu >= 1) continue;
+        const bell = Math.pow(Math.cos(nu * Math.PI * 0.5), 2.15);
+        const curtain = 0.62 + 0.38 * Math.pow(Math.sin(nu * Math.PI), 1.5) + 0.48 * Math.exp(-nu * nu * 9.5);
+        const intensity = Math.min(1, bell * curtain * vFade * 0.92);
+        if (intensity <= 0.003) continue;
+
+        const coreMix = Math.exp(-nu * nu * 5.5) * (1 - v * 0.45);
+        let r, g, b;
+        if (isHub) {
+          // Royal Sanctuary Gold -> Warm Amber -> Ivory Core
+          r = Math.round(248 + 7 * coreMix);
+          g = Math.round(176 + 72 * coreMix - v * 18);
+          b = Math.round(48 + 168 * coreMix);
+        } else {
+          // Arcane Sky-Cyan -> Twilight Violet -> Ice-White Core
+          r = Math.round(68 + 104 * v + 145 * coreMix);
+          g = Math.round(192 - 64 * v + 63 * coreMix);
+          b = Math.round(252 + 3 * coreMix);
+        }
+        const idx = (y * w + x) * 4;
+        d[idx]     = Math.min(255, Math.max(0, r));
+        d[idx + 1] = Math.min(255, Math.max(0, g));
+        d[idx + 2] = Math.min(255, Math.max(0, b));
+        d[idx + 3] = Math.min(255, Math.round(intensity * 235));
+      }
+    }
+    bCtx.putImageData(imgData, 0, 0);
+    portalBeamCache[key] = cvs;
+    return cvs;
+  }
+
+  function drawFourPointStar(ctx, x, y, r, color, alpha = 1) {
+    if (alpha <= 0.01 || r <= 0.3) return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    const inner = r * 0.26;
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * Math.PI) / 4;
+      const rad = i % 2 === 0 ? r : inner;
+      const sx = x + Math.cos(ang) * rad;
+      const sy = y + Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPortalNameplate(ctx, x, y, text, isHubDest, isActive) {
+    ctx.save();
+    const fontSize = isActive ? 11.5 : 10.5;
+    ctx.font = `800 ${fontSize}px "Pretendard Variable", Pretendard, sans-serif`;
+    const tw = ctx.measureText(text).width;
+    const padX = isActive ? 13 : 10;
+    const bw = tw + padX * 2;
+    const bh = fontSize + 11;
+    const left = x - bw * 0.5;
+    const top = y - bh * 0.5;
+
+    // Soft drop shadow
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
+    ctx.beginPath();
+    ctx.roundRect(left, top + 2, bw, bh, bh * 0.5);
+    ctx.fill();
+
+    // Nexon Dark-Crystal Glass Body
+    const bgG = ctx.createLinearGradient(0, top, 0, top + bh);
+    if (isActive) {
+      bgG.addColorStop(0, isHubDest ? 'rgba(161, 98, 7, 0.96)' : 'rgba(3, 105, 161, 0.96)');
+      bgG.addColorStop(1, isHubDest ? 'rgba(113, 63, 18, 0.96)' : 'rgba(15, 23, 42, 0.96)');
+    } else {
+      bgG.addColorStop(0, 'rgba(15, 23, 42, 0.88)');
+      bgG.addColorStop(1, 'rgba(7, 11, 22, 0.92)');
+    }
+    ctx.fillStyle = bgG;
+    ctx.beginPath();
+    ctx.roundRect(left, top, bw, bh, bh * 0.5);
+    ctx.fill();
+
+    // Crisp Metallic Gold / Sky-Crystal Bevel Frame
+    ctx.strokeStyle = isHubDest
+      ? (isActive ? '#fef08a' : 'rgba(250, 204, 21, 0.72)')
+      : (isActive ? '#bae6fd' : 'rgba(125, 211, 252, 0.68)');
+    ctx.lineWidth = isActive ? 1.5 : 1.15;
+    ctx.stroke();
+
+    // Top inner glass specular hairline
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(left + bh * 0.45, top + 1.5);
+    ctx.lineTo(left + bw - bh * 0.45, top + 1.5);
+    ctx.stroke();
+
+    // Decorative side diamond finials when hovered or near
+    if (isActive) {
+      const gemCol = isHubDest ? '#fde047' : '#7dd3fc';
+      drawFourPointStar(ctx, left - 4, y, 4.2, gemCol, 0.95);
+      drawFourPointStar(ctx, left + bw + 4, y, 4.2, gemCol, 0.95);
+    }
+
+    ctx.fillStyle = isActive ? '#ffffff' : (isHubDest ? '#fef9c3' : '#f0f9ff');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+  }
+
   function drawMaplePortalColumn(ctx, px, py, roomRect, sp, nowMs, sizeMult = 1.0) {
     const myRole = bridge?.getMyRole?.();
     const me = myRole ? bridge?.getCharacters?.()?.[myRole] : null;
     const dist = (me && me.inRoom) ? Math.hypot(me.u - sp.hitU, me.v - sp.hitV) : 1;
+    const hoveredId = bridge?.getHoveredHotspot?.()?.id || '';
+    const isHovered = hoveredId === sp.id || (sp.id === 'home_door_portal' && hoveredId === 'middle_door');
     const isNear = dist < 0.095;
+    const isActive = isNear || isHovered;
     const charge = (portalPushState.spotId === sp.id) ? portalPushState.charge : 0;
 
     const isHubDest = sp.portalTo === 'home' || sp.portalTo === 'plaza';
-    const baseRx = Math.max(18, roomRect.w * 0.025 * sizeMult) * (isNear ? 1.14 : 1.0);
-    const baseRy = baseRx * 0.39;
-    const beamH = Math.max(44, roomRect.h * 0.092 * sizeMult) * (isNear ? 1.16 : 1.0);
-    const pulse = 0.78 + Math.sin(nowMs * 0.0048 + sp.hitU * 9) * 0.22;
+    const baseRx = Math.max(19, roomRect.w * 0.026 * sizeMult) * (isActive ? 1.12 : 1.0);
+    const baseRy = baseRx * 0.41;
+    const beamH = Math.max(54, roomRect.h * 0.112 * sizeMult) * (isActive ? 1.14 : 1.0);
+    const phase = sp.hitU * 11 + sp.hitV * 7;
+    const pulse = 0.82 + Math.sin(nowMs * 0.0042 + phase) * 0.18;
 
     ctx.save();
 
-    // 1. Vertical Shimmering Aurora Light Beam
-    const beamG = ctx.createLinearGradient(px, py + 2, px, py - beamH);
+    // 1. Soft Ground Bounce-Light Halo under the Arcane Pedestal
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const haloR = baseRx * 1.65;
+    const haloG = ctx.createRadialGradient(px, py, 2, px, py, haloR);
     if (isHubDest) {
-      beamG.addColorStop(0, `rgba(250, 204, 21, ${(0.34 * pulse).toFixed(2)})`);
-      beamG.addColorStop(0.48, `rgba(251, 146, 60, ${(0.14 * pulse).toFixed(2)})`);
-      beamG.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      haloG.addColorStop(0, `rgba(253, 224, 71, ${(0.34 * pulse).toFixed(2)})`);
+      haloG.addColorStop(0.55, `rgba(245, 158, 11, ${(0.14 * pulse).toFixed(2)})`);
+      haloG.addColorStop(1, 'rgba(245, 158, 11, 0)');
     } else {
-      beamG.addColorStop(0, `rgba(56, 189, 248, ${(0.36 * pulse).toFixed(2)})`);
-      beamG.addColorStop(0.5, `rgba(168, 85, 247, ${(0.15 * pulse).toFixed(2)})`);
-      beamG.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      haloG.addColorStop(0, `rgba(56, 189, 248, ${(0.36 * pulse).toFixed(2)})`);
+      haloG.addColorStop(0.55, `rgba(168, 85, 247, ${(0.14 * pulse).toFixed(2)})`);
+      haloG.addColorStop(1, 'rgba(56, 189, 248, 0)');
     }
-    ctx.fillStyle = beamG;
+    ctx.fillStyle = haloG;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(1, 0.45);
+    ctx.beginPath(); ctx.arc(0, 0, haloR, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    // 2. Studio-Illustrated Carved Marble & Brushed-Gold Arcane Portal Pedestal!
+    const pedImg = getImg(ASSET_PORTAL_PEDESTAL);
+    if (isImgReady(pedImg)) {
+      const pedW = baseRx * 2.28;
+      const pedH = pedW * (pedImg.naturalHeight / pedImg.naturalWidth);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(px, py + pedH * 0.08, pedW * 0.46, pedH * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(pedImg, px - pedW * 0.5, py - pedH * 0.52, pedW, pedH);
+    } else {
+      ctx.strokeStyle = isHubDest ? 'rgba(254, 240, 138, 0.90)' : 'rgba(125, 211, 252, 0.90)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(px, py, baseRx, baseRy, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Inner Rune Core Glow on Pedestal
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = isHubDest
+      ? `rgba(254, 240, 138, ${(0.34 * pulse).toFixed(2)})`
+      : `rgba(125, 211, 252, ${(0.34 * pulse).toFixed(2)})`;
     ctx.beginPath();
-    ctx.moveTo(px - baseRx * 0.88, py);
-    ctx.lineTo(px - baseRx * 0.58, py - beamH);
-    ctx.lineTo(px + baseRx * 0.58, py - beamH);
-    ctx.lineTo(px + baseRx * 0.88, py);
-    ctx.closePath();
+    ctx.ellipse(px, py - 1, baseRx * 0.56, baseRy * 0.52, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
 
-    // 2. Glowing Elliptical Ground Portal Ring
-    ctx.strokeStyle = isHubDest ? 'rgba(254, 240, 138, 0.92)' : 'rgba(125, 211, 252, 0.92)';
-    ctx.lineWidth = isNear ? 2.6 : 1.8;
-    ctx.beginPath();
-    ctx.ellipse(px, py, baseRx, baseRy, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    // 3. Back Half of 3D Helical Rising Energy Ribbon (passes behind volumetric beam)
+    const drawHelixPass = (frontPass) => {
+      const ribbonCol = isHubDest ? '254, 240, 138' : '165, 243, 252';
+      for (let s = 0; s < 2; s++) {
+        const baseRot = -nowMs * 0.0034 + phase + s * Math.PI;
+        for (let seg = 0; seg < 12; seg++) {
+          const t0 = seg / 12;
+          const t1 = (seg + 1) / 12;
+          const a0 = baseRot + t0 * Math.PI * 2.3;
+          const a1 = baseRot + t1 * Math.PI * 2.3;
+          const zMid = Math.sin((a0 + a1) * 0.5);
+          if (frontPass ? (zMid < 0) : (zMid >= 0)) continue;
+          const r0 = baseRx * (0.76 - t0 * 0.24);
+          const r1 = baseRx * (0.76 - t1 * 0.24);
+          const x0 = px + Math.cos(a0) * r0;
+          const y0 = py - t0 * beamH * 0.86 + Math.sin(a0) * baseRy * 0.52;
+          const x1 = px + Math.cos(a1) * r1;
+          const y1 = py - t1 * beamH * 0.86 + Math.sin(a1) * baseRy * 0.52;
+          const segAlpha = (1 - t0) * (frontPass ? 0.62 : 0.28) * pulse;
+          ctx.strokeStyle = `rgba(${ribbonCol}, ${segAlpha.toFixed(3)})`;
+          ctx.lineWidth = (frontPass ? 2.1 : 1.4) * (1 - t0 * 0.35);
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+      }
+    };
+    drawHelixPass(false);
 
-    ctx.fillStyle = isHubDest ? 'rgba(254, 240, 138, 0.22)' : 'rgba(56, 189, 248, 0.22)';
-    ctx.beginPath();
-    ctx.ellipse(px, py, baseRx * 0.68, baseRy * 0.68, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // 4. Feathered Volumetric Light Curtain (Offscreen Gaussian-Feathered Sprite — Zero Sharp Edges!)
+    const beamSprite = getPortalBeamSprite(isHubDest);
+    if (beamSprite) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const bw = baseRx * 2.35;
+      ctx.globalAlpha = Math.min(1, (isActive ? 0.96 : 0.82) * pulse);
+      ctx.drawImage(beamSprite, px - bw * 0.5, py - beamH, bw, beamH + baseRy * 0.45);
+      // Secondary breathing inner aurora core filament
+      const innerW = bw * (0.54 + Math.sin(nowMs * 0.0062 + phase) * 0.08);
+      ctx.globalAlpha = Math.min(1, (isActive ? 0.65 : 0.45) * pulse);
+      ctx.drawImage(beamSprite, px - innerW * 0.5, py - beamH * 0.92, innerW, beamH * 0.92 + baseRy * 0.3);
+      ctx.restore();
+    }
 
-    // Charge progress ring when pushing into edge portal with WASD / Arrow keys!
+    // 5. Front Half of 3D Helical Rising Energy Ribbon + Crisp 4-Point Diamond Star Flares!
+    drawHelixPass(true);
+
+    const starCol = isHubDest ? '#fef9c3' : '#e0f2fe';
+    for (let m = 0; m < 4; m++) {
+      const ph = ((nowMs * 0.00095 + m * 0.25 + sp.hitU) % 1);
+      const ang = ph * Math.PI * 2.4 + m * 1.7;
+      const mx = px + Math.cos(ang) * baseRx * (0.64 - ph * 0.22);
+      const my = py - 4 - ph * (beamH * 0.84);
+      const twinkle = Math.sin(ph * Math.PI) * (0.65 + 0.35 * Math.sin(nowMs * 0.012 + m * 2));
+      drawFourPointStar(ctx, mx, my, (isActive ? 5.2 : 4.2) * (1 - ph * 0.3), starCol, twinkle);
+    }
+
+    // 6. WASD Walk-Through Charge Progress Ring
     if (charge > 0.04) {
       ctx.strokeStyle = '#4ade80';
       ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.ellipse(px, py, baseRx * 1.15, baseRy * 1.15, 0, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * charge);
+      ctx.ellipse(px, py, baseRx * 1.18, baseRy * 1.18, 0, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * charge);
       ctx.stroke();
     }
 
-    // 3. Rising Portal Sparkle Motes
-    for (let m = 0; m < 3; m++) {
-      const ph = ((nowMs * 0.0014 + m * 0.33 + sp.hitU) % 1);
-      const mx = px + Math.sin(ph * Math.PI * 2 + m * 2.1) * baseRx * 0.55;
-      const my = py - 3 - ph * (beamH * 0.82);
-      ctx.fillStyle = isHubDest
-        ? `rgba(254, 249, 195, ${((1 - ph) * 0.9).toFixed(2)})`
-        : `rgba(224, 242, 254, ${((1 - ph) * 0.9).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(mx, my, 2.1 * (1 - ph * 0.35), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 4. Floating Destination Badge Pill above Light Column
+    // 7. Ornate Nexon RPG Crystal Nameplate above Portal Column
     if (sp.badge) {
-      const bob = Math.sin(nowMs * 0.0042 + sp.hitU * 8) * 3;
-      const labelText = isNear ? `${sp.badge} [E/클릭]` : sp.badge;
-      const pillBg = isNear
-        ? (isHubDest ? 'rgba(202, 138, 4, 0.95)' : 'rgba(2, 132, 199, 0.95)')
-        : 'rgba(15, 23, 42, 0.82)';
-      drawBannerPill(ctx, px, py - beamH * 0.62 + bob, labelText, pillBg, isNear ? 11.5 : 11);
+      const bob = Math.sin(nowMs * 0.0038 + phase) * 2.5;
+      const labelText = isNear ? `${sp.badge} [E]` : sp.badge;
+      drawPortalNameplate(ctx, px, py - beamH * 0.78 + bob, labelText, isHubDest, isActive);
     }
 
     ctx.restore();
@@ -3802,16 +4321,13 @@
           const mx = (gp.x + bp.x) * 0.5;
           const my = (gp.y + bp.y) * 0.5 - roomRect.h * 0.078 + Math.sin(nowMs * 0.006) * 3;
           ctx.save();
-          ctx.strokeStyle = 'rgba(255, 77, 109, 0.55)';
+          ctx.strokeStyle = 'rgba(255, 77, 109, 0.62)';
           ctx.lineWidth = 2.2;
           ctx.beginPath();
           ctx.moveTo(gp.x, gp.y - roomRect.h * 0.072);
           ctx.quadraticCurveTo(mx, my + 8, bp.x, bp.y - roomRect.h * 0.072);
           ctx.stroke();
-          ctx.font = `${Math.round(14 + Math.sin(nowMs * 0.008) * 1.6)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('💗', mx, my - 3);
+          drawCelGlossyHeart(ctx, mx, my - 3, 7.2 + Math.sin(nowMs * 0.008) * 0.9);
           ctx.restore();
         }
       }
@@ -3926,15 +4442,31 @@
     ctx.save();
     ctx.font = `800 ${fontSize}px "Pretendard Variable", Pretendard, sans-serif`;
     const tw = ctx.measureText(text).width;
-    const bw = tw + 22;
-    const bh = fontSize + 15;
-    ctx.fillStyle = bgCol;
-    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-    ctx.lineWidth = 1.2;
+    const bw = tw + 24;
+    const bh = fontSize + 14;
+    const left = x - bw * 0.5;
+    const top = y - bh * 0.5;
+
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
     ctx.beginPath();
-    ctx.roundRect(x - bw * 0.5, y - bh * 0.5, bw, bh, bh * 0.5);
+    ctx.roundRect(left, top + 2.5, bw, bh, bh * 0.5);
+    ctx.fill();
+
+    ctx.fillStyle = bgCol;
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.58)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.roundRect(left, top, bw, bh, bh * 0.5);
     ctx.fill();
     ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(left + bh * 0.48, top + 1.5);
+    ctx.lineTo(left + bw - bh * 0.48, top + 1.5);
+    ctx.stroke();
+
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -5076,8 +5608,8 @@
     }
 
     if (actionId === 'crepe') {
-      walkToAndPerform(0.215, 0.688, -1, () => {
-        const items = ['🍓 푸드트럭에서 갓 구운 생딸기 크레페 받았어! 냠냠 ♥', '☁️ 폭신폭신 구름 솜사탕 들고 광장 산책하자 ♥', '🧇 따뜻한 버터 와플 & 아이스크림 같이 먹자!'];
+      walkToAndPerform(0.372, 0.325, -1, () => {
+        const items = ['🍓 민트 디저트카트에서 갓 구운 생딸기 크레페 받았어! 냠냠 ♥', '☁️ 폭신폭신 구름 솜사탕 들고 광장 산책하자 ♥', '🧇 따뜻한 버터 와플 & 아이스크림 같이 먹자!'];
         bridge.setHeldProp?.(meRole, 'crepe', 60000, bothProps);
         bridge.playSfx('love');
         bridge.spawnParticles(me.u, me.v, ['🍓', '🍦', '✨'], 7, 0.05);
@@ -5137,7 +5669,7 @@
 
     // Theme Park Rides: walk naturally to boarding gate if far away, then hop aboard!
     if (actionId === 'ferris_ride') {
-      walkToAndPerform(0.210, 0.515, -1, () => boardThemeParkRide('ferris', 17000, '🎡 대관람차 하트 캐빈 탑승!! 하늘 위로 올라간다 ♥', false, true));
+      walkToAndPerform(0.304, 0.488, -1, () => boardThemeParkRide('ferris', 17000, '🎡 대관람차 VIP 하트 캐빈 탑승!! 하늘 위로 올라간다 ♥', false, true));
       return;
     }
     if (actionId === 'carousel_ride') {
@@ -5145,11 +5677,11 @@
       return;
     }
     if (actionId === 'viking_ride') {
-      walkToAndPerform(0.250, 0.735, -1, () => boardThemeParkRide('viking', 15000, '🏴‍☠️ 꺄아아아!! 바이킹 최고 높이까지 올라간다!! 💨', false, false));
+      walkToAndPerform(0.205, 0.535, -1, () => boardThemeParkRide('viking', 15000, '🏴‍☠️ 꺄아아아!! 바이킹 최고 높이까지 올라간다!! 💨', false, false));
       return;
     }
     if (actionId === 'teacup_ride') {
-      walkToAndPerform(0.660, 0.695, 1, () => boardThemeParkRide('teacup', 14000, '☕ 딸기 회전찻잔 안에서 빙글빙글~ 어지럽고 재밌다 ♥', false, false));
+      walkToAndPerform(0.660, 0.690, 1, () => boardThemeParkRide('teacup', 14000, '☕ 딸기 회전찻잔 안에서 빙글빙글~ 어지럽고 재밌다 ♥', false, false));
       return;
     }
     if (actionId === 'sky_balloon_ride') {
