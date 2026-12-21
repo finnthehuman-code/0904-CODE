@@ -858,6 +858,9 @@
     document.getElementById('door-context-menu')?.classList.add('hidden');
     document.getElementById('bed-context-menu')?.classList.add('hidden');
     document.getElementById('lighting-popover')?.classList.add('hidden');
+    document.getElementById('rail-more-drawer')?.classList.add('hidden');
+    document.getElementById('toggle-rail-more-btn')?.setAttribute('aria-expanded', 'false');
+    closeRadialWheel(false);
   }
 
   function openMenuAt(menuId, sx, sy) {
@@ -932,8 +935,15 @@
   function syncStatusChipsUI() {
     const cur = getMe().activity || 'none';
     document.querySelectorAll('[data-my-status]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.myStatus === cur);
+      const active = btn.dataset.myStatus === cur;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    const trayLbl = document.getElementById('tray-current-status-label');
+    if (trayLbl) {
+      trayLbl.textContent = (cur !== 'none' && STATUS_META[cur]) ? STATUS_META[cur].badge : '😊 상태·표현';
+    }
+    document.getElementById('toggle-quick-tray-btn')?.classList.toggle('has-status', cur !== 'none');
   }
 
   // Pick Up & Move Partner Character (Drag or Menu Carry)
@@ -2010,13 +2020,13 @@
     return best;
   }
 
-  function isPointOnPartner(sx, sy) {
-    const partner = getPartner();
-    if (!partner.inRoom || window.CoupleVenues?.getCharacterRideOverrideUV?.(partner.role)) return false;
-    const pos = uvToScreen(partner.u, partner.v);
-    const charH = roomRect.h * (partner.animalForm ? 0.125 : 0.215);
+  function isPointOnRole(role, sx, sy) {
+    const ch = state.characters[role];
+    if (!ch || !ch.inRoom || window.CoupleVenues?.getCharacterRideOverrideUV?.(role)) return false;
+    const pos = uvToScreen(ch.u, ch.v);
+    const charH = roomRect.h * (ch.animalForm ? 0.125 : 0.215);
     const charW = charH * 0.48;
-    if (partner.pose.startsWith('sleep')) {
+    if (ch.pose.startsWith('sleep')) {
       const slpW = roomRect.w * 0.225;
       return Math.hypot(sx - pos.x, sy - pos.y) < slpW * 0.42;
     }
@@ -2028,7 +2038,98 @@
     );
   }
 
+  function isPointOnPartner(sx, sy) {
+    return isPointOnRole(getPartnerRole(), sx, sy);
+  }
+
   let partnerPress = null; // { startX, startY, pointerId }
+
+  // 8-Slice Radial Emote & Action Wheel State
+  const radialState = {
+    open: false,
+    centerX: 0,
+    centerY: 0,
+    activeIdx: -1,
+    openedByKeyHold: false,
+    openedAt: 0
+  };
+  const RADIAL_LABELS = [
+    '🤗 연인 꼭 안아주기',
+    '💋 달콤하게 뽀뽀하기',
+    '🥰 행복 가득 표정',
+    '😘 윙크 뽀뽀 표정',
+    '🤣 빵터짐 웃음 표정',
+    '🥺 보고싶어 울먹 표정',
+    '🐰 아기 동물 미니변신',
+    '📸 우리만의 인생네컷'
+  ];
+
+  function openRadialWheel(sx, sy, fromKeyHold = false) {
+    const wheel = document.getElementById('game-radial-wheel');
+    if (!wheel) return;
+    document.getElementById('partner-context-menu')?.classList.add('hidden');
+    document.getElementById('door-context-menu')?.classList.add('hidden');
+    document.getElementById('bed-context-menu')?.classList.add('hidden');
+    const pad = 152;
+    const cx = Math.round(Math.max(pad, Math.min(window.innerWidth - pad, sx)));
+    const cy = Math.round(Math.max(pad, Math.min(window.innerHeight - pad, sy)));
+    radialState.open = true;
+    radialState.centerX = cx;
+    radialState.centerY = cy;
+    radialState.activeIdx = -1;
+    radialState.openedByKeyHold = fromKeyHold;
+    radialState.openedAt = performance.now();
+    wheel.style.left = `${cx}px`;
+    wheel.style.top = `${cy}px`;
+    wheel.classList.remove('hidden');
+    updateRadialWheelHighlight(-1);
+    playSfx('switch');
+  }
+
+  function openRadialWheelAtMe(fromKeyHold = false) {
+    const me = getMe();
+    const ridePos = window.CoupleVenues?.getCharacterRideOverrideUV?.(state.myRole);
+    const anchor = ridePos || me;
+    const pos = uvToScreen(anchor.u, anchor.v);
+    openRadialWheel(pos.x, pos.y - roomRect.h * 0.09, fromKeyHold);
+  }
+
+  function updateRadialWheelHighlight(idx) {
+    radialState.activeIdx = idx;
+    const ttl = document.getElementById('radial-center-title');
+    const sub = document.getElementById('radial-center-sub');
+    if (ttl) ttl.textContent = idx >= 0 ? RADIAL_LABELS[idx] : '감정 · 액션 휠';
+    if (sub) sub.textContent = idx >= 0 ? '클릭 또는 Q 키를 떼면 실행!' : '마우스 방향 또는 숫자 1~8';
+    document.querySelectorAll('#game-radial-wheel .radial-slice').forEach(btn => {
+      btn.classList.toggle('is-active', Number(btn.dataset.radialIdx) === idx);
+    });
+  }
+
+  function executeRadialSliceAction(actSpec) {
+    if (!actSpec) return;
+    if (actSpec.startsWith('couple:')) {
+      requestCoupleInteraction(actSpec.slice(7));
+    } else if (actSpec.startsWith('emoji:')) {
+      sendSpeechBubble(actSpec.slice(6), false);
+    } else if (actSpec === 'sys:animal') {
+      toggleAnimalTransformation(false);
+    } else if (actSpec === 'sys:photo') {
+      window.CoupleVenues?.openPhotoBoothDialog?.();
+    }
+  }
+
+  function closeRadialWheel(executeActive = false) {
+    if (!radialState.open) return;
+    const idx = radialState.activeIdx;
+    radialState.open = false;
+    radialState.activeIdx = -1;
+    radialState.openedByKeyHold = false;
+    document.getElementById('game-radial-wheel')?.classList.add('hidden');
+    if (executeActive && idx >= 0) {
+      const sliceBtn = document.querySelector(`#game-radial-wheel .radial-slice[data-radial-idx="${idx}"]`);
+      if (sliceBtn) executeRadialSliceAction(sliceBtn.dataset.radialAct);
+    }
+  }
 
   canvas.addEventListener('contextmenu', e => {
     e.preventDefault();
@@ -2043,6 +2144,10 @@
     }
     if (isPointOnPartner(sx, sy)) {
       openMenuAt('partner-context-menu', sx, sy);
+      return;
+    }
+    if (isPointOnRole(state.myRole, sx, sy)) {
+      openRadialWheel(sx, sy, false);
       return;
     }
     const spot = findHotspotAt(u, v);
@@ -2102,6 +2207,7 @@
     }
 
     if (state.grabSession.active) {
+      canvas.dataset.cursor = 'grab';
       document.getElementById('furniture-hint')?.classList.add('hidden');
       moveGrabbedPartnerTo(u, v);
       return;
@@ -2111,8 +2217,9 @@
     if (isPointOnPartner(sx, sy)) {
       state.hoveredPartner = true;
       state.hoveredHotspot = null;
+      canvas.dataset.cursor = 'partner';
       if (hintEl) {
-        hintEl.textContent = `${state.names[getPartnerRole()]}님 (클릭: 스킨십 / 드래그: 들어서 옮기기)`;
+        hintEl.textContent = `💗 ${state.names[getPartnerRole()]} (클릭: 스킨십 · 드래그: 들어서 옮기기)`;
         hintEl.style.left = `${sx}px`;
         hintEl.style.top = `${sy}px`;
         hintEl.classList.remove('hidden');
@@ -2124,6 +2231,7 @@
     const spot = findHotspotAt(u, v);
     state.hoveredHotspot = spot;
     if (spot && hintEl) {
+      canvas.dataset.cursor = spot.portalTo || spot.id === 'middle_door' ? 'portal' : 'interact';
       hintEl.textContent = spot.label;
       hintEl.style.left = `${sx}px`;
       hintEl.style.top = `${sy}px`;
@@ -2148,6 +2256,7 @@
         bgHint = '🍞 클릭하여 헤엄치는 백조 & 오리 가족에게 먹이 주기';
       }
 
+      canvas.dataset.cursor = bgHint ? 'interact' : 'move';
       if (bgHint) {
         hintEl.textContent = bgHint;
         hintEl.style.left = `${sx}px`;
@@ -2212,6 +2321,7 @@
     KeyD: 'right', ArrowRight: 'right'
   };
   const heldMoveKeys = new Set();
+  const touchJoystick = { active: false, pointerId: null, vx: 0, vy: 0, originX: 0, originY: 0 };
   let wasKeyboardMoving = false;
   let handKeySyncTimer = 0;
 
@@ -2247,14 +2357,16 @@
     const isIceRink = window.CoupleVenues?.getCurrentVenue?.() === 'rink';
     window.CoupleVenues?.updateVenueSimulation?.(dtSec, nowMs, state.characters);
 
-    // Continuous WASD / Arrow-Key Movement (+ Shift Turbo Booster & Hand-in-Hand Sync!)
+    // Continuous WASD / Arrow-Key + Virtual Analog Touch Thumbstick Movement (+ Shift Turbo Booster & Hand-in-Hand Sync!)
     const me = getMe();
-    const kx = (heldMoveKeys.has('right') ? 1 : 0) - (heldMoveKeys.has('left') ? 1 : 0);
-    const ky = (heldMoveKeys.has('down') ? 1 : 0) - (heldMoveKeys.has('up') ? 1 : 0);
+    const keyX = (heldMoveKeys.has('right') ? 1 : 0) - (heldMoveKeys.has('left') ? 1 : 0);
+    const keyY = (heldMoveKeys.has('down') ? 1 : 0) - (heldMoveKeys.has('up') ? 1 : 0);
+    const kx = keyX !== 0 || keyY !== 0 ? keyX : (touchJoystick.active ? touchJoystick.vx : 0);
+    const ky = keyX !== 0 || keyY !== 0 ? keyY : (touchJoystick.active ? touchJoystick.vy : 0);
 
-    if ((kx !== 0 || ky !== 0) && me.inRoom && !me.grabbedBy && !state.grabSession.active) {
+    if ((Math.hypot(kx, ky) > 0.08) && me.inRoom && !me.grabbedBy && !state.grabSession.active) {
       dismissGuideOnce();
-      const kLen = Math.hypot(kx, ky);
+      const kLen = Math.max(1, Math.hypot(kx, ky));
       const nx = kx / kLen;
       const ny = ky / kLen;
 
@@ -4086,55 +4198,102 @@
     if (!state.hoveredHotspot) return;
     const sp = state.hoveredHotspot;
     const p = uvToScreen(sp.hitU, sp.hitV);
+    const isPortal = Boolean(sp.portalTo || sp.id === 'middle_door');
     const pulse = 1 + Math.sin(nowMs * 0.008) * 0.08;
-    const rx = roomRect.w * 0.036 * pulse;
-    const ry = rx * 0.55;
+    const rx = roomRect.w * (isPortal ? 0.040 : 0.035) * pulse;
+    const ry = rx * 0.54;
     ctx.save();
-    ctx.strokeStyle = 'rgba(49, 130, 246, 0.75)';
-    ctx.fillStyle = 'rgba(49, 130, 246, 0.14)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = isPortal ? 'rgba(250, 204, 21, 0.90)' : 'rgba(56, 189, 248, 0.88)';
+    ctx.fillStyle = isPortal ? 'rgba(250, 204, 21, 0.16)' : 'rgba(56, 189, 248, 0.15)';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
+
+    // Inner rotating game reticle arc
+    const spin = (nowMs * 0.003) % (Math.PI * 2);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, rx * 0.65, ry * 0.65, 0, spin, spin + Math.PI * 1.15);
     ctx.stroke();
     ctx.restore();
   }
 
   function drawStepDustsAndRipples(nowMs) {
+    // 1. Subtle Live Navigation Path Line & Active Destination Marker while Walking by Click!
+    const me = getMe();
+    if (me.inRoom && me.pose === 'walk' && !wasKeyboardMoving && !touchJoystick.active && !window.CoupleVenues?.getCharacterRideOverrideUV?.(state.myRole)) {
+      const dist = Math.hypot(me.targetU - me.u, me.targetV - me.v);
+      if (dist > 0.028) {
+        const fromP = uvToScreen(me.u, me.v);
+        const toP = uvToScreen(me.targetU, me.targetV);
+        const pulse = (Math.sin(nowMs * 0.010) + 1) * 0.5;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.52)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 5]);
+        ctx.lineDashOffset = -(nowMs * 0.035) % 20;
+        ctx.beginPath();
+        ctx.moveTo(fromP.x, fromP.y - 2);
+        ctx.lineTo(toP.x, toP.y - 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = `rgba(74, 222, 128, ${(0.45 + pulse * 0.4).toFixed(2)})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(toP.x, toP.y - 1, 9 + pulse * 3, 4.8 + pulse * 1.6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     state.stepDusts.forEach(d => {
       const t = Math.min(1, (nowMs - d.bornAt) / d.duration);
       const pos = uvToScreen(d.u, d.v);
       const r = 3 + t * 8;
       ctx.save();
-      ctx.fillStyle = `rgba(255, 255, 255, ${(1 - t) * 0.36})`;
+      ctx.fillStyle = `rgba(255, 255, 255, ${(1 - t) * 0.38})`;
       ctx.beginPath();
       ctx.ellipse(pos.x, pos.y - t * 4, r, r * 0.55, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     });
 
+    // 2. LoL / RTS Dual-Ring 3D Ground Click Beacon + Bouncing Chevron
     state.clickRipples.forEach(r => {
       const t = Math.min(1, (nowMs - r.bornAt) / r.duration);
       const pos = uvToScreen(r.u, r.v);
-      const maxRx = roomRect.w * 0.038;
-      const rx = 4 + maxRx * t;
+      const maxRx = roomRect.w * 0.040;
+      const rx = 5 + maxRx * t;
       const ry = rx * 0.52;
+      const innerRx = Math.max(3, maxRx * (1 - t * 0.82) * 0.65);
       const alpha = 1 - t;
 
       ctx.save();
       ctx.strokeStyle = r.color;
-      ctx.globalAlpha = alpha * 0.9;
+      ctx.globalAlpha = alpha * 0.92;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      const arrowDist = (1 - t) * 14 + 3;
+      ctx.globalAlpha = alpha * 0.55;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, innerRx, innerRx * 0.52, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha * 0.95;
+      const arrowDist = (1 - t) * 15 + 4;
       ctx.fillStyle = r.color;
       ctx.beginPath();
       ctx.moveTo(pos.x, pos.y - 2);
-      ctx.lineTo(pos.x - 4, pos.y - arrowDist - 5);
-      ctx.lineTo(pos.x + 4, pos.y - arrowDist - 5);
+      ctx.lineTo(pos.x - 4.8, pos.y - arrowDist - 5.5);
+      ctx.lineTo(pos.x, pos.y - arrowDist - 3.2);
+      ctx.lineTo(pos.x + 4.8, pos.y - arrowDist - 5.5);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -4366,6 +4525,223 @@
 
       renderSpeechBubbleDOM(role);
     });
+
+    updateProximityPromptDOM();
+    updatePartnerCompassDOM();
+  }
+
+  // Diegetic Proximity [E] Prompt & Universal Nearby Interact
+  const HOME_PROXIMITY_LABELS = {
+    middle_door: '⛲ 데이트 광장 나가기',
+    gaming_chair: '🪑 게이밍 의자 앉기',
+    bed_1: '🛏️ 침대 눕기 / 걸터앉기',
+    bed_2: '🛏️ 침대 눕기 / 걸터앉기',
+    pc_desk: '🎵 컴퓨터 뮤직 · ASMR',
+    tv_switch: '🎮 TV 실시간 미니게임',
+    sketch_table: '🎨 커플 도화지 열기',
+    fridge: '📌 냉장고 포스트잇',
+    floor_lamp: '🕯️ 노란 무드등 켜기/끄기'
+  };
+  const proxDomCache = { el: null, lblEl: null, hidden: true, x: -9999, y: -9999, text: '', spot: null };
+
+  function findCurrentProximitySpot() {
+    const me = getMe();
+    if (!me.inRoom || me.grabbedBy || state.grabSession.active || radialState.open) return null;
+    if (window.CoupleVenues?.getCharacterRideOverrideUV?.(state.myRole)) return null;
+
+    const inHome = !window.CoupleVenues || window.CoupleVenues.isHome();
+    if (inHome) {
+      let best = null, bestD = Infinity;
+      for (const sp of HOTSPOTS) {
+        const d = Math.hypot(me.u - sp.hitU, me.v - sp.hitV);
+        const reach = sp.id === 'middle_door' ? 0.145 : Math.max(0.115, sp.hitR * 1.32);
+        if (d <= reach && d < bestD) {
+          // Don't prompt to sit/sleep on the exact furniture we are already sitting/sleeping on
+          if (sp.id === 'gaming_chair' && me.pose === 'sit_chair') continue;
+          if ((sp.id === 'bed_1' || sp.id === 'bed_2') && me.pose.startsWith('sleep')) continue;
+          bestD = d;
+          best = sp;
+        }
+      }
+      return best;
+    }
+    return window.CoupleVenues.findNearbyVenueInteractable?.(me.u, me.v, 0.115) || null;
+  }
+
+  function formatProximityLabel(spot, inHome) {
+    if (!spot) return '';
+    if (inHome) return HOME_PROXIMITY_LABELS[spot.id] || spot.label;
+    if (spot.portalTo) return spot.badge ? `🌀 ${spot.badge}` : spot.label;
+    const cleaned = String(spot.label || '상호작용').replace(/\s*\(클릭.*?\)\s*/g, '').trim();
+    return cleaned.length > 18 ? cleaned.slice(0, 18) + '…' : cleaned;
+  }
+
+  function updateProximityPromptDOM() {
+    if (!proxDomCache.el) {
+      proxDomCache.el = document.getElementById('proximity-prompt');
+      proxDomCache.lblEl = document.getElementById('proximity-prompt-label');
+    }
+    const el = proxDomCache.el;
+    if (!el) return;
+
+    const inHome = !window.CoupleVenues || window.CoupleVenues.isHome();
+    const spot = findCurrentProximitySpot();
+    proxDomCache.spot = spot;
+
+    if (!spot || document.querySelector('dialog[open]')) {
+      if (!proxDomCache.hidden) {
+        el.classList.add('hidden');
+        proxDomCache.hidden = true;
+      }
+      return;
+    }
+
+    const pos = uvToScreen(spot.hitU, spot.hitV);
+    const px = Math.round(Math.max(88, Math.min(window.innerWidth - 88, pos.x)));
+    const py = Math.round(Math.max(76, Math.min(window.innerHeight - 128, pos.y - 34)));
+    const txt = formatProximityLabel(spot, inHome);
+
+    if (proxDomCache.text !== txt && proxDomCache.lblEl) {
+      proxDomCache.text = txt;
+      proxDomCache.lblEl.textContent = txt;
+      el.classList.toggle('is-portal', Boolean(spot.portalTo || spot.id === 'middle_door'));
+    }
+    if (proxDomCache.x !== px || proxDomCache.y !== py) {
+      proxDomCache.x = px;
+      proxDomCache.y = py;
+      el.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+    }
+    if (proxDomCache.hidden) {
+      el.classList.remove('hidden');
+      proxDomCache.hidden = false;
+    }
+  }
+
+  function triggerNearestInteraction() {
+    const inHome = !window.CoupleVenues || window.CoupleVenues.isHome();
+    const spot = findCurrentProximitySpot();
+    if (!spot) {
+      if (!inHome && window.CoupleVenues?.tryEnterNearbyPortal?.()) return true;
+      showToast('주변에 상호작용할 포털이나 오브젝트 가까이 다가가 보세요!');
+      return false;
+    }
+    if (inHome) {
+      if (spot.id === 'middle_door') {
+        hideContextMenus();
+        window.CoupleVenues?.switchToVenue?.('plaza', false);
+        return true;
+      }
+      if (spot.id === 'bed_1' || spot.id === 'bed_2') {
+        toggleLieOnBed();
+        return true;
+      }
+      commandGoToHotspot(spot, 0, 0);
+      return true;
+    }
+    if (spot.portalTo) {
+      getMe().hopVel = 0.0042;
+      window.CoupleVenues.switchToVenue(spot.portalTo, false);
+      return true;
+    }
+    return window.CoupleVenues.handleHotspotClick(spot);
+  }
+
+  // Co-Op Off-Screen Partner Compass Indicator
+  const compassCache = { el: null, arrowEl: null, imgEl: null, txtEl: null, hidden: true, x: -9999, y: -9999, txt: '', role: '' };
+
+  function updatePartnerCompassDOM() {
+    if (!compassCache.el) {
+      compassCache.el = document.getElementById('partner-compass-pill');
+      compassCache.arrowEl = document.getElementById('partner-compass-arrow');
+      compassCache.imgEl = document.getElementById('partner-compass-img');
+      compassCache.txtEl = document.getElementById('partner-compass-text');
+    }
+    const el = compassCache.el;
+    if (!el) return;
+
+    const pRole = getPartnerRole();
+    const partner = state.characters[pRole];
+    const inHome = !window.CoupleVenues || window.CoupleVenues.isHome();
+    if (inHome || !partner || !partner.inRoom || document.body.classList.contains('hud-immersive')) {
+      if (!compassCache.hidden) {
+        el.classList.add('hidden');
+        compassCache.hidden = true;
+      }
+      return;
+    }
+
+    const pOverride = window.CoupleVenues?.getCharacterRideOverrideUV?.(pRole);
+    const pAnchor = pOverride || partner;
+    const pScreen = uvToScreen(pAnchor.u, pAnchor.v);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const marginX = 32;
+    const topLim = 68;
+    const botLim = vh - 122;
+
+    const isOffscreen = (pScreen.x < marginX || pScreen.x > vw - marginX || pScreen.y < topLim || pScreen.y > botLim);
+    if (!isOffscreen) {
+      if (!compassCache.hidden) {
+        el.classList.add('hidden');
+        compassCache.hidden = true;
+      }
+      return;
+    }
+
+    const cx = vw * 0.5;
+    const cy = vh * 0.5;
+    const ang = Math.atan2(pScreen.y - cy, pScreen.x - cx);
+    const cxClamped = Math.round(Math.max(76, Math.min(vw - 76, pScreen.x)));
+    const cyClamped = Math.round(Math.max(84, Math.min(vh - 138, pScreen.y)));
+    const me = getMe();
+    const meters = Math.max(2, Math.round(Math.hypot(pAnchor.u - me.u, pAnchor.v - me.v) * 42));
+    const label = `${state.names[pRole]} · ${meters}m`;
+
+    if (compassCache.role !== pRole && compassCache.imgEl) {
+      compassCache.role = pRole;
+      compassCache.imgEl.src = pRole === 'girl' ? 'assets/avatar_girl.png' : 'assets/avatar_boy.png';
+    }
+    if (compassCache.txt !== label && compassCache.txtEl) {
+      compassCache.txt = label;
+      compassCache.txtEl.textContent = label;
+    }
+    if (compassCache.arrowEl) {
+      compassCache.arrowEl.style.transform = `rotate(${Math.round((ang * 180) / Math.PI)}deg)`;
+    }
+    if (compassCache.x !== cxClamped || compassCache.y !== cyClamped) {
+      compassCache.x = cxClamped;
+      compassCache.y = cyClamped;
+      el.style.transform = `translate3d(${cxClamped}px, ${cyClamped}px, 0)`;
+    }
+    if (compassCache.hidden) {
+      el.classList.remove('hidden');
+      compassCache.hidden = false;
+    }
+  }
+
+  function triggerUniversalJump() {
+    const me = getMe();
+    if (!me.inRoom || me.grabbedBy) return;
+    if (window.CoupleVenues && !window.CoupleVenues.isHome()) {
+      window.CoupleVenues.triggerCharacterJump?.();
+      return;
+    }
+    if (me.pose.startsWith('sleep') || isAnySitPose(me.pose)) {
+      me.pose = 'idle';
+      me.targetU = me.u;
+      me.targetV = me.v;
+    }
+    if (me.hopOffset > 0.012) return;
+    me.hopVel = 0.0056;
+    spawnStepDust(me.u, me.v);
+    playSfx('bubble');
+    publishRealtimeEvent({
+      kind: 'home_jump',
+      id: 'jp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      role: state.myRole,
+      vel: me.hopVel
+    });
+    updateDockActiveStates();
   }
 
   function renderFrame(nowMs) {
@@ -4383,10 +4759,11 @@
     if (!inHome) {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const topReserve = vw <= 920 ? 64 : 68;
-      const botReserve = vw <= 560 ? 170 : 186;
-      const leftReserve = (!state.kakaoCollapsed && vw > 1120) ? 304 : 8;
-      const rightReserve = (vw > 1120) ? 126 : 8;
+      const immersive = document.body.classList.contains('hud-immersive');
+      const topReserve = immersive ? 10 : (vw <= 920 ? 60 : 64);
+      const botReserve = immersive ? 12 : (vw <= 560 ? 124 : 138);
+      const leftReserve = (!immersive && !state.kakaoCollapsed && vw > 1120) ? 304 : 8;
+      const rightReserve = (!immersive && vw > 1120) ? 58 : 8;
       window.CoupleVenues.computeVenueRect(vw, vh, leftReserve, rightReserve, topReserve, botReserve, getMe(), roomRect);
     }
 
@@ -4880,14 +5257,20 @@
 
   function updateDockActiveStates() {
     const me = getMe();
-    document.getElementById('act-chair-btn')?.classList.toggle('is-active', me.pose === 'sit_chair');
-    document.getElementById('act-bed-sit-btn')?.classList.toggle('is-active', isBedSitPose(me.pose));
-    document.getElementById('act-bed-btn')?.classList.toggle('is-active', me.pose === 'sleep_1' || me.pose === 'sleep_2');
+    const setPressedAndActive = (id, active) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('is-active', Boolean(active));
+      el.setAttribute('aria-pressed', active ? 'true' : 'false');
+    };
+    setPressedAndActive('act-chair-btn', me.pose === 'sit_chair');
+    setPressedAndActive('act-bed-sit-btn', isBedSitPose(me.pose));
+    setPressedAndActive('act-bed-btn', me.pose === 'sleep_1' || me.pose === 'sleep_2');
 
     const animalBtn = document.getElementById('act-animal-btn');
     const animalLbl = document.getElementById('animal-btn-label');
     if (animalBtn && animalLbl) {
-      animalBtn.classList.toggle('is-active', Boolean(me.animalForm));
+      setPressedAndActive('act-animal-btn', Boolean(me.animalForm));
       if (me.animalForm) {
         animalLbl.textContent = '사람으로';
       } else {
@@ -4899,7 +5282,7 @@
     const mountLbl = document.getElementById('mount-btn-label');
     if (mountBtn && mountLbl) {
       const mDef = me.mountId ? MOUNT_CATALOG[me.mountId] : null;
-      mountBtn.classList.toggle('is-active', Boolean(mDef));
+      setPressedAndActive('act-mount-btn', Boolean(mDef));
       mountLbl.textContent = mDef ? `${mDef.icon}라이딩` : '라이딩';
     }
 
@@ -4907,7 +5290,7 @@
     const shLbl = document.getElementById('shashasak-btn-label');
     if (shBtn && shLbl) {
       const shDef = SHASHASAK_CATALOG[validShashasakStyle(me.shashasakStyle)];
-      shBtn.classList.toggle('is-active', Boolean(me.shashasakOn));
+      setPressedAndActive('act-shashasak-btn', Boolean(me.shashasakOn));
       shLbl.textContent = me.shashasakOn ? `${shDef.icon}샤샤삭 ON` : '샤샤삭';
     }
 
@@ -5783,6 +6166,16 @@
       return;
     }
 
+    if (ev.kind === 'home_jump' && ev.role && ev.role !== state.myRole) {
+      const jc = state.characters[ev.role];
+      if (jc && jc.inRoom) {
+        jc.hopVel = ev.vel || 0.0056;
+        spawnStepDust(jc.u, jc.v);
+        playSfx('bubble');
+      }
+      return;
+    }
+
     if (ev.kind === 'grab' && ev.target) {
       const ch = state.characters[ev.target];
       if (!ch) return;
@@ -6476,28 +6869,116 @@
 
     window.addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable || document.querySelector('dialog[open]')) return;
-      if (e.code === 'KeyR') {
+      const activeEl = document.activeElement;
+      const tag = activeEl?.tagName;
+      const isTypingField = (tag === 'INPUT' || tag === 'TEXTAREA' || activeEl?.isContentEditable);
+
+      // Allow G / Tab to toggle-close the World Map dialog directly like a real game!
+      const wmDlg = document.getElementById('worldmap-dialog');
+      if (wmDlg?.open && (e.code === 'KeyG' || e.code === 'Tab')) {
+        e.preventDefault();
+        wmDlg.close();
+        return;
+      }
+
+      if (isTypingField || document.querySelector('dialog[open]')) return;
+
+      // If Radial Wheel is open, Digit1~Digit8 selects that wedge immediately!
+      if (radialState.open && /^Digit[1-8]$/.test(e.code)) {
+        e.preventDefault();
+        const idx = Number(e.code.slice(5)) - 1;
+        updateRadialWheelHighlight(idx);
+        closeRadialWheel(true);
+        return;
+      }
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        triggerUniversalJump();
+      } else if (e.code === 'KeyQ') {
+        if (!e.repeat) {
+          e.preventDefault();
+          if (radialState.open && !radialState.openedByKeyHold) {
+            closeRadialWheel(false);
+          } else if (!radialState.open) {
+            openRadialWheelAtMe(true);
+          }
+        }
+      } else if (e.code === 'KeyE') {
+        e.preventDefault();
+        triggerNearestInteraction();
+      } else if (e.code === 'KeyR') {
         e.preventDefault();
         const me = getMe();
         applyMountSelection(me.mountId ? '' : (lastChosenMountId || 'robot'), false);
       } else if (e.code === 'KeyF') {
         e.preventDefault();
         toggleShashasakEffect(undefined, false);
+      } else if (e.code === 'KeyV') {
+        e.preventDefault();
+        toggleAnimalTransformation(false);
       } else if (e.code === 'KeyG' || e.code === 'Tab') {
         e.preventDefault();
         window.CoupleVenues?.openWorldMapDialog?.();
-      } else if (e.code === 'KeyE') {
-        if (window.CoupleVenues?.isHome?.()) {
-          const me = getMe();
-          if (me.inRoom && Math.hypot(me.u - MIDDLE_DOOR_WALK.u, me.v - MIDDLE_DOOR_WALK.v) < 0.14) {
-            e.preventDefault();
-            hideContextMenus();
-            window.CoupleVenues.switchToVenue('plaza', false);
-          }
-        } else if (window.CoupleVenues?.tryEnterNearbyPortal?.()) {
-          e.preventDefault();
+      } else if (e.code === 'KeyM') {
+        e.preventDefault();
+        window.CoupleVenues?.cycleMinimapMode?.();
+      } else if (e.code === 'KeyC') {
+        e.preventDefault();
+        playSfx('switch');
+        setKakaoCollapsed(!state.kakaoCollapsed, true);
+      } else if (e.code === 'KeyH') {
+        e.preventDefault();
+        document.getElementById('toggle-immersive-btn')?.click();
+      } else if (e.code === 'F1' || (e.code === 'Slash' && e.shiftKey)) {
+        e.preventDefault();
+        document.getElementById('controls-help-dialog')?.showModal();
+      } else if (e.code === 'Slash' && !e.shiftKey) {
+        e.preventDefault();
+        if (document.body.classList.contains('hud-immersive')) {
+          document.getElementById('toggle-immersive-btn')?.click();
+        }
+        const ci = document.getElementById('chat-input');
+        if (ci) {
+          ci.value = '/ai ';
+          ci.focus();
+        }
+      } else if (e.code === 'Digit1') {
+        e.preventDefault();
+        toggleSitChair();
+      } else if (e.code === 'Digit2') {
+        e.preventDefault();
+        toggleSitOnBed();
+      } else if (e.code === 'Digit3') {
+        e.preventDefault();
+        toggleLieOnBed();
+      } else if (e.code === 'Digit4') {
+        e.preventDefault();
+        openWardrobeDialog();
+      } else if (e.code === 'Digit5') {
+        e.preventDefault();
+        requestCoupleInteraction('hug');
+      } else if (e.code === 'Digit6') {
+        e.preventDefault();
+        requestCoupleInteraction('kiss');
+      } else if (e.code === 'Digit7') {
+        e.preventDefault();
+        requestCoupleInteraction('pat');
+      } else if (e.code === 'Digit8') {
+        e.preventDefault();
+        requestCoupleInteraction('shower');
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      if (e.code === 'KeyQ' && radialState.open && radialState.openedByKeyHold) {
+        // Hold-flick-release Q executes if a slice is aimed or held > 240ms; quick tap leaves wheel open for clicking!
+        if (radialState.activeIdx >= 0) {
+          closeRadialWheel(true);
+        } else if (performance.now() - radialState.openedAt > 280) {
+          closeRadialWheel(false);
+        } else {
+          radialState.openedByKeyHold = false;
         }
       }
     });
@@ -6616,7 +7097,7 @@
         updateDockActiveStates();
         publishMyCharacter(true);
       },
-      isKeyboardMoving: () => heldMoveKeys.size > 0,
+      isKeyboardMoving: () => heldMoveKeys.size > 0 || touchJoystick.active,
       setActivity: act => setMyActivityStatus(act),
       sendSpeechBubble,
       spawnParticles,
@@ -6842,17 +7323,40 @@
     document.getElementById('chat-form').addEventListener('submit', e => {
       e.preventDefault();
       const val = chatInput.value.trim();
-      if (!val) return;
+      if (!val) {
+        chatInput.blur();
+        return;
+      }
       chatInput.value = '';
+      getMe().typingUntil = 0;
       if (val.startsWith('/ai ') || val.startsWith('@제미나이 ')) {
         const q = val.replace(/^(\/ai\s+|@제미나이\s+)/, '').trim();
         if (q) {
           sendSpeechBubble(`✨ ${q}`, false, true);
+          chatInput.blur();
           window.CoupleAIHub?.openGeminiChat?.(q);
           return;
         }
       }
       sendSpeechBubble(val, pinCheck.checked);
+      // Authentic PC Game Chat Loop: return focus to the game world immediately so WASD / Space / 1-8 work right away!
+      chatInput.blur();
+    });
+
+    chatInput.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        chatInput.blur();
+      }
+    });
+
+    document.getElementById('kakao-chat-input')?.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        e.target.blur();
+      }
     });
 
     document.querySelectorAll('.emoji-chip').forEach(btn => {
@@ -6862,11 +7366,239 @@
       btn.addEventListener('click', () => sendSpeechBubble(btn.dataset.phrase, false));
     });
 
-    // Dock Furniture, Bed Sit/Sleep, Middle Door & Couple Action Buttons
+    // Dock Furniture, Bed Sit/Sleep, Jump, Middle Door & Couple Action Buttons
     document.getElementById('act-chair-btn').addEventListener('click', toggleSitChair);
     document.getElementById('act-bed-sit-btn')?.addEventListener('click', toggleSitOnBed);
     document.getElementById('act-bed-btn').addEventListener('click', toggleLieOnBed);
+    document.getElementById('act-jump-btn')?.addEventListener('click', triggerUniversalJump);
     document.getElementById('act-door-btn').addEventListener('click', toggleDoorEnterExit);
+
+    // v16 Game UX Controls: Compact BGM Pill, Quick Status Tray, Right Tool Bag, Immersive HUD, Radial Wheel, Proximity & Touch Pad
+    document.getElementById('tl-music-expand-btn')?.addEventListener('click', e => {
+      const bar = document.getElementById('topleft-music-bar');
+      if (!bar) return;
+      const expanded = bar.classList.toggle('is-expanded');
+      bar.classList.toggle('is-compact-pill', !expanded);
+      e.currentTarget.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      e.currentTarget.textContent = expanded ? '▴' : '▾';
+      playSfx('switch');
+    });
+
+    document.getElementById('toggle-quick-tray-btn')?.addEventListener('click', e => {
+      const tray = document.getElementById('quick-strip-tray');
+      if (!tray) return;
+      const willOpen = tray.classList.contains('is-collapsed');
+      tray.classList.toggle('is-collapsed', !willOpen);
+      e.currentTarget.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      e.currentTarget.classList.toggle('is-open', willOpen);
+      playSfx('switch');
+    });
+
+    document.getElementById('toggle-rail-more-btn')?.addEventListener('click', e => {
+      const drawer = document.getElementById('rail-more-drawer');
+      if (!drawer) return;
+      const willOpen = drawer.classList.contains('hidden');
+      hideContextMenus();
+      if (willOpen) {
+        drawer.classList.remove('hidden');
+        e.currentTarget.setAttribute('aria-expanded', 'true');
+        playSfx('switch');
+      }
+    });
+    document.getElementById('rail-drawer-close-btn')?.addEventListener('click', () => {
+      document.getElementById('rail-more-drawer')?.classList.add('hidden');
+      document.getElementById('toggle-rail-more-btn')?.setAttribute('aria-expanded', 'false');
+    });
+
+    const setImmersiveMode = (active) => {
+      document.body.classList.toggle('hud-immersive', active);
+      document.getElementById('toggle-immersive-btn')?.setAttribute('aria-pressed', active ? 'true' : 'false');
+      document.getElementById('immersive-restore-btn')?.classList.toggle('hidden', !active);
+      hideContextMenus();
+      resizeCanvas();
+      playSfx('switch');
+      if (active) showToast('👁️ 클린 게임 화면 ON · 단축키 H 또는 우측 상단 버튼으로 복귀합니다');
+    };
+    document.getElementById('toggle-immersive-btn')?.addEventListener('click', () => {
+      setImmersiveMode(!document.body.classList.contains('hud-immersive'));
+    });
+    document.getElementById('immersive-restore-btn')?.addEventListener('click', () => {
+      setImmersiveMode(false);
+    });
+
+    document.getElementById('open-controls-help-btn')?.addEventListener('click', () => {
+      hideContextMenus();
+      document.getElementById('controls-help-dialog')?.showModal();
+    });
+
+    // Radial Wheel Pointer Steering & Slice Clicks
+    document.getElementById('open-radial-dock-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      if (radialState.open) closeRadialWheel(false);
+      else openRadialWheelAtMe(false);
+    });
+    document.querySelectorAll('#game-radial-wheel .radial-slice').forEach(btn => {
+      btn.addEventListener('pointerenter', () => {
+        updateRadialWheelHighlight(Number(btn.dataset.radialIdx));
+      });
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const act = btn.dataset.radialAct;
+        closeRadialWheel(false);
+        executeRadialSliceAction(act);
+      });
+    });
+    window.addEventListener('pointermove', e => {
+      if (!radialState.open) return;
+      const dx = e.clientX - radialState.centerX;
+      const dy = e.clientY - radialState.centerY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 34) {
+        if (radialState.activeIdx !== -1) updateRadialWheelHighlight(-1);
+        return;
+      }
+      // Slice 0 is at -90deg (top), advancing 45deg clockwise
+      let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+      if (deg < 0) deg += 360;
+      const idx = Math.floor(((deg + 22.5) % 360) / 45);
+      if (idx !== radialState.activeIdx) updateRadialWheelHighlight(idx);
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', e => {
+      if (radialState.open && !e.target.closest('#game-radial-wheel') && !e.target.closest('#open-radial-dock-btn') && !e.target.closest('#touch-wheel-btn')) {
+        closeRadialWheel(false);
+      }
+      const railDrawer = document.getElementById('rail-more-drawer');
+      if (railDrawer && !railDrawer.classList.contains('hidden') && !e.target.closest('#rail-more-drawer') && !e.target.closest('#toggle-rail-more-btn') && !e.target.closest('#lighting-popover')) {
+        railDrawer.classList.add('hidden');
+        document.getElementById('toggle-rail-more-btn')?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Proximity [E] Prompt & Off-Screen Partner Compass Clicks
+    document.getElementById('proximity-prompt')?.addEventListener('click', e => {
+      e.stopPropagation();
+      triggerNearestInteraction();
+    });
+    document.getElementById('partner-compass-pill')?.addEventListener('click', e => {
+      e.stopPropagation();
+      window.CoupleVenues?.warpBesidePartner?.(false);
+    });
+    document.getElementById('partner-compass-pill')?.addEventListener('dblclick', e => {
+      e.stopPropagation();
+      window.CoupleVenues?.warpBesidePartner?.(true);
+    });
+
+    // Virtual Analog Touch Gamepad (Auto-On for Coarse Touch / iPad, Toggleable Anytime!)
+    const padLayer = document.getElementById('touch-gamepad-layer');
+    const padToggleBtn = document.getElementById('toggle-gamepad-btn');
+    const savedPadPref = localStorage.getItem('couple_touch_pad');
+    const defaultPadOn = savedPadPref !== null
+      ? savedPadPref === '1'
+      : Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);
+
+    const setTouchPadEnabled = (enabled, save = false) => {
+      padLayer?.classList.toggle('hidden', !enabled);
+      padToggleBtn?.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      padToggleBtn?.classList.toggle('is-active', enabled);
+      if (!enabled) {
+        touchJoystick.active = false;
+        touchJoystick.vx = 0;
+        touchJoystick.vy = 0;
+      }
+      if (save) {
+        localStorage.setItem('couple_touch_pad', enabled ? '1' : '0');
+        showToast(enabled ? '🕹️ 가상 아날로그 조이스틱 & 액션 패드 ON!' : '🕹️ 가상 터치 패드를 숨겼어요');
+      }
+    };
+    setTouchPadEnabled(defaultPadOn, false);
+    padToggleBtn?.addEventListener('click', () => {
+      playSfx('switch');
+      setTouchPadEnabled(padLayer?.classList.contains('hidden'), true);
+    });
+
+    const joyZone = document.getElementById('touch-joy-zone');
+    const joyKnob = document.getElementById('touch-joy-knob');
+    const maxJoyR = 42;
+    if (joyZone && joyKnob) {
+      const updateJoyVector = (clientX, clientY) => {
+        const dx = clientX - touchJoystick.originX;
+        const dy = clientY - touchJoystick.originY;
+        const dist = Math.hypot(dx, dy);
+        const clamped = Math.min(maxJoyR, dist);
+        const ang = Math.atan2(dy, dx);
+        const kx = Math.cos(ang) * clamped;
+        const ky = Math.sin(ang) * clamped;
+        joyKnob.style.transform = `translate3d(${kx.toFixed(1)}px, ${ky.toFixed(1)}px, 0)`;
+        touchJoystick.vx = kx / maxJoyR;
+        touchJoystick.vy = ky / maxJoyR;
+      };
+      joyZone.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = joyZone.getBoundingClientRect();
+        touchJoystick.active = true;
+        touchJoystick.pointerId = e.pointerId;
+        touchJoystick.originX = rect.left + rect.width * 0.5;
+        touchJoystick.originY = rect.top + rect.height * 0.5;
+        joyZone.classList.add('is-active');
+        try { joyZone.setPointerCapture(e.pointerId); } catch (_) {}
+        updateJoyVector(e.clientX, e.clientY);
+      });
+      joyZone.addEventListener('pointermove', e => {
+        if (!touchJoystick.active || e.pointerId !== touchJoystick.pointerId) return;
+        e.preventDefault();
+        updateJoyVector(e.clientX, e.clientY);
+      });
+      const resetJoy = e => {
+        if (!touchJoystick.active || (e.pointerId !== undefined && e.pointerId !== touchJoystick.pointerId)) return;
+        touchJoystick.active = false;
+        touchJoystick.pointerId = null;
+        touchJoystick.vx = 0;
+        touchJoystick.vy = 0;
+        joyZone.classList.remove('is-active');
+        joyKnob.style.transform = 'translate3d(0, 0, 0)';
+        try { joyZone.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      joyZone.addEventListener('pointerup', resetJoy);
+      joyZone.addEventListener('pointercancel', resetJoy);
+    }
+
+    document.getElementById('touch-jump-btn')?.addEventListener('click', triggerUniversalJump);
+    document.getElementById('touch-interact-btn')?.addEventListener('click', triggerNearestInteraction);
+    document.getElementById('touch-dash-btn')?.addEventListener('click', () => toggleShashasakEffect(undefined, false));
+    document.getElementById('touch-wheel-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      if (radialState.open) closeRadialWheel(false);
+      else openRadialWheelAtMe(false);
+    });
+
+    // Modern Web Guidance Roving-Tabindex Toolbar Fallback (when native focusgroup is unsupported)
+    if (!('focusGroup' in HTMLElement.prototype)) {
+      document.querySelectorAll('[role="toolbar"][focusgroup]').forEach(bar => {
+        const items = [...bar.querySelectorAll('button')];
+        if (!items.length) return;
+        items.forEach((b, i) => { b.tabIndex = i === 0 ? 0 : -1; });
+        bar.addEventListener('focusin', ({ target }) => {
+          if (items.includes(target)) items.forEach(b => { b.tabIndex = b === target ? 0 : -1; });
+        });
+        bar.addEventListener('keydown', e => {
+          const curIdx = items.indexOf(document.activeElement);
+          if (curIdx < 0) return;
+          const vertical = bar.getAttribute('aria-orientation') === 'vertical';
+          const steps = vertical ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 };
+          let nextIdx = -1;
+          if (steps[e.key] !== undefined) nextIdx = (curIdx + steps[e.key] + items.length) % items.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = items.length - 1;
+          if (nextIdx >= 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            items[nextIdx].focus();
+          }
+        });
+      });
+    }
 
     document.getElementById('door-menu-plaza-btn')?.addEventListener('click', () => {
       hideContextMenus();
@@ -6960,19 +7692,36 @@
     });
 
     window.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && document.activeElement === document.body) {
+      if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const active = document.activeElement;
+        const tag = active?.tagName;
+        const isInteractive = (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || active?.isContentEditable);
         const anyDialogOpen = document.querySelector('dialog[open]');
-        if (!anyDialogOpen) {
+        if (!anyDialogOpen && !isInteractive) {
           e.preventDefault();
+          if (document.body.classList.contains('hud-immersive')) {
+            document.getElementById('toggle-immersive-btn')?.click();
+          }
           chatInput.focus();
         }
       } else if (e.key === 'Escape') {
+        if (radialState.open) {
+          e.preventDefault();
+          closeRadialWheel(false);
+          return;
+        }
         if (window.CoupleDoodle?.isScreenPenActive?.()) {
           window.CoupleDoodle.setScreenPenMode(false);
         }
         if (state.grabSession.active) {
           const p = getPartner();
           finishDroppingPartner(p.u, p.v);
+        }
+        const tray = document.getElementById('quick-strip-tray');
+        if (tray && !tray.classList.contains('is-collapsed')) {
+          tray.classList.add('is-collapsed');
+          document.getElementById('toggle-quick-tray-btn')?.setAttribute('aria-expanded', 'false');
+          document.getElementById('toggle-quick-tray-btn')?.classList.remove('is-open');
         }
         hideContextMenus();
       }

@@ -4015,7 +4015,7 @@
   }
 
   function drawMiniMapRadar(ctx, roomRect, chars, myRole) {
-    if (window.innerWidth < 680) {
+    if (window.innerWidth < 680 || document.body?.classList?.contains('hud-immersive')) {
       lastMinimapLayout = null;
       return;
     }
@@ -4024,14 +4024,14 @@
 
     const isExpanded = minimapMode === 'expanded';
     const isCollapsed = minimapMode === 'collapsed';
-    const mw = isCollapsed ? 182 : (isExpanded ? 314 : 210);
+    const mw = isCollapsed ? 186 : (isExpanded ? 314 : 214);
     const headerH = 26;
-    const mapH = isCollapsed ? 0 : (isExpanded ? 168 : 110);
+    const mapH = isCollapsed ? 0 : (isExpanded ? 168 : 112);
     const quickBarH = isCollapsed ? 25 : 27;
     const totalH = headerH + mapH + quickBarH;
-    const rightOffset = window.innerWidth > 920 ? 128 : 14;
+    const rightOffset = 16;
     const mx = Math.max(12, window.innerWidth - mw - rightOffset);
-    const my = 78;
+    const my = 72;
 
     const btnSizeW = 24, btnMapW = 40, btnPartnerW = 44;
     const btnY = my + 3, btnH = 20;
@@ -5828,28 +5828,41 @@
     });
   }
 
+  function findNearbyVenueInteractable(u, v, maxDist = 0.115) {
+    if (currentVenue === 'home') return null;
+    const myRole = bridge?.getMyRole?.();
+    if (currentVenue === 'aquarium' && myRole && tankDive[myRole]?.active) return null;
+    const def = getDef();
+    let best = null, bestScore = Infinity;
+    (def.hotspots || []).forEach(sp => {
+      const d = Math.hypot(u - sp.hitU, v - sp.hitV);
+      const reach = Math.max(maxDist, (sp.hitR || 0.06) * 1.35);
+      if (d <= reach) {
+        // Slightly prioritize portals when standing right inside a portal ring
+        const score = sp.portalTo ? d * 0.92 : d;
+        if (score < bestScore) {
+          bestScore = score;
+          best = sp;
+        }
+      }
+    });
+    return best;
+  }
+
   function tryEnterNearbyPortal() {
     if (currentVenue === 'home') return false;
     const myRole = bridge?.getMyRole?.();
     const me = myRole ? bridge?.getCharacters?.()?.[myRole] : null;
     if (!me || !me.inRoom) return false;
 
-    const def = getDef();
-    let best = null, bestD = Infinity;
-    (def.hotspots || []).forEach(sp => {
-      if (!sp.portalTo) return;
-      const d = Math.hypot(me.u - sp.hitU, me.v - sp.hitV);
-      if (d < 0.095 && d < bestD) {
-        bestD = d;
-        best = sp;
-      }
-    });
-    if (best) {
+    const spot = findNearbyVenueInteractable(me.u, me.v, 0.115);
+    if (!spot) return false;
+    if (spot.portalTo) {
       me.hopVel = 0.0042;
-      switchToVenue(best.portalTo, false, travelTogether);
+      switchToVenue(spot.portalTo, false, travelTogether);
       return true;
     }
-    return false;
+    return window.CoupleVenues.handleHotspotClick(spot);
   }
 
   function handleStageDoubleClick(u, v) {
@@ -6607,6 +6620,10 @@
     handleStageBackgroundClick,
     handleStageDoubleClick,
     tryEnterNearbyPortal,
+    findNearbyVenueInteractable,
+    triggerCharacterJump,
+    warpBesidePartner,
+    cycleMinimapMode,
     handleVenueSleepToggle,
     drawHomePortalAndMinimap,
 

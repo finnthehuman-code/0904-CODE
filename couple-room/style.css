@@ -5511,3 +5511,1054 @@ body.screen-pen-mode #ephemeral-doodle-canvas {
   font-size: 13.5px;
   font-weight: 900;
 }
+
+/* ==========================================================================
+   v16: AAA Game UX/UI Overhaul — RPG Party Frame, Quick-Slot Keycaps,
+        8-Slice Radial Wheel (Q), Proximity [E] Prompt, Partner Compass,
+        Immersive Clean HUD (H), and iPad/Mobile Virtual Analog Gamepad
+   ========================================================================== */
+
+/* 1. Context-Sensitive Game Canvas Cursors */
+#room-canvas[data-cursor="move"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M4 3l16 8.2-6.8 2.2-2.8 6.8L4 3z' fill='%23ffffff' stroke='%230f172a' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='18.5' cy='18.5' r='3' fill='%234ade80' stroke='%230f172a' stroke-width='1.3'/%3E%3C/svg%3E") 4 3, pointer;
+}
+#room-canvas[data-cursor="interact"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='9' fill='rgba(56,189,248,0.25)' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Ccircle cx='14' cy='14' r='3.2' fill='%23ffffff' stroke='%230284c7' stroke-width='1.5'/%3E%3C/svg%3E") 14 14, pointer;
+}
+#room-canvas[data-cursor="portal"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='rgba(250,204,21,0.26)' stroke='%23fde047' stroke-width='2.2'/%3E%3Ccircle cx='14' cy='14' r='4' fill='%2338bdf8' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E") 14 14, pointer;
+}
+#room-canvas[data-cursor="partner"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='rgba(255,77,109,0.24)' stroke='%23ff4d6d' stroke-width='2.2'/%3E%3Cpath d='M14 19.2s-5.2-3.3-5.2-6.8a3 3 0 0 1 5.2-2 3 3 0 0 1 5.2 2c0 3.5-5.2 6.8-5.2 6.8z' fill='%23ff4d6d' stroke='%23ffffff' stroke-width='1.1'/%3E%3C/svg%3E") 14 14, grab;
+}
+#room-canvas[data-cursor="grab"] {
+  cursor: grabbing !important;
+}
+
+/* 2. Mechanical Game Keycap Badges (<kbd>) */
+.game-kbd,
+.slot-kbd,
+.inline-kbd,
+.chat-enter-kbd,
+.toast-kbd,
+.prox-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Pretendard Variable", sans-serif;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  border-radius: 5px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.game-kbd {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10px;
+  background: rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  box-shadow: 0 1.5px 0 rgba(15, 23, 42, 0.14);
+  color: inherit;
+}
+
+.game-kbd.is-light {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.28);
+  color: #ffffff;
+}
+
+.game-kbd.is-dark {
+  background: rgba(25, 31, 40, 0.14);
+  border-color: rgba(25, 31, 40, 0.22);
+  color: #191f28;
+}
+
+.toast-kbd {
+  min-width: 18px;
+  height: 17px;
+  padding: 0 5px;
+  margin: 0 1px;
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #fde047;
+}
+
+/* 3. Harmonized Top Game HUD & Integrated RPG Party Frame */
+@media (min-width: 1120px) {
+  .top-hud {
+    max-width: 100%;
+    padding: 10px 16px 0;
+  }
+}
+
+.top-hud {
+  padding: 10px 14px 0;
+  gap: 8px;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.hud-right-cluster {
+  margin-left: auto;
+  gap: 8px;
+}
+
+.party-frame-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px 3px 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-pill);
+}
+
+.party-frame-card .couple-pill {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
+  min-height: 42px;
+  padding: 4px 8px 4px 6px;
+}
+
+.couple-names-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.party-frame-card .party-love-bar {
+  background: var(--surface-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border-hairline);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+  padding: 5px 9px;
+  gap: 6px;
+}
+
+.top-hud .calendar-pill,
+.top-hud .weather-pill {
+  min-height: 46px;
+  padding: 6px 13px 6px 9px;
+}
+
+.hud-sys-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-pill);
+}
+
+.hud-sys-btn {
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  background: transparent;
+  border: 1.5px solid transparent;
+}
+
+@media (hover: hover) {
+  .hud-sys-btn:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+}
+
+.hud-sys-btn[aria-pressed="true"],
+.hud-sys-btn.is-active {
+  background: var(--accent-blue);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 10px rgba(49, 130, 246, 0.35);
+}
+
+/* 4. Top-Left Single-Row Expandable Game BGM Capsule & Clean KakaoTalk Offset */
+.topleft-music-bar {
+  left: 14px;
+  top: 68px;
+  width: 288px;
+  padding: 6px 9px;
+  border-radius: 16px;
+  gap: 6px;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.topleft-music-bar.is-compact-pill .tl-music-bottom {
+  display: none;
+}
+
+.tl-asmr-inline {
+  height: 24px;
+  padding: 0 7px;
+  font-size: 10.5px;
+}
+
+.kakao-chat-drawer,
+.kakao-expand-fab {
+  top: 114px;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    top 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:has(.topleft-music-bar.is-expanded) .kakao-chat-drawer,
+body:has(.topleft-music-bar.is-expanded) .kakao-expand-fab {
+  top: 148px;
+}
+
+@media (max-width: 1020px) {
+  .party-frame-card .party-love-bar {
+    display: none;
+  }
+  .topleft-music-bar {
+    left: 10px;
+    top: 64px;
+    width: min(276px, calc(100vw - 24px));
+  }
+  .kakao-chat-drawer,
+  .kakao-expand-fab {
+    top: 108px;
+  }
+}
+
+/* 5. Right Compact Game Quick-Launcher Icon Rail & Pop-Out Tool Bag */
+.side-micro-controls.game-quick-rail {
+  top: auto;
+  bottom: 126px;
+  right: 16px;
+  gap: 7px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-dock);
+  pointer-events: auto;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.side-micro-controls.game-quick-rail .micro-fab {
+  width: 40px;
+  height: 40px;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.side-micro-controls.game-quick-rail .micro-fab-label {
+  display: none;
+}
+
+@media (hover: hover) {
+  .side-micro-controls.game-quick-rail .micro-fab:hover {
+    background: var(--surface-solid);
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+    transform: translateX(-2px);
+  }
+}
+
+.side-micro-controls.game-quick-rail .micro-fab[data-rail-tip]::before {
+  content: attr(data-rail-tip);
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(4px);
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 130ms ease, transform 130ms ease;
+  z-index: 40;
+}
+
+@media (hover: hover) {
+  .side-micro-controls.game-quick-rail .micro-fab[data-rail-tip]:hover::before {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+.side-micro-controls.game-quick-rail .micro-fab[data-rail-tip]:focus-visible::before {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.side-micro-controls.game-quick-rail .unread-dot,
+.side-micro-controls.game-quick-rail .live-eq-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+}
+
+.side-micro-controls.game-quick-rail .rail-more-trigger[aria-expanded="true"] {
+  background: var(--accent-blue);
+  color: #ffffff;
+}
+
+/* Automatic badge pip when utility bag contains unread fridge/timeline items */
+.side-micro-controls:has(+ .rail-more-drawer .unread-dot:not(.hidden)) .rail-more-trigger::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-rose);
+  border: 1.5px solid var(--surface-solid);
+}
+
+.rail-more-drawer {
+  position: fixed;
+  right: 74px;
+  bottom: 126px;
+  z-index: 35;
+  width: 248px;
+  padding: 11px;
+  border-radius: 18px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-dialog);
+  transform-origin: bottom right;
+  animation: rail-bag-open 160ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rail-more-drawer {
+    animation: rail-bag-open 260ms linear(0, 0.52 16%, 1.07 38%, 0.98 62%, 1) both;
+  }
+}
+
+@keyframes rail-bag-open {
+  from { opacity: 0; scale: 0.9; }
+  to { opacity: 1; scale: 1; }
+}
+
+.rail-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 8px;
+  font-size: 12.5px;
+  color: var(--ink-primary);
+}
+
+.rail-drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rail-tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 58px;
+  padding: 8px 6px;
+  border-radius: 13px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-hairline);
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .rail-tool-card:hover {
+    border-color: var(--accent-blue);
+    background: var(--accent-blue-soft);
+  }
+}
+
+.rail-tool-card .rt-icon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.rail-tool-card .rt-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.rail-tool-card .unread-dot,
+.rail-tool-card .warm-lamp-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+
+/* 6. Compact 2-Row RPG Quick-Slot Hotbar & Enter Game Chat Bar */
+.bottom-dock.game-hotbar-dock {
+  width: min(872px, calc(100vw - 20px));
+  margin: 0 auto 10px;
+  padding: 8px 10px 9px;
+  border-radius: 22px;
+  gap: 7px;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.bottom-dock.game-hotbar-dock .quick-strip-row {
+  max-height: 38px;
+  opacity: 1;
+  transition: max-height 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease, margin 180ms ease;
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+}
+
+.bottom-dock.game-hotbar-dock .quick-strip-row.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  margin-bottom: -7px;
+  pointer-events: none;
+}
+
+.tray-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.tray-toggle-chip.has-status,
+.tray-toggle-chip.is-open {
+  background: var(--accent-blue-soft);
+  border-color: rgba(49, 130, 246, 0.35);
+  color: var(--accent-blue);
+}
+
+.tray-toggle-chip .tray-caret {
+  font-size: 10px;
+  transition: transform 160ms ease;
+}
+
+.tray-toggle-chip.is-open .tray-caret {
+  transform: rotate(180deg);
+}
+
+.chat-input-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-enter-kbd {
+  height: 20px;
+  padding: 0 6px;
+  font-size: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-tertiary);
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.chat-composer:focus-within .chat-enter-kbd {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #ffffff;
+}
+
+.radial-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(135deg, rgba(255, 77, 109, 0.12), rgba(56, 189, 248, 0.14));
+  border: 1px solid rgba(255, 77, 109, 0.24);
+}
+
+.inline-kbd {
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  font-size: 9.5px;
+  background: rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(15, 23, 42, 0.18);
+}
+
+/* RPG Tactile Quick-Slot Skill Buttons */
+.game-skill-hotbar {
+  gap: 6px;
+  padding: 1px 0;
+}
+
+.dock-btn.game-slot {
+  position: relative;
+  min-width: 54px;
+  min-block-size: 42px;
+  height: 42px;
+  padding: 4px 7px 2px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border-hairline);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+body[data-lighting="night"] .dock-btn.game-slot {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.28);
+}
+
+.slot-kbd {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  min-width: 14px;
+  height: 13px;
+  padding: 0 3.5px;
+  font-size: 8.5px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.09);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  color: var(--ink-secondary);
+}
+
+body[data-lighting="night"] .slot-kbd {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: #e2e8f0;
+}
+
+.slot-kbd.is-rose {
+  background: rgba(255, 77, 109, 0.15);
+  border-color: rgba(255, 77, 109, 0.28);
+  color: #be123c;
+}
+
+body[data-lighting="night"] .slot-kbd.is-rose {
+  color: #fda4af;
+}
+
+/* ARIA-Pressed & Active Game Slot Glow (>= 3:1 contrast border/glow) */
+.dock-btn.game-slot[aria-pressed="true"],
+.dock-btn.game-slot.is-active {
+  background: var(--accent-blue-soft);
+  color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 1px rgba(49, 130, 246, 0.25), 0 4px 12px rgba(49, 130, 246, 0.20);
+}
+
+.dock-btn.game-slot[aria-pressed="true"] .slot-kbd,
+.dock-btn.game-slot.is-active .slot-kbd {
+  background: var(--accent-blue);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.dock-btn.love-btn.game-slot.is-active {
+  background: #ff4d6d;
+  color: #ffffff;
+  border-color: #fda4af;
+  box-shadow: 0 4px 14px rgba(255, 77, 109, 0.36);
+}
+
+/* 7. Diegetic Proximity [E] Prompt & Off-Screen Partner Compass */
+.proximity-prompt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 26;
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(125, 211, 252, 0.55);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), 0 0 14px rgba(56, 189, 248, 0.22);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: auto;
+  translate: -50% -100%;
+  will-change: transform;
+}
+
+.proximity-prompt.is-portal {
+  border-color: rgba(250, 204, 21, 0.78);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), 0 0 18px rgba(250, 204, 21, 0.30);
+}
+
+.prox-kbd {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #0f172a;
+  font-size: 11.5px;
+  font-weight: 900;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.30);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .proximity-prompt {
+    animation: prox-bob 1.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes prox-bob {
+  from { margin-top: 0; }
+  to { margin-top: -5px; }
+}
+
+.partner-compass-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 7px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 77, 109, 0.68);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), 0 0 12px rgba(255, 77, 109, 0.26);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: auto;
+  translate: -50% -50%;
+  will-change: transform;
+}
+
+.compass-arrow {
+  display: inline-block;
+  color: #ff4d6d;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.compass-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #ff4d6d;
+  object-fit: cover;
+}
+
+/* 8. 8-Slice Radial Emote & Couple Action Wheel (Hotkey Q) */
+.game-radial-wheel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 65;
+  width: 276px;
+  height: 276px;
+  translate: -50% -50%;
+  pointer-events: auto;
+  animation: radial-pop 150ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-radial-wheel {
+    animation: radial-pop 240ms linear(0, 0.56 16%, 1.07 38%, 0.98 64%, 1) both;
+  }
+}
+
+@keyframes radial-pop {
+  from { opacity: 0; scale: 0.78; }
+  to { opacity: 1; scale: 1; }
+}
+
+.radial-wheel-ring {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.42) 32%, rgba(15, 23, 42, 0.84) 68%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.46), inset 0 0 24px rgba(56, 189, 248, 0.14);
+}
+
+.radial-wheel-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  height: 112px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(125, 211, 252, 0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.radial-wheel-center strong {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #fde047;
+  line-height: 1.2;
+}
+
+.radial-wheel-center span {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  line-height: 1.2;
+}
+
+.radial-slice {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 58px;
+  margin-left: -32px;
+  margin-top: -29px;
+  border-radius: 16px;
+  background: rgba(30, 41, 59, 0.86);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transform: rotate(var(--slice-angle)) translate(96px) rotate(calc(-1 * var(--slice-angle)));
+  transition: background-color 110ms ease, border-color 110ms ease, box-shadow 110ms ease, scale 110ms ease;
+}
+
+.radial-slice .rs-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.radial-slice .rs-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.radial-slice:hover,
+.radial-slice.is-active {
+  background: linear-gradient(135deg, #2563eb, #ec4899);
+  border-color: #fde047;
+  box-shadow: 0 0 18px rgba(236, 72, 153, 0.55);
+  scale: 1.13;
+  z-index: 3;
+}
+
+/* 9. Immersive Clean HUD Mode (Hotkey H) */
+.immersive-restore-pill {
+  position: fixed;
+  right: 16px;
+  top: 14px;
+  z-index: 48;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+body.hud-immersive .top-hud {
+  transform: translateY(-130%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.hud-immersive .topleft-music-bar,
+body.hud-immersive .kakao-chat-drawer,
+body.hud-immersive .kakao-expand-fab {
+  transform: translateX(-130%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.hud-immersive .side-micro-controls,
+body.hud-immersive .rail-more-drawer {
+  transform: translateX(140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.hud-immersive .bottom-dock,
+body.hud-immersive .venue-action-bar {
+  transform: translateY(140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 10. iPad / Mobile Virtual Analog Touch Gamepad */
+.touch-gamepad-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+}
+
+.touch-joy-zone {
+  position: absolute;
+  left: 22px;
+  bottom: 138px;
+  width: 118px;
+  height: 118px;
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.touch-joy-base {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.30), rgba(15, 23, 42, 0.56));
+  backdrop-filter: blur(6px);
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.touch-joy-zone.is-active .touch-joy-base {
+  border-color: rgba(56, 189, 248, 0.85);
+}
+
+.touch-joy-knob {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #ffffff, #cbd5e1);
+  border: 2px solid rgba(56, 189, 248, 0.75);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  will-change: transform;
+}
+
+.touch-action-cluster {
+  position: absolute;
+  right: 72px;
+  bottom: 138px;
+  display: grid;
+  grid-template-columns: repeat(2, 54px);
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.touch-pad-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(8px);
+  border: 1.8px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 15px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+
+.touch-pad-btn span {
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.touch-pad-btn.is-interact {
+  background: rgba(245, 158, 11, 0.84);
+  border-color: #fef08a;
+  color: #0f172a;
+}
+
+.touch-pad-btn.is-jump {
+  background: rgba(49, 130, 246, 0.84);
+  border-color: #bae6fd;
+}
+
+@media (max-width: 680px) {
+  .side-micro-controls.game-quick-rail {
+    right: 10px;
+    bottom: 122px;
+    padding: 4px;
+    gap: 5px;
+  }
+  .side-micro-controls.game-quick-rail .micro-fab {
+    width: 36px;
+    height: 36px;
+    min-inline-size: 36px;
+    min-block-size: 36px;
+  }
+  .rail-more-drawer {
+    right: 56px;
+    bottom: 122px;
+  }
+  .touch-joy-zone {
+    left: 12px;
+    bottom: 126px;
+  }
+  .touch-action-cluster {
+    right: 54px;
+    bottom: 126px;
+    grid-template-columns: repeat(2, 48px);
+  }
+  .touch-pad-btn {
+    width: 48px;
+    height: 48px;
+  }
+  .slot-kbd,
+  .chat-enter-kbd,
+  .radial-inline-btn .inline-kbd {
+    display: none;
+  }
+}
+
+/* 11. Game Controls & Keybind Guide Modal */
+.controls-help-sheet {
+  width: min(760px, calc(100vw - 24px));
+  max-width: 760px;
+}
+
+.controls-grid-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 680px) {
+  .controls-grid-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ctrl-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ctrl-card strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.ctrl-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ctrl-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.ctrl-list li em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ink-primary);
+  text-align: right;
+}
+
+.ctrl-list kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  margin-right: 2px;
+  border-radius: 5px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 1.5px 0 rgba(15, 23, 42, 0.12);
+  font-family: ui-monospace, SFMono-Regular, Menlo, sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
