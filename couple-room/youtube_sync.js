@@ -238,6 +238,10 @@
       },
       events: {
         onReady: () => {
+          const iframe = player?.getIframe?.();
+          if (iframe && !iframe.getAttribute('title')) {
+            iframe.setAttribute('title', '유튜브 실시간 같이 보기 플레이어');
+          }
           setErrorNotice(null);
           applyRoomStateToPlayer(true);
         },

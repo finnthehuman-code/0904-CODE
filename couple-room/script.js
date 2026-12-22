@@ -407,6 +407,7 @@
   }
 
   let audioCtx = null;
+  let sfxMasterFilter = null;
   function playSfx(kind) {
     if (!state.soundEnabled) return;
     try {
@@ -416,52 +417,83 @@
         audioCtx = new AC();
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!sfxMasterFilter) {
+        sfxMasterFilter = audioCtx.createBiquadFilter();
+        sfxMasterFilter.type = 'lowpass';
+        sfxMasterFilter.frequency.value = 4200;
+        sfxMasterFilter.Q.value = 0.65;
+        sfxMasterFilter.connect(audioCtx.destination);
+      }
       const now = audioCtx.currentTime;
+      const humanize = 1 + (Math.random() - 0.5) * 0.045;
 
-      const tone = (freq, endFreq, dur, gainVal, type = 'sine', delay = 0) => {
+      const tone = (freq, endFreq, dur, gainVal, type = 'sine', delay = 0, exactPitch = false) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
+        const pMult = exactPitch ? 1 : humanize;
+        const f0 = Math.max(40, freq * pMult);
+        const f1 = Math.max(40, endFreq * pMult);
         osc.type = type;
-        osc.frequency.setValueAtTime(freq, now + delay);
-        if (endFreq !== freq) {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + delay + dur);
+        osc.frequency.setValueAtTime(f0, now + delay);
+        if (Math.abs(f1 - f0) > 0.5) {
+          osc.frequency.exponentialRampToValueAtTime(f1, now + delay + dur);
         }
         gain.gain.setValueAtTime(0.0001, now + delay);
-        gain.gain.linearRampToValueAtTime(gainVal, now + delay + 0.012);
+        gain.gain.linearRampToValueAtTime(gainVal, now + delay + 0.010);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(sfxMasterFilter);
         osc.start(now + delay);
-        osc.stop(now + delay + dur + 0.02);
+        osc.stop(now + delay + dur + 0.025);
       };
 
-      if (kind === 'move') tone(520, 680, 0.06, 0.04, 'sine');
-      else if (kind === 'grab') {
-        tone(420, 760, 0.11, 0.055, 'triangle', 0);
+      if (kind === 'move') {
+        tone(510, 690, 0.062, 0.038, 'sine');
+      } else if (kind === 'grab') {
+        tone(410, 770, 0.115, 0.055, 'triangle', 0);
       } else if (kind === 'drop') {
-        tone(620, 380, 0.09, 0.05, 'sine', 0);
+        tone(620, 360, 0.095, 0.052, 'sine', 0);
+      } else if (kind === 'jump') {
+        tone(285, 595, 0.115, 0.052, 'sine', 0);
+        tone(430, 740, 0.095, 0.032, 'triangle', 0.018);
       } else if (kind === 'bubble') {
-        tone(580, 880, 0.09, 0.06, 'sine');
-        tone(880, 1120, 0.08, 0.038, 'sine', 0.055);
+        tone(585, 890, 0.088, 0.058, 'sine');
+        tone(890, 1140, 0.082, 0.036, 'sine', 0.052);
       } else if (kind === 'love') {
-        tone(523.25, 523.25, 0.17, 0.055, 'triangle', 0);
-        tone(659.25, 659.25, 0.17, 0.055, 'triangle', 0.065);
-        tone(783.99, 1046.5, 0.26, 0.065, 'sine', 0.13);
+        tone(523.25, 523.25, 0.17, 0.055, 'triangle', 0, true);
+        tone(659.25, 659.25, 0.17, 0.055, 'triangle', 0.065, true);
+        tone(783.99, 1046.5, 0.27, 0.065, 'sine', 0.13, true);
       } else if (kind === 'kiss') {
-        tone(740, 1320, 0.12, 0.065, 'sine', 0);
-        tone(980, 1480, 0.14, 0.05, 'triangle', 0.085);
+        tone(740, 1320, 0.12, 0.062, 'sine', 0);
+        tone(980, 1480, 0.14, 0.048, 'triangle', 0.082);
       } else if (kind === 'dress') {
-        tone(587.33, 659.25, 0.11, 0.05, 'triangle', 0);
-        tone(783.99, 880.0, 0.11, 0.05, 'triangle', 0.06);
-        tone(1174.66, 1318.5, 0.18, 0.055, 'sine', 0.12);
+        tone(587.33, 659.25, 0.11, 0.05, 'triangle', 0, true);
+        tone(783.99, 880.0, 0.11, 0.05, 'triangle', 0.06, true);
+        tone(1174.66, 1318.5, 0.19, 0.056, 'sine', 0.12, true);
+      } else if (kind === 'portal') {
+        tone(440, 880, 0.22, 0.052, 'sine', 0, true);
+        tone(659.25, 1318.5, 0.24, 0.045, 'triangle', 0.055, true);
+        tone(987.77, 1567.98, 0.26, 0.042, 'sine', 0.11, true);
+      } else if (kind === 'coin') {
+        tone(987.77, 987.77, 0.075, 0.052, 'triangle', 0, true);
+        tone(1318.51, 1318.51, 0.21, 0.058, 'sine', 0.072, true);
+      } else if (kind === 'win') {
+        tone(523.25, 523.25, 0.12, 0.055, 'triangle', 0, true);
+        tone(659.25, 659.25, 0.12, 0.055, 'triangle', 0.085, true);
+        tone(783.99, 783.99, 0.12, 0.058, 'triangle', 0.17, true);
+        tone(1046.5, 1046.5, 0.34, 0.070, 'sine', 0.255, true);
+      } else if (kind === 'hit') {
+        tone(260, 95, 0.068, 0.065, 'triangle', 0);
+        tone(920, 480, 0.035, 0.035, 'sine', 0);
       } else if (kind === 'door') {
-        tone(340, 260, 0.12, 0.055, 'triangle', 0);
-        tone(440, 520, 0.14, 0.048, 'sine', 0.11);
+        tone(340, 260, 0.12, 0.054, 'triangle', 0);
+        tone(440, 520, 0.14, 0.046, 'sine', 0.11);
       } else if (kind === 'switch') {
-        tone(700, 920, 0.05, 0.038, 'sine');
+        tone(700, 920, 0.052, 0.036, 'sine');
       }
     } catch (_) {}
   }
+  window.CoupleRoomPlaySfx = playSfx;
 
   function showToast(msg) {
     const stack = document.getElementById('toast-stack');
@@ -825,6 +857,9 @@
         vv: Math.sin(angle) * speed - 0.04,
         emoji: emojis[i % emojis.length],
         size: 14 + Math.random() * 10,
+        rot: (Math.random() - 0.5) * 0.75,
+        vRot: (Math.random() - 0.5) * 2.8,
+        seed: Math.random(),
         life: 0,
         maxLife: 1.0 + Math.random() * 0.65
       });
@@ -2381,6 +2416,8 @@
         const nextPt = clampToFloor(me.u + nx * mySpeed * dtSec, me.v + ny * mySpeed * dtSec);
 
         const prevStepIdx = Math.floor(me.walkPhase / Math.PI);
+        me._netVx = nx * mySpeed;
+        me._netVy = ny * mySpeed;
         me.u = nextPt.u;
         me.v = nextPt.v;
         me.targetU = nextPt.u;
@@ -2431,6 +2468,8 @@
       }
     } else if (wasKeyboardMoving) {
       wasKeyboardMoving = false;
+      me._netVx = 0;
+      me._netVy = 0;
       if (me.pose === 'walk' && Math.hypot(me.targetU - me.u, me.targetV - me.v) < 0.004) {
         me.pose = 'idle';
         me.walkPhase = 0;
@@ -2470,46 +2509,52 @@
         if (dist <= speed * dtSec || dist < 0.003) {
           ch.u = ch.targetU;
           ch.v = ch.targetV;
-          ch.walkPhase = 0;
 
-          if (ch.pendingSpot) {
-            ch.iceVx = 0;
-            ch.iceVy = 0;
-            const sp = ch.pendingSpot;
-            ch.pendingSpot = null;
-            if (sp.id === 'exit_now') {
-              if (role === state.myRole) completeExitRoom();
-              return;
-            }
-            ch.u = sp.seatU ?? ch.u;
-            ch.v = sp.seatV ?? ch.v;
-            ch.targetU = ch.u;
-            ch.targetV = ch.v;
-            ch.pose = sp.pose || 'idle';
-            if (sp.facing) ch.facing = sp.facing;
-            playSfx('switch');
-
-            if (role === state.myRole) {
-              if (ch.pose === 'bath') {
-                spawnParticles(ch.u, ch.v, ['🫧', '✨'], 9, 0.05);
-                sendSpeechBubble('뽀득뽀득 씻고 올게!', false, true);
-              }
-              updateDockActiveStates();
-              publishMyCharacter(true);
-            }
-          } else if (ch.pendingCoupleAction && role === state.myRole) {
-            ch.iceVx = 0;
-            ch.iceVy = 0;
-            const act = ch.pendingCoupleAction;
-            ch.pendingCoupleAction = null;
-            ch.pose = 'idle';
-            executeCoupleInteraction(act, state.myRole, true);
-            publishMyCharacter(true);
+          if (role !== state.myRole && !ch.pendingSpot && ch.remoteStreamUntil && Date.now() < ch.remoteStreamUntil) {
+            // Remote partner is actively holding WASD/Joystick: keep smooth walk cycle between 110ms stream packets!
+            ch.walkPhase += dtSec * (isIceRink ? 19.5 : 16.5);
           } else {
-            ch.pose = 'idle';
-            if (role === state.myRole) {
-              updateDockActiveStates();
+            ch.walkPhase = 0;
+
+            if (ch.pendingSpot) {
+              ch.iceVx = 0;
+              ch.iceVy = 0;
+              const sp = ch.pendingSpot;
+              ch.pendingSpot = null;
+              if (sp.id === 'exit_now') {
+                if (role === state.myRole) completeExitRoom();
+                return;
+              }
+              ch.u = sp.seatU ?? ch.u;
+              ch.v = sp.seatV ?? ch.v;
+              ch.targetU = ch.u;
+              ch.targetV = ch.v;
+              ch.pose = sp.pose || 'idle';
+              if (sp.facing) ch.facing = sp.facing;
+              playSfx('switch');
+
+              if (role === state.myRole) {
+                if (ch.pose === 'bath') {
+                  spawnParticles(ch.u, ch.v, ['🫧', '✨'], 9, 0.05);
+                  sendSpeechBubble('뽀득뽀득 씻고 올게!', false, true);
+                }
+                updateDockActiveStates();
+                publishMyCharacter(true);
+              }
+            } else if (ch.pendingCoupleAction && role === state.myRole) {
+              ch.iceVx = 0;
+              ch.iceVy = 0;
+              const act = ch.pendingCoupleAction;
+              ch.pendingCoupleAction = null;
+              ch.pose = 'idle';
+              executeCoupleInteraction(act, state.myRole, true);
               publishMyCharacter(true);
+            } else {
+              ch.pose = 'idle';
+              if (role === state.myRole) {
+                updateDockActiveStates();
+                publishMyCharacter(true);
+              }
             }
           }
         } else {
@@ -2606,6 +2651,7 @@
       p.life += dtSec;
       p.u += p.vu * dtSec;
       p.v += p.vv * dtSec;
+      p.rot = (p.rot || 0) + (p.vRot || 0) * dtSec;
       if (p.life >= p.maxLife) state.particles.splice(i, 1);
     }
 
@@ -3381,17 +3427,6 @@
     // Un-mirror horizontal scale before drawing crisp emoji/cup glyphs so icons are never backwards!
     if (localFlipX < 0) ctx.scale(-1, 1);
 
-    const emojiMap = {
-      champagne: '🥂',
-      cocktail:  '🍹',
-      cocoa:     '☕',
-      matcha:    '🍵',
-      popcorn:   '🍿',
-      tanghulu:  '🍓',
-      crepe:     '🍦',
-      plushie:   '🧸'
-    };
-
     if (prop === 'tanghulu') {
       // Glossy Red Candied Strawberry Tanghulu Skewer!
       ctx.strokeStyle = '#b45309';
@@ -3417,24 +3452,129 @@
       return;
     }
 
-    const glyph = emojiMap[prop];
-    if (glyph) {
-      const fSize = Math.max(13, Math.round(bodyH * (prop === 'plushie' ? 0.23 : 0.185)));
-      ctx.font = `${fSize}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(glyph, 0, -2);
-
-      // Rising warm steam wisps for hot cocoa & matcha tea!
-      if (prop === 'cocoa' || prop === 'matcha') {
-        for (let s = 0; s < 2; s++) {
-          const ph = ((nowMs * 0.0014 + s * 0.5) % 1);
-          ctx.fillStyle = `rgba(255, 255, 255, ${((1 - ph) * 0.65).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc((s === 0 ? -2.5 : 2.5) + Math.sin(ph * 5) * 2, -fSize * 0.55 - ph * 10, 1.6 + ph * 1.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
+    const s = Math.max(0.82, bodyH / 125);
+    if (prop === 'champagne' || prop === 'cocktail') {
+      // Cel-shaded Crystal Champagne Flute / Tropical Resort Cocktail Glass
+      const isCocktail = prop === 'cocktail';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.3;
+      // Stem & base
+      ctx.beginPath();
+      ctx.moveTo(0, 1 * s); ctx.lineTo(0, 7.5 * s);
+      ctx.moveTo(-4 * s, 7.5 * s); ctx.lineTo(4 * s, 7.5 * s);
+      ctx.stroke();
+      // Glass bowl
+      ctx.fillStyle = 'rgba(240, 249, 255, 0.72)';
+      ctx.beginPath();
+      if (isCocktail) {
+        ctx.moveTo(-6.5 * s, -7.5 * s); ctx.lineTo(6.5 * s, -7.5 * s); ctx.lineTo(0, 1.5 * s);
+      } else {
+        ctx.roundRect(-3.6 * s, -9 * s, 7.2 * s, 10.5 * s, [1, 1, 4, 4]);
       }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Golden bubbly or sunset coral cocktail fill
+      ctx.fillStyle = isCocktail ? '#fb7185' : '#fde047';
+      ctx.beginPath();
+      if (isCocktail) {
+        ctx.moveTo(-4.8 * s, -5.2 * s); ctx.lineTo(4.8 * s, -5.2 * s); ctx.lineTo(0, 1 * s);
+      } else {
+        ctx.roundRect(-2.8 * s, -6.2 * s, 5.6 * s, 7.2 * s, [0, 0, 3, 3]);
+      }
+      ctx.closePath();
+      ctx.fill();
+      if (isCocktail) {
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath(); ctx.arc(5.5 * s, -7.5 * s, 2.6 * s, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (prop === 'cocoa' || prop === 'matcha') {
+      const isMatcha = prop === 'matcha';
+      ctx.fillStyle = isMatcha ? '#dcfce7' : '#fef3c7';
+      ctx.strokeStyle = isMatcha ? '#166534' : '#78350f';
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.roundRect(-5.2 * s, -5.5 * s, 10.4 * s, 10.5 * s, [2, 2, 5, 5]);
+      ctx.fill();
+      ctx.stroke();
+      if (!isMatcha) {
+        ctx.beginPath();
+        ctx.arc(5.4 * s, -0.5 * s, 2.6 * s, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.stroke();
+      }
+      ctx.fillStyle = isMatcha ? '#4ade80' : '#92400e';
+      ctx.beginPath();
+      ctx.ellipse(0, -4.5 * s, 4.2 * s, 1.4 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Rising warm steam wisps
+      for (let w = 0; w < 2; w++) {
+        const ph = ((nowMs * 0.0014 + w * 0.5) % 1);
+        ctx.fillStyle = `rgba(255, 255, 255, ${((1 - ph) * 0.68).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc((w === 0 ? -2.2 : 2.2) + Math.sin(ph * 5) * 1.8, -8 * s - ph * 9, 1.5 + ph * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (prop === 'popcorn') {
+      // Fluffy butter kernels + red/white striped cinema bucket
+      ctx.fillStyle = '#fef08a';
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 1.1;
+      [[-3.2, -6.5], [0, -7.8], [3.2, -6.5], [-1.5, -5.2], [1.8, -5.2]].forEach(([kx, ky]) => {
+        ctx.beginPath(); ctx.arc(kx * s, ky * s, 2.6 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#991b1b';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-5.8 * s, -4.8 * s); ctx.lineTo(5.8 * s, -4.8 * s);
+      ctx.lineTo(4.4 * s, 6.2 * s); ctx.lineTo(-4.4 * s, 6.2 * s);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-3.6 * s, -4.4 * s, 2.2 * s, 10.2 * s);
+      ctx.fillRect(1.4 * s, -4.4 * s, 2.2 * s, 10.2 * s);
+    } else if (prop === 'crepe') {
+      // Pastel Pink Cloud Cotton-Candy / Sweet Cone
+      ctx.strokeStyle = '#b45309';
+      ctx.fillStyle = '#fde68a';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-3.2 * s, -2 * s); ctx.lineTo(3.2 * s, -2 * s); ctx.lineTo(0, 7.5 * s);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fbcfe8';
+      ctx.strokeStyle = '#ec4899';
+      ctx.beginPath();
+      ctx.arc(-3.2 * s, -4.8 * s, 3.8 * s, 0, Math.PI * 2);
+      ctx.arc(3.2 * s, -4.8 * s, 3.8 * s, 0, Math.PI * 2);
+      ctx.arc(0, -7.8 * s, 4.4 * s, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else if (prop === 'plushie') {
+      // Cute Caramel Chibi Teddy Bear Plushie with Rose Ribbon!
+      const br = 6.2 * s;
+      ctx.fillStyle = '#d97706';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.3;
+      // Ears
+      ctx.beginPath();
+      ctx.arc(-br * 0.75, -br * 1.15, br * 0.38, 0, Math.PI * 2);
+      ctx.arc(br * 0.75, -br * 1.15, br * 0.38, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Body & head
+      ctx.beginPath(); ctx.ellipse(0, br * 0.55, br * 0.78, br * 0.85, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -br * 0.45, br * 0.82, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Muzzle & eyes
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath(); ctx.ellipse(0, -br * 0.30, br * 0.36, br * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(-br * 0.32, -br * 0.55, 1.1, 0, Math.PI * 2);
+      ctx.arc(br * 0.32, -br * 0.55, 1.1, 0, Math.PI * 2);
+      ctx.arc(0, -br * 0.34, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Cute rose bow tie
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.arc(0, br * 0.18, 2.2 * s, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -3980,15 +4120,13 @@
       );
     }
 
-    // Expressive Emote & Activity Prop Accent for 6-Pose New Outfits (keeps 100% of chosen outfit without reverting!)
+    // Expressive Cel-Shaded Emote & Activity Prop Accent for 6-Pose New Outfits (zero OS emojis on canvas!)
     if (SIX_POSE_OUTFITS.has(outfit) && ch.pose !== 'walk') {
-      const propIcons = {
-        emote_love: '💗', emote_kiss: '💋', emote_cry: '💧',
-        emote_laugh: '🎶', emote_sleepy: '💤', emote_pout: '💢',
-        rest: '☕', study: '📖', eat: '🍰', workout1: '💪', workout2: '💪'
-      };
-      const pIcon = propIcons[poseKey];
-      if (pIcon) {
+      const validBadges = new Set([
+        'emote_love', 'emote_kiss', 'emote_cry', 'emote_laugh', 'emote_sleepy', 'emote_pout',
+        'rest', 'study', 'eat', 'workout1', 'workout2'
+      ]);
+      if (validBadges.has(poseKey)) {
         if (poseKey === 'emote_love' || poseKey === 'emote_kiss') {
           ctx.fillStyle = 'rgba(255, 113, 154, 0.34)';
           ctx.beginPath();
@@ -3996,12 +4134,10 @@
           ctx.ellipse(baseW * 0.16, -baseH * 0.60, baseW * 0.08, baseW * 0.045, 0, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.font = `${Math.round(Math.max(13, baseH * 0.14))}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-        ctx.textAlign = 'center';
         const isHandProp = (poseKey === 'rest' || poseKey === 'study' || poseKey === 'eat');
         const px = isHandProp ? baseW * 0.30 : baseW * 0.34;
         const py = isHandProp ? -baseH * 0.32 : (-baseH * 0.86 + Math.sin(nowMs * 0.008) * 2.5);
-        ctx.fillText(pIcon, px, py);
+        drawCelCharacterPropBadge(ctx, poseKey, px, py, Math.max(14, baseH * 0.145), nowMs);
       }
     }
 
@@ -4190,8 +4326,31 @@
       ctx.beginPath();
       ctx.arc(bulbPos.x, bulbPos.y, bRad, 0, Math.PI * 2);
       ctx.fill();
+
+      // Subtle floating 2700K golden dust motes drifting inside the warm lamp cone
+      for (let m = 0; m < 7; m++) {
+        const ph = (((nowMs || 0) * 0.00024 + m * 0.143) % 1);
+        const mu = 0.44 + ((m * 0.041) % 0.24) + Math.sin(ph * Math.PI * 2 + m) * 0.016;
+        const mv = 0.62 - ph * 0.24;
+        const mp = uvToScreen(mu, mv);
+        const mAlpha = Math.sin(ph * Math.PI) * 0.52 * wIntBase;
+        ctx.fillStyle = `rgba(255, 243, 176, ${mAlpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(mp.x, mp.y, 1.4 + (m % 3) * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
+
+    // Subtle breathing clean-air emerald LED indicator on the room air purifier
+    const purLed = uvToScreen(0.608, 0.476);
+    const ledPulse = 0.65 + Math.sin((nowMs || 0) * 0.0032) * 0.35;
+    ctx.save();
+    ctx.fillStyle = `rgba(52, 211, 153, ${(0.55 * ledPulse).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(purLed.x, purLed.y, Math.max(1.8, roomRect.w * 0.0028), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawHotspotHoverRing(nowMs) {
@@ -4300,17 +4459,401 @@
     });
   }
 
+  // --------------------------------------------------------------------------
+  // Studio Cel-Shaded Vector Game VFX & Character Emote Badge Renderer
+  // (Replaces 100% of raw OS system emoji glyphs on the HTML5 Canvas!)
+  // --------------------------------------------------------------------------
+  function drawCelHeartShape(c, r, topCol, botCol, strokeCol = '#881337') {
+    const g = c.createLinearGradient(0, -r, 0, r);
+    g.addColorStop(0, topCol);
+    g.addColorStop(1, botCol);
+    c.fillStyle = g;
+    c.strokeStyle = strokeCol;
+    c.lineWidth = Math.max(1.1, r * 0.14);
+    c.beginPath();
+    c.moveTo(0, r * 0.86);
+    c.bezierCurveTo(-r * 1.18, r * 0.16, -r * 1.05, -r * 0.86, 0, -r * 0.30);
+    c.bezierCurveTo(r * 1.05, -r * 0.86, r * 1.18, r * 0.16, 0, r * 0.86);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    c.beginPath();
+    c.ellipse(-r * 0.34, -r * 0.24, r * 0.18, r * 0.10, -0.55, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  function drawCelStarFlare(c, r, fillCol, coreCol = '#ffffff', points = 4) {
+    c.fillStyle = fillCol;
+    c.beginPath();
+    const inner = points === 4 ? r * 0.28 : r * 0.44;
+    for (let i = 0; i < points * 2; i++) {
+      const ang = (i * Math.PI) / points - Math.PI * 0.5;
+      const rad = i % 2 === 0 ? r : inner;
+      const sx = Math.cos(ang) * rad;
+      const sy = Math.sin(ang) * rad;
+      if (i === 0) c.moveTo(sx, sy);
+      else c.lineTo(sx, sy);
+    }
+    c.closePath();
+    c.fill();
+    c.fillStyle = coreCol;
+    c.beginPath();
+    c.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  function drawCelCharacterPropBadge(c, poseKey, px, py, size, nowMs) {
+    const r = size * 0.52;
+    c.save();
+    c.translate(px, py);
+    if (poseKey === 'emote_love' || poseKey === 'emote_kiss') {
+      c.rotate(Math.sin(nowMs * 0.006) * 0.12);
+      drawCelHeartShape(c, r, poseKey === 'emote_kiss' ? '#fb7185' : '#ff8fab', '#e11d48');
+    } else if (poseKey === 'emote_cry') {
+      const g = c.createLinearGradient(0, -r, 0, r);
+      g.addColorStop(0, '#bae6fd');
+      g.addColorStop(1, '#0284c7');
+      c.fillStyle = g;
+      c.strokeStyle = '#0c4a6e';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(0, -r * 0.95);
+      c.bezierCurveTo(r * 0.82, -r * 0.1, r * 0.76, r * 0.92, 0, r * 0.92);
+      c.bezierCurveTo(-r * 0.76, r * 0.92, -r * 0.82, -r * 0.1, 0, -r * 0.95);
+      c.fill();
+      c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.75)';
+      c.beginPath(); c.arc(-r * 0.2, r * 0.18, r * 0.16, 0, Math.PI * 2); c.fill();
+    } else if (poseKey === 'emote_laugh') {
+      c.strokeStyle = '#7c2d12';
+      c.fillStyle = '#fb923c';
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.ellipse(-r * 0.35, r * 0.38, r * 0.32, r * 0.23, -0.3, 0, Math.PI * 2);
+      c.ellipse(r * 0.38, r * 0.22, r * 0.32, r * 0.23, -0.3, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.beginPath();
+      c.moveTo(-r * 0.08, r * 0.32); c.lineTo(-r * 0.08, -r * 0.55);
+      c.lineTo(r * 0.64, -r * 0.72); c.lineTo(r * 0.64, r * 0.16);
+      c.stroke();
+    } else if (poseKey === 'emote_sleepy') {
+      c.font = `900 ${Math.round(size * 0.92)}px "Pretendard Variable", Pretendard, sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.lineWidth = 2.6;
+      c.strokeStyle = '#1e1b4b';
+      c.fillStyle = '#a5b4fc';
+      c.strokeText('Z', 0, 0);
+      c.fillText('Z', 0, 0);
+    } else if (poseKey === 'emote_pout') {
+      // Anime cel-shaded anger cross-vein emblem
+      c.strokeStyle = '#e11d48';
+      c.lineWidth = 2.2;
+      c.lineCap = 'round';
+      [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5].forEach(a => {
+        c.save();
+        c.rotate(a + 0.2);
+        c.beginPath();
+        c.moveTo(r * 0.22, r * 0.72);
+        c.quadraticCurveTo(r * 0.22, r * 0.22, r * 0.72, r * 0.22);
+        c.stroke();
+        c.restore();
+      });
+    } else if (poseKey === 'rest') {
+      // Warm ceramic mug
+      c.fillStyle = '#fef3c7';
+      c.strokeStyle = '#78350f';
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.roundRect(-r * 0.62, -r * 0.42, r * 1.1, r * 1.0, [2, 2, 5, 5]);
+      c.fill();
+      c.stroke();
+      c.beginPath();
+      c.arc(r * 0.52, r * 0.06, r * 0.28, -Math.PI * 0.5, Math.PI * 0.5);
+      c.stroke();
+    } else if (poseKey === 'study') {
+      // Open cel-shaded book
+      c.fillStyle = '#eff6ff';
+      c.strokeStyle = '#1e3a8a';
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.roundRect(-r * 0.85, -r * 0.52, r * 0.82, r * 1.04, 2);
+      c.roundRect(r * 0.03, -r * 0.52, r * 0.82, r * 1.04, 2);
+      c.fill();
+      c.stroke();
+    } else if (poseKey === 'eat') {
+      // Strawberry shortcake slice
+      c.fillStyle = '#fef9c3';
+      c.strokeStyle = '#9a3412';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(-r * 0.75, r * 0.52);
+      c.lineTo(r * 0.75, r * 0.52);
+      c.lineTo(r * 0.55, -r * 0.35);
+      c.lineTo(-r * 0.75, -r * 0.12);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#f43f5e';
+      c.beginPath(); c.arc(0, -r * 0.42, r * 0.26, 0, Math.PI * 2); c.fill();
+    } else if (poseKey === 'workout1' || poseKey === 'workout2') {
+      // Cel-shaded dumbbell
+      c.strokeStyle = '#334155';
+      c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(-r * 0.65, 0); c.lineTo(r * 0.65, 0); c.stroke();
+      c.fillStyle = '#38bdf8';
+      c.beginPath();
+      c.roundRect(-r * 0.88, -r * 0.44, r * 0.34, r * 0.88, 2);
+      c.roundRect(r * 0.54, -r * 0.44, r * 0.34, r * 0.88, 2);
+      c.fill();
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  function drawGameParticleToken(c, token, x, y, size, ratio, rot) {
+    const popScale = ratio < 0.18 ? (0.45 + (ratio / 0.18) * 0.67) : (1.12 - ((ratio - 0.18) / 0.82) * 0.28);
+    const r = Math.max(4.5, size * 0.44 * popScale);
+    const tk = String(token || '✨').trim();
+
+    c.save();
+    c.translate(x, y);
+
+    if (tk === '💗' || tk === '💕' || tk === '❤️' || tk === '💖' || tk === '💞' || tk === '💓' || tk === '♥' || tk === '💋') {
+      c.rotate(rot * 0.45);
+      const isCrimson = (tk === '❤️' || tk === '💋');
+      const isGoldPink = (tk === '💖' || tk === '💞');
+      drawCelHeartShape(
+        c,
+        r,
+        isCrimson ? '#fb7185' : (isGoldPink ? '#fbcfe8' : '#ff9ebb'),
+        isCrimson ? '#be123c' : (isGoldPink ? '#ec4899' : '#f43f5e')
+      );
+      if (tk === '💕' || tk === '💞') {
+        c.translate(r * 0.78, -r * 0.52);
+        drawCelHeartShape(c, r * 0.54, '#fbcfe8', '#fb7185');
+      }
+    } else if (tk === '💌') {
+      c.rotate(rot * 0.35);
+      c.fillStyle = '#fff1f2';
+      c.strokeStyle = '#be123c';
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.roundRect(-r * 0.95, -r * 0.66, r * 1.9, r * 1.32, 3);
+      c.fill();
+      c.stroke();
+      c.beginPath();
+      c.moveTo(-r * 0.9, -r * 0.62);
+      c.lineTo(0, r * 0.12);
+      c.lineTo(r * 0.9, -r * 0.62);
+      c.stroke();
+      drawCelHeartShape(c, r * 0.38, '#fb7185', '#e11d48');
+    } else if (tk === '✨' || tk === '🌟' || tk === '⭐' || tk === '💫' || tk === '🌠' || tk === '💛') {
+      c.rotate(rot * 0.6);
+      const isFive = (tk === '⭐' || tk === '🌟');
+      const col = (tk === '✨' || tk === '💫') ? '#fde047' : '#facc15';
+      c.fillStyle = 'rgba(254, 240, 138, 0.32)';
+      c.beginPath(); c.arc(0, 0, r * 1.25, 0, Math.PI * 2); c.fill();
+      drawCelStarFlare(c, r * 1.05, col, '#ffffff', isFive ? 5 : 4);
+    } else if (tk === '🫧' || tk === '💧' || tk === '💦' || tk === '🌊' || tk === '🌧️') {
+      if (tk === '🫧') {
+        const g = c.createRadialGradient(-r * 0.28, -r * 0.28, r * 0.1, 0, 0, r);
+        g.addColorStop(0, 'rgba(255, 255, 255, 0.82)');
+        g.addColorStop(0.55, 'rgba(125, 211, 252, 0.34)');
+        g.addColorStop(1, 'rgba(56, 189, 248, 0.72)');
+        c.fillStyle = g;
+        c.strokeStyle = 'rgba(224, 242, 254, 0.92)';
+        c.lineWidth = 1.25;
+        c.beginPath(); c.arc(0, 0, r * 0.88, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.ellipse(-r * 0.32, -r * 0.32, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2); c.fill();
+      } else {
+        c.rotate(rot * 0.35);
+        const g = c.createLinearGradient(0, -r, 0, r);
+        g.addColorStop(0, '#e0f2fe');
+        g.addColorStop(1, '#0284c7');
+        c.fillStyle = g;
+        c.strokeStyle = '#0369a1';
+        c.lineWidth = 1.15;
+        c.beginPath();
+        c.moveTo(0, -r * 0.95);
+        c.bezierCurveTo(r * 0.76, -r * 0.1, r * 0.72, r * 0.88, 0, r * 0.88);
+        c.bezierCurveTo(-r * 0.72, r * 0.88, -r * 0.76, -r * 0.1, 0, -r * 0.95);
+        c.fill();
+        c.stroke();
+      }
+    } else if (tk === '🌸' || tk === '🌹') {
+      c.rotate(rot * 1.4);
+      const isRose = tk === '🌹';
+      const g = c.createLinearGradient(-r, -r, r, r);
+      g.addColorStop(0, isRose ? '#fb7185' : '#fce7f3');
+      g.addColorStop(1, isRose ? '#be123c' : '#f472b6');
+      c.fillStyle = g;
+      c.strokeStyle = isRose ? '#881337' : '#db2777';
+      c.lineWidth = 1.05;
+      c.beginPath();
+      c.moveTo(0, r * 0.85);
+      c.bezierCurveTo(-r * 0.85, r * 0.35, -r * 0.75, -r * 0.85, -r * 0.18, -r * 0.75);
+      c.lineTo(0, -r * 0.48);
+      c.lineTo(r * 0.18, -r * 0.75);
+      c.bezierCurveTo(r * 0.75, -r * 0.85, r * 0.85, r * 0.35, 0, r * 0.85);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    } else if (tk === '❄️') {
+      c.rotate(rot);
+      c.strokeStyle = '#e0f2fe';
+      c.lineWidth = 1.6;
+      c.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        c.save();
+        c.rotate((k * Math.PI) / 3);
+        c.beginPath(); c.moveTo(0, -r); c.lineTo(0, r); c.stroke();
+        c.beginPath(); c.moveTo(-r * 0.28, -r * 0.58); c.lineTo(0, -r * 0.36); c.lineTo(r * 0.28, -r * 0.58); c.stroke();
+        c.beginPath(); c.moveTo(-r * 0.28, r * 0.58); c.lineTo(0, r * 0.36); c.lineTo(r * 0.28, r * 0.58); c.stroke();
+        c.restore();
+      }
+    } else if (tk === '⚡') {
+      c.rotate(rot * 0.4);
+      c.fillStyle = '#fde047';
+      c.strokeStyle = '#0284c7';
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.moveTo(r * 0.18, -r * 1.05);
+      c.lineTo(-r * 0.62, r * 0.08);
+      c.lineTo(-r * 0.05, r * 0.08);
+      c.lineTo(-r * 0.26, r * 1.05);
+      c.lineTo(r * 0.64, -r * 0.12);
+      c.lineTo(r * 0.06, -r * 0.12);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    } else if (tk === '🔥') {
+      c.rotate(rot * 0.3);
+      const fg = c.createLinearGradient(0, r, 0, -r);
+      fg.addColorStop(0, '#fef08a');
+      fg.addColorStop(0.45, '#fb923c');
+      fg.addColorStop(1, '#e11d48');
+      c.fillStyle = fg;
+      c.beginPath();
+      c.moveTo(0, -r * 1.05);
+      c.bezierCurveTo(r * 0.85, -r * 0.25, r * 0.78, r * 0.88, 0, r * 0.92);
+      c.bezierCurveTo(-r * 0.78, r * 0.88, -r * 0.85, -r * 0.25, 0, -r * 1.05);
+      c.fill();
+    } else if (tk === '💨' || tk === '☁️') {
+      c.fillStyle = 'rgba(241, 245, 249, 0.90)';
+      c.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.arc(-r * 0.36, r * 0.1, r * 0.46, 0, Math.PI * 2);
+      c.arc(r * 0.08, -r * 0.12, r * 0.56, 0, Math.PI * 2);
+      c.arc(r * 0.50, r * 0.12, r * 0.40, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    } else if (tk === '🌀') {
+      c.rotate(rot * 2.2);
+      c.strokeStyle = '#38bdf8';
+      c.lineWidth = 2.0;
+      c.lineCap = 'round';
+      c.beginPath();
+      for (let t = 0; t <= 16; t++) {
+        const a = (t / 16) * Math.PI * 3.1;
+        const sr = (t / 16) * r;
+        const sx = Math.cos(a) * sr;
+        const sy = Math.sin(a) * sr;
+        if (t === 0) c.moveTo(sx, sy);
+        else c.lineTo(sx, sy);
+      }
+      c.stroke();
+      drawCelStarFlare(c, r * 0.42, '#e0f2fe', '#ffffff', 4);
+    } else if (tk === '♪' || tk === '♫' || tk === '🎵' || tk === '🎶') {
+      c.rotate(rot * 0.35);
+      const beamed = (tk === '♫' || tk === '🎶');
+      c.fillStyle = '#38bdf8';
+      c.strokeStyle = '#1e3a8a';
+      c.lineWidth = 1.65;
+      if (beamed) {
+        c.beginPath();
+        c.ellipse(-r * 0.38, r * 0.42, r * 0.30, r * 0.22, -0.3, 0, Math.PI * 2);
+        c.ellipse(r * 0.36, r * 0.26, r * 0.30, r * 0.22, -0.3, 0, Math.PI * 2);
+        c.fill(); c.stroke();
+        c.beginPath();
+        c.moveTo(-r * 0.12, r * 0.36); c.lineTo(-r * 0.12, -r * 0.54);
+        c.lineTo(r * 0.60, -r * 0.70); c.lineTo(r * 0.60, r * 0.20);
+        c.stroke();
+      } else {
+        c.beginPath();
+        c.ellipse(-r * 0.12, r * 0.38, r * 0.34, r * 0.24, -0.32, 0, Math.PI * 2);
+        c.fill(); c.stroke();
+        c.beginPath();
+        c.moveTo(r * 0.16, r * 0.32); c.lineTo(r * 0.16, -r * 0.64);
+        c.quadraticCurveTo(r * 0.68, -r * 0.42, r * 0.52, -r * 0.06);
+        c.stroke();
+      }
+    } else if (tk === '💤' || tk === '🌙') {
+      if (tk === '🌙') {
+        c.fillStyle = '#fde047';
+        c.strokeStyle = '#a16207';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.arc(0, 0, r * 0.85, 0.45, Math.PI * 2 - 0.45);
+        c.arc(r * 0.34, -r * 0.14, r * 0.68, Math.PI * 2 - 0.62, 0.62, true);
+        c.closePath();
+        c.fill(); c.stroke();
+      } else {
+        c.rotate(rot * 0.25);
+        c.font = `900 ${Math.round(r * 1.85)}px "Pretendard Variable", Pretendard, sans-serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineWidth = 2.6;
+        c.strokeStyle = '#1e1b4b';
+        c.fillStyle = '#c7d2fe';
+        c.strokeText('Z', 0, 0);
+        c.fillText('Z', 0, 0);
+      }
+    } else if (tk === '🪙') {
+      const spinX = Math.max(0.28, Math.abs(Math.cos(rot * 2.2)));
+      c.scale(spinX, 1);
+      const cg = c.createLinearGradient(-r, -r, r, r);
+      cg.addColorStop(0, '#fef08a');
+      cg.addColorStop(1, '#eab308');
+      c.fillStyle = cg;
+      c.strokeStyle = '#a16207';
+      c.lineWidth = 1.4;
+      c.beginPath(); c.arc(0, 0, r * 0.85, 0, Math.PI * 2); c.fill(); c.stroke();
+      drawCelStarFlare(c, r * 0.46, '#fffbeb', '#eab308', 4);
+    } else {
+      // Universal cel-shaded pastel star-gem burst for any novelty celebration token (🎉, 🥂, 🍓, 🍭, etc.)
+      c.rotate(rot * 0.8);
+      const code = tk.codePointAt(0) || 0;
+      const palette = [
+        ['#fde047', '#f59e0b'],
+        ['#ff9ebb', '#f43f5e'],
+        ['#7dd3fc', '#0284c7'],
+        ['#c4b5fd', '#7c3aed'],
+        ['#6ee7b7', '#059669']
+      ][code % 5];
+      c.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      c.beginPath(); c.arc(0, 0, r * 1.12, 0, Math.PI * 2); c.fill();
+      drawCelStarFlare(c, r * 1.02, palette[0], '#ffffff', (code % 2 === 0) ? 4 : 5);
+      c.strokeStyle = palette[1];
+      c.lineWidth = 1.0;
+      c.stroke();
+    }
+
+    c.restore();
+  }
+
   function drawParticlesAndBadges(nowMs) {
     ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
     state.particles.forEach(p => {
-      const ratio = p.life / p.maxLife;
-      const alpha = ratio < 0.2 ? ratio / 0.2 : (1 - (ratio - 0.2) / 0.8);
+      const ratio = Math.max(0, Math.min(1, p.life / p.maxLife));
+      const alpha = ratio < 0.18 ? ratio / 0.18 : (1 - (ratio - 0.18) / 0.82);
       const pos = uvToScreen(p.u, p.v);
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.font = `${Math.round(p.size)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-      ctx.fillText(p.emoji, pos.x, pos.y);
+      drawGameParticleToken(ctx, p.emoji, pos.x, pos.y, p.size, ratio, p.rot || 0);
     });
     ctx.restore();
 
@@ -4318,22 +4861,37 @@
       const t = Math.min(1, (nowMs - b.bornAt) / b.duration);
       const pos = uvToScreen(b.u, b.v - t * 0.055);
       const alpha = t < 0.74 ? 1 : (1 - (t - 0.74) / 0.26);
+      const pop = t < 0.12 ? (0.82 + (t / 0.12) * 0.18) : 1;
 
       ctx.save();
       ctx.globalAlpha = Math.max(0, alpha);
+      ctx.translate(pos.x, pos.y);
+      ctx.scale(pop, pop);
       ctx.font = '800 13px "Pretendard Variable", Pretendard, sans-serif';
-      const padX = 13;
+      const padX = 14;
       const textW = ctx.measureText(b.text).width;
       const boxW = textW + padX * 2;
       const boxH = 28;
-      ctx.fillStyle = 'rgba(255, 77, 109, 0.94)';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
       ctx.beginPath();
-      ctx.roundRect(pos.x - boxW * 0.5, pos.y - boxH * 0.5, boxW, boxH, 14);
+      ctx.roundRect(-boxW * 0.5, -boxH * 0.5 + 2, boxW, boxH, 14);
       ctx.fill();
+
+      const bgG = ctx.createLinearGradient(0, -boxH * 0.5, 0, boxH * 0.5);
+      bgG.addColorStop(0, 'rgba(255, 92, 124, 0.96)');
+      bgG.addColorStop(1, 'rgba(225, 29, 72, 0.96)');
+      ctx.fillStyle = bgG;
+      ctx.strokeStyle = 'rgba(255, 241, 242, 0.65)';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.roundRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH, 14);
+      ctx.fill();
+      ctx.stroke();
+
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(b.text, pos.x, pos.y + 0.5);
+      ctx.fillText(b.text, 0, 0.5);
       ctx.restore();
     });
   }
@@ -4356,6 +4914,7 @@
     const combinedActive = isCombinedInteractionActive();
     const inter = state.activeInteraction;
     const curVenueId = window.CoupleVenues?.getCurrentVenue?.() || 'home';
+    const rawAnchors = { girl: null, boy: null };
 
     ['girl', 'boy'].forEach(role => {
       const ch = state.characters[role];
@@ -4414,7 +4973,7 @@
         const boyOnLeft = (inter.outfit === 'daily' && inter.type !== 'shower');
         const sideSign = role === 'girl' ? (boyOnLeft ? 1 : -1) : (boyOnLeft ? -1 : 1);
 
-        headX = cPos.x + sideSign * (cH * 0.22);
+        headX = cPos.x + sideSign * (cH * 0.26);
         headY = cPos.y - cH;
         footOffset = cH + 6;
       } else {
@@ -4445,21 +5004,55 @@
         footOffset = Math.max(24, baseH - poolSinkPx * 0.65 + 4 + liftOffset);
 
         if (!ch.animalForm && (ch.pose === 'sleep_1' || ch.pose === 'sleep_2')) {
-          const slpW = roomRect.w * 0.225;
+          const slpW = inHome
+            ? (roomRect.w * 0.225)
+            : (roomRect.h * (venueDef?.charScale || 0.195) * 1.15 * depthScale);
           const slpH = slpW * 0.70;
-          headX = pos.x - slpW * 0.26;
-          headY = pos.y - slpH * 0.18;
-          footOffset = slpH * 0.56;
+          headX = pos.x - (inHome ? slpW * 0.26 : 0);
+          headY = pos.y - slpH * (inHome ? 0.18 : 0.48);
+          footOffset = slpH * (inHome ? 0.56 : 0.86);
         } else if (!ch.animalForm && isAnySitPose(ch.pose)) {
-          const sitH = roomRect.h * (isBedSitPose(ch.pose) ? 0.178 : 0.212);
+          const venueSitScale = inHome ? 1 : (((venueDef?.charScale || 0.195) / 0.205) * depthScale);
+          const sitH = roomRect.h * (isBedSitPose(ch.pose) ? 0.178 : 0.212) * venueSitScale;
           headY = pos.y - sitH;
-          footOffset = sitH + 2;
+          footOffset = Math.max(22, sitH + 2);
         }
       }
 
-      const rx = Math.round(Math.max(115, Math.min(window.innerWidth - 115, headX)));
-      const ry = Math.round(Math.max(92, headY));
-      const rf = Math.round(footOffset);
+      const hasBubble = Boolean(ch.bubbleText && (ch.bubblePinned || now <= ch.bubbleExpiresAt));
+      const hasStatus = Boolean(ch.grabbedBy || (!combinedActive && ch.activity && ch.activity !== 'none' && STATUS_META[ch.activity]));
+      rawAnchors[role] = { dom, ch, rideOverride, headX, headY, footOffset, hasBubble, hasStatus };
+    });
+
+    // Smart Co-Op HUD De-Collision: prevent Girl & Boy name-tags / speech bubbles from stacking on the same pixel!
+    if (rawAnchors.girl && rawAnchors.boy) {
+      const g = rawAnchors.girl;
+      const b = rawAnchors.boy;
+      const dx = b.headX - g.headX;
+      const dy = Math.abs(b.headY - g.headY);
+      if (Math.abs(dx) < 84 && dy < 46) {
+        const minSep = 84;
+        const push = (minSep - Math.abs(dx)) * 0.5;
+        const girlOnLeft = dx > 2 ? true : (dx < -2 ? false : true);
+        g.headX += girlOnLeft ? -push : push;
+        b.headX += girlOnLeft ? push : -push;
+
+        // If both characters also have overhead bubbles or status pills active simultaneously, stagger the upper bubble cleanly
+        if ((g.hasBubble || g.hasStatus) && (b.hasBubble || b.hasStatus)) {
+          const lifted = state.myRole === 'girl' ? b : g;
+          lifted.headY -= 40;
+          lifted.footOffset += 40;
+        }
+      }
+    }
+
+    ['girl', 'boy'].forEach(role => {
+      const anc = rawAnchors[role];
+      if (!anc) return;
+      const { dom, ch, rideOverride } = anc;
+      const rx = Math.round(Math.max(115, Math.min(window.innerWidth - 115, anc.headX)));
+      const ry = Math.round(Math.max(82, anc.headY));
+      const rf = Math.round(anc.footOffset);
 
       if (dom.x !== rx || dom.y !== ry) {
         dom.x = rx;
@@ -4734,7 +5327,7 @@
     if (me.hopOffset > 0.012) return;
     me.hopVel = 0.0056;
     spawnStepDust(me.u, me.v);
-    playSfx('bubble');
+    playSfx('jump');
     publishRealtimeEvent({
       kind: 'home_jump',
       id: 'jp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -5771,12 +6364,16 @@
   }
 
   function serializeChar(ch, overrideSessionId = clientSessionId) {
+    const isLocalStreaming = Boolean(ch.role === state.myRole && (wasKeyboardMoving || touchJoystick.active));
     return {
       role: ch.role,
       u: Number(ch.u.toFixed(4)),
       v: Number(ch.v.toFixed(4)),
       targetU: Number(ch.targetU.toFixed(4)),
       targetV: Number(ch.targetV.toFixed(4)),
+      moving: isLocalStreaming,
+      vx: isLocalStreaming ? Number((ch._netVx || 0).toFixed(4)) : 0,
+      vy: isLocalStreaming ? Number((ch._netVy || 0).toFixed(4)) : 0,
       facing: ch.facing,
       pose: ch.pose,
       activity: ch.activity || 'none',
@@ -6045,26 +6642,49 @@
       playSfx('bubble');
     }
 
-    const rTargetU = typeof remote.targetU === 'number' ? remote.targetU : (remote.u ?? p.u);
-    const rTargetV = typeof remote.targetV === 'number' ? remote.targetV : (remote.v ?? p.v);
+    const rU = typeof remote.u === 'number' ? remote.u : p.u;
+    const rV = typeof remote.v === 'number' ? remote.v : p.v;
+    const rTargetU = typeof remote.targetU === 'number' ? remote.targetU : rU;
+    const rTargetV = typeof remote.targetV === 'number' ? remote.targetV : rV;
     const rPose = remote.pose === 'sit_gaming' ? 'sit_chair' : (remote.pose || 'idle');
 
     if (isAnySitPose(rPose) || rPose.startsWith('sleep_') || rPose === 'bath' || rPose === 'out') {
-      p.u = remote.u ?? rTargetU;
-      p.v = remote.v ?? rTargetV;
+      p.remoteStreamUntil = 0;
+      p.u = rU;
+      p.v = rV;
       p.targetU = p.u;
       p.targetV = p.v;
       p.pose = rPose;
-    } else if (Math.hypot(rTargetU - p.u, rTargetV - p.v) > 0.006) {
-      if (!state.initialSyncComplete || Math.hypot((remote.u ?? rTargetU) - p.u, (remote.v ?? rTargetV) - p.v) > 0.42) {
-        p.u = remote.u ?? rTargetU;
-        p.v = remote.v ?? rTargetV;
+    } else if (remote.moving) {
+      // Dead-reckoning + exponential LERP catch-up for 60fps butter-smooth remote WASD / Joystick movement!
+      p.remoteStreamUntil = Date.now() + 260;
+      const drift = Math.hypot(rU - p.u, rV - p.v);
+      if (!state.initialSyncComplete || drift > 0.36) {
+        p.u = rU;
+        p.v = rV;
+      } else if (drift > 0.055) {
+        p.u += (rU - p.u) * 0.38;
+        p.v += (rV - p.v) * 0.38;
       }
-      p.targetU = rTargetU;
-      p.targetV = rTargetV;
-      p.pose = Math.hypot(rTargetU - p.u, rTargetV - p.v) > 0.006 ? 'walk' : 'idle';
+      const rVx = typeof remote.vx === 'number' ? remote.vx : 0;
+      const rVy = typeof remote.vy === 'number' ? remote.vy : 0;
+      const leadPt = clampToFloor(rU + rVx * 0.125, rV + rVy * 0.125);
+      p.targetU = leadPt.u;
+      p.targetV = leadPt.v;
+      p.pose = 'walk';
     } else {
-      p.pose = rPose;
+      p.remoteStreamUntil = 0;
+      if (Math.hypot(rTargetU - p.u, rTargetV - p.v) > 0.006) {
+        if (!state.initialSyncComplete || Math.hypot(rU - p.u, rV - p.v) > 0.42) {
+          p.u = rU;
+          p.v = rV;
+        }
+        p.targetU = rTargetU;
+        p.targetV = rTargetV;
+        p.pose = Math.hypot(rTargetU - p.u, rTargetV - p.v) > 0.006 ? 'walk' : 'idle';
+      } else {
+        p.pose = rPose;
+      }
     }
 
     renderSpeechBubbleDOM(role);
@@ -6369,7 +6989,10 @@
     if (lblEl) lblEl.textContent = state.warmMoodOn ? `무드등 · ${bPct}%` : `조명 · ${bPct}%`;
     if (dotEl) dotEl.classList.toggle('hidden', !state.warmMoodOn);
 
-    if (cardEl) cardEl.classList.toggle('is-on', Boolean(state.warmMoodOn));
+    if (cardEl) {
+      cardEl.classList.toggle('is-on', Boolean(state.warmMoodOn));
+      cardEl.setAttribute('aria-pressed', state.warmMoodOn ? 'true' : 'false');
+    }
     if (pillEl) pillEl.textContent = state.warmMoodOn ? 'ON' : 'OFF';
     if (bSlider) bSlider.value = String(bPct);
     if (bVal) bVal.textContent = `${bPct}%`;
@@ -6580,7 +7203,7 @@
     document.getElementById('tl-asmr-quick-btn')?.addEventListener('click', () => {
       state.pcOn = true;
       const snap = window.CoupleMusic.getSnapshot();
-      const order = ['rain', 'stream', 'ocean', 'campfire', 'forest', 'none'];
+      const order = ['rain', 'stream', 'waves', 'fire', 'forest', 'study', 'none'];
       const curIdx = order.indexOf(snap.asmrId || 'none');
       const nextAsmr = order[(curIdx + 1) % order.length];
       const next = window.CoupleMusic.selectAsmr(nextAsmr);
@@ -7748,4 +8371,10 @@
   initWeatherWithGeo();
   connectRealtimeRoom(state.roomCode);
   requestAnimationFrame(renderFrame);
+
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 })();

@@ -53,8 +53,16 @@
     screenPenActive = Boolean(active);
     document.body.classList.toggle('screen-pen-mode', screenPenActive);
     document.getElementById('screen-pen-toolbar')?.classList.toggle('hidden', !screenPenActive);
-    document.getElementById('toggle-screen-pen-btn')?.classList.toggle('is-active-pen', screenPenActive);
-    document.getElementById('composer-screen-pen-btn')?.classList.toggle('is-active-pen', screenPenActive);
+    const sidePenBtn = document.getElementById('toggle-screen-pen-btn');
+    if (sidePenBtn) {
+      sidePenBtn.classList.toggle('is-active-pen', screenPenActive);
+      sidePenBtn.setAttribute('aria-pressed', screenPenActive ? 'true' : 'false');
+    }
+    const compPenBtn = document.getElementById('composer-screen-pen-btn');
+    if (compPenBtn) {
+      compPenBtn.classList.toggle('is-active-pen', screenPenActive);
+      compPenBtn.setAttribute('aria-pressed', screenPenActive ? 'true' : 'false');
+    }
 
     const sideLabel = document.getElementById('screen-pen-side-label');
     if (sideLabel) sideLabel.textContent = screenPenActive ? '화면 펜 켜짐' : '화면 펜 낙서';

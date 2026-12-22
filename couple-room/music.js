@@ -232,18 +232,69 @@
     return 440 * Math.pow(2, (m - 69) / 12);
   }
 
+  let bgmWarmFilter = null;
+  let masterComp = null;
+
   function ensureAudioContext() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
       ctx = new AC();
+
+      // Studio Mastering Bus: Warmth Low-Pass + Stereo Tape-Echo Ambience + Gentle Dynamics Compressor
+      masterComp = ctx.createDynamicsCompressor();
+      masterComp.threshold.value = -18;
+      masterComp.knee.value = 24;
+      masterComp.ratio.value = 3.0;
+      masterComp.attack.value = 0.008;
+      masterComp.release.value = 0.22;
+      masterComp.connect(ctx.destination);
+
       bgmGain = ctx.createGain();
       bgmGain.gain.value = 0.0001;
-      bgmGain.connect(ctx.destination);
+
+      bgmWarmFilter = ctx.createBiquadFilter();
+      bgmWarmFilter.type = 'lowpass';
+      bgmWarmFilter.frequency.value = 3800;
+      bgmWarmFilter.Q.value = 0.58;
+
+      bgmGain.connect(bgmWarmFilter);
+      bgmWarmFilter.connect(masterComp);
+
+      // Subtle stereo acoustic space send (0% CPU buffer allocation, lush musical tail!)
+      if (typeof ctx.createDelay === 'function' && typeof ctx.createChannelMerger === 'function') {
+        const delayL = ctx.createDelay(1.0);
+        const delayR = ctx.createDelay(1.0);
+        delayL.delayTime.value = 0.21;
+        delayR.delayTime.value = 0.33;
+
+        const echoLP = ctx.createBiquadFilter();
+        echoLP.type = 'lowpass';
+        echoLP.frequency.value = 1650;
+
+        const fbGain = ctx.createGain();
+        fbGain.gain.value = 0.26;
+
+        const wetGain = ctx.createGain();
+        wetGain.gain.value = 0.22;
+
+        const merger = ctx.createChannelMerger(2);
+
+        bgmWarmFilter.connect(echoLP);
+        echoLP.connect(delayL);
+        echoLP.connect(delayR);
+        delayL.connect(fbGain);
+        fbGain.connect(echoLP);
+
+        delayL.connect(merger, 0, 0);
+        delayR.connect(merger, 0, 1);
+        merger.connect(wetGain);
+        wetGain.connect(masterComp);
+      }
 
       asmrMasterGain = ctx.createGain();
       asmrMasterGain.gain.value = 0.0001;
-      asmrMasterGain.connect(ctx.destination);
+      asmrMasterGain.connect(masterComp);
     }
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
@@ -569,7 +620,7 @@
     flt.frequency.setValueAtTime(cutoff, now);
 
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(gainVal, now + 0.018);
+    g.gain.linearRampToValueAtTime(gainVal, now + 0.016);
     g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
     osc.connect(flt);
@@ -577,7 +628,23 @@
     g.connect(bgmGain);
 
     osc.start(now);
-    osc.stop(now + dur + 0.03);
+    osc.stop(now + dur + 0.035);
+
+    // Subtle warm unison shimmer on acoustic/lofi notes (skips 8-bit square & sub-bass)
+    if (type !== 'square' && freq >= 180 && dur >= 0.24) {
+      const osc2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 1.0026, now); // +4.5 cents warm chorus
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(gainVal * 0.26, now + 0.022);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.92);
+      osc2.connect(flt);
+      flt.connect(g2);
+      g2.connect(bgmGain);
+      osc2.start(now);
+      osc2.stop(now + dur + 0.035);
+    }
   }
 
   function playBrushTick(accent = false) {

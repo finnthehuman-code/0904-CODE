@@ -4261,11 +4261,17 @@
       ctx.stroke();
     }
 
-    // 7. Ornate Nexon RPG Crystal Nameplate above Portal Column
+    // 7. Ornate Nexon RPG Crystal Nameplate above Portal Column (with smart distance focus in 16-portal Plaza!)
     if (sp.badge) {
       const bob = Math.sin(nowMs * 0.0038 + phase) * 2.5;
       const labelText = isNear ? `${sp.badge} [E]` : sp.badge;
+      const plateFocusAlpha = (currentVenue === 'plaza' && !isActive && !isHubDest && dist > 0.18)
+        ? Math.max(0.72, 1 - (dist - 0.18) * 0.55)
+        : 1.0;
+      ctx.save();
+      ctx.globalAlpha *= plateFocusAlpha;
       drawPortalNameplate(ctx, px, py - beamH * 0.78 + bob, labelText, isHubDest, isActive);
+      ctx.restore();
     }
 
     ctx.restore();
@@ -5220,7 +5226,7 @@
 
     const bCount = (balloonStacks[meRole] || []).length;
     me.hopVel = bCount >= 3 ? 0.0105 : (bCount >= 1 ? 0.0072 : 0.0052);
-    bridge.playSfx('bubble');
+    bridge.playSfx('jump');
     if (bCount >= 2) bridge.spawnParticles(me.u, me.v, ['🎈', '✨'], 5, 0.04);
     bridge.sendPacket({ kind: 'venue_fx', fx: 'jump', role: meRole, vel: me.hopVel });
   }
@@ -6190,6 +6196,11 @@
 
     if (def.img) getImg(def.img);
     document.body.dataset.venue = venueId;
+    if (typeof document !== 'undefined') {
+      document.title = venueId === 'home'
+        ? '우리만의 방 · 실시간 커플 아지트'
+        : `${def.icon} ${def.shortName} · 우리만의 방`;
+    }
 
     const chars = bridge?.getCharacters?.();
     const myRole = bridge?.getMyRole?.();
@@ -6294,8 +6305,8 @@
     const destDef = getDef(venueId);
     const overlay = document.getElementById('venue-transition-overlay');
 
-    // Close modal & play crisp portal whoosh immediately
-    if (!fromRemote) bridge?.playSfx?.('door');
+    // Close modal & play crisp crystalline portal chime immediately
+    if (!fromRemote) bridge?.playSfx?.('portal');
 
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     if (!overlay || prefersReduced) {
