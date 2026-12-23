@@ -4832,6 +4832,1009 @@
     ctx.restore();
   }
 
+  // ==========================================================================
+  // v24: SUBTLE LIVING WORLD AMBIENCE ENGINE (ALL 36 DATE MAPS: WATER, SKY,
+  //      CONTRAPTIONS, COZY OBJECTS, SMOKE/FLAMES & WILDLIFE — 60FPS ZERO-BLUR)
+  // ==========================================================================
+  const WATER_RIPPLE_ZONES = {
+    park:        { u: 0.48, v: 0.05, w: 0.47, h: 0.21, amp: 1.9 },
+    bamboo:      { u: 0.40, v: 0.54, w: 0.18, h: 0.07, amp: 1.5 },
+    hangang:     { u: 0.42, v: 0.32, w: 0.55, h: 0.20, amp: 2.1 },
+    nightmarket: { u: 0.71, v: 0.24, w: 0.26, h: 0.14, amp: 1.7 },
+    pool:        { u: 0.25, v: 0.47, w: 0.50, h: 0.29, amp: 1.8 },
+    beach:       { u: 0.03, v: 0.20, w: 0.48, h: 0.22, amp: 1.9 },
+    maldives:    { u: 0.65, v: 0.39, w: 0.33, h: 0.52, amp: 1.9 },
+    santorini:   { u: 0.60, v: 0.26, w: 0.28, h: 0.20, amp: 1.7 },
+    yacht:       { u: 0.02, v: 0.31, w: 0.32, h: 0.26, amp: 2.0 },
+    cruise:      { u: 0.02, v: 0.33, w: 0.18, h: 0.34, amp: 2.0 },
+    onsen:       { u: 0.13, v: 0.62, w: 0.19, h: 0.09, amp: 1.4 }
+  };
+
+  const KARAOKE_VINYL_DISCS = [
+    { u: 0.2254, v: 0.3638, rU: 0.0305, dir:  1, lbl: '#facc15' },
+    { u: 0.2824, v: 0.2976, rU: 0.0234, dir: -1, lbl: '#f472b6' },
+    { u: 0.2861, v: 0.4332, rU: 0.0272, dir:  1, lbl: '#38bdf8' },
+    { u: 0.7169, v: 0.2917, rU: 0.0234, dir:  1, lbl: '#fb7185' },
+    { u: 0.7701, v: 0.3671, rU: 0.0320, dir: -1, lbl: '#c084fc' },
+    { u: 0.8214, v: 0.2976, rU: 0.0313, dir:  1, lbl: '#4ade80' }
+  ];
+
+  function drawWaterRippleShimmer(ctx, bgImg, roomRect, zone, nowMs) {
+    if (!isImgReady(bgImg) || !zone) return;
+    const iw = bgImg.naturalWidth, ih = bgImg.naturalHeight;
+    if (iw < 32 || ih < 32) return;
+
+    const strips = 9;
+    const dxBase = roomRect.x + zone.u * roomRect.w;
+    const dyBase = roomRect.y + zone.v * roomRect.h;
+    const dw = zone.w * roomRect.w;
+    const dh = zone.h * roomRect.h;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(dxBase, dyBase, dw, dh);
+    ctx.clip();
+    ctx.globalAlpha = 0.46;
+
+    for (let i = 0; i < strips; i++) {
+      const t0 = i / strips;
+      const t1 = (i + 1.05) / strips;
+      const dt = Math.min(1 - t0, t1 - t0);
+      if (dt <= 0) continue;
+      const shiftPx = Math.sin(nowMs * 0.0029 + i * 1.15) * (zone.amp || 1.8);
+      const sx = zone.u * iw;
+      const sy = (zone.v + zone.h * t0) * ih;
+      const sw = zone.w * iw;
+      const sh = Math.max(1, zone.h * dt * ih);
+      const dy = dyBase + dh * t0;
+      const dStripH = dh * dt;
+      ctx.drawImage(bgImg, sx, sy, sw, sh, dxBase + shiftPx, dy, dw, dStripH);
+    }
+    ctx.restore();
+  }
+
+  function drawSubtleSkyClouds(ctx, roomRect, nowMs, minV, maxV, count, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    for (let c = 0; c < count; c++) {
+      const u = ((c * 0.37 + nowMs * (0.0000042 + (c % 2) * 0.0000016)) % 1.24) - 0.12;
+      const v = minV + ((c * 0.047) % Math.max(0.02, maxV - minV)) + Math.sin(nowMs * 0.0005 + c) * 0.004;
+      const cx = roomRect.x + u * roomRect.w;
+      const cy = roomRect.y + v * roomRect.h;
+      const rw = roomRect.w * (0.055 + (c % 3) * 0.018);
+      const rh = rw * 0.28;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx - rw * 0.38, cy + rh * 0.18, rw * 0.62, rh * 0.75, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + rw * 0.36, cy + rh * 0.16, rw * 0.58, rh * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawRisingSmokePuffs(ctx, x, y, nowMs, seed = 0, scale = 1, tint = '255, 255, 255', maxAlpha = 0.34) {
+    ctx.save();
+    for (let p = 0; p < 4; p++) {
+      const ph = ((nowMs * 0.00042 + seed * 0.27 + p * 0.25) % 1);
+      const px = x + Math.sin(ph * 5.2 + seed + p) * 6 * scale + ph * 8 * scale;
+      const py = y - ph * 28 * scale;
+      const pr = (2.4 + ph * 5.8) * scale;
+      const a = Math.sin(ph * Math.PI) * maxAlpha;
+      ctx.fillStyle = `rgba(${tint}, ${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawFlickeringCandleFlame(ctx, x, y, nowMs, seed = 0, scale = 1) {
+    const flk = 0.85 + Math.sin(nowMs * 0.017 + seed * 2.1) * 0.15;
+    const tilt = Math.sin(nowMs * 0.009 + seed) * 1.2 * scale;
+    const h = 6.5 * scale * flk;
+    const w = 2.4 * scale;
+    ctx.save();
+    ctx.fillStyle = `rgba(253, 224, 71, ${(0.24 * flk).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(x, y - h * 0.4, 9 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fb923c';
+    ctx.beginPath();
+    ctx.moveTo(x - w, y);
+    ctx.quadraticCurveTo(x - w * 0.5, y - h * 0.7, x + tilt, y - h);
+    ctx.quadraticCurveTo(x + w * 0.5, y - h * 0.7, x + w, y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#fef9c3';
+    ctx.beginPath();
+    ctx.ellipse(x + tilt * 0.3, y - h * 0.32, w * 0.48, h * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCelFlutterButterfly(ctx, x, y, r, wingCol, edgeCol, nowMs, phase) {
+    const flap = 0.25 + Math.abs(Math.sin(nowMs * 0.018 + phase)) * 0.85;
+    ctx.save();
+    ctx.translate(x, y + Math.sin(nowMs * 0.0045 + phase) * 3.5);
+    ctx.rotate(Math.sin(nowMs * 0.0028 + phase) * 0.22);
+    [-1, 1].forEach(side => {
+      ctx.save();
+      ctx.scale(side * flap, 1);
+      ctx.fillStyle = wingCol;
+      ctx.strokeStyle = edgeCol;
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.ellipse(r * 0.52, -r * 0.24, r * 0.58, r * 0.40, -0.32, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(r * 0.42, r * 0.30, r * 0.42, r * 0.30, 0.32, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  function drawCelSpinningPinwheel(ctx, x, y, r, nowMs, seed = 0) {
+    ctx.save();
+    // Wooden stick
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y + r * 2.0);
+    ctx.stroke();
+
+    ctx.translate(x, y);
+    ctx.rotate(nowMs * 0.0038 + seed);
+    const cols = ['#fb7185', '#fde047', '#38bdf8', '#4ade80'];
+    for (let i = 0; i < 4; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 2);
+      ctx.fillStyle = cols[i];
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(r * 0.72, -r * 0.58, r, 0);
+      ctx.quadraticCurveTo(r * 0.52, r * 0.32, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCelTinyBird(ctx, x, y, r, bodyCol, breastCol, nowMs, phase = 0, facing = 1) {
+    const hop = Math.max(0, Math.sin(nowMs * 0.007 + phase)) * 2.4;
+    const tilt = Math.sin(nowMs * 0.004 + phase * 1.7) * 0.12;
+    ctx.save();
+    ctx.translate(x, y - hop);
+    ctx.scale(facing, 1);
+    ctx.rotate(tilt);
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 1.05;
+    // Tail
+    ctx.fillStyle = bodyCol;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.6, -r * 0.2);
+    ctx.lineTo(-r * 1.25, -r * 0.65);
+    ctx.lineTo(-r * 1.05, -r * 0.05);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Plump body & breast
+    ctx.beginPath();
+    ctx.ellipse(0, -r * 0.38, r * 0.72, r * 0.56, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = breastCol;
+    ctx.beginPath();
+    ctx.ellipse(r * 0.20, -r * 0.30, r * 0.44, r * 0.38, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Head, beak & eye
+    ctx.fillStyle = bodyCol;
+    ctx.beginPath();
+    ctx.arc(r * 0.34, -r * 0.80, r * 0.44, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.moveTo(r * 0.72, -r * 0.86);
+    ctx.lineTo(r * 1.05, -r * 0.76);
+    ctx.lineTo(r * 0.72, -r * 0.68);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(r * 0.46, -r * 0.84, 1.0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCelRedSquirrel(ctx, x, y, r, nowMs) {
+    const hop = Math.abs(Math.sin(nowMs * 0.0048)) * 3.0;
+    const tailTwitch = Math.sin(nowMs * 0.011) * 0.18;
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+    ctx.beginPath(); ctx.ellipse(x, y + 1.5, r * 0.85, r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.translate(x, y - hop);
+    ctx.lineJoin = 'round';
+    // Big curled bushy tail
+    ctx.save();
+    ctx.translate(-r * 0.35, -r * 0.30);
+    ctx.rotate(tailTwitch);
+    ctx.fillStyle = '#ea580c';
+    ctx.strokeStyle = '#7c2d12';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.38, -r * 0.48, r * 0.48, r * 0.72, -0.35, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // Body & head holding tiny acorn
+    ctx.fillStyle = '#f97316';
+    ctx.strokeStyle = '#7c2d12';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(r * 0.08, -r * 0.42, r * 0.48, r * 0.56, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(r * 0.24, -r * 0.98, r * 0.38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Pointy ears
+    ctx.beginPath();
+    ctx.moveTo(r * 0.06, -r * 1.28); ctx.lineTo(r * 0.14, -r * 1.54); ctx.lineTo(r * 0.28, -r * 1.30);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(r * 0.38, -r * 1.02, 1.1, 0, Math.PI * 2); ctx.fill();
+    // Tiny acorn in paws
+    ctx.fillStyle = '#92400e';
+    ctx.beginPath(); ctx.arc(r * 0.56, -r * 0.58, r * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCelArcticFox(ctx, x, y, r, dir, nowMs) {
+    const bob = Math.abs(Math.sin(nowMs * 0.008)) * 2.5;
+    const wag = Math.sin(nowMs * 0.010) * 0.24;
+    ctx.save();
+    ctx.fillStyle = 'rgba(30, 58, 138, 0.16)';
+    ctx.beginPath(); ctx.ellipse(x, y + 2, r * 1.05, r * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.translate(x, y - bob);
+    ctx.scale(dir === 1 ? -1 : 1, 1); // native faces left (-X)
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.25;
+    // Fluffy snow-white fox tail
+    ctx.save();
+    ctx.translate(r * 0.65, -r * 0.42);
+    ctx.rotate(wag);
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.ellipse(r * 0.48, -r * 0.18, r * 0.58, r * 0.28, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // Body & cute fox head
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(r * 0.10, -r * 0.42, r * 0.68, r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.58, -r * 0.92); ctx.lineTo(-r * 0.42, -r * 1.32); ctx.lineTo(-r * 0.24, -r * 0.92);
+    ctx.moveTo(-r * 0.28, -r * 0.92); ctx.lineTo(-r * 0.10, -r * 1.30); ctx.lineTo(r * 0.04, -r * 0.90);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.72, r * 0.46, r * 0.38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(-r * 0.50, -r * 0.74, 1.2, 0, Math.PI * 2);
+    ctx.arc(-r * 0.26, -r * 0.74, 1.2, 0, Math.PI * 2);
+    ctx.arc(-r * 0.76, -r * 0.66, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCelHummingbird(ctx, x, y, r, nowMs, phase = 0, dir = 1) {
+    const hoverY = Math.sin(nowMs * 0.008 + phase) * 3.5;
+    const wingBlur = Math.sin(nowMs * 0.065 + phase) * 0.45;
+    ctx.save();
+    ctx.translate(x, y + hoverY);
+    ctx.scale(dir, 1);
+    // Translucent rapid-beat wings
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.25, -r * 0.45, r * 0.72, r * 0.26, -0.5 + wingBlur, 0, Math.PI * 2);
+    ctx.fill();
+    // Emerald-teal jewel body & ruby throat
+    ctx.fillStyle = '#10b981';
+    ctx.strokeStyle = '#064e3b';
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.62, r * 0.32, -0.25, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath(); ctx.arc(r * 0.38, -r * 0.08, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    // Slender nectar beak
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(r * 0.58, -r * 0.14); ctx.lineTo(r * 1.32, -r * 0.22); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCelGlidingOwl(ctx, x, y, r, dir, nowMs) {
+    const flap = Math.sin(nowMs * 0.009) * r * 0.55;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir, 1);
+    ctx.strokeStyle = '#475569';
+    ctx.fillStyle = '#f8fafc';
+    ctx.lineWidth = 1.3;
+    // Outstretched snowy wings
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.2, 0);
+    ctx.quadraticCurveTo(-r * 0.9, -r * 0.5 - flap, -r * 1.6, -flap * 0.7);
+    ctx.quadraticCurveTo(-r * 0.8, r * 0.28, -r * 0.2, r * 0.22);
+    ctx.moveTo(r * 0.2, 0);
+    ctx.quadraticCurveTo(r * 0.9, -r * 0.5 - flap, r * 1.6, -flap * 0.7);
+    ctx.quadraticCurveTo(r * 0.8, r * 0.28, r * 0.2, r * 0.22);
+    ctx.fill(); ctx.stroke();
+    // Owl body, round head & golden eyes + tiny sealed wax letter!
+    ctx.beginPath(); ctx.ellipse(0, r * 0.1, r * 0.42, r * 0.56, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -r * 0.36, r * 0.38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(-r * 0.14, -r * 0.38, 1.5, 0, Math.PI * 2);
+    ctx.arc(r * 0.14, -r * 0.38, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Envelope in claws
+    ctx.fillStyle = '#fef3c7';
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.roundRect(-r * 0.28, r * 0.52, r * 0.56, r * 0.36, 1.5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e11d48';
+    ctx.beginPath(); ctx.arc(0, r * 0.70, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawDistantSailboat(ctx, x, y, sc, dir, nowMs) {
+    const rock = Math.sin(nowMs * 0.0024) * 0.045;
+    ctx.save();
+    ctx.translate(x, y + Math.sin(nowMs * 0.003) * 1.4);
+    ctx.scale(dir * sc, sc);
+    ctx.rotate(rock);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.75)';
+    ctx.lineWidth = 1.0;
+    // Main sail & jib
+    ctx.beginPath();
+    ctx.moveTo(0, -18); ctx.lineTo(-10, -2); ctx.lineTo(0, -2); ctx.closePath();
+    ctx.moveTo(1.5, -15); ctx.lineTo(9, -2); ctx.lineTo(1.5, -2); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Hull
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(-12, -1); ctx.lineTo(12, -1); ctx.lineTo(8, 3.5); ctx.lineTo(-9, 3.5); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSoaringSeaBirds(ctx, roomRect, nowMs, baseV = 0.14, count = 2) {
+    const f1 = getImg('assets/bird_dove_fly1.png');
+    const f2 = getImg('assets/bird_dove_fly2.png');
+    if (!isImgReady(f1) || !isImgReady(f2)) return;
+    ctx.save();
+    for (let i = 0; i < count; i++) {
+      const dir = i % 2 === 0 ? -1 : 1;
+      const raw = ((nowMs * 0.000032 + i * 0.43) % 1.16) - 0.08;
+      const u = dir < 0 ? (1.0 - raw) : raw;
+      const v = baseV + i * 0.042 + Math.sin(nowMs * 0.0022 + i * 2) * 0.012;
+      const p = { x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h };
+      const spr = Math.sin(nowMs * 0.013 + i * 2.1) > 0 ? f1 : f2;
+      const bw = roomRect.w * 0.025;
+      const bh = bw * (spr.naturalHeight / spr.naturalWidth);
+      ctx.save();
+      ctx.globalAlpha = 0.84;
+      ctx.translate(p.x, p.y);
+      ctx.scale(dir === 1 ? -1 : 1, 1);
+      ctx.drawImage(spr, -bw * 0.5, -bh * 0.5, bw, bh);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawUniversalSubtleMapLife(ctx, roomRect, bgImg, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const sc = Math.max(0.82, roomRect.h / 720);
+
+    // 1. Real Scanline Water-Ripple Wave Refraction on All 11 Waterfront Maps!
+    if (WATER_RIPPLE_ZONES[currentVenue]) {
+      drawWaterRippleShimmer(ctx, bgImg, roomRect, WATER_RIPPLE_ZONES[currentVenue], nowMs);
+    }
+
+    // 2. Soft Drifting Clouds / Sea-of-Clouds / Conservatory Mist
+    if (currentVenue === 'plaza' || currentVenue === 'ranch' || currentVenue === 'park' || currentVenue === 'zoo') {
+      drawSubtleSkyClouds(ctx, roomRect, nowMs, 0.06, 0.19, 3, 'rgba(255, 255, 255, 0.16)');
+    } else if (currentVenue === 'santorini' || currentVenue === 'maldives' || currentVenue === 'beach') {
+      drawSubtleSkyClouds(ctx, roomRect, nowMs, 0.06, 0.17, 3, 'rgba(255, 237, 213, 0.15)');
+    } else if (currentVenue === 'observatory') {
+      drawSubtleSkyClouds(ctx, roomRect, nowMs, 0.37, 0.47, 4, 'rgba(224, 231, 255, 0.13)');
+    } else if (currentVenue === 'botanical') {
+      drawSubtleSkyClouds(ctx, roomRect, nowMs, 0.42, 0.56, 3, 'rgba(240, 253, 244, 0.11)');
+    }
+
+    // 3. Per-Venue Subtle Moving Contraptions, Objects, Smoke, Flames & Wildlife!
+    if (currentVenue === 'plaza') {
+      // Mint Crepe-Cart warm waffle steam + fluttering awning pennant + floating sunlit pollen motes
+      const cartP = uv2s(0.372, 0.245);
+      drawRisingSmokePuffs(ctx, cartP.x, cartP.y, nowMs, 1.1, 0.85 * sc, '255, 255, 255', 0.32);
+      for (let m = 0; m < 8; m++) {
+        const ph = ((nowMs * 0.00022 + m * 0.125) % 1);
+        const mp = uv2s(0.18 + ((m * 0.089) % 0.64) + Math.sin(ph * 6 + m) * 0.015, 0.68 - ph * 0.32);
+        ctx.fillStyle = `rgba(254, 249, 195, ${(Math.sin(ph * Math.PI) * 0.34).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(mp.x, mp.y, 1.4, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (currentVenue === 'ranch') {
+      // Windmill wind-slipstream arcs around (0.2917, 0.3571) + 2 spinning garden pinwheels + bunting & 2 meadow butterflies!
+      const hub = uv2s(0.2917, 0.3571);
+      const wR = roomRect.w * 0.082;
+      ctx.save();
+      ctx.translate(hub.x, hub.y);
+      ctx.rotate(nowMs * 0.00085);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+      ctx.lineWidth = 1.6;
+      for (let a = 0; a < 4; a++) {
+        const startA = (a * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, wR * (0.72 + (a % 2) * 0.18), startA, startA + 0.52);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const pw1 = uv2s(0.232, 0.688);
+      const pw2 = uv2s(0.806, 0.618);
+      drawCelSpinningPinwheel(ctx, pw1.x, pw1.y, 8.5 * sc, nowMs, 0.2);
+      drawCelSpinningPinwheel(ctx, pw2.x, pw2.y, 9.0 * sc, nowMs, 1.9);
+
+      const chm = uv2s(0.182, 0.395);
+      drawRisingSmokePuffs(ctx, chm.x, chm.y, nowMs, 0.4, 0.85 * sc, '255, 255, 255', 0.26);
+
+      const bf1 = uv2s(0.26 + Math.sin(nowMs * 0.0011) * 0.035, 0.63 + Math.cos(nowMs * 0.0015) * 0.02);
+      const bf2 = uv2s(0.65 + Math.cos(nowMs * 0.0012) * 0.035, 0.61 + Math.sin(nowMs * 0.0014) * 0.02);
+      drawCelFlutterButterfly(ctx, bf1.x, bf1.y, 6.2 * sc, '#fef08a', '#ca8a04', nowMs, 0.5);
+      drawCelFlutterButterfly(ctx, bf2.x, bf2.y, 5.8 * sc, '#ffffff', '#94a3b8', nowMs, 2.3);
+    } else if (currentVenue === 'bamboo') {
+      // Gently swinging wind-chime paper strip (단자쿠), pavilion teapot steam & drifting emerald bamboo leaves!
+      const chP = uv2s(0.638, 0.358);
+      const swing = Math.sin(nowMs * 0.0026) * 0.22;
+      ctx.save();
+      ctx.translate(chP.x, chP.y);
+      ctx.rotate(swing);
+      ctx.strokeStyle = 'rgba(254, 243, 199, 0.75)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 12 * sc); ctx.stroke();
+      ctx.fillStyle = '#dcfce7';
+      ctx.strokeStyle = '#15803d';
+      ctx.beginPath(); ctx.roundRect(-2.6 * sc, 12 * sc, 5.2 * sc, 13 * sc, 1.5); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      const teaP = uv2s(0.812, 0.606);
+      drawRisingSmokePuffs(ctx, teaP.x, teaP.y, nowMs, 2.2, 0.75 * sc, '255, 255, 255', 0.30);
+
+      for (let l = 0; l < 7; l++) {
+        const ph = ((nowMs * 0.00016 + l * 0.142) % 1);
+        const lu = 0.12 + ((l * 0.13 + ph * 0.22) % 0.78);
+        const lv = 0.08 + ph * 0.76;
+        const lp = uv2s(lu, lv);
+        ctx.save();
+        ctx.translate(lp.x, lp.y);
+        ctx.rotate(nowMs * 0.002 + l * 1.3);
+        ctx.fillStyle = 'rgba(74, 222, 128, 0.65)';
+        ctx.beginPath(); ctx.ellipse(0, 0, 5.2 * sc, 1.9 * sc, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    } else if (currentVenue === 'igloo') {
+      // Roaming Arctic White Fox near snowy pines + twinkling fairy bulbs in foreground & distant glass domes + post lantern sway!
+      const foxT = (Math.sin(nowMs * 0.00055) + 1) * 0.5;
+      const foxDir = Math.cos(nowMs * 0.00055) >= 0 ? 1 : -1;
+      const foxP = uv2s(0.51 + foxT * 0.14, 0.605 + Math.sin(foxT * Math.PI) * 0.012);
+      drawCelArcticFox(ctx, foxP.x, foxP.y, 11.5 * sc, foxDir, nowMs);
+
+      for (let b = 0; b < 9; b++) {
+        const bu = 0.13 + (b % 5) * 0.052;
+        const bv = 0.38 + Math.floor(b / 5) * 0.065 + Math.sin(b) * 0.015;
+        const bp = uv2s(bu, bv);
+        const tw = (Math.sin(nowMs * 0.0055 + b * 1.4) + 1) * 0.5;
+        ctx.fillStyle = `rgba(254, 240, 138, ${(0.32 + tw * 0.58).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(bp.x, bp.y, 1.6 + tw * 1.3, 0, Math.PI * 2); ctx.fill();
+      }
+      [[0.518, 0.525], [0.685, 0.525], [0.706, 0.445], [0.902, 0.422]].forEach(([lu, lv], idx) => {
+        const lp = uv2s(lu, lv);
+        const pulse = 0.72 + Math.sin(nowMs * 0.004 + idx * 1.6) * 0.28;
+        ctx.fillStyle = `rgba(253, 224, 71, ${(0.20 * pulse).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(lp.x, lp.y, roomRect.w * 0.024, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (currentVenue === 'santa') {
+      // Curling white chimney smoke from 3 village roofs + cute Winter Robin hopping by the bench!
+      [[0.132, 0.215], [0.365, 0.372], [0.768, 0.358]].forEach(([cu, cv], idx) => {
+        const cp = uv2s(cu, cv);
+        drawRisingSmokePuffs(ctx, cp.x, cp.y, nowMs, idx * 1.7, 1.05 * sc, '241, 245, 249', 0.36);
+      });
+      const rbP = uv2s(0.422 + Math.sin(nowMs * 0.0012) * 0.014, 0.625);
+      drawCelTinyBird(ctx, rbP.x, rbP.y, 6.2 * sc, '#78350f', '#ef4444', nowMs, 0.6, Math.cos(nowMs * 0.0012) >= 0 ? 1 : -1);
+    } else if (currentVenue === 'perfume') {
+      // 2 Pastel Garden Butterflies near sunlit rose-arch French doors + rising micro scent bubbles in apothecary jars + floating pollen!
+      const bf1 = uv2s(0.535 + Math.sin(nowMs * 0.0013) * 0.032, 0.44 + Math.cos(nowMs * 0.0017) * 0.028);
+      const bf2 = uv2s(0.605 + Math.cos(nowMs * 0.0011) * 0.028, 0.40 + Math.sin(nowMs * 0.0015) * 0.025);
+      drawCelFlutterButterfly(ctx, bf1.x, bf1.y, 6.0 * sc, '#fbcfe8', '#db2777', nowMs, 0.8);
+      drawCelFlutterButterfly(ctx, bf2.x, bf2.y, 5.5 * sc, '#fef08a', '#d97706', nowMs, 2.5);
+
+      [[0.075, 0.39], [0.155, 0.38], [0.195, 0.48], [0.835, 0.68]].forEach(([ju, jv], idx) => {
+        const jp = uv2s(ju, jv);
+        const tw = (Math.sin(nowMs * 0.0045 + idx * 1.9) + 1) * 0.5;
+        drawFourPointStar(ctx, jp.x, jp.y, 2.4 + tw * 2.2, '#fef9c3', 0.35 + tw * 0.45);
+      });
+    } else if (currentVenue === 'karaoke') {
+      // 6 Spinning Wall-Mounted Vinyl LP Records (exact measured centers!) + disco-ball facet sparkles + fizzy mocktail bubbles!
+      KARAOKE_VINYL_DISCS.forEach((vd, idx) => {
+        const vp = uv2s(vd.u, vd.v);
+        const r = vd.rU * roomRect.w;
+        const rot = nowMs * 0.0024 * vd.dir + idx * 0.9;
+        ctx.save();
+        ctx.translate(vp.x, vp.y);
+        ctx.rotate(rot);
+        // Dual rotating vinyl groove specular sheen wedges
+        [-1, 1].forEach(side => {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, r * 0.92, side > 0 ? -0.22 : Math.PI - 0.22, side > 0 ? 0.22 : Math.PI + 0.22);
+          ctx.closePath();
+          ctx.fill();
+        });
+        // Spinning record label marker dot
+        ctx.fillStyle = vd.lbl;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.arc(r * 0.20, 0, Math.max(1.5, r * 0.075), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Mirror-ball rotating crystal glints
+      const mb = uv2s(0.500, 0.122);
+      for (let g = 0; g < 4; g++) {
+        const ga = nowMs * 0.003 + g * 1.57;
+        const gx = mb.x + Math.cos(ga) * roomRect.w * 0.024;
+        const gy = mb.y + Math.sin(ga * 1.3) * roomRect.h * 0.032;
+        drawFourPointStar(ctx, gx, gy, 3.8 * sc, '#ffffff', 0.75);
+      }
+
+      // Fizzy bubbles rising inside the two mocktail glasses (0.195, 0.678 & 0.222, 0.674)
+      [[0.195, 0.678], [0.222, 0.674]].forEach(([gu, gv], gi) => {
+        for (let b = 0; b < 3; b++) {
+          const ph = ((nowMs * 0.0014 + b * 0.33 + gi * 0.5) % 1);
+          const bp = uv2s(gu + Math.sin(ph * 6 + b) * 0.003, gv - ph * 0.022);
+          ctx.fillStyle = `rgba(255, 255, 255, ${((1 - ph) * 0.72).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(bp.x, bp.y, 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    } else if (currentVenue === 'hangang') {
+      // Cruising Illuminated Han River Pleasure Boat + Miniature Bridge Traffic Headlights/Taillights!
+      const boatT = ((nowMs * 0.000018) % 1);
+      const bu = 0.88 - boatT * 0.42;
+      const bv = 0.388 + boatT * 0.022;
+      const bp = uv2s(bu, bv);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(bp.x + 12 * sc, bp.y + 3 * sc); ctx.lineTo(bp.x + 34 * sc, bp.y + 4 * sc); ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(bp.x - 14 * sc, bp.y + 2 * sc);
+      ctx.lineTo(bp.x + 13 * sc, bp.y + 2 * sc);
+      ctx.lineTo(bp.x + 10 * sc, bp.y - 3 * sc);
+      ctx.lineTo(bp.x - 10 * sc, bp.y - 3 * sc);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      for (let w = -2; w <= 2; w++) {
+        ctx.fillRect(bp.x + w * 3.5 * sc - 1, bp.y - 1.5 * sc, 2.2 * sc, 1.8 * sc);
+      }
+      ctx.restore();
+
+      // Tiny glowing bridge cars gliding smoothly across Banpo Bridge deck
+      for (let c = 0; c < 5; c++) {
+        const ct = ((nowMs * 0.000055 + c * 0.2) % 1);
+        const dir = c % 2 === 0 ? 1 : -1;
+        const t = dir > 0 ? ct : (1 - ct);
+        const cu = 0.47 + t * 0.44;
+        const cv = 0.252 + t * 0.067;
+        const cp = uv2s(cu, cv);
+        ctx.fillStyle = dir > 0 ? 'rgba(254, 249, 195, 0.78)' : 'rgba(248, 113, 113, 0.75)';
+        ctx.beginPath(); ctx.arc(cp.x, cp.y, 1.5 * sc, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (currentVenue === 'witchcastle') {
+      // Gliding Snowy Messenger Owl + 2 Levitating Open Spellbooks + Rotating Inner Golden Zodiac Ring!
+      const owlRaw = ((nowMs * 0.000042) % 1.2) - 0.1;
+      const owlP = uv2s(owlRaw, 0.175 + Math.sin(nowMs * 0.0022) * 0.015);
+      drawCelGlidingOwl(ctx, owlP.x, owlP.y, 10.5 * sc, 1, nowMs);
+
+      [[0.228, 0.515, 0], [0.472, 0.485, 2.1]].forEach(([bu, bv, ph]) => {
+        const bp = uv2s(bu, bv + Math.sin(nowMs * 0.0026 + ph) * 0.012);
+        const flap = Math.sin(nowMs * 0.008 + ph) * 0.18;
+        ctx.save();
+        ctx.translate(bp.x, bp.y);
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.20)';
+        ctx.beginPath(); ctx.arc(0, 0, 14 * sc, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7c2d12';
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.ellipse(0, 2 * sc, 9.5 * sc, 3.8 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef3c7';
+        [-1, 1].forEach(s => {
+          ctx.save();
+          ctx.rotate(s * (-0.22 + flap));
+          ctx.beginPath(); ctx.roundRect(s > 0 ? 0 : -8.5 * sc, -3.5 * sc, 8.5 * sc, 5.2 * sc, 1); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+        ctx.restore();
+      });
+
+      const rc = uv2s(0.495, 0.735);
+      ctx.save();
+      ctx.translate(rc.x, rc.y);
+      ctx.scale(1, 0.41);
+      ctx.rotate(nowMs * 0.0005);
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.26)';
+      ctx.setLineDash([6, 8]);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, 0, roomRect.w * 0.115, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    } else if (currentVenue === 'maldives') {
+      // Soaring ocean seagulls + billowing sheer white bungalow curtains shimmer!
+      drawSoaringSeaBirds(ctx, roomRect, nowMs, 0.13, 2);
+      [[0.145, 0.44], [0.312, 0.44]].forEach(([cu, cv], idx) => {
+        const cp = uv2s(cu, cv);
+        const sway = Math.sin(nowMs * 0.0022 + idx * 1.6) * 5 * sc;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(cp.x, cp.y - 26 * sc);
+        ctx.quadraticCurveTo(cp.x + sway, cp.y, cp.x + sway * 1.3, cp.y + 26 * sc);
+        ctx.stroke();
+      });
+    } else if (currentVenue === 'cruise') {
+      // Soaring twilight seagulls + twinkling deck festoon bulbs + real candle flame on dinner table!
+      drawSoaringSeaBirds(ctx, roomRect, nowMs, 0.15, 2);
+      const cdl = uv2s(0.798, 0.684);
+      drawFlickeringCandleFlame(ctx, cdl.x, cdl.y, nowMs, 0.7, 0.95 * sc);
+      for (let f = 0; f < 8; f++) {
+        const fp = uv2s(0.62 + f * 0.042, 0.18 + Math.sin((f / 7) * Math.PI) * 0.035);
+        const tw = (Math.sin(nowMs * 0.005 + f) + 1) * 0.5;
+        ctx.fillStyle = `rgba(254, 240, 138, ${(0.30 + tw * 0.55).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(fp.x, fp.y, 1.8 + tw * 1.2, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (currentVenue === 'park') {
+      // Cute Red Squirrel hopping by cherry tree + 2 fluttering meadow butterflies!
+      const sqP = uv2s(0.155 + Math.sin(nowMs * 0.0009) * 0.012, 0.355);
+      drawCelRedSquirrel(ctx, sqP.x, sqP.y, 9.2 * sc, nowMs);
+      const bf1 = uv2s(0.25 + Math.sin(nowMs * 0.0012) * 0.03, 0.50 + Math.cos(nowMs * 0.0016) * 0.02);
+      const bf2 = uv2s(0.34 + Math.cos(nowMs * 0.0011) * 0.03, 0.46 + Math.sin(nowMs * 0.0015) * 0.02);
+      drawCelFlutterButterfly(ctx, bf1.x, bf1.y, 5.8 * sc, '#fef08a', '#ca8a04', nowMs, 0.3);
+      drawCelFlutterButterfly(ctx, bf2.x, bf2.y, 5.4 * sc, '#fbcfe8', '#db2777', nowMs, 2.1);
+    } else if (currentVenue === 'cafe') {
+      // 2 Cute Chirping Sparrows on the sunny terrace railing + swaying warm pendant lamp halos & dust motes!
+      const sp1 = uv2s(0.686, 0.395);
+      const sp2 = uv2s(0.714, 0.397);
+      drawCelTinyBird(ctx, sp1.x, sp1.y, 5.6 * sc, '#92400e', '#fef3c7', nowMs, 0.2, 1);
+      drawCelTinyBird(ctx, sp2.x, sp2.y, 5.4 * sc, '#a16207', '#fef3c7', nowMs, 2.0, -1);
+      [[0.35, 0.12], [0.52, 0.12]].forEach(([lu, lv], idx) => {
+        const lp = uv2s(lu + Math.sin(nowMs * 0.0016 + idx) * 0.004, lv);
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+        ctx.beginPath(); ctx.arc(lp.x, lp.y, roomRect.w * 0.028, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (currentVenue === 'boardcafe') {
+      // Gently bobbing neon 3D Die emblem + warm steaming mugs on game tables!
+      const dieP = uv2s(0.665, 0.165 + Math.sin(nowMs * 0.0028) * 0.008);
+      ctx.save();
+      ctx.translate(dieP.x, dieP.y);
+      ctx.rotate(Math.sin(nowMs * 0.002) * 0.18);
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(-7 * sc, -7 * sc, 14 * sc, 14 * sc, 3 * sc); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      [[-3, -3], [0, 0], [3, 3]].forEach(([dx, dy]) => {
+        ctx.beginPath(); ctx.arc(dx * sc, dy * sc, 1.3 * sc, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+      [[0.252, 0.630], [0.748, 0.630]].forEach(([tu, tv], idx) => {
+        const tp = uv2s(tu, tv);
+        drawRisingSmokePuffs(ctx, tp.x, tp.y, nowMs, idx * 1.5, 0.65 * sc, '255, 255, 255', 0.24);
+      });
+    } else if (currentVenue === 'artmuseum') {
+      // Slowly rotating golden-pastel Kinetic Mobile Sculpture suspended under the glass skylight!
+      const mob = uv2s(0.500, 0.115);
+      const sway = Math.sin(nowMs * 0.0014) * 0.08;
+      const span = Math.cos(nowMs * 0.0011) * 26 * sc;
+      ctx.save();
+      ctx.translate(mob.x, mob.y);
+      ctx.rotate(sway);
+      ctx.strokeStyle = 'rgba(180, 83, 9, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -24 * sc); ctx.lineTo(0, 0);
+      ctx.moveTo(-span, 6 * sc); ctx.quadraticCurveTo(0, -2 * sc, span, 4 * sc);
+      ctx.stroke();
+      [['#f472b6', -span, 9 * sc], ['#38bdf8', span, 7 * sc], ['#fde047', 0, 12 * sc]].forEach(([col, lx, ly]) => {
+        ctx.fillStyle = col;
+        ctx.globalAlpha = 0.82;
+        ctx.beginPath(); ctx.ellipse(lx, ly, 6.5 * sc, 3.2 * sc, 0.2, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    } else if (currentVenue === 'catcafe') {
+      // Swinging dangling cat-tower pom-pom ball toy + soft sleep bubbles above hammock kitty!
+      const toyTop = uv2s(0.418, 0.345);
+      const ang = Math.sin(nowMs * 0.0034) * 0.32;
+      const len = 22 * sc;
+      const bx = toyTop.x + Math.sin(ang) * len;
+      const by = toyTop.y + Math.cos(ang) * len;
+      ctx.save();
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(toyTop.x, toyTop.y); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.fillStyle = '#f472b6';
+      ctx.strokeStyle = '#9d174d';
+      ctx.beginPath(); ctx.arc(bx, by, 4.2 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      for (let z = 0; z < 2; z++) {
+        const ph = ((nowMs * 0.00055 + z * 0.5) % 1);
+        const zp = uv2s(0.362 - ph * 0.012, 0.348 - ph * 0.045);
+        ctx.strokeStyle = `rgba(251, 146, 60, ${(Math.sin(ph * Math.PI) * 0.55).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(zp.x, zp.y, (2.2 + ph * 3.0) * sc, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    } else if (currentVenue === 'arcadehall') {
+      // Continuous idle pendulum sway of UFO Claw Crane + scrolling neon bowling lane chevron arrows!
+      if (arcClawStartedAt === 0) {
+        const topP = uv2s(0.515 + Math.sin(nowMs * 0.0018) * 0.014, 0.185);
+        ctx.save();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(topP.x, topP.y); ctx.lineTo(topP.x, topP.y + 14 * sc); ctx.stroke();
+        ctx.strokeStyle = '#f472b6';
+        ctx.beginPath(); ctx.arc(topP.x, topP.y + 18 * sc, 5.5 * sc, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+        ctx.restore();
+      }
+      for (let a = 0; a < 3; a++) {
+        const ph = ((nowMs * 0.0008 + a * 0.333) % 1);
+        const ap = uv2s(0.735 + ph * 0.125, 0.435 - ph * 0.245);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${(Math.sin(ph * Math.PI) * 0.55).toFixed(2)})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(ap.x - 5 * sc, ap.y + 2 * sc);
+        ctx.lineTo(ap.x + 2 * sc, ap.y - 4 * sc);
+        ctx.lineTo(ap.x + 6 * sc, ap.y + 3 * sc);
+        ctx.stroke();
+      }
+    } else if (currentVenue === 'amusement') {
+      // Fluttering pastel spire pennant flag + floating iridescent carnival soap bubbles!
+      const flagP = uv2s(0.500, 0.095);
+      const wave = Math.sin(nowMs * 0.006) * 3.5 * sc;
+      ctx.save();
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.moveTo(flagP.x, flagP.y - 5 * sc);
+      ctx.quadraticCurveTo(flagP.x + 9 * sc, flagP.y - 3 * sc + wave, flagP.x + 18 * sc, flagP.y - 1 * sc - wave * 0.5);
+      ctx.lineTo(flagP.x, flagP.y + 4 * sc);
+      ctx.closePath();
+      ctx.fill();
+      for (let b = 0; b < 6; b++) {
+        const ph = ((nowMs * 0.00025 + b * 0.166) % 1);
+        const bp = uv2s(0.18 + ((b * 0.13) % 0.64) + Math.sin(ph * 5 + b) * 0.018, 0.72 - ph * 0.44);
+        ctx.strokeStyle = `rgba(224, 242, 254, ${(Math.sin(ph * Math.PI) * 0.48).toFixed(2)})`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(bp.x, bp.y, (3.2 + (b % 3) * 1.4) * sc, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    } else if (currentVenue === 'botanical') {
+      // 2 Hovering Jewel-Emerald Hummingbirds darting delicately near the hydrangea blooms!
+      const hb1 = uv2s(0.235 + Math.sin(nowMs * 0.0016) * 0.018, 0.475);
+      const hb2 = uv2s(0.748 + Math.cos(nowMs * 0.0015) * 0.018, 0.455);
+      drawCelHummingbird(ctx, hb1.x, hb1.y, 7.5 * sc, nowMs, 0.4, 1);
+      drawCelHummingbird(ctx, hb2.x, hb2.y, 7.2 * sc, nowMs, 2.2, -1);
+    } else if (currentVenue === 'zoo') {
+      // 2 Soaring Sky-Blue Songbirds gliding above the open-air zoo habitats!
+      const bf1 = getImg('assets/bird_blue_fly1.png');
+      const bf2 = getImg('assets/bird_blue_fly2.png');
+      if (isImgReady(bf1) && isImgReady(bf2)) {
+        for (let i = 0; i < 2; i++) {
+          const u = ((nowMs * 0.000045 + i * 0.48) % 1.16) - 0.08;
+          const v = 0.13 + i * 0.045 + Math.sin(nowMs * 0.0024 + i) * 0.012;
+          const p = uv2s(u, v);
+          const spr = Math.sin(nowMs * 0.016 + i * 2) > 0 ? bf1 : bf2;
+          const bw = roomRect.w * 0.024;
+          const bh = bw * (spr.naturalHeight / spr.naturalWidth);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.scale(-1, 1);
+          ctx.drawImage(spr, -bw * 0.5, -bh * 0.5, bw, bh);
+          ctx.restore();
+        }
+      }
+    } else if (currentVenue === 'rink') {
+      // Sweeping pastel ice spotlight cones + cocoa cabin chimney smoke!
+      const chm = uv2s(0.342, 0.178);
+      drawRisingSmokePuffs(ctx, chm.x, chm.y, nowMs, 0.9, 0.95 * sc, '255, 255, 255', 0.34);
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (let s = 0; s < 2; s++) {
+        const sp = uv2s(0.36 + s * 0.28 + Math.sin(nowMs * 0.0011 + s * 2) * 0.12, 0.64 + Math.cos(nowMs * 0.0014 + s) * 0.08);
+        ctx.fillStyle = s === 0 ? 'rgba(125, 211, 252, 0.11)' : 'rgba(244, 114, 182, 0.10)';
+        ctx.beginPath(); ctx.ellipse(sp.x, sp.y, roomRect.w * 0.09, roomRect.h * 0.045, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    } else if (currentVenue === 'ski') {
+      // 2 Distant Miniature Skiers carving smooth S-turns down the far upper snow slope + lodge chimney smoke!
+      const chm = uv2s(0.165, 0.355);
+      drawRisingSmokePuffs(ctx, chm.x, chm.y, nowMs, 1.4, 0.95 * sc, '241, 245, 249', 0.34);
+      for (let k = 0; k < 2; k++) {
+        const ph = ((nowMs * 0.00011 + k * 0.5) % 1);
+        const su = 0.42 + ph * 0.12 + Math.sin(ph * 14 + k) * 0.024;
+        const sv = 0.30 + ph * 0.14;
+        const sp = uv2s(su, sv);
+        ctx.fillStyle = k === 0 ? '#f43f5e' : '#38bdf8';
+        ctx.beginPath(); ctx.arc(sp.x, sp.y - 2 * sc, 2.2 * sc, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(sp.x - 4 * sc, sp.y + 1); ctx.lineTo(sp.x + 4 * sc, sp.y + 2); ctx.stroke();
+      }
+    } else if (currentVenue === 'chalet') {
+      // Dancing fireplace flame tongues + warm mug steam on reading table!
+      const fp = uv2s(0.555, 0.422);
+      drawFlickeringCandleFlame(ctx, fp.x - 5 * sc, fp.y, nowMs, 0.2, 1.45 * sc);
+      drawFlickeringCandleFlame(ctx, fp.x + 4 * sc, fp.y + 1, nowMs, 1.6, 1.30 * sc);
+      const mug = uv2s(0.818, 0.720);
+      drawRisingSmokePuffs(ctx, mug.x, mug.y, nowMs, 0.5, 0.65 * sc, '255, 255, 255', 0.28);
+    } else if (currentVenue === 'onsen') {
+      // Floating pink sakura petals drifting slowly across the steaming mineral hot-spring water!
+      for (let p = 0; p < 5; p++) {
+        const ph = ((nowMs * 0.00014 + p * 0.2) % 1);
+        const pp = uv2s(0.14 + ph * 0.16, 0.655 + (p % 3) * 0.018 + Math.sin(ph * 6 + p) * 0.005);
+        ctx.fillStyle = 'rgba(251, 207, 232, 0.85)';
+        ctx.beginPath(); ctx.ellipse(pp.x, pp.y, 3.2 * sc, 1.7 * sc, ph * 3, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (currentVenue === 'camping') {
+      // Breathing warm canvas glamping tent glow + curling BBQ grill smoke!
+      const tent = uv2s(0.262, 0.485);
+      const pulse = 0.75 + Math.sin(nowMs * 0.003) * 0.25;
+      ctx.fillStyle = `rgba(254, 240, 138, ${(0.18 * pulse).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(tent.x, tent.y, roomRect.w * 0.075, 0, Math.PI * 2); ctx.fill();
+      const bbq = uv2s(0.655, 0.472);
+      drawRisingSmokePuffs(ctx, bbq.x, bbq.y, nowMs, 1.2, 0.85 * sc, '255, 255, 255', 0.28);
+    } else if (currentVenue === 'hotel' || currentVenue === 'skyrestaurant') {
+      // Distant night airplane blinking beacon gliding slowly across the city sky + floating rose petals / candle flames!
+      const planeU = ((nowMs * 0.000028) % 0.82) + 0.08;
+      const planeP = uv2s(planeU, currentVenue === 'hotel' ? 0.19 : 0.24);
+      const blink = Math.sin(nowMs * 0.012) > 0.2;
+      ctx.fillStyle = blink ? '#ef4444' : 'rgba(255, 255, 255, 0.65)';
+      ctx.beginPath(); ctx.arc(planeP.x, planeP.y, 1.7 * sc, 0, Math.PI * 2); ctx.fill();
+      if (currentVenue === 'hotel') {
+        const cdl = uv2s(0.900, 0.720);
+        drawFlickeringCandleFlame(ctx, cdl.x, cdl.y, nowMs, 1.1, 0.9 * sc);
+        for (let r = 0; r < 4; r++) {
+          const rp = uv2s(0.165 + r * 0.026 + Math.sin(nowMs * 0.0018 + r) * 0.006, 0.558 + (r % 2) * 0.012);
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.78)';
+          ctx.beginPath(); ctx.ellipse(rp.x, rp.y, 2.8 * sc, 1.6 * sc, r, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        [[0.708, 0.362], [0.942, 0.622]].forEach(([cu, cv], idx) => {
+          const cp = uv2s(cu, cv);
+          drawFlickeringCandleFlame(ctx, cp.x, cp.y, nowMs, idx * 1.4, 0.85 * sc);
+        });
+      }
+    } else if (currentVenue === 'cinema') {
+      // Gently swaying & twinkling warm Edison string-light bulbs + warm popcorn machine steam!
+      const pop = uv2s(0.182, 0.495);
+      drawRisingSmokePuffs(ctx, pop.x, pop.y, nowMs, 0.8, 0.75 * sc, '254, 249, 195', 0.28);
+      [[0.08, 0.24], [0.15, 0.27], [0.22, 0.28], [0.80, 0.33], [0.87, 0.36], [0.93, 0.39]].forEach(([bu, bv], idx) => {
+        const bp = uv2s(bu, bv + Math.sin(nowMs * 0.0024 + idx) * 0.003);
+        const tw = (Math.sin(nowMs * 0.0045 + idx * 1.3) + 1) * 0.5;
+        ctx.fillStyle = `rgba(254, 240, 138, ${(0.22 + tw * 0.35).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(bp.x, bp.y, 5.5 * sc, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (currentVenue === 'nightmarket') {
+      // 3 Continuous Ambient Distant Golden Sky Wish-Lanterns + Street-Food Stall Wok Steam!
+      [[0.195, 0.505], [0.365, 0.455]].forEach(([su, sv], idx) => {
+        const sp = uv2s(su, sv);
+        drawRisingSmokePuffs(ctx, sp.x, sp.y, nowMs, idx * 1.9, 0.85 * sc, '255, 255, 255', 0.30);
+      });
+      for (let l = 0; l < 3; l++) {
+        const ph = ((nowMs * 0.000045 + l * 0.333) % 1);
+        const lp = uv2s(0.70 + l * 0.085 + Math.sin(ph * 6 + l) * 0.015, 0.24 - ph * 0.20);
+        const a = Math.sin(ph * Math.PI) * 0.85;
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+        ctx.beginPath(); ctx.arc(lp.x, lp.y, 8 * sc, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath(); ctx.roundRect(lp.x - 3 * sc, lp.y - 4 * sc, 6 * sc, 8 * sc, 2 * sc); ctx.fill();
+        ctx.restore();
+      }
+    } else if (currentVenue === 'pool') {
+      // Gently bobbing pastel striped beach-ball on pool water + flowing waterslide water stream + ocean seagulls!
+      drawSoaringSeaBirds(ctx, roomRect, nowMs, 0.12, 2);
+      const bb = uv2s(0.39 + Math.sin(nowMs * 0.0011) * 0.012, 0.565 + Math.cos(nowMs * 0.0022) * 0.006);
+      const br = 7.5 * sc;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath(); ctx.ellipse(bb.x, bb.y + br * 0.65, br * 1.35, br * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.translate(bb.x, bb.y);
+      ctx.rotate(Math.sin(nowMs * 0.0018) * 0.25);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(0, 0, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath(); ctx.moveTo(0, -br); ctx.arc(0, 0, br, -Math.PI * 0.5, 0.2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.moveTo(0, br); ctx.arc(0, 0, br, Math.PI * 0.5, Math.PI * 1.15); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if (currentVenue === 'beach') {
+      // Distant white sailboat gliding slowly along the golden sunset horizon!
+      const sbT = ((nowMs * 0.000014) % 1);
+      const sbP = uv2s(0.10 + sbT * 0.36, 0.195);
+      drawDistantSailboat(ctx, sbP.x, sbP.y, 0.85 * sc, 1, nowMs);
+    } else if (currentVenue === 'yacht') {
+      // Trailing white seagulls & fluttering bow pennant ribbon!
+      drawSoaringSeaBirds(ctx, roomRect, nowMs, 0.14, 2);
+      const pen = uv2s(0.156, 0.382);
+      const wv = Math.sin(nowMs * 0.008) * 3 * sc;
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.moveTo(pen.x, pen.y);
+      ctx.quadraticCurveTo(pen.x + 8 * sc, pen.y - 3 * sc + wv, pen.x + 16 * sc, pen.y + wv * 0.5);
+      ctx.lineTo(pen.x, pen.y + 4 * sc);
+      ctx.closePath();
+      ctx.fill();
+    } else if (currentVenue === 'santorini') {
+      // Distant Aegean sailboat + 2 lazy Santorini cats napping/tail-wagging on sunlit whitewashed terrace + soaring doves!
+      drawSoaringSeaBirds(ctx, roomRect, nowMs, 0.12, 2);
+      const sbT = ((nowMs * 0.000015) % 1);
+      const sbP = uv2s(0.84 - sbT * 0.20, 0.325);
+      drawDistantSailboat(ctx, sbP.x, sbP.y, 0.82 * sc, -1, nowMs);
+
+      const cat1P = uv2s(0.342, 0.585);
+      const cat2P = uv2s(0.652, 0.602);
+      drawCelChibiPet(ctx, cat1P.x, cat1P.y, 11.5 * sc, { id: 'persian', kind: 'cat', body: '#ffffff', patch1: '#fde68a', dir: 1, phase: 0.5, sleeping: true }, nowMs, false);
+      drawCelChibiPet(ctx, cat2P.x, cat2P.y, 11.5 * sc, { id: 'ginger', kind: 'cat', body: '#fdba74', patch1: '#ea580c', dir: -1, phase: 2.1, sleeping: false, moving: false }, nowMs, false);
+    } else if (currentVenue === 'aquarium') {
+      // Animated turquoise underwater caustic light-ripples shimmering across the dark viewing-hall floor!
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (let c = 0; c < 3; c++) {
+        const cp = uv2s(0.30 + c * 0.20 + Math.sin(nowMs * 0.0014 + c) * 0.025, 0.78 + (c % 2) * 0.04);
+        const pulse = 0.85 + Math.sin(nowMs * 0.0024 + c * 1.7) * 0.15;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(cp.x, cp.y, roomRect.w * 0.085 * pulse, roomRect.h * 0.028 * pulse, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (currentVenue === 'underwatercafe') {
+      // Gently breathing luminescent Pearl Clam near the shell sofa revealing a glowing pearl!
+      const clm = uv2s(0.138, 0.665);
+      const openAmt = (Math.sin(nowMs * 0.0022) + 1) * 0.5;
+      ctx.save();
+      ctx.translate(clm.x, clm.y);
+      ctx.fillStyle = '#fbcfe8';
+      ctx.strokeStyle = '#9d174d';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(0, 2 * sc, 9 * sc, 4 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = `rgba(254, 249, 195, ${(0.35 + openAmt * 0.55).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(0, 0, (2.6 + openAmt * 1.4) * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.save();
+      ctx.rotate(-0.18 - openAmt * 0.36);
+      ctx.fillStyle = '#f9a8d4';
+      ctx.beginPath(); ctx.ellipse(0, -2 * sc, 9 * sc, 4 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+    }
+  }
+
   function drawVenueWorldUnderCharacters(ctx, roomRect, nowMs) {
     const def = getDef();
     const bgImg = getImg(def.img);
@@ -4841,6 +5844,7 @@
       ctx.fillStyle = 'rgba(8, 12, 24, 0.24)';
       ctx.fillRect(roomRect.x + 4, roomRect.y + 8, roomRect.w, roomRect.h);
       ctx.drawImage(bgImg, roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+      drawUniversalSubtleMapLife(ctx, roomRect, bgImg, nowMs);
     }
 
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });

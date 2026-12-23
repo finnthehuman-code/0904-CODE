@@ -4604,14 +4604,104 @@
       ctx.restore();
     }
 
-    // Subtle breathing clean-air emerald LED indicator on the room air purifier
-    const purLed = uvToScreen(0.608, 0.476);
-    const ledPulse = 0.65 + Math.sin((nowMs || 0) * 0.0032) * 0.35;
+    // 3. Subtle Living Home Room Appliance, Steam & Air-Mote Motion (60fps, zero allocations)
+    const tMs = nowMs || 0;
     ctx.save();
-    ctx.fillStyle = `rgba(52, 211, 153, ${(0.55 * ledPulse).toFixed(2)})`;
+
+    // (a) Air Purifier breathing clean-air emerald ring + rising negative-ion micro-motes
+    const purLed = uvToScreen(0.608, 0.476);
+    const ledPulse = 0.65 + Math.sin(tMs * 0.0032) * 0.35;
+    ctx.fillStyle = `rgba(52, 211, 153, ${(0.58 * ledPulse).toFixed(2)})`;
     ctx.beginPath();
-    ctx.arc(purLed.x, purLed.y, Math.max(1.8, roomRect.w * 0.0028), 0, Math.PI * 2);
+    ctx.arc(purLed.x, purLed.y, Math.max(1.8, roomRect.w * 0.0030), 0, Math.PI * 2);
     ctx.fill();
+    for (let i = 0; i < 3; i++) {
+      const ph = ((tMs * 0.00038 + i * 0.333) % 1);
+      const mp = uvToScreen(0.608 + Math.sin(ph * 5 + i) * 0.007, 0.470 - ph * 0.048);
+      ctx.fillStyle = `rgba(167, 243, 208, ${(Math.sin(ph * Math.PI) * 0.32).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(mp.x, mp.y, 1.3 + ph * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // (b) Wall Air-Conditioner status LED & delicate cool-breeze ribbons from louver
+    const acLed = uvToScreen(0.782, 0.358);
+    const acPulse = 0.6 + Math.sin(tMs * 0.0026 + 1.2) * 0.4;
+    ctx.fillStyle = `rgba(56, 189, 248, ${(0.52 * acPulse).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(acLed.x, acLed.y, Math.max(1.5, roomRect.w * 0.0024), 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.25;
+    for (let b = 0; b < 3; b++) {
+      const ph = ((tMs * 0.00045 + b * 0.333) % 1);
+      const a = Math.sin(ph * Math.PI) * 0.14;
+      const p0 = uvToScreen(0.712 + b * 0.022 - ph * 0.018, 0.350 + b * 0.008 + ph * 0.026);
+      const p1 = uvToScreen(0.692 + b * 0.022 - ph * 0.032, 0.366 + b * 0.008 + ph * 0.042);
+      ctx.strokeStyle = `rgba(186, 230, 253, ${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.quadraticCurveTo((p0.x + p1.x) * 0.5 - 4, (p0.y + p1.y) * 0.5 + 3, p1.x, p1.y);
+      ctx.stroke();
+    }
+
+    // (c) Microwave subtle 1Hz digital clock colon blink & Desktop PC tower RGB cooling fan breath
+    const mwBlink = Math.sin(tMs * 0.00628) > -0.15 ? 0.55 : 0.14;
+    const mwPos = uvToScreen(0.474, 0.304);
+    ctx.fillStyle = `rgba(74, 222, 128, ${mwBlink.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(mwPos.x, mwPos.y, Math.max(1.3, roomRect.w * 0.0020), 0, Math.PI * 2);
+    ctx.fill();
+
+    const rgbPos = uvToScreen(0.268, 0.525);
+    const hueMix = (Math.sin(tMs * 0.0018) + 1) * 0.5;
+    const rRad = roomRect.w * 0.022;
+    const rg = ctx.createRadialGradient(rgbPos.x, rgbPos.y, 1, rgbPos.x, rgbPos.y, rRad);
+    rg.addColorStop(0, hueMix > 0.5 ? 'rgba(244, 114, 182, 0.22)' : 'rgba(56, 189, 248, 0.22)');
+    rg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(rgbPos.x, rgbPos.y, rRad, 0, Math.PI * 2);
+    ctx.fill();
+
+    // (d) Tiny warm ceramic tea mug & lazy rising steam wisps on wooden study desk
+    const mugP = uvToScreen(0.312, 0.614);
+    const mSc = Math.max(0.75, roomRect.w / 820);
+    ctx.fillStyle = '#fffbeb';
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.roundRect(mugP.x - 3.5 * mSc, mugP.y - 3.2 * mSc, 7.0 * mSc, 6.2 * mSc, 1.8 * mSc);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#b45309';
+    ctx.beginPath();
+    ctx.ellipse(mugP.x, mugP.y - 2.4 * mSc, 2.4 * mSc, 0.9 * mSc, 0, 0, Math.PI * 2);
+    ctx.fill();
+    for (let s = 0; s < 2; s++) {
+      const ph = ((tMs * 0.00072 + s * 0.5) % 1);
+      ctx.fillStyle = `rgba(255, 255, 255, ${(Math.sin(ph * Math.PI) * 0.36).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(mugP.x + Math.sin(ph * 5 + s * 2) * 2.2, mugP.y - 4.5 * mSc - ph * 11, 1.3 + ph * 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // (e) Gentle sunlit room air dust motes drifting across the cozy bedroom even when mood lamp is off
+    if (!state.warmMoodOn) {
+      for (let d = 0; d < 8; d++) {
+        const ph = ((tMs * 0.00018 + d * 0.125) % 1);
+        const du = 0.28 + ((d * 0.063) % 0.44) + Math.sin(ph * Math.PI * 2 + d) * 0.015;
+        const dv = 0.68 - ph * 0.26;
+        const dp = uvToScreen(du, dv);
+        const da = Math.sin(ph * Math.PI) * (state.lighting === 'night' ? 0.14 : 0.26);
+        ctx.fillStyle = `rgba(255, 248, 220, ${da.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(dp.x, dp.y, 1.2 + (d % 2) * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     ctx.restore();
   }
 
