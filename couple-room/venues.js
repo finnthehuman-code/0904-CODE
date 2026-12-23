@@ -431,20 +431,20 @@
       isWide: true,
       defaultZoom: 1.33,
       charScale: 0.196,
-      spawnGirl: { u: 0.44, v: 0.63 },
-      spawnBoy:  { u: 0.53, v: 0.65 },
-      bounds: { minU: 0.19, maxU: 0.88, minV: 0.51, maxV: 0.91 },
+      spawnGirl: { u: 0.41, v: 0.72 },
+      spawnBoy:  { u: 0.51, v: 0.74 },
+      bounds: { minU: 0.19, maxU: 0.88, minV: 0.54, maxV: 0.91 },
       hotspots: [
-        { id: 'cinema_screen',   label: '🎬 대형 야외 스크린 상영 테마 전환!',       hitU: 0.572, hitV: 0.365, hitR: 0.115, action: 'cinema_change_film' },
-        { id: 'cinema_beanbags', label: '🛋️ 커플 빈백 소파에 나란히 앉아 스크린 감상', hitU: 0.398, hitV: 0.745, hitR: 0.115, seats: [{ u: 0.324, v: 0.706, pose: 'sit_bed_1', facing: 1 }, { u: 0.472, v: 0.785, pose: 'sit_bed_2', facing: 1 }] },
-        { id: 'cinema_popcorn',  label: '🍿 스트라이프 카트 카라멜 팝콘 & 콜라',      hitU: 0.145, hitV: 0.505, hitR: 0.095, walkU: 0.236, walkV: 0.585, action: 'cinema_popcorn' },
-        { id: 'cinema_wine',     label: '🍷 루프탑 캔들라이트 와인 테이블 마주 앉기',  hitU: 0.812, hitV: 0.748, hitR: 0.088, seats: [{ u: 0.758, v: 0.728, pose: 'sit_chair', facing: 1 }, { u: 0.865, v: 0.775, pose: 'sit_chair', facing: -1 }] }
+        { id: 'cinema_screen',   label: '🎬 대형 야외 스크린 · 유튜브 실시간 영사하기!', hitU: 0.572, hitV: 0.365, hitR: 0.115, action: 'cinema_youtube' },
+        { id: 'cinema_beanbags', label: '🛋️ 커플 빈백 소파에 나란히 앉아 스크린 감상',   hitU: 0.398, hitV: 0.745, hitR: 0.115, seats: [{ u: 0.324, v: 0.706, pose: 'sit_bed_1', facing: 1 }, { u: 0.472, v: 0.785, pose: 'sit_bed_2', facing: 1 }] },
+        { id: 'cinema_popcorn',  label: '🍿 스트라이프 카트 카라멜 팝콘 & 콜라',        hitU: 0.145, hitV: 0.505, hitR: 0.095, walkU: 0.236, walkV: 0.585, action: 'cinema_popcorn' },
+        { id: 'cinema_wine',     label: '🍷 루프탑 캔들라이트 와인 테이블 마주 앉기',    hitU: 0.812, hitV: 0.748, hitR: 0.088, seats: [{ u: 0.758, v: 0.728, pose: 'sit_chair', facing: 1 }, { u: 0.865, v: 0.775, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
-        { id: 'cinema_watch',       label: '🛋️ 빈백 영화 감상' },
+        { id: 'cinema_youtube',     label: '📺 유튜브 스크린 영사' },
+        { id: 'cinema_watch',       label: '🛋️ 빈백 감상' },
         { id: 'cinema_popcorn',     label: '🍿 팝콘 & 콜라' },
-        { id: 'cinema_change_film', label: '🎞️ 상영작 전환' },
-        { id: 'cinema_youtube',     label: '📺 유튜브 시네마' },
+        { id: 'cinema_change_film', label: '🎞️ 무드 필름' },
         { id: 'cinema_wine',        label: '🍷 루프탑 와인' }
       ]
     },
@@ -615,9 +615,9 @@
   let coinArcs = [];
   let fountainWish = { text: '', expiresAt: 0 };
 
-  // Lake Park Ducks & Swan Couple
-  let parkDucks = { u: 0.68, v: 0.16, targetU: 0.56, targetV: 0.15, dir: -1 };
-  let parkSwans = { u: 0.82, v: 0.12, targetU: 0.72, targetV: 0.13, dir: -1 };
+  // Lake Park Ducks (Mother + 2 Trailing Ducklings) & Swan Couple
+  let parkDucks = { u: 0.68, v: 0.16, targetU: 0.56, targetV: 0.15, dir: -1, flipSmooth: 1, trail: [] };
+  let parkSwans = { u: 0.82, v: 0.12, targetU: 0.72, targetV: 0.13, dir: -1, flipSmooth: 1 };
   let lakeRipples = [];
 
   // Cafe & Board Cafe
@@ -636,18 +636,18 @@
   let campShootingStars = [];
   let campBbqUntil = 0;
 
-  // v14 New Venues (Rooftop Cinema, Night Market Wish Lanterns, Sunset Yacht Dolphins & Titanic) + Walk-Then-Perform Choreography!
-  let cinemaChannel = 0; // 0: Starlight Romance, 1: Summer Fireworks Film, 2: Sunset Ocean Film
+  // v19 Calibrated Rooftop Cinema Projector Screen Inner Bezel Quad (Sub-Pixel Verified on 1344x756 venue_cinema.jpg!)
+  let cinemaChannel = 0; // 0: Native Twilight Cloudscape, 1: Rosy Aurora Tint, 2: Golden Sunset Tint
   const CINEMA_FILMS = [
-    { title: '🌠 별빛 도심 로맨스', c0: '#0f172a', c1: '#312e81', c2: '#be185d' },
-    { title: '🎆 한여름 밤 불꽃축제', c0: '#1e1b4b', c1: '#4c1d95', c2: '#db2777' },
-    { title: '🌊 에메랄드 선셋 크루즈', c0: '#0c4a6e', c1: '#0284c7', c2: '#f97316' }
+    { title: '🌠 황혼의 도심 별빛 필름', tint: 'rgba(56, 189, 248, 0.06)', beam: 'rgba(125, 211, 252, 0.13)' },
+    { title: '🌸 로즈 오로라 로맨스 필름', tint: 'rgba(244, 114, 182, 0.18)', beam: 'rgba(244, 114, 182, 0.15)' },
+    { title: '🌅 골든 아워 노을 필름', tint: 'rgba(251, 146, 60, 0.18)', beam: 'rgba(253, 224, 71, 0.15)' }
   ];
   const CINEMA_SCREEN_QUAD = [
-    { u: 0.468, v: 0.214 },
-    { u: 0.676, v: 0.258 },
-    { u: 0.674, v: 0.520 },
-    { u: 0.468, v: 0.456 }
+    { u: 0.4702, v: 0.2116 }, // TL
+    { u: 0.6734, v: 0.2545 }, // TR
+    { u: 0.6728, v: 0.5198 }, // BR
+    { u: 0.4702, v: 0.4537 }  // BL
   ];
   let skyLanterns = []; // { u, v, driftU, speedV, label, bornAt }
   let nmTableFoodUntil = 0;
@@ -937,7 +937,7 @@
       u: s.u, v: s.v, homeU: s.u, homeV: s.v,
       targetU: s.u, targetV: s.v,
       dir: s.dir,
-      flying: false, flyTimer: 0, vu: 0, vv: 0,
+      flying: false, flyTimer: 0, flyDur: 2.6, vu: 0, vv: 0,
       phase: idx * 1.35, wingPhase: idx * 0.9,
       pecking: idx % 2 === 0, hopPhase: 0
     }));
@@ -986,6 +986,15 @@
     // In Zoo, the stone promenade curves gently down on the right side in front of the wooden fence
     if (id === 'zoo') {
       minV = Math.max(0.63, 0.63 + Math.max(0, cu - 0.40) * 0.24);
+    } else if (id === 'cinema') {
+      // Keep characters naturally on the wooden viewing deck in front of the outdoor projector truss!
+      if (cu >= 0.42 && cu <= 0.72) {
+        minV = 0.685 + (cu - 0.42) * 0.14;
+      } else if (cu > 0.72) {
+        minV = 0.61;
+      } else {
+        minV = 0.56;
+      }
     }
     return {
       u: cu,
@@ -1126,10 +1135,13 @@
     const wallSec = Date.now() / 1000;
     ferrisAngle = (wallSec * 0.34) % (Math.PI * 2);
     carouselAngle = (wallSec * 0.92) % (Math.PI * 2);
-    vikingAngle = Math.sin(wallSec * 1.85) * 0.72; // Thrilling ±41° pendulum!
+    // Gravity-pendulum harmonics: lingers naturally at high apexes and accelerates thrillingly through bottom!
+    const vkPhase = wallSec * 1.82;
+    vikingAngle = (Math.sin(vkPhase) - 0.11 * Math.sin(vkPhase * 3)) * 0.70;
     teacupAngle = (wallSec * 1.35) % (Math.PI * 2);
+    const burnerLift = Math.max(0, Math.sin(wallSec * 3.2)) * 0.004;
     skyBalloonPos.u = 0.58 + Math.sin(wallSec * 0.16) * 0.24;
-    skyBalloonPos.v = 0.13 + Math.cos(wallSec * 0.34) * 0.022;
+    skyBalloonPos.v = 0.132 + Math.cos(wallSec * 0.33) * 0.020 - burnerLift;
 
     if (currentVenue === 'home') return;
     ensureAmbientMotifs();
@@ -1294,8 +1306,11 @@
       });
 
       jellySwarm.forEach(jl => {
-        jl.u = jl.baseU + Math.sin(wallSec * 0.55 + jl.phase) * 0.032;
-        jl.v = 0.28 + Math.cos(wallSec * 0.72 + jl.phase) * 0.13;
+        // Realistic bell-contraction jet-and-glide propulsion!
+        const cyc = wallSec * 1.75 + jl.phase;
+        const jet = Math.sin(cyc) - 0.22 * Math.cos(cyc * 2);
+        jl.u = jl.baseU + Math.sin(wallSec * 0.52 + jl.phase) * 0.032;
+        jl.v = 0.28 + Math.cos(wallSec * 0.68 + jl.phase) * 0.12 - jet * 0.014;
       });
 
       const inHeartShow = Date.now() < fishHeartUntil;
@@ -1339,36 +1354,44 @@
       });
     }
 
-    // 2. Safari & Healing Zoo Living Animals Simulation!
+    // 2. Safari & Healing Zoo Living Animals Simulation (Organic Stroll -> Pause/Graze -> Stroll Cadence!)
     if (currentVenue === 'zoo') {
       const now = Date.now();
       const g = zooState.giraffe;
+      const gGait = Math.max(0, Math.min(1, Math.sin(wallSec * 0.55 + 0.4) * 0.85 + 0.45));
+      g.gait = gGait;
       if (now < g.feedUntil) {
         g.u += (0.19 - g.u) * 2.2 * dtSec;
         g.v += (0.52 - g.v) * 2.2 * dtSec;
+        g.gait = Math.min(1, Math.hypot(0.19 - g.u, 0.52 - g.v) * 18);
       } else {
-        g.u += g.dir * 0.018 * dtSec;
-        g.v += (0.46 - g.v) * 1.2 * dtSec;
+        g.u += g.dir * 0.021 * gGait * dtSec;
+        g.v += (0.46 + Math.sin(wallSec * 0.35) * 0.012 - g.v) * 1.2 * dtSec;
         if (g.u > 0.25) g.dir = -1;
         if (g.u < 0.11) g.dir = 1;
       }
 
       const el = zooState.elephant;
+      const elGait = Math.max(0, Math.min(1, Math.sin(wallSec * 0.68 + 2.1) * 0.85 + 0.48));
+      el.gait = elGait;
       if (now < el.feedUntil) {
         el.u += (0.29 - el.u) * 2.2 * dtSec;
         el.v += (0.53 - el.v) * 2.2 * dtSec;
+        el.gait = Math.min(1, Math.hypot(0.29 - el.u, 0.53 - el.v) * 18);
       } else {
-        el.u += el.dir * 0.022 * dtSec;
-        el.v += (0.48 - el.v) * 1.2 * dtSec;
+        el.u += el.dir * 0.024 * elGait * dtSec;
+        el.v += (0.48 + Math.cos(wallSec * 0.42) * 0.010 - el.v) * 1.2 * dtSec;
         if (el.u > 0.34) el.dir = -1;
         if (el.u < 0.23) el.dir = 1;
       }
 
       zooState.penguins.forEach((pg, idx) => {
-        pg.u += pg.dir * (0.025 + idx * 0.005) * dtSec;
-        if (pg.u > 0.815) pg.dir = -1;
-        if (pg.u < 0.725) pg.dir = 1;
-        if (pg.hop > 0) pg.hop = Math.max(0, pg.hop - dtSec * 2.8);
+        const pgPause = Math.max(0.15, Math.min(1, Math.sin(wallSec * 0.9 + idx * 1.9) * 0.6 + 0.65));
+        pg.gait = pgPause;
+        pg.u += pg.dir * (0.026 + idx * 0.005) * pgPause * dtSec;
+        if (pg.u > 0.815) { pg.dir = -1; if (pg.hop <= 0) pg.hop = 0.85; }
+        if (pg.u < 0.725) { pg.dir = 1;  if (pg.hop <= 0) pg.hop = 0.85; }
+        if (pg.hop > 0) pg.hop = Math.max(0, pg.hop - dtSec * 2.6);
       });
 
       zooState.treats = zooState.treats.filter(t => now - t.bornAt < 3500);
@@ -1405,7 +1428,8 @@
             const ch = chars?.[r];
             if (ch?.inRoom && Math.hypot(ch.u - dv.u, ch.v - dv.v) < 0.068 && !plazaSeeds.length) {
               dv.flying = true;
-              dv.flyTimer = 2.6;
+              dv.flyDur = 2.5 + (idx % 3) * 0.25;
+              dv.flyTimer = dv.flyDur;
               const ang = Math.atan2(dv.v - ch.v, dv.u - ch.u);
               dv.vu = Math.cos(ang) * 0.21;
               dv.vv = Math.sin(ang) * 0.14 - 0.09;
@@ -1445,7 +1469,7 @@
       coinArcs = coinArcs.filter(c => nowMs - c.bornAt < 750);
     }
 
-    // 4. Lake Park Illustrated Swan Couple & Mallard Duck Family
+    // 4. Lake Park Illustrated Swan Couple & Mallard Duck Family (+ 2 Trailing Baby Ducklings!)
     if (currentVenue === 'park') {
       const du = parkDucks.targetU - parkDucks.u;
       const dv = parkDucks.targetV - parkDucks.v;
@@ -1458,6 +1482,12 @@
         parkDucks.dir = du >= 0 ? 1 : -1;
         parkDucks.u += (du / dist) * spd * dtSec;
         parkDucks.v += (dv / dist) * spd * dtSec;
+      }
+      const targetDuckFlip = parkDucks.dir === 1 ? -1 : 1;
+      parkDucks.flipSmooth = (parkDucks.flipSmooth ?? targetDuckFlip) + (targetDuckFlip - (parkDucks.flipSmooth ?? targetDuckFlip)) * Math.min(1, dtSec * 9);
+      if (!parkDucks.trail.length || Math.hypot(parkDucks.u - parkDucks.trail[0].u, parkDucks.v - parkDucks.trail[0].v) > 0.008) {
+        parkDucks.trail.unshift({ u: parkDucks.u, v: parkDucks.v, dir: parkDucks.dir });
+        if (parkDucks.trail.length > 14) parkDucks.trail.pop();
       }
 
       const sdu = parkSwans.targetU - parkSwans.u;
@@ -1472,6 +1502,8 @@
         parkSwans.u += (sdu / sdist) * sspd * dtSec;
         parkSwans.v += (sdv / sdist) * sspd * dtSec;
       }
+      const targetSwanFlip = parkSwans.dir === 1 ? -1 : 1;
+      parkSwans.flipSmooth = (parkSwans.flipSmooth ?? targetSwanFlip) + (targetSwanFlip - (parkSwans.flipSmooth ?? targetSwanFlip)) * Math.min(1, dtSec * 7.5);
       lakeRipples = lakeRipples.filter(r => nowMs - r.bornAt < 1600);
     }
 
@@ -1696,7 +1728,8 @@
       const a = ferrisAngle + (i * Math.PI * 2) / numCabins;
       const px = hub.x + Math.cos(a) * spokeR;
       const py = hub.y + Math.sin(a) * spokeR;
-      const tilt = Math.sin(nowMs * 0.0024 + i * 1.1) * 0.045;
+      // Gravity-damped angular pendulum lag + gentle breeze sway!
+      const tilt = -Math.cos(a) * 0.052 + Math.sin(nowMs * 0.0024 + i * 1.1) * 0.034;
       const isVip = i === 0 && (girlRiding || boyRiding);
 
       if (isImgReady(cabImg)) {
@@ -1796,14 +1829,16 @@
     for (let k = 0; k < 6; k++) {
       const theta = carouselAngle + (k * Math.PI * 2) / 6;
       const bobPhase = carouselAngle * 3 + k * 1.4;
+      // Asymmetric dressage canter curve: brisk upward bound, graceful crest hang, cushioned descent!
+      const canterWave = Math.sin(bobPhase) + 0.22 * Math.sin(bobPhase * 2);
       horses.push({
         idx: k,
         theta,
         depth: Math.sin(theta),
         x: center.x + Math.cos(theta) * rx,
         floorY: center.y + Math.sin(theta) * ry,
-        bob: Math.sin(bobPhase) * (roomRect.h * 0.013),
-        pitch: Math.cos(bobPhase) * 0.055
+        bob: canterWave * (roomRect.h * 0.013),
+        pitch: (Math.cos(bobPhase) + 0.18 * Math.cos(bobPhase * 2)) * 0.058
       });
     }
     horses.sort((a, b) => a.depth - b.depth);
@@ -1949,16 +1984,25 @@
     const girlViking = getThemeRideActiveType('girl') === 'viking';
     const boyViking = getThemeRideActiveType('boy') === 'viking';
     if (girlViking || boyViking) {
-      // Clip riders at wooden gunwale line so lower bodies sit naturally INSIDE the Viking boat!
+      // Clip riders at wooden gunwale line + centrifugal inertia counter-lean!
       ctx.save();
       ctx.beginPath();
       ctx.rect(-shipW * 0.34, armLen - shipH * 0.72, shipW * 0.68, shipH * 0.66);
       ctx.clip();
+      const riderLean = -vikingAngle * 0.18;
       if (girlViking) {
-        drawRiderPortraitInBox(ctx, 'girl', -shipW * 0.07, armLen - shipH * 0.14, shipH * 0.62, 'sit');
+        ctx.save();
+        ctx.translate(-shipW * 0.07, armLen - shipH * 0.14);
+        ctx.rotate(riderLean);
+        drawRiderPortraitInBox(ctx, 'girl', 0, 0, shipH * 0.62, 'emote_laugh');
+        ctx.restore();
       }
       if (boyViking) {
-        drawRiderPortraitInBox(ctx, 'boy', shipW * 0.09, armLen - shipH * 0.15, shipH * 0.62, 'sit');
+        ctx.save();
+        ctx.translate(shipW * 0.09, armLen - shipH * 0.15);
+        ctx.rotate(riderLean);
+        drawRiderPortraitInBox(ctx, 'boy', 0, 0, shipH * 0.62, 'emote_laugh');
+        ctx.restore();
       }
       ctx.restore();
     }
@@ -2024,14 +2068,15 @@
 
     const cups = [0, 1, 2].map(i => {
       const th = teacupAngle + (i * Math.PI * 2) / 3;
-      const selfSpin = -teacupAngle * 2.5 + i * 2.1;
+      const selfSpin = -teacupAngle * 2.6 + i * 2.1;
       return {
         idx: i,
         depth: Math.sin(th),
         x: center.x + Math.cos(th) * rx,
         y: center.y + Math.sin(th) * ry + 4,
-        wobble: Math.sin(selfSpin) * 0.075,
-        spinSquash: 0.95 + Math.cos(selfSpin) * 0.05
+        // Epicyclic centrifugal outward bank + cup spin wobble!
+        wobble: Math.sin(selfSpin) * 0.078 + Math.cos(th) * 0.036,
+        spinSquash: 0.94 + Math.cos(selfSpin) * 0.06
       };
     });
     cups.sort((a, b) => a.depth - b.depth);
@@ -2627,11 +2672,16 @@
       const dw = roomRect.w * bc.scale;
       const dh = dw * (im.naturalHeight / im.naturalWidth);
       const facingFlip = bc.speed > 0 ? -1 : 1;
-      const swimSquash = 1 + Math.sin(nowMs * 0.0032 + bc.phase) * 0.032;
+      const wavePh = nowMs * 0.0032 + bc.phase;
+      const swimSquash = 1 + Math.sin(wavePh) * 0.034;
+      const cruisePitch = Math.cos(nowMs * 0.00095 + bc.phase) * -0.065;
+      const finShear = (bc.id === 'manta' || bc.id === 'turtle') ? Math.sin(wavePh * 1.25) * 0.048 : Math.sin(wavePh) * 0.025;
 
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.scale(facingFlip * swimSquash, 1 / swimSquash);
+      ctx.rotate(cruisePitch);
+      ctx.transform(1, 0, finShear, 1, 0, 0);
       ctx.globalAlpha = 0.96;
       ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
       ctx.restore();
@@ -2650,15 +2700,18 @@
       }
     });
 
-    // 4. Pulsing Bioluminescent Jellyfish
+    // 4. Pulsing Bioluminescent Jellyfish (Realistic Bell-Contraction Jet & Tentacle Trailing!)
     const jImg = getImg('assets/fish_jellyfish.png');
     if (isImgReady(jImg)) {
       const glowCol = JELLY_TINTS[jellyColorIdx % JELLY_TINTS.length];
       jellySwarm.forEach(jl => {
         const p = uv2s(jl.u, jl.v);
-        const pulse = Math.sin(nowMs * 0.0032 + jl.phase);
-        const sx = 1 + pulse * 0.08;
-        const sy = 1 - pulse * 0.07;
+        const cyc = nowMs * 0.00175 + jl.phase;
+        const contract = Math.sin(cyc);
+        // Bell contracts narrow & tall during upward jet, then flares wide during slow glide!
+        const sx = 1 - contract * 0.11;
+        const sy = 1 + contract * 0.10;
+        const driftTilt = Math.cos(nowMs * 0.00052 + jl.phase) * 0.08;
         const dh = roomRect.h * jl.scale * 1.45;
         const dw = dh * (jImg.naturalWidth / jImg.naturalHeight);
 
@@ -2670,14 +2723,15 @@
 
         ctx.save();
         ctx.translate(p.x, p.y);
+        ctx.rotate(driftTilt);
         ctx.scale(sx, sy);
-        ctx.globalAlpha = 0.92;
+        ctx.globalAlpha = 0.93;
         ctx.drawImage(jImg, -dw * 0.5, -dh * 0.5, dw, dh);
         ctx.restore();
       });
     }
 
-    // 5. 27 Schooling Clownfish, Butterflyfish & Royal Angelfish
+    // 5. 27 Schooling Clownfish, Butterflyfish & Royal Angelfish (True Swim-Vector Pitch & Tail Undulation!)
     tropicalSchool.forEach(f => {
       const im = getImg(f.sprite);
       if (!isImgReady(im)) return;
@@ -2685,11 +2739,17 @@
       const dw = roomRect.w * f.scale;
       const dh = dw * (im.naturalHeight / im.naturalWidth);
       const flip = f.vu > 0 ? -1 : 1;
-      const wiggle = 1 + Math.sin(nowMs * 0.012 + f.phase) * 0.05;
+      const tailWave = Math.sin(nowMs * 0.013 + f.phase);
+      const wiggle = 1 + tailWave * 0.045;
+      const vyLocal = (f.vv || 0) + Math.sin(nowMs * 0.0018 + f.phase) * 0.015;
+      // Native fish sprites face LEFT (-X), so diving (+vyLocal) pitches counter-clockwise (-angle in local space)
+      const swimPitch = Math.max(-0.34, Math.min(0.34, -Math.atan2(vyLocal, Math.abs(f.vu) + 0.025) * 0.78));
 
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.scale(flip * wiggle, 1);
+      ctx.rotate(swimPitch);
+      ctx.transform(1, 0, tailWave * 0.045, 1, 0, 0);
       ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
       ctx.restore();
     });
@@ -2734,17 +2794,21 @@
       const gw = gh * (girImg.naturalWidth / girImg.naturalHeight);
       const flip = g.dir === 1 ? -1 : 1;
       const isFed = now < g.feedUntil;
-      const stride = Math.sin(nowMs * 0.0042);
-      const stepBob = Math.abs(stride) * 3.2;
-      const gaitShear = isFed ? 0 : stride * 0.042;
-      const neckDip = isFed ? (-0.12 + Math.sin(nowMs * 0.012) * 0.035) : (Math.sin(nowMs * 0.0022) * 0.032);
+      const gaitAmt = g.gait ?? 1;
+      const stride = Math.sin(nowMs * 0.0044) * gaitAmt;
+      const stepBob = Math.abs(stride) * 3.4;
+      const gaitShear = isFed ? 0 : stride * 0.044;
+      const grazeAmt = 1 - gaitAmt;
+      const neckDip = isFed
+        ? (-0.12 + Math.sin(nowMs * 0.012) * 0.035)
+        : (-0.075 * grazeAmt + Math.sin(nowMs * 0.0024) * 0.028);
 
       ctx.fillStyle = 'rgba(92, 64, 28, 0.22)';
       ctx.beginPath(); ctx.ellipse(gp.x, gp.y - 2, gw * 0.34, gw * 0.11, 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.save();
       ctx.translate(gp.x, gp.y - stepBob);
-      ctx.scale(flip, 1);
+      ctx.scale(flip, 1 + Math.sin(nowMs * 0.003) * 0.008);
       ctx.transform(1, 0, gaitShear, 1, 0, 0);
       ctx.rotate(neckDip);
       ctx.drawImage(girImg, -gw * 0.5, -gh, gw, gh);
@@ -2765,9 +2829,10 @@
       const eh = roomRect.h * 0.150;
       const ew = eh * (eleImg.naturalWidth / eleImg.naturalHeight);
       const flip = el.dir === 1 ? -1 : 1;
-      const stride = Math.sin(nowMs * 0.0052);
+      const gaitAmt = el.gait ?? 1;
+      const stride = Math.sin(nowMs * 0.0054) * gaitAmt;
       const stepBob = Math.abs(stride) * 3.8;
-      const earSquash = 1 + Math.sin(nowMs * 0.008) * 0.025;
+      const earSquash = 1 + Math.sin(nowMs * 0.0075) * 0.026;
       const spraying = (Math.sin(nowMs * 0.0018) > 0.22) || now < el.feedUntil;
 
       ctx.fillStyle = 'rgba(92, 64, 28, 0.22)';
@@ -2902,8 +2967,11 @@
         const fp = uv2s(fl.u, fl.v);
         const fh = roomRect.h * 0.144;
         const fw = fh * (flmImg.naturalWidth / flmImg.naturalHeight);
-        const dipWave = Math.sin(nowMs * 0.0024 + fl.phase);
-        const sway = dipWave > 0.65 ? -0.18 : dipWave * 0.045;
+        // Smooth eased S-neck foraging dip (zero abrupt angle snap!)
+        const dipRaw = Math.sin(nowMs * 0.0022 + fl.phase);
+        const dipBlend = Math.max(0, Math.min(1, (dipRaw - 0.35) / 0.55));
+        const smoothDip = dipBlend * dipBlend * (3 - 2 * dipBlend);
+        const sway = dipRaw * 0.038 - smoothDip * 0.17;
         const rip = ((nowMs * 0.0016 + idx * 0.5) % 1);
 
         ctx.strokeStyle = `rgba(255, 255, 255, ${(0.62 - rip * 0.45).toFixed(2)})`;
@@ -2925,16 +2993,19 @@
         const pp = uv2s(pg.u, pg.v);
         const ph = roomRect.h * 0.108;
         const pw = ph * (pgImg.naturalWidth / pgImg.naturalHeight);
-        const waddle = Math.sin(nowMs * 0.011 + idx * 2) * 0.095;
-        const autoHop = Math.max(0, Math.sin(nowMs * 0.0035 + idx * 2.4) - 0.72) * 28;
-        const hopPx = Math.sin(pg.hop * Math.PI) * 18 + autoHop;
+        const gaitAmt = pg.gait ?? 1;
+        const waddleCycle = nowMs * 0.012 + idx * 2;
+        const waddle = Math.sin(waddleCycle) * 0.105 * gaitAmt;
+        const stepTap = Math.abs(Math.sin(waddleCycle)) * 2.4 * gaitAmt;
+        const hopPx = Math.sin(pg.hop * Math.PI) * 16 + stepTap;
+        const hopSquash = pg.hop > 0 ? (1 + Math.sin(pg.hop * Math.PI * 2) * 0.06) : 1;
 
         ctx.fillStyle = 'rgba(30, 58, 78, 0.20)';
         ctx.beginPath(); ctx.ellipse(pp.x, pp.y - 2, pw * 0.36, pw * 0.12, 0, 0, Math.PI * 2); ctx.fill();
 
         ctx.save();
         ctx.translate(pp.x, pp.y - hopPx);
-        ctx.scale(pg.dir === 1 ? -1 : 1, 1);
+        ctx.scale((pg.dir === 1 ? -1 : 1) * (2 - hopSquash), hopSquash);
         ctx.rotate(waddle);
         ctx.drawImage(pgImg, -pw * 0.5, -ph, pw, ph);
         ctx.restore();
@@ -3317,151 +3388,216 @@
     ctx.restore();
   }
 
+  // Perspective-interpolated 14-strip quad image renderer (Zero white skew triangle gap on true perspective screens!)
+  function drawPerspectiveImageQuad(ctx, img, tl, tr, br, bl, strips = 14) {
+    if (!isImgReady(img)) return;
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    // Crop 16:9 center slice of YouTube 4:3 hqdefault thumbnail (removes black top/bottom letterbox bars!)
+    const targetAspect = 16 / 9;
+    const srcAspect = iw / Math.max(1, ih);
+    let syBase = 0, shTotal = ih;
+    if (srcAspect < targetAspect * 0.92) {
+      shTotal = iw / targetAspect;
+      syBase = (ih - shTotal) * 0.5;
+    }
+
+    for (let i = 0; i < strips; i++) {
+      const t0 = i / strips;
+      const t1 = Math.min(1, (i + 1.04) / strips); // 4% strip overlap eliminates hairline seams
+      const dt = Math.max(1e-4, t1 - t0);
+
+      const lx0 = tl.x + (bl.x - tl.x) * t0;
+      const ly0 = tl.y + (bl.y - tl.y) * t0;
+      const rx0 = tr.x + (br.x - tr.x) * t0;
+      const ry0 = tr.y + (br.y - tr.y) * t0;
+
+      const lx1 = tl.x + (bl.x - tl.x) * t1;
+      const ly1 = tl.y + (bl.y - tl.y) * t1;
+      const rx1 = tr.x + (br.x - tr.x) * t1;
+      const ry1 = tr.y + (br.y - tr.y) * t1;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(lx0, ly0);
+      ctx.lineTo(rx0, ry0);
+      ctx.lineTo(rx1, ry1);
+      ctx.lineTo(lx1, ly1);
+      ctx.closePath();
+      ctx.clip();
+
+      const sw = iw;
+      const sh = Math.max(1, shTotal * dt);
+      const sy = syBase + shTotal * t0;
+
+      ctx.transform(
+        (rx0 - lx0) / sw,
+        (ry0 - ly0) / sw,
+        (lx1 - lx0) / sh,
+        (ly1 - ly0) / sh,
+        lx0,
+        ly0
+      );
+      ctx.drawImage(img, 0, sy, sw, sh, 0, 0, sw, sh);
+      ctx.restore();
+    }
+  }
+
   function drawRooftopCinemaAmbience(ctx, roomRect, nowMs) {
     const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const ytProjected = Boolean(window.CoupleYouTube?.isProjected?.());
     const ytActive = Boolean(window.CoupleYouTube?.isActive?.());
+    const ytSnap = window.CoupleYouTube?.getSnapshot?.();
     const film = CINEMA_FILMS[cinemaChannel % CINEMA_FILMS.length];
+
+    const tl = uv2s(CINEMA_SCREEN_QUAD[0].u, CINEMA_SCREEN_QUAD[0].v);
+    const tr = uv2s(CINEMA_SCREEN_QUAD[1].u, CINEMA_SCREEN_QUAD[1].v);
+    const br = uv2s(CINEMA_SCREEN_QUAD[2].u, CINEMA_SCREEN_QUAD[2].v);
+    const bl = uv2s(CINEMA_SCREEN_QUAD[3].u, CINEMA_SCREEN_QUAD[3].v);
+    const scCenter = uv2s(0.572, 0.365);
+
     ctx.save();
 
-    // 1. Subtle Atmospheric Cinema Projector Light Cone onto Wooden Deck
-    const scCenter = uv2s(0.572, 0.48);
+    // 1. Volumetric Projector Light Cone + Floating Golden Cinema Dust Motes onto Teak Deck
     const deckTarget = uv2s(0.40, 0.74);
     const coneGrad = ctx.createLinearGradient(scCenter.x, scCenter.y, deckTarget.x, deckTarget.y);
-    coneGrad.addColorStop(0, ytActive ? 'rgba(244, 63, 94, 0.14)' : 'rgba(125, 211, 252, 0.14)');
+    coneGrad.addColorStop(0, ytActive ? 'rgba(56, 189, 248, 0.16)' : film.beam);
     coneGrad.addColorStop(1, 'rgba(125, 211, 252, 0)');
     ctx.fillStyle = coneGrad;
     ctx.beginPath();
-    const bl = uv2s(CINEMA_SCREEN_QUAD[3].u, CINEMA_SCREEN_QUAD[3].v);
-    const br = uv2s(CINEMA_SCREEN_QUAD[2].u, CINEMA_SCREEN_QUAD[2].v);
     ctx.moveTo(bl.x, bl.y);
     ctx.lineTo(br.x, br.y);
-    ctx.lineTo(uv2s(0.58, 0.84).x, uv2s(0.58, 0.84).y);
-    ctx.lineTo(uv2s(0.25, 0.74).x, uv2s(0.25, 0.74).y);
+    ctx.lineTo(uv2s(0.60, 0.84).x, uv2s(0.60, 0.84).y);
+    ctx.lineTo(uv2s(0.24, 0.74).x, uv2s(0.24, 0.74).y);
     ctx.closePath();
     ctx.fill();
 
-    // 2. Live Animated Projection inside the Perspective Rooftop Truss Screen!
-    const tl = uv2s(CINEMA_SCREEN_QUAD[0].u, CINEMA_SCREEN_QUAD[0].v);
-    const tr = uv2s(CINEMA_SCREEN_QUAD[1].u, CINEMA_SCREEN_QUAD[1].v);
+    for (let m = 0; m < 7; m++) {
+      const ph = ((nowMs * 0.00028 + m * 0.145) % 1);
+      const mu = 0.36 + ((m * 0.067) % 0.28) + Math.sin(ph * 6 + m) * 0.015;
+      const mv = 0.48 + ph * 0.28;
+      const mp = uv2s(mu, mv);
+      const alpha = Math.sin(ph * Math.PI) * 0.45;
+      ctx.fillStyle = `rgba(254, 249, 195, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(mp.x, mp.y, 1.4 + (m % 2) * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Giant Outdoor Screen Surface Rendering (3 Seamless Modes, Zero Low-Quality Vector Cartoons!)
     ctx.save();
     ctx.beginPath();
-    CINEMA_SCREEN_QUAD.forEach((pt, idx) => {
-      const s = uv2s(pt.u, pt.v);
-      if (idx === 0) ctx.moveTo(s.x, s.y);
-      else ctx.lineTo(s.x, s.y);
-    });
+    ctx.moveTo(tl.x, tl.y);
+    ctx.lineTo(tr.x, tr.y);
+    ctx.lineTo(br.x, br.y);
+    ctx.lineTo(bl.x, bl.y);
     ctx.closePath();
     ctx.clip();
 
-    const logW = 240, logH = 140;
-    ctx.transform(
-      (tr.x - tl.x) / logW,
-      (tr.y - tl.y) / logW,
-      (bl.x - tl.x) / logH,
-      (bl.y - tl.y) / logH,
-      tl.x,
-      tl.y
-    );
-
-    const bg = ctx.createLinearGradient(0, 0, logW, logH);
-    bg.addColorStop(0, ytActive ? '#0f172a' : film.c0);
-    bg.addColorStop(0.55, ytActive ? '#1e1b4b' : film.c1);
-    bg.addColorStop(1, ytActive ? '#4c0519' : film.c2);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, logW, logH);
-
-    // Cinema widescreen letterbox bars
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
-    ctx.fillRect(0, 0, logW, 13);
-    ctx.fillRect(0, logH - 16, logW, 16);
-
-    if (ytActive) {
-      const pulse = 1 + Math.sin(nowMs * 0.005) * 0.05;
-      ctx.save();
-      ctx.translate(logW * 0.5, logH * 0.46);
-      ctx.scale(pulse, pulse);
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.roundRect(-26, -17, 52, 34, 9); ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(10, 0); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill();
-      ctx.restore();
-
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '800 10px "Pretendard Variable", Pretendard, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('YOUTUBE WATCH PARTY LIVE', logW * 0.5, logH * 0.75);
-    } else if (cinemaChannel % 3 === 0) {
-      // Animated shooting stars & glowing moon over romantic city silhouette
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath(); ctx.arc(186, 40, 13, 0, Math.PI * 2); ctx.fill();
-      for (let s = 0; s < 12; s++) {
-        const sx = (s * 23 + nowMs * 0.015) % logW;
-        const sy = 20 + (s * 17) % 62;
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
-        ctx.beginPath(); ctx.arc(sx, sy, 1.3 + (s % 2) * 0.8, 0, Math.PI * 2); ctx.fill();
+    if (ytProjected) {
+      // Live YouTube <iframe> sits directly over this exact 3D quad via CSS matrix3d homography!
+      ctx.fillStyle = '#020617';
+      ctx.fill();
+    } else if (ytActive) {
+      // Floating Window Mode: Render Live YouTube Video Thumbnail in Full 3D Perspective (Zero Skew Gap!)
+      ctx.fillStyle = '#090d16';
+      ctx.fill();
+      const thumbImg = window.CoupleYouTube?.getThumbnailImage?.(ytSnap?.videoId);
+      if (thumbImg) {
+        drawPerspectiveImageQuad(ctx, thumbImg, tl, tr, br, bl, 14);
       }
-      const stT = (nowMs * 0.0009) % 1;
-      ctx.strokeStyle = 'rgba(254, 240, 138, 0.9)';
-      ctx.lineWidth = 2;
+
+      // Subtle lower vignette + Live Sync Title & Progress Bar inside screen bezel
+      const vig = ctx.createLinearGradient(0, tl.y, 0, br.y);
+      vig.addColorStop(0, 'rgba(2, 6, 23, 0.18)');
+      vig.addColorStop(0.62, 'rgba(2, 6, 23, 0.10)');
+      vig.addColorStop(1, 'rgba(2, 6, 23, 0.86)');
+      ctx.fillStyle = vig;
+      ctx.fill();
+
+      // Perspective-aligned progress bar & LIVE badge along bottom screen edge
+      const barT = 0.90;
+      const pL = { x: tl.x + (bl.x - tl.x) * barT, y: tl.y + (bl.y - tl.y) * barT };
+      const pR = { x: tr.x + (br.x - tr.x) * barT, y: tr.y + (br.y - tr.y) * barT };
+      const inL = { x: pL.x + (pR.x - pL.x) * 0.06, y: pL.y + (pR.y - pL.y) * 0.06 };
+      const inR = { x: pL.x + (pR.x - pL.x) * 0.94, y: pL.y + (pR.y - pL.y) * 0.94 };
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(inL.x, inL.y); ctx.lineTo(inR.x, inR.y); ctx.stroke();
+
+      const prog = ytSnap?.playing ? (((ytSnap.estimatedTime || 0) % 180) / 180) : 0.35;
+      ctx.strokeStyle = '#ef4444';
       ctx.beginPath();
-      ctx.moveTo(200 - stT * 130, 22 + stT * 48);
-      ctx.lineTo(222 - stT * 130, 14 + stT * 48);
+      ctx.moveTo(inL.x, inL.y);
+      ctx.lineTo(inL.x + (inR.x - inL.x) * prog, inL.y + (inR.y - inL.y) * prog);
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-      [18, 42, 70, 105, 136, 172, 202].forEach((bx, bi) => {
-        const bh = 22 + (bi % 3) * 12;
-        ctx.fillRect(bx, logH - 16 - bh, 20, bh);
-      });
-    } else if (cinemaChannel % 3 === 1) {
-      // Animated fireworks festival on the big screen
-      for (let f = 0; f < 3; f++) {
-        const ph = ((nowMs * 0.0008 + f * 0.33) % 1);
-        const cx = 55 + f * 65;
-        const cy = 46 + (f % 2) * 16;
-        const cols = ['#f472b6', '#fde047', '#38bdf8'];
-        ctx.fillStyle = cols[f];
-        ctx.globalAlpha = 1 - ph * 0.85;
-        for (let k = 0; k < 10; k++) {
-          const a = (k / 10) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.arc(cx + Math.cos(a) * ph * 28, cy + Math.sin(a) * ph * 24, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      }
+      const midX = (tl.x + tr.x + br.x + bl.x) * 0.25;
+      const midY = (tl.y + tr.y + br.y + bl.y) * 0.25;
+      drawFourPointStar(ctx, midX, midY, 7 + Math.sin(nowMs * 0.006) * 1.5, '#ffffff', 0.85);
     } else {
-      // Animated golden sun & rolling turquoise ocean waves
-      ctx.fillStyle = '#fde047';
-      ctx.beginPath(); ctx.arc(logW * 0.5, 58, 19, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(14, 165, 233, 0.65)';
-      ctx.fillRect(0, 74, logW, logH - 90);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-      ctx.lineWidth = 1.6;
-      for (let w = 0; w < 3; w++) {
-        const wy = 84 + w * 13;
-        const wx = ((nowMs * 0.03 + w * 40) % 70);
-        ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + 55, wy); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(wx + 110, wy); ctx.lineTo(wx + 165, wy); ctx.stroke();
-      }
-    }
+      // Idle Cinema Mode: Preserve venue_cinema.jpg's gorgeous studio-painted twilight cloudscape screen!
+      // Add only delicate color-grade film wash, twinkling stars & subtle cinema glass sheen!
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = film.tint;
+      ctx.fill();
+      ctx.restore();
 
-    // Subtitle / progress bar
-    ctx.fillStyle = 'rgba(255,255,255,0.28)';
-    ctx.fillRect(14, logH - 9, logW - 28, 2.5);
-    const prog = ((nowMs * 0.012) % 100) / 100;
-    ctx.fillStyle = ytActive ? '#ef4444' : '#38bdf8';
-    ctx.fillRect(14, logH - 9, (logW - 28) * prog, 2.5);
+      for (let s = 0; s < 9; s++) {
+        const su = 0.08 + ((s * 0.113) % 0.84);
+        const sv = 0.14 + ((s * 0.179) % 0.56);
+        const topX = tl.x + (tr.x - tl.x) * su;
+        const topY = tl.y + (tr.y - tl.y) * su;
+        const botX = bl.x + (br.x - bl.x) * su;
+        const botY = bl.y + (br.y - bl.y) * su;
+        const sx = topX + (botX - topX) * sv;
+        const sy = topY + (botY - topY) * sv;
+        const tw = (Math.sin(nowMs * 0.0038 + s * 1.7) + 1) * 0.5;
+        drawFourPointStar(ctx, sx, sy, 2.2 + tw * 2.2, s % 2 === 0 ? '#fef9c3' : '#e0f2fe', 0.35 + tw * 0.55);
+      }
+
+      // Delicate shooting star gliding across painted twilight clouds
+      const stCycle = (nowMs * 0.00022) % 1;
+      if (stCycle < 0.34) {
+        const p = stCycle / 0.34;
+        const su0 = 0.78 - p * 0.44;
+        const sv0 = 0.18 + p * 0.28;
+        const mapScreenUV = (u, v) => {
+          const tx = tl.x + (tr.x - tl.x) * u, ty = tl.y + (tr.y - tl.y) * u;
+          const bx = bl.x + (br.x - bl.x) * u, by = bl.y + (br.y - bl.y) * u;
+          return { x: tx + (bx - tx) * v, y: ty + (by - ty) * v };
+        };
+        const head = mapScreenUV(su0, sv0);
+        const tail = mapScreenUV(su0 + 0.11, sv0 - 0.07);
+        const sg = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+        sg.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        sg.addColorStop(1, `rgba(254, 249, 195, ${(Math.sin(p * Math.PI) * 0.85).toFixed(2)})`);
+        ctx.strokeStyle = sg;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(tail.x, tail.y); ctx.lineTo(head.x, head.y); ctx.stroke();
+      }
+
+      // Soft diagonal cinema screen reflection sheen
+      const sheen = ctx.createLinearGradient(tl.x, tl.y, br.x, br.y);
+      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.10)');
+      sheen.addColorStop(0.4, 'rgba(255, 255, 255, 0.02)');
+      sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = sheen;
+      ctx.fill();
+    }
     ctx.restore();
 
-    // 3. Warm Edison String Bulbs & Wine Table Candle Flicker
+    // 3. Warm Edison String Bulbs & Wine Table Candle Flicker + Subtle Interactive Screen Glint
     const candle = uv2s(0.813, 0.706);
     const flk = 0.8 + Math.sin(nowMs * 0.014) * 0.2;
     ctx.fillStyle = `rgba(253, 224, 71, ${(0.24 * flk).toFixed(2)})`;
     ctx.beginPath(); ctx.arc(candle.x, candle.y, roomRect.w * 0.022, 0, Math.PI * 2); ctx.fill();
 
-    const scTop = uv2s(0.572, 0.165);
-    drawBannerPill(ctx, scTop.x, scTop.y, ytActive ? '📺 유튜브 동시 상영 중' : `🎬 ${film.title}`, 'rgba(15, 23, 42, 0.84)', 11);
+    if (!ytProjected) {
+      drawInteractiveGlint(ctx, scCenter.x, scCenter.y, nowMs, '#7dd3fc');
+    }
     ctx.restore();
   }
 
@@ -3594,17 +3730,24 @@
         // Pitch nose upward on ascent (t < 0.5), downward on dive (t > 0.5)!
         const pitch = (t - 0.5) * 1.15;
 
-        // Entry & exit turquoise water splash rings
-        if (t < 0.18 || t > 0.82) {
+        // Entry & exit turquoise water splash rings + sparkling spray droplets!
+        if (t < 0.22 || t > 0.78) {
           const splashP = uv2s(du, dl.v0);
-          ctx.strokeStyle = 'rgba(224, 242, 254, 0.82)';
+          const spT = t < 0.22 ? (t / 0.22) : ((1 - t) / 0.22);
+          ctx.strokeStyle = `rgba(224, 242, 254, ${(0.85 * spT).toFixed(2)})`;
           ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.ellipse(splashP.x, splashP.y, 16, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(splashP.x, splashP.y, 12 + (1 - spT) * 14, 4 + (1 - spT) * 4, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          for (let sd = -2; sd <= 2; sd++) {
+            ctx.beginPath();
+            ctx.arc(splashP.x + sd * 6, splashP.y - spT * (10 + (2 - Math.abs(sd)) * 5), 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
         ctx.save();
         ctx.translate(dp.x, dp.y);
-        ctx.scale(dl.dir === 1 ? -1 : 1, 1);
+        ctx.scale((dl.dir === 1 ? -1 : 1) * (1 + arc * 0.04), 1 - arc * 0.03);
         ctx.rotate(-pitch);
         ctx.drawImage(dolImg, -dw * 0.5, -dh * 0.5, dw, dh);
         ctx.restore();
@@ -3701,7 +3844,12 @@
 
       plazaDoves.forEach(dv => {
         const dp = uv2s(dv.u, dv.v);
-        const lift = dv.flying ? (24 + Math.sin(dv.wingPhase * 0.5) * 7) : Math.abs(Math.sin(dv.hopPhase)) * (dv.pecking ? 0.5 : 2.0);
+        // Smooth parabolic takeoff climb & landing flare (zero 1-frame vertical snap!)
+        const flyProg = dv.flying ? Math.max(0, Math.min(1, 1 - dv.flyTimer / Math.max(0.4, dv.flyDur || 2.6))) : 0;
+        const flyArc = dv.flying ? Math.sin(flyProg * Math.PI) : 0;
+        const lift = dv.flying
+          ? (flyArc * 32 + Math.sin(dv.wingPhase * 0.5) * 4 * flyArc)
+          : Math.abs(Math.sin(dv.hopPhase)) * (dv.pecking ? 0.5 : 2.2);
         let spr = dIdle;
         if (dv.flying) {
           spr = Math.sin(dv.wingPhase) >= 0 ? dFly1 : dFly2;
@@ -3709,14 +3857,15 @@
           spr = (Math.sin(nowMs * 0.011 + dv.phase) > -0.2 && isImgReady(dPeck)) ? dPeck : dIdle;
         }
 
-        const bw = roomRect.w * (dv.flying ? 0.036 : 0.030);
+        const bw = roomRect.w * (0.030 + flyArc * 0.006);
         const bh = isImgReady(spr) ? bw * (spr.naturalHeight / spr.naturalWidth) : bw;
         // Raw bird sprites natively face 3/4 LEFT: flipX = -1 when moving/facing RIGHT (dv.dir === 1)
         const flipX = dv.dir === 1 ? -1 : 1;
+        const bankPitch = dv.flying ? (flyProg < 0.35 ? 0.14 : (flyProg > 0.72 ? -0.10 : 0.03)) : 0;
 
-        // Realistic ground shadow that shrinks & softens when flying upward
-        const shScale = dv.flying ? 0.62 : 1.0;
-        ctx.fillStyle = dv.flying ? 'rgba(15, 23, 42, 0.14)' : 'rgba(15, 23, 42, 0.22)';
+        // Realistic ground shadow that shrinks & softens proportionally to altitude
+        const shScale = Math.max(0.55, 1 - lift / 78);
+        ctx.fillStyle = `rgba(15, 23, 42, ${(0.22 * shScale).toFixed(2)})`;
         ctx.beginPath();
         ctx.ellipse(dp.x, dp.y + 1, bw * 0.34 * shScale, bw * 0.12 * shScale, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -3725,6 +3874,7 @@
           ctx.save();
           ctx.translate(dp.x, dp.y - lift);
           ctx.scale(flipX, 1);
+          ctx.rotate(bankPitch);
           ctx.drawImage(spr, -bw * 0.5, -bh * 0.88, bw, bh);
           ctx.restore();
         }
@@ -3905,9 +4055,11 @@
         ctx.moveTo(sp.x, sp.y + 4); ctx.lineTo(sp.x - parkSwans.dir * 24, sp.y + 9);
         ctx.stroke();
 
+        const sFlip = Math.abs(parkSwans.flipSmooth || 1) < 0.2 ? (parkSwans.dir === 1 ? -0.2 : 0.2) : (parkSwans.flipSmooth ?? (parkSwans.dir === 1 ? -1 : 1));
         ctx.save();
         ctx.translate(sp.x, sp.y + sBob);
-        ctx.scale(parkSwans.dir === 1 ? -1 : 1, 1);
+        ctx.scale(sFlip, 1);
+        ctx.rotate(Math.sin(nowMs * 0.0024) * 0.03);
         ctx.drawImage(swanImg, -sw * 0.5, -sh * 0.72, sw, sh);
         ctx.restore();
       }
@@ -3921,13 +4073,42 @@
       ctx.moveTo(dp.x, dp.y + 4); ctx.lineTo(dp.x - parkDucks.dir * 22, dp.y + 10);
       ctx.stroke();
 
+      // 2 Cute Trailing Baby Ducklings Paddling in Mother Duck's V-Wake!
+      for (let k = 1; k <= 2; k++) {
+        const trNode = parkDucks.trail?.[Math.min((parkDucks.trail?.length || 1) - 1, k * 4)];
+        const bu = trNode ? trNode.u : (parkDucks.u - parkDucks.dir * 0.022 * k);
+        const bv = (trNode ? trNode.v : parkDucks.v) + (k === 1 ? 0.007 : -0.005);
+        const bDir = trNode ? trNode.dir : parkDucks.dir;
+        const bp = uv2s(bu, bv);
+        const bBob = Math.sin(nowMs * 0.0068 + k * 1.9) * 1.6;
+        const r = Math.max(4.5, roomRect.w * 0.0062);
+
+        ctx.save();
+        ctx.translate(bp.x, bp.y + bBob);
+        ctx.scale(bDir === 1 ? -1 : 1, 1);
+        ctx.rotate(Math.sin(nowMs * 0.009 + k) * 0.07);
+        // Fluffy golden-yellow duckling body, head & tiny orange bill
+        ctx.fillStyle = '#fde047';
+        ctx.strokeStyle = '#a16207';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.72, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-r * 0.65, -r * 0.68, r * 0.58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.ellipse(-r * 1.22, -r * 0.62, r * 0.34, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(-r * 0.80, -r * 0.76, 1.0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
       if (isImgReady(duckImg)) {
         const dw = roomRect.w * 0.046;
         const dh = dw * (duckImg.naturalHeight / duckImg.naturalWidth);
         const dBob = Math.sin(nowMs * 0.0042 + 1.1) * 1.8;
+        const dFlip = Math.abs(parkDucks.flipSmooth || 1) < 0.2 ? (parkDucks.dir === 1 ? -0.2 : 0.2) : (parkDucks.flipSmooth ?? (parkDucks.dir === 1 ? -1 : 1));
         ctx.save();
         ctx.translate(dp.x, dp.y + dBob);
-        ctx.scale(parkDucks.dir === 1 ? -1 : 1, 1);
+        ctx.scale(dFlip, 1);
+        ctx.rotate(Math.sin(nowMs * 0.0055) * 0.04);
         ctx.drawImage(duckImg, -dw * 0.5, -dh * 0.72, dw, dh);
         ctx.restore();
       }
@@ -4445,13 +4626,15 @@
   }
 
   function drawBannerPill(ctx, x, y, text, bgCol, fontSize = 13) {
+    // Keep world-space banners below Top HUD pills (while allowing negative local offsets inside translated groups)
+    const safeY = y < 0 ? y : Math.max(88, y);
     ctx.save();
     ctx.font = `800 ${fontSize}px "Pretendard Variable", Pretendard, sans-serif`;
     const tw = ctx.measureText(text).width;
     const bw = tw + 24;
     const bh = fontSize + 14;
     const left = x - bw * 0.5;
-    const top = y - bh * 0.5;
+    const top = safeY - bh * 0.5;
 
     ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
     ctx.beginPath();
@@ -4476,7 +4659,7 @@
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, x, y + 0.5);
+    ctx.fillText(text, x, safeY + 0.5);
     ctx.restore();
   }
 
@@ -5956,17 +6139,22 @@
       return;
     }
     if (actionId === 'cinema_change_film') {
+      if (window.CoupleYouTube?.isProjected?.()) {
+        window.CoupleYouTube.setProjectedMode(false, false, true);
+      }
       cinemaChannel = (cinemaChannel + 1) % CINEMA_FILMS.length;
       const film = CINEMA_FILMS[cinemaChannel];
       bridge.playSfx('switch');
       bridge.spawnParticles(0.57, 0.36, ['🎬', '🎞️', '✨'], 9, 0.10);
-      bridge.showToast(`🎬 루프탑 대형 스크린 상영작 전환: [${film.title}]`);
+      bridge.showToast(`🎬 루프탑 스크린 무드 필름 전환: [${film.title}]`);
       bridge.sendPacket({ kind: 'venue_fx', fx: 'cinema_film', channel: cinemaChannel });
       return;
     }
     if (actionId === 'cinema_youtube') {
-      window.CoupleYouTube?.open?.();
-      bridge.showToast('📺 유튜브 같이보기가 루프탑 시네마 스크린과 연동되었어요!');
+      window.CoupleYouTube?.open?.({ projectToScreen: true, collapseControls: false });
+      window.CoupleYouTube?.setProjectedMode?.(true, false, true);
+      bridge.playSfx('switch');
+      bridge.showToast('🎬 루프탑 대형 스크린에 유튜브를 직접 영사합니다! (상단 [🪟 자유 창]으로 대각선 창 분리 가능)');
       return;
     }
     if (actionId === 'cinema_wine') {
@@ -6498,17 +6686,10 @@
     bar.textContent = '';
     const myRole = bridge?.getMyRole?.() || 'girl';
 
-    const locChip = document.createElement('button');
-    locChip.type = 'button';
-    locChip.className = 'venue-bar-chip is-venue-title';
-    locChip.textContent = `${def.icon} ${def.shortName} ▾`;
-    locChip.addEventListener('click', openWorldMapDialog);
-    bar.appendChild(locChip);
-
     const handBtn = document.createElement('button');
     handBtn.type = 'button';
     handBtn.className = 'venue-bar-chip' + (handInHand ? ' active-rose' : '');
-    handBtn.textContent = handInHand ? '👫 손잡기 ON' : '👫 손잡고 이동';
+    handBtn.textContent = handInHand ? '👫 손잡기 ON' : '👫 손잡기';
     handBtn.addEventListener('click', () => {
       handInHand = !handInHand;
       bridge.playSfx(handInHand ? 'love' : 'switch');
@@ -6523,32 +6704,21 @@
       btn.type = 'button';
       const isDiveBtn = qa.id === 'toggle_tank_dive' && tankDive[myRole]?.active;
       const isBoostBtn = (qa.id === 'skate_boost' || qa.id === 'sprint_boost') && Date.now() < (boostUntil[myRole] || 0);
-      btn.className = 'venue-bar-chip' + ((isDiveBtn || isBoostBtn) ? ' active-rose' : '');
+      const isYtProjBtn = qa.id === 'cinema_youtube' && window.CoupleYouTube?.isProjected?.();
+      btn.className = 'venue-bar-chip' + ((isDiveBtn || isBoostBtn || isYtProjBtn) ? ' active-rose' : '');
       btn.textContent = isDiveBtn ? '🪜 수조 밖으로 나오기' : qa.label;
       btn.addEventListener('click', () => runVenueAction(qa.id));
       bar.appendChild(btn);
     });
 
-    const camBtn = document.createElement('button');
-    camBtn.type = 'button';
-    camBtn.className = 'venue-bar-chip';
-    camBtn.textContent = cameraFollow ? '🔭 한눈에' : '🎥 추적';
-    camBtn.addEventListener('click', () => {
-      cameraFollow = !cameraFollow;
-      targetZoom = cameraFollow ? def.defaultZoom : 1.0;
-      bridge.playSfx('switch');
-      renderVenueActionBarUI();
-    });
-    bar.appendChild(camBtn);
-
     const retBtn = document.createElement('button');
     retBtn.type = 'button';
     retBtn.className = 'venue-bar-chip is-return';
     if (currentVenue === 'plaza') {
-      retBtn.textContent = '🏠 우리 방 귀가';
+      retBtn.textContent = '🏠 우리 방';
       retBtn.addEventListener('click', () => switchToVenue('home', false, travelTogether));
     } else {
-      retBtn.textContent = '⛲ 광장으로';
+      retBtn.textContent = '⛲ 광장';
       retBtn.addEventListener('click', () => switchToVenue('plaza', false, travelTogether));
     }
     bar.appendChild(retBtn);
@@ -7131,6 +7301,13 @@
     getCurrentVenue: () => currentVenue,
     getDef,
     isHome: () => currentVenue === 'home',
+    getProjectableScreenQuad(roomRect) {
+      if (currentVenue !== 'cinema' || !roomRect) return null;
+      return CINEMA_SCREEN_QUAD.map(pt => ({
+        x: roomRect.x + pt.u * roomRect.w,
+        y: roomRect.y + pt.v * roomRect.h
+      }));
+    },
     isHandInHand: () => handInHand && currentVenue !== 'home',
     isRoleSpeedBoosted,
     getMovementSpeedForRole,

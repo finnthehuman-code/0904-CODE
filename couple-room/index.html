@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
 </head>
 <body data-lighting="day">
   <div class="app-shell" id="app-shell">
@@ -364,33 +364,37 @@
       <button type="button" class="pen-close-pill" id="screen-pen-close-btn">✕ 펜 끄기</button>
     </div>
 
-    <!-- Non-Blocking Floating Draggable & Freely Resizable YouTube Watch Party Cinema -->
+    <!-- Non-Blocking Floating Draggable, 8-Way Diagonally Resizable & 3D Screen-Projectable YouTube Watch Party -->
     <section class="yt-watch-panel hidden" id="yt-watch-panel" aria-label="유튜브 실시간 같이 보기 플레이어">
       <div class="visually-hidden" id="yt-a11y-live" aria-live="polite"></div>
-      <div class="yt-panel-header" id="yt-drag-handle">
-        <div class="yt-header-meta">
-          <button type="button" class="yt-grip-move-btn" id="yt-grip-move-btn" aria-label="유튜브 창 이동 핸들. 방향키로 창 위치를 옮길 수 있습니다." title="드래그하거나 방향키로 위치 이동">⠿</button>
-          <span class="yt-badge-pill">▶ Watch Party</span>
-          <span class="yt-sync-status" id="yt-sync-status-label">⏸ 실시간 동시 시청 대기</span>
+
+      <div class="yt-remote-shell" id="yt-remote-shell">
+        <div class="yt-panel-header" id="yt-drag-handle">
+          <div class="yt-header-meta">
+            <button type="button" class="yt-grip-move-btn" id="yt-grip-move-btn" aria-label="유튜브 창 이동 핸들. 방향키로 창 위치를 옮길 수 있습니다." title="드래그하거나 방향키로 위치 이동">⠿</button>
+            <span class="yt-badge-pill">▶ YouTube</span>
+            <span class="yt-sync-status" id="yt-sync-status-label">⏸ 대기</span>
+          </div>
+          <div class="yt-header-actions">
+            <button type="button" class="yt-mini-action yt-project-btn hidden" id="yt-project-toggle-btn" aria-pressed="false" title="루프탑 시네마 대형 스크린 / 우리 방 벽걸이 TV에 직접 영사">🎬 스크린 영사</button>
+            <button type="button" class="yt-mini-action" id="yt-toggle-controls-btn" aria-expanded="true" title="링크 입력창 및 추천 채널 접기/펼치기">🔼 접기</button>
+            <button type="button" class="yt-mini-action hidden" id="yt-invite-partner-btn" title="연인 화면에도 유튜브 창 띄우기">연인 호출</button>
+            <button type="button" class="yt-mini-action" id="yt-resync-btn" title="연인 화면에도 유튜브를 띄우고 현재 재생 위치를 즉시 동기화">🔄 싱크</button>
+            <button type="button" class="yt-mini-action" id="yt-pip-toggle-btn" title="창 크기 전환 (미니 / 기본 / 와이드 / 시네마 · 네 모서리 대각선 드래그로 자유 조절)">⤢ 기본</button>
+            <button type="button" class="yt-mini-close" id="yt-close-btn" aria-label="닫기">✕</button>
+          </div>
         </div>
-        <div class="yt-header-actions">
-          <button type="button" class="yt-mini-action" id="yt-toggle-controls-btn" title="영상만 깔끔하게 보도록 링크 입력창 접기">🔼 주소창</button>
-          <button type="button" class="yt-mini-action" id="yt-invite-partner-btn" title="연인 화면에도 유튜브 창 띄우기">연인 호출</button>
-          <button type="button" class="yt-mini-action" id="yt-resync-btn" title="현재 재생 시간으로 두 사람 화면 싱크 맞추기">🔄 싱크</button>
-          <button type="button" class="yt-mini-action" id="yt-pip-toggle-btn" title="창 크기 전환 (미니 / 기본 / 와이드 / 시네마 · 모서리 드래그 자유 조절)">↕ 기본</button>
-          <button type="button" class="yt-mini-close" id="yt-close-btn" aria-label="닫기">✕</button>
+
+        <div class="yt-controls-body">
+          <form class="yt-url-form" id="yt-url-form" autocomplete="off">
+            <input type="text" id="yt-url-input" placeholder="유튜브 링크 붙여넣기 (watch?v= 또는 youtu.be/...)" aria-label="유튜브 영상 주소">
+            <button type="submit" class="primary-pill-btn">함께 틀기</button>
+          </form>
+          <div class="yt-preset-chips" id="yt-preset-chips"></div>
         </div>
       </div>
 
-      <div class="yt-controls-body">
-        <form class="yt-url-form" id="yt-url-form" autocomplete="off">
-          <input type="text" id="yt-url-input" placeholder="유튜브 링크 붙여넣기 (watch?v= 또는 youtu.be/...)" aria-label="유튜브 영상 주소">
-          <button type="submit" class="primary-pill-btn">함께 틀기</button>
-        </form>
-        <div class="yt-preset-chips" id="yt-preset-chips"></div>
-      </div>
-
-      <div class="yt-video-frame">
+      <div class="yt-video-frame" id="yt-video-frame">
         <div id="yt-player-mount"></div>
         <div class="yt-error-overlay hidden" id="yt-error-overlay">
           <strong>이 영상은 업로더가 외부 사이트 재생을 제한했어요 😢</strong>
@@ -399,10 +403,15 @@
         </div>
       </div>
 
-      <!-- Free Multi-Direction Drag Resize Handles (Bottom-Left, Bottom, Bottom-Right) -->
-      <div class="yt-resize-bar-s" data-yt-resize="s" title="드래그하여 유튜브 화면 크기 조절"></div>
-      <div class="yt-resize-corner yt-resize-sw" data-yt-resize="sw" title="모서리를 드래그하여 유튜브 창 크기 자유 조절"></div>
-      <div class="yt-resize-corner yt-resize-se" data-yt-resize="se" title="모서리를 드래그하여 유튜브 창 크기 자유 조절"></div>
+      <!-- 8-Direction Free Resize Handles (4 Diagonal Corners: NW, NE, SW, SE + 4 Edges: N, S, E, W) -->
+      <div class="yt-resize-edge yt-resize-n" data-yt-resize="n" title="위쪽 가장자리를 드래그해 높이 조절"></div>
+      <div class="yt-resize-edge yt-resize-s yt-resize-bar-s" data-yt-resize="s" title="아래쪽 가장자리를 드래그해 높이 조절"></div>
+      <div class="yt-resize-edge yt-resize-w" data-yt-resize="w" title="왼쪽 가장자리를 드래그해 너비 조절"></div>
+      <div class="yt-resize-edge yt-resize-e" data-yt-resize="e" title="오른쪽 가장자리를 드래그해 너비 조절"></div>
+      <div class="yt-resize-corner yt-resize-nw" data-yt-resize="nw" title="↖ 모서리를 대각선으로 드래그해 창 크기 자유 조절 (더블클릭: 16:9 맞춤)"></div>
+      <div class="yt-resize-corner yt-resize-ne" data-yt-resize="ne" title="↗ 모서리를 대각선으로 드래그해 창 크기 자유 조절 (더블클릭: 16:9 맞춤)"></div>
+      <div class="yt-resize-corner yt-resize-sw" data-yt-resize="sw" title="↙ 모서리를 대각선으로 드래그해 창 크기 자유 조절 (더블클릭: 16:9 맞춤)"></div>
+      <div class="yt-resize-corner yt-resize-se" data-yt-resize="se" title="↘ 모서리를 대각선으로 드래그해 창 크기 자유 조절 (더블클릭: 16:9 맞춤)"></div>
     </section>
 
     <!-- Live Multiplayer Game Invite Floating Banner -->
@@ -544,7 +553,7 @@
       </div>
 
       <div class="control-guide-toast" id="control-guide-toast">
-        <span><kbd class="toast-kbd">WASD</kbd>/클릭 이동 · <kbd class="toast-kbd">Space</kbd> 점프 · <kbd class="toast-kbd">E</kbd> 상호작용 · <kbd class="toast-kbd">Q</kbd> 감정휠 · <kbd class="toast-kbd">Enter</kbd> 채팅 · <kbd class="toast-kbd">G</kbd> 월드맵</span>
+        <span>클릭 또는 방향키(<kbd class="toast-kbd">WASD</kbd>) 이동 · 오브젝트·포털 클릭 상호작용 · <kbd class="toast-kbd">G</kbd> 월드맵</span>
       </div>
 
       <!-- Non-Blocking RPG Map Arrival Crest Banner -->
@@ -645,7 +654,7 @@
               <path d="M5 13h14a2 2 0 0 1 2 2v2H3v-2a2 2 0 0 1 2-2Z"/>
               <path d="M7 17v4M17 17v4"/>
             </svg>
-            <span class="btn-label">의자</span>
+            <span class="btn-label">앉기</span>
           </button>
 
           <button type="button" class="dock-btn game-slot" id="act-bed-sit-btn" data-action="sit_bed" title="침대/돗자리 걸터앉기 (단축키 2)">
@@ -666,7 +675,7 @@
               <path d="M2 17h20"/>
               <path d="M6 8v9"/>
             </svg>
-            <span class="btn-label">침대눕기</span>
+            <span class="btn-label">눕기</span>
           </button>
 
           <button type="button" class="dock-btn game-slot" id="act-wardrobe-btn" data-action="wardrobe" title="커플 옷장 열기 (단축키 4)">
@@ -1722,12 +1731,12 @@
 
   <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle, Venues & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
-  <script src="music.js?v=18" defer></script>
-  <script src="youtube_sync.js?v=18" defer></script>
-  <script src="ai_hub.js?v=18" defer></script>
-  <script src="arcade.js?v=18" defer></script>
-  <script src="doodle.js?v=18" defer></script>
-  <script src="venues.js?v=18" defer></script>
-  <script src="script.js?v=18" defer></script>
+  <script src="music.js?v=19" defer></script>
+  <script src="youtube_sync.js?v=19" defer></script>
+  <script src="ai_hub.js?v=19" defer></script>
+  <script src="arcade.js?v=19" defer></script>
+  <script src="doodle.js?v=19" defer></script>
+  <script src="venues.js?v=19" defer></script>
+  <script src="script.js?v=19" defer></script>
 </body>
 </html>

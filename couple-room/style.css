@@ -443,11 +443,13 @@ button:active:not(:disabled) {
 .room-stage {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: auto;
   overflow: hidden;
 }
 
 #room-canvas {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -457,6 +459,7 @@ button:active:not(:disabled) {
 .world-overlay {
   position: absolute;
   inset: 0;
+  z-index: 15;
   pointer-events: none;
   overflow: hidden;
 }
@@ -2979,24 +2982,32 @@ body[data-lighting="night"] .ai-inline-btn {
 }
 
 .yt-watch-panel {
+  --yt-video-h: 225px;
   position: fixed;
   right: 146px;
   top: 84px;
   z-index: 42;
-  width: min(396px, calc(100vw - 24px));
+  width: min(400px, calc(100vw - 24px));
   min-width: 240px;
-  max-width: min(960px, calc(100vw - 20px));
-  border-radius: 20px;
+  max-width: min(1120px, calc(100vw - 16px));
+  border-radius: 18px;
   background: rgba(15, 23, 42, 0.95);
   color: #f8fafc;
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(12px);
-  overflow: hidden;
+  -webkit-backdrop-filter: blur(12px);
+  overflow: visible;
   display: flex;
   flex-direction: column;
-  contain: layout paint;
-  transition: width 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 140ms ease;
+}
+
+.yt-remote-shell {
+  display: flex;
+  flex-direction: column;
+  border-radius: 17px 17px 0 0;
+  overflow: hidden;
 }
 
 .yt-watch-panel.is-pip {
@@ -3010,7 +3021,7 @@ body[data-lighting="night"] .ai-inline-btn {
 
 .yt-watch-panel.is-interacting {
   transition: none !important;
-  border-color: rgba(56, 189, 248, 0.65);
+  border-color: rgba(56, 189, 248, 0.85);
 }
 
 .yt-watch-panel.is-interacting .yt-video-frame iframe,
@@ -3018,12 +3029,60 @@ body[data-lighting="night"] .ai-inline-btn {
   pointer-events: none !important;
 }
 
+/* 3D In-World Screen Projection Mode (Rooftop Cinema Screen & Home Room Wall TV) */
+.yt-watch-panel.is-screen-projected {
+  position: static;
+  width: auto !important;
+  min-width: 0;
+  max-width: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+}
+
+.yt-watch-panel.is-screen-projected .yt-remote-shell {
+  position: fixed;
+  left: var(--yt-remote-left, auto);
+  right: var(--yt-remote-right, 146px);
+  top: var(--yt-remote-top, 78px);
+  z-index: 42;
+  width: min(392px, calc(100vw - 24px));
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.yt-watch-panel.is-screen-projected .yt-video-frame {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  border-radius: 2px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  will-change: transform;
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.24);
+  pointer-events: auto;
+}
+
+.yt-watch-panel.is-screen-projected .yt-resize-edge,
+.yt-watch-panel.is-screen-projected .yt-resize-corner {
+  display: none !important;
+}
+
 .yt-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 9px 11px;
+  padding: 8px 10px;
   background: rgba(255, 255, 255, 0.06);
   cursor: grab;
   touch-action: none;
@@ -3056,10 +3115,43 @@ body[data-lighting="night"] .ai-inline-btn {
   outline-offset: 1px;
 }
 
-.yt-resize-bar-s {
+/* 8-Direction Free Resize Edges & 4 Diagonal Corner Grips */
+.yt-resize-edge {
+  position: absolute;
+  z-index: 7;
+  touch-action: none;
+}
+
+.yt-resize-n {
+  top: -5px;
+  left: 16px;
+  right: 16px;
   height: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: ns-resize;
+}
+
+.yt-resize-w {
+  left: -5px;
+  top: 16px;
+  bottom: 16px;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.yt-resize-e {
+  right: -5px;
+  top: 16px;
+  bottom: 16px;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.yt-resize-bar-s {
+  position: relative;
+  height: 11px;
+  border-radius: 0 0 17px 17px;
+  background: rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
   cursor: ns-resize;
   touch-action: none;
   display: flex;
@@ -3070,42 +3162,106 @@ body[data-lighting="night"] .ai-inline-btn {
 
 .yt-resize-bar-s::after {
   content: '';
-  width: 34px;
+  width: 36px;
   height: 3px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.30);
   transition: width 140ms ease, background 140ms ease;
 }
 
 .yt-resize-bar-s:hover::after,
 .yt-watch-panel.is-interacting .yt-resize-bar-s::after {
-  width: 52px;
+  width: 54px;
   background: #38bdf8;
 }
 
 .yt-resize-corner {
   position: absolute;
-  bottom: 0;
-  width: 18px;
-  height: 18px;
-  z-index: 6;
+  width: 22px;
+  height: 22px;
+  z-index: 9;
   touch-action: none;
+  transition: transform 120ms ease;
+}
+
+.yt-resize-corner::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: rgba(255, 255, 255, 0.52);
+  border-style: solid;
+  border-width: 0;
+  transition: border-color 140ms ease;
+}
+
+.yt-resize-corner:hover::after,
+.yt-watch-panel.is-interacting .yt-resize-corner::after {
+  border-color: #38bdf8;
+}
+
+.yt-resize-nw {
+  top: -5px;
+  left: -5px;
+  cursor: nwse-resize;
+}
+.yt-resize-nw::after {
+  top: 5px;
+  left: 5px;
+  border-top-width: 2.5px;
+  border-left-width: 2.5px;
+  border-top-left-radius: 5px;
+}
+
+.yt-resize-ne {
+  top: -5px;
+  right: -5px;
+  cursor: nesw-resize;
+}
+.yt-resize-ne::after {
+  top: 5px;
+  right: 5px;
+  border-top-width: 2.5px;
+  border-right-width: 2.5px;
+  border-top-right-radius: 5px;
 }
 
 .yt-resize-sw {
-  left: 0;
+  bottom: -5px;
+  left: -5px;
   cursor: nesw-resize;
-  background: radial-gradient(circle at 4px 14px, rgba(255, 255, 255, 0.48) 2px, transparent 2.5px);
+}
+.yt-resize-sw::after {
+  bottom: 5px;
+  left: 5px;
+  border-bottom-width: 2.5px;
+  border-left-width: 2.5px;
+  border-bottom-left-radius: 5px;
 }
 
 .yt-resize-se {
-  right: 0;
+  bottom: -5px;
+  right: -5px;
   cursor: nwse-resize;
-  background: radial-gradient(circle at 14px 14px, rgba(255, 255, 255, 0.48) 2px, transparent 2.5px);
+}
+.yt-resize-se::after {
+  bottom: 5px;
+  right: 5px;
+  border-bottom-width: 2.5px;
+  border-right-width: 2.5px;
+  border-bottom-right-radius: 5px;
 }
 
-.yt-resize-corner:hover {
-  background-color: rgba(56, 189, 248, 0.22);
+.yt-project-btn {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.26)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.48) !important;
+  color: #e0f2fe !important;
+}
+
+.yt-project-btn.is-active-proj {
+  background: linear-gradient(135deg, #0284c7, #7c3aed) !important;
+  border-color: #7dd3fc !important;
+  color: #ffffff !important;
 }
 
 .yt-header-meta {
@@ -3221,8 +3377,9 @@ body[data-lighting="night"] .ai-inline-btn {
 .yt-video-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: var(--yt-video-h, 225px);
   background: #020617;
+  overflow: hidden;
 }
 
 .yt-video-frame iframe,
@@ -6561,4 +6718,57 @@ body.hud-immersive .venue-action-bar {
   font-size: 10.5px;
   font-weight: 800;
   color: var(--ink-primary);
+}
+
+/* ==========================================================================
+   v19: Minimalist Sleek HUD Simplification & Layer Z-Index Polish
+   ========================================================================== */
+#ephemeral-doodle-canvas {
+  z-index: 5;
+}
+
+.control-guide-toast {
+  z-index: 16;
+  transition: opacity 420ms ease, transform 420ms ease;
+}
+
+.control-guide-toast.is-auto-faded {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+}
+
+.rpg-area-crest {
+  z-index: 18;
+}
+
+.venue-transition-overlay {
+  z-index: 46;
+}
+
+/* Declutter visual noise while preserving 100% keyboard shortcuts & DOM hooks */
+.slot-kbd,
+.chat-enter-kbd,
+.worldmap-pill-btn .game-kbd,
+.radial-inline-btn .inline-kbd,
+#composer-screen-pen-btn,
+#composer-sketchpad-btn,
+#act-bed-sit-btn,
+#act-wardrobe-btn,
+.weather-pill .weather-tip-row {
+  display: none !important;
+}
+
+.chat-composer.game-chat-bar .chat-input-wrap input {
+  padding-left: 12px;
+}
+
+.top-hud .calendar-pill,
+.top-hud .weather-pill,
+.party-frame-card {
+  min-height: 42px;
+}
+
+.top-hud .weather-pill {
+  padding: 5px 13px 5px 10px;
 }

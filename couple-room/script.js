@@ -259,6 +259,10 @@
       hopVel: 0,
       iceVx: 0,
       iceVy: 0,
+      _moveBlend: 0,
+      _turnScaleX: 1,
+      _lastFacing: facing,
+      _landSquash: 0,
       animalForm: false, // boy -> Fennec Fox (사막여우), girl -> White Bunny (흰토끼)
       mountId: '',       // '' | 12 pure mounts ('robot', 'dragon', 'firedragon', 'sword', 'car', 'tiger', 'unicorn', 'scooter', 'moon', 'cloud', 'chick', 'capybara')
       shashasakOn: false,          // Independent ON/OFF: works while walking on foot AND while riding any mount!
@@ -2482,17 +2486,36 @@
       const ch = state.characters[role];
       if (!ch.inRoom) return;
 
+      // Smooth secondary motion envelopes: stride start/stop blend, 3D turn-around squash, and elastic jump-landing cushion!
+      const isActivelyWalking = ch.pose === 'walk' && !ch.grabbedBy;
+      ch._moveBlend = (ch._moveBlend || 0) + ((isActivelyWalking ? 1 : 0) - (ch._moveBlend || 0)) * Math.min(1, dtSec * 14);
+      if (ch._lastFacing !== undefined && ch._lastFacing !== ch.facing) {
+        ch._lastFacing = ch.facing;
+        ch._turnScaleX = 0.62;
+      }
+      ch._turnScaleX = 1 + ((ch._turnScaleX ?? 1) - 1) * Math.pow(0.76, dt / 16.67);
+      if (ch._landSquash > 0.002) {
+        ch._landSquash *= Math.pow(0.80, dt / 16.67);
+      } else {
+        ch._landSquash = 0;
+      }
+
       if (ch.grabbedBy) {
         ch.grabTilt *= Math.pow(0.88, dt / 16.67);
         return;
       }
 
       if (ch.hopOffset > 0 || ch.hopVel !== 0) {
+        const wasAirborne = ch.hopOffset > 0.002;
         ch.hopOffset += ch.hopVel * (dt / 16.67);
         ch.hopVel -= 0.00038 * (dt / 16.67);
         if (ch.hopOffset <= 0) {
           ch.hopOffset = 0;
           ch.hopVel = 0;
+          if (wasAirborne) {
+            ch._landSquash = 1.0;
+            spawnStepDust(ch.u, ch.v);
+          }
         }
       }
 
@@ -2849,14 +2872,16 @@
       });
     }
 
-    // 2. Wall-Mounted TV Screen (Exact Bezel Projection + YouTube Cinema OR Live Game Preview!)
+    // 2. Wall-Mounted TV Screen (Exact Bezel Projection + Live YouTube Projection/Thumbnail OR Live Game Preview!)
     const ytActive = Boolean(window.CoupleYouTube?.isActive?.());
+    const ytProjected = Boolean(window.CoupleYouTube?.isProjected?.());
+    const ytSnap = window.CoupleYouTube?.getSnapshot?.();
     if (state.tvOn || ytActive) {
       // Subtle ambient wall bounce glow behind TV
       const tvCenter = uvToScreen(0.751, 0.442);
       const tRad = roomRect.w * 0.11;
       const tg = ctx.createRadialGradient(tvCenter.x, tvCenter.y, 4, tvCenter.x, tvCenter.y, tRad);
-      tg.addColorStop(0, ytActive ? 'rgba(244, 63, 94, 0.22)' : 'rgba(56, 189, 248, 0.20)');
+      tg.addColorStop(0, ytActive ? 'rgba(56, 189, 248, 0.24)' : 'rgba(56, 189, 248, 0.20)');
       tg.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = tg;
       ctx.beginPath();
@@ -2866,44 +2891,41 @@
       const activeGame = window.CoupleArcade?.getActiveGame?.() || 'gomoku';
 
       drawInIsoQuad(TV_SCREEN_QUAD, 160, 100, (w, h) => {
-        if (ytActive) {
-          // Live YouTube Watch Party Cinema Screen on Isometric Wall TV!
-          const bg = ctx.createLinearGradient(0, 0, w, h);
-          bg.addColorStop(0, '#0f172a');
-          bg.addColorStop(0.55, '#1e1b4b');
-          bg.addColorStop(1, '#31102f');
-          ctx.fillStyle = bg;
+        if (ytProjected) {
+          // Live YouTube <iframe> is projected directly onto TV_SCREEN_QUAD via CSS matrix3d!
+          ctx.fillStyle = '#020617';
+          ctx.fillRect(0, 0, w, h);
+        } else if (ytActive) {
+          // Floating Window Mode: Render Live YouTube Video Thumbnail + Synced Progress Bar on Wall TV!
+          ctx.fillStyle = '#090d16';
           ctx.fillRect(0, 0, w, h);
 
-          // Cinema letterbox bars
-          ctx.fillStyle = '#020617';
-          ctx.fillRect(0, 0, w, 10);
-          ctx.fillRect(0, h - 13, w, 13);
+          const thumbImg = window.CoupleYouTube?.getThumbnailImage?.(ytSnap?.videoId);
+          if (thumbImg) {
+            const iw = thumbImg.naturalWidth, ih = thumbImg.naturalHeight;
+            const sh = iw * (9 / 16);
+            const sy = Math.max(0, (ih - sh) * 0.5);
+            ctx.drawImage(thumbImg, 0, sy, iw, sh, 0, 0, w, h);
+          } else {
+            const bg = ctx.createLinearGradient(0, 0, w, h);
+            bg.addColorStop(0, '#0f172a');
+            bg.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+          }
 
-          // YouTube red rounded play emblem with subtle pulse
-          const pulse = 1 + Math.sin(nowMs * 0.005) * 0.05;
-          ctx.save();
-          ctx.translate(w * 0.5, h * 0.48);
-          ctx.scale(pulse, pulse);
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath();
-          ctx.roundRect(-22, -15, 44, 30, 8);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.moveTo(-5, -7);
-          ctx.lineTo(9, 0);
-          ctx.lineTo(-5, 7);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
+          // Sleek dark lower gradient + synced red YouTube progress bar
+          const vig = ctx.createLinearGradient(0, h * 0.5, 0, h);
+          vig.addColorStop(0, 'rgba(2, 6, 23, 0)');
+          vig.addColorStop(1, 'rgba(2, 6, 23, 0.85)');
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, h * 0.5, w, h * 0.5);
 
-          // Live red playback progress bar
-          ctx.fillStyle = 'rgba(255,255,255,0.22)';
-          ctx.fillRect(12, h - 7, w - 24, 2.5);
-          const ytProg = ((nowMs * 0.015) % 100) / 100;
+          ctx.fillStyle = 'rgba(255,255,255,0.26)';
+          ctx.fillRect(10, h - 7, w - 20, 2.6);
+          const ytProg = ytSnap?.playing ? (((ytSnap.estimatedTime || 0) % 180) / 180) : 0.35;
           ctx.fillStyle = '#ef4444';
-          ctx.fillRect(12, h - 7, (w - 24) * ytProg, 2.5);
+          ctx.fillRect(10, h - 7, (w - 20) * ytProg, 2.6);
         } else if (activeGame === 'volleyball') {
           // Live Mini Beach Volleyball Preview on Wall TV!
           const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
@@ -3738,7 +3760,45 @@
 
         // Local Mount Coordinate Space (Natively Facing LEFT: -X is front, +X is rear!)
         ctx.save();
-        ctx.scale(flipM, 1);
+        ctx.scale((flipM) * (ch._turnScaleX || 1), 1 - (ch._landSquash || 0) * 0.05);
+
+        // Live Studio Propulsion Thrusters / Wing Drafts Behind Moving Mounts!
+        if (isMoving) {
+          const flk = 0.78 + Math.sin(nowMs * 0.032) * 0.22;
+          if (ch.mountId === 'robot' || ch.mountId === 'sword') {
+            const jetLen = mW * (ch.mountId === 'robot' ? 0.26 : 0.32) * flk;
+            const jx = mW * (ch.mountId === 'robot' ? 0.36 : 0.44);
+            const jy = -mH * (ch.mountId === 'robot' ? 0.36 : 0.46);
+            const jg = ctx.createLinearGradient(jx, jy, jx + jetLen, jy);
+            jg.addColorStop(0, 'rgba(125, 211, 252, 0.88)');
+            jg.addColorStop(0.5, 'rgba(56, 189, 248, 0.42)');
+            jg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = jg;
+            ctx.beginPath();
+            ctx.moveTo(jx, jy - mH * 0.07);
+            ctx.lineTo(jx + jetLen, jy);
+            ctx.lineTo(jx, jy + mH * 0.07);
+            ctx.closePath();
+            ctx.fill();
+          } else if (ch.mountId === 'firedragon' || ch.mountId === 'dragon' || ch.mountId === 'unicorn') {
+            const sparkCol = ch.mountId === 'firedragon' ? '251, 146, 60' : (ch.mountId === 'unicorn' ? '244, 114, 182' : '125, 211, 252');
+            for (let s = 0; s < 3; s++) {
+              const ph = ((nowMs * 0.0028 + s * 0.33) % 1);
+              ctx.fillStyle = `rgba(${sparkCol}, ${((1 - ph) * 0.72).toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(mW * (0.28 + ph * 0.26), -mH * (0.35 + (s - 1) * 0.10) - ph * 6, 3.0 * (1 - ph * 0.4), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (ch.mountId === 'car' || ch.mountId === 'scooter') {
+            for (let p = 0; p < 2; p++) {
+              const ph = ((nowMs * 0.0034 + p * 0.5) % 1);
+              ctx.fillStyle = `rgba(255, 255, 255, ${((1 - ph) * 0.46).toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(mW * (0.44 + ph * 0.18), -mH * 0.16 - ph * 5, 3.5 + ph * 3.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
 
         // Layer 1: Base Mount Sprite
         ctx.drawImage(mImg, -mW * 0.5, -mH, mW, mH);
@@ -3875,7 +3935,10 @@
 
       const flipPet = ch.facing === 1 ? -1 : 1;
       const breathe = 1 + Math.sin(nowMs * 0.0046 + (isFox ? 1.2 : 0)) * 0.020;
-      const scaleX = (spinMod ? spinMod.scaleXMult : 1) * (2 - breathe);
+      const petLandSq = (ch._landSquash || 0) * 0.08;
+      const petAirSt = Math.min(0.08, ch.hopOffset * 1.4);
+      const petScaleY = breathe * (1 + petAirSt - petLandSq);
+      const scaleX = (spinMod ? spinMod.scaleXMult : 1) * (2 - breathe) * (1 - petAirSt * 0.6 + petLandSq * 0.85) * (ch._turnScaleX || 1);
 
       if (activeShDef && !inPoolWater && !ch.pose.startsWith('sleep')) {
         drawShashasakTrailGhosts(ch, activeShDef, nowMs, petImg, petH, totalLift);
@@ -3907,7 +3970,7 @@
         drawShashasakLiveAura(ch, activeShDef, nowMs, petW, petH, ch.pose === 'walk');
       }
       ctx.rotate(speciesTilt);
-      ctx.scale(flipPet * scaleX, breathe);
+      ctx.scale(flipPet * scaleX, petScaleY);
       ctx.drawImage(petImg, -petW * 0.5, -petH, petW, petH);
 
       if (!ch.pose.startsWith('sleep') && !inPoolWater) {
@@ -4058,8 +4121,9 @@
     const isBeachSurf = inPoolWater && venueDef?.id === 'beach';
     const spinMod = window.CoupleVenues?.getSpinJumpTransform?.(ch.role, nowMs);
     const hopPx = ch.hopOffset * roomRect.h + (spinMod ? spinMod.liftPx : 0);
-    const strideSin = ch.pose === 'walk' ? Math.abs(Math.sin(ch.walkPhase)) : 0;
-    const walkBob = ch.pose === 'walk' ? strideSin * (baseH * (isIceRink ? 0.010 : 0.032)) : 0;
+    const moveEnv = ch._moveBlend ?? (ch.pose === 'walk' ? 1 : 0);
+    const strideSin = Math.abs(Math.sin(ch.walkPhase)) * moveEnv;
+    const walkBob = strideSin * (baseH * (isIceRink ? 0.011 : 0.033));
     const poolSink = inPoolWater
       ? (isBeachSurf
           ? (-baseH * 0.075 + Math.sin(nowMs * 0.0042 + (ch.role === 'boy' ? 1.1 : 0)) * 1.6)
@@ -4075,7 +4139,7 @@
     if (!inPoolWater) {
       ctx.fillStyle = state.lighting === 'night' ? 'rgba(0, 0, 0, 0.34)' : 'rgba(25, 31, 40, 0.16)';
       ctx.beginPath();
-      const shadowScale = Math.max(0.68, 1 - totalLift / (baseH * 0.55));
+      const shadowScale = Math.max(0.66, 1 - totalLift / (baseH * 0.55));
       ctx.ellipse(pos.x + pokeOffsetX, pos.y - 2, baseW * 0.34 * shadowScale, baseW * 0.13 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
@@ -4095,11 +4159,16 @@
     }
 
     const idleWave = Math.sin(nowMs * 0.0034 + (ch.role === 'boy' ? 1.4 : 0));
-    const scaleY = ch.pose === 'walk' ? (1 + (strideSin - 0.5) * 0.016) : (1 + idleWave * 0.010);
-    const baseScaleMagX = ch.pose === 'walk' ? (1 - (strideSin - 0.5) * 0.012) : (1 - idleWave * 0.006);
+    const airStretch = Math.min(0.068, ch.hopOffset * 1.25);
+    const landCushion = (ch._landSquash || 0) * 0.065;
+    const rawScaleY = ch.pose === 'walk' ? (1 + (strideSin - 0.5) * 0.020) : (1 + idleWave * 0.010);
+    const scaleY = rawScaleY * (1 + airStretch - landCushion);
+    const baseScaleMagX = (ch.pose === 'walk' ? (1 - (strideSin - 0.5) * 0.014) : (1 - idleWave * 0.006))
+      * (1 - airStretch * 0.55 + landCushion * 0.78)
+      * (ch._turnScaleX || 1);
     const scaleMagX = spinMod ? (baseScaleMagX * spinMod.scaleXMult) : baseScaleMagX;
     const flipX = ch.pose === 'walk' ? (ch.facing === -1 ? 1 : -1) : 1;
-    const walkLean = ch.pose === 'walk' ? (ch.facing * (activeShDef ? 0.078 : (isIceRink ? 0.052 : 0.022))) : 0;
+    const walkLean = moveEnv * (ch.facing * (activeShDef ? 0.082 : (isIceRink ? 0.055 : 0.026)));
 
     ctx.translate(pos.x + pokeOffsetX, pos.y - totalLift);
     if (activeShDef && !inPoolWater) {
@@ -5394,8 +5463,10 @@
     if (inHome) {
       drawRoomAmbientLighting(nowMs);
       window.CoupleVenues?.drawHomePortalAndMinimap?.(ctx, roomRect, nowMs, state.characters, state.myRole, state.hoveredHotspot);
+      window.CoupleYouTube?.syncProjectedScreenQuad?.(TV_SCREEN_QUAD.map(pt => uvToScreen(pt.u, pt.v)));
     } else {
       window.CoupleVenues.drawVenueWorldOverCharacters(ctx, roomRect, nowMs, state.characters, state.myRole);
+      window.CoupleYouTube?.syncProjectedScreenQuad?.(window.CoupleVenues?.getProjectableScreenQuad?.(roomRect) || null);
     }
     drawParticlesAndBadges(nowMs);
     window.CoupleDoodle?.renderEphemeralFrame?.();
@@ -7131,10 +7202,11 @@
       showToast(state.pcOn ? '트리플 모니터 화면을 켰어요' : '트리플 모니터 화면을 껐어요');
     });
 
-    // YouTube Real-Time Watch Party Controls
+    // YouTube Real-Time Watch Party Controls (2D Diagonal Free Window + 3D In-World Screen Projection!)
     window.CoupleYouTube?.init?.({
       getMyRole: () => state.myRole,
       getMyName: () => state.names[state.myRole],
+      getCurrentVenue: () => window.CoupleVenues?.getCurrentVenue?.() || 'home',
       sendPacket: pkt => {
         publishRealtimeEvent({
           kind: 'yt',
@@ -7146,6 +7218,7 @@
       showToast,
       onStateChanged: ytState => {
         if (ytState?.active) state.tvOn = true;
+        window.CoupleVenues?.onPacket?.({ kind: 'noop' });
       }
     });
 
@@ -7153,7 +7226,8 @@
       hideContextMenus();
       state.tvOn = true;
       playSfx('switch');
-      window.CoupleYouTube?.toggle?.();
+      const inCinema = (window.CoupleVenues?.getCurrentVenue?.() === 'cinema');
+      window.CoupleYouTube?.toggle?.(inCinema ? { autoProjectInCinema: true } : {});
       bumpAndPublishMeta();
     });
 
@@ -8371,6 +8445,10 @@
   initWeatherWithGeo();
   connectRealtimeRoom(state.roomCode);
   requestAnimationFrame(renderFrame);
+
+  setTimeout(() => {
+    document.getElementById('control-guide-toast')?.classList.add('is-auto-faded');
+  }, 4800);
 
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {

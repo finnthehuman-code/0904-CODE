@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Couple Room & Open-World Date App — PWA Service Worker (sw.js v18)
+   Couple Room & Open-World Date App — PWA Service Worker (sw.js v19)
    - Network-First for HTML / JS / CSS / Manifest (instant updates, zero stale code)
    - Stale-While-Revalidate for Studio Image Assets (0ms map/sprite transitions)
    ========================================================================== */
 
-const CACHE_STATIC = 'couple-room-code-v18';
-const CACHE_ASSETS = 'couple-room-assets-v18';
+const CACHE_STATIC = 'couple-room-code-v19';
+const CACHE_ASSETS = 'couple-room-assets-v19';
 
 const CORE_SHELL = [
   './',
