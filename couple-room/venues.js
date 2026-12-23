@@ -54,7 +54,7 @@
       icon: '⛲',
       name: '중앙 데이트 광장',
       shortName: '데이트 광장',
-      desc: '물줄기가 솟구치는 분수대와 비둘기·파랑새 광장! 15곳의 데이트 명소로 이어지는 오픈월드 허브',
+      desc: '물줄기가 솟구치는 분수대와 비둘기·파랑새 광장! 27곳의 데이트 명소로 이어지는 오픈월드 허브',
       tag: '오픈월드 광장 허브',
       img: 'assets/venue_plaza.jpg',
       isWide: true,
@@ -316,8 +316,8 @@
       icon: '🎲',
       name: '커플 보드게임 카페',
       shortName: '보드게임 카페',
-      desc: '네온사인이 빛나는 보드게임 테이블에 마주 앉아 주사위·진실카드·6종 실시간 대결을 펼쳐요',
-      tag: '주사위·미션·6종 보드게임',
+      desc: '네온사인이 빛나는 보드게임 테이블에 마주 앉아 주사위·진실카드·7종 실시간 대결을 펼쳐요',
+      tag: '주사위·미션·7종 보드게임',
       img: 'assets/venue_boardcafe.jpg',
       isWide: true,
       defaultZoom: 1.30,
@@ -332,7 +332,7 @@
         { id: 'bc_table_r', label: '🪑 오른쪽 보드게임 테이블 마주 앉기', hitU: 0.748, hitV: 0.645, hitR: 0.088, tableU: 0.748, tableV: 0.635, seats: [{ u: 0.655, v: 0.662, pose: 'sit_chair', facing: 1 }, { u: 0.838, v: 0.652, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
-        { id: 'open_boardgames', label: '🎮 6종 보드·미니게임' },
+        { id: 'open_boardgames', label: '🎮 7종 보드·미니게임' },
         { id: 'roll_dice',       label: '🎲 주사위 굴리기' },
         { id: 'mission_card',    label: '🃏 커플 미션·진실카드' },
         { id: 'order_snack',     label: '🥤 나초 & 에이드' }
@@ -506,6 +506,280 @@
         { id: 'yacht_dolphins',   label: '🐬 돌고래 점프!' },
         { id: 'yacht_champagne',  label: '🥂 선상 샴페인 건배' }
       ]
+    },
+    botanical: {
+      id: 'botanical',
+      icon: '🌿',
+      name: '크리스탈 보타니컬 유리온실',
+      shortName: '보타니컬 온실',
+      desc: '햇살이 쏟아지는 유럽풍 대온실! 빛나는 나비 떼를 부르고 장미 흔들그네와 수국 허브티 티타임을 즐겨요',
+      tag: '신규 유리온실 · 나비 & 허브티',
+      img: 'assets/venue_botanical.jpg?v=21',
+      isWide: true,
+      defaultZoom: 1.34,
+      charScale: 0.196,
+      spawnGirl: { u: 0.45, v: 0.72 },
+      spawnBoy:  { u: 0.54, v: 0.72 },
+      bounds: { minU: 0.16, maxU: 0.88, minV: 0.49, maxV: 0.93 },
+      hotspots: [
+        { id: 'bot_swing',    label: '🌸 장미 덩굴 흔들그네 벤치 나란히 앉기', hitU: 0.215, hitV: 0.618, hitR: 0.095, seats: [{ u: 0.186, v: 0.635, pose: 'sit_chair', facing: 1 }, { u: 0.246, v: 0.598, pose: 'sit_chair', facing: 1 }] },
+        { id: 'bot_fountain', label: '⛲ 크리스탈 온실 분수대에 꽃잎 소원 띄우기', hitU: 0.605, hitV: 0.495, hitR: 0.095, walkU: 0.555, walkV: 0.575, action: 'bot_fountain_wish' },
+        { id: 'bot_teatable', label: '🫖 수국 정원 원형 티테이블 마주 앉기',     hitU: 0.805, hitV: 0.768, hitR: 0.095, tableU: 0.802, tableV: 0.742, seats: [{ u: 0.738, v: 0.748, pose: 'sit_chair', facing: 1 }, { u: 0.865, v: 0.812, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'bot_herb_tea',      label: '🫖 플라워 허브티' },
+        { id: 'bot_butterflies',   label: '🦋 빛나는 나비 부르기' },
+        { id: 'bot_bouquet',       label: '💐 수국 꽃다발 선물' },
+        { id: 'bot_fountain_wish', label: '⛲ 분수 꽃잎 소원' },
+        { id: 'photobooth',        label: '📸 온실 인생네컷' }
+      ]
+    },
+    observatory: {
+      id: 'observatory',
+      icon: '🌌',
+      name: '별빛 구름 천문대 테라스',
+      shortName: '별빛 천문대',
+      desc: '보랏빛 구름 바다 위 황금 천문대! 굴절 망원경으로 밤하늘에 우리만의 하트 별자리를 그리고 유성우를 감상해요',
+      tag: '신규 천문대 · 커플 별자리 & 혼천의',
+      img: 'assets/venue_observatory.jpg?v=21',
+      isWide: true,
+      defaultZoom: 1.34,
+      charScale: 0.196,
+      spawnGirl: { u: 0.44, v: 0.72 },
+      spawnBoy:  { u: 0.54, v: 0.72 },
+      bounds: { minU: 0.16, maxU: 0.86, minV: 0.50, maxV: 0.93 },
+      hotspots: [
+        { id: 'obs_telescope', label: '🔭 황금 굴절 망원경으로 밤하늘 커플 하트 별자리 그리기!', hitU: 0.255, hitV: 0.420, hitR: 0.105, walkU: 0.345, walkV: 0.565, action: 'obs_draw_constellation' },
+        { id: 'obs_armillary', label: '🪐 천구의 황금 혼천의 별빛 공명 가동!',                  hitU: 0.562, hitV: 0.455, hitR: 0.095, walkU: 0.562, walkV: 0.555, action: 'obs_armillary_spin' },
+        { id: 'obs_sofa',      label: '🛋️ 구름 위 로열 벨벳 소파에 나란히 앉기',               hitU: 0.848, hitV: 0.605, hitR: 0.095, seats: [{ u: 0.816, v: 0.592, pose: 'sit_chair', facing: -1 }, { u: 0.882, v: 0.632, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'obs_draw_constellation', label: '✨ 커플 하트 별자리' },
+        { id: 'obs_armillary_spin',     label: '🪐 혼천의 별빛 가동' },
+        { id: 'camp_meteor_shower',     label: '🌠 은하수 유성우!' },
+        { id: 'obs_starlight_tea',      label: '🥂 구름 테라스 건배' },
+        { id: 'photobooth',             label: '📸 천문대 인생네컷' }
+      ]
+    },
+    ski: {
+      id: 'ski',
+      icon: '🎿',
+      name: '오로라 알파인 스키장 & 곤돌라',
+      shortName: '오로라 스키장',
+      desc: '오로라가 물결치는 설원! 커플 스노보드를 장착하고 눈보라를 가르며 질주하거나 설산 케이블카 곤돌라에 탑승해요!',
+      tag: '신규 스키장 · 스노보드 & 곤돌라 탑승',
+      img: 'assets/venue_ski.jpg?v=21',
+      isWide: true,
+      defaultZoom: 1.35,
+      charScale: 0.195,
+      spawnGirl: { u: 0.44, v: 0.75 },
+      spawnBoy:  { u: 0.54, v: 0.75 },
+      bounds: { minU: 0.16, maxU: 0.90, minV: 0.55, maxV: 0.94 },
+      hotspots: [
+        { id: 'ski_gondola',   label: '🚠 오로라 알파인 곤돌라 캐빈에 커플 탑승하기!', hitU: 0.818, hitV: 0.525, hitR: 0.105, walkU: 0.745, walkV: 0.655, action: 'ski_gondola_ride' },
+        { id: 'ski_firepit',   label: '🔥 통나무 산장 테라스 모닥불 벤치 휴식',        hitU: 0.185, hitV: 0.585, hitR: 0.100, seats: [{ u: 0.112, v: 0.588, pose: 'sit_chair', facing: 1 }, { u: 0.238, v: 0.572, pose: 'sit_chair', facing: -1 }] },
+        { id: 'ski_slope_run', label: '🏂 커플 스노보드 장착 & 설원 슬로프 활강!',     hitU: 0.520, hitV: 0.565, hitR: 0.088, walkU: 0.520, walkV: 0.620, action: 'ski_snowboard_toggle' }
+      ],
+      quickActions: [
+        { id: 'ski_snowboard_toggle', label: '🏂 스노보드 활강 ON/OFF' },
+        { id: 'ski_gondola_ride',     label: '🚠 설산 곤돌라 탑승!' },
+        { id: 'ski_aurora_flare',     label: '🌌 오로라 극광 피날레' },
+        { id: 'ski_lodge_cocoa',      label: '☕ 산장 모닥불 핫초코' },
+        { id: 'photobooth',           label: '📸 스키장 인생네컷' }
+      ]
+    },
+    chalet: {
+      id: 'chalet',
+      icon: '📚',
+      name: '벽난로 산장 북카페 & 피아노',
+      shortName: '산장 북카페',
+      desc: '창밖으로 함박눈이 내리는 통나무 산장 서재! 타닥거리는 벽난로 소파에서 코코아를 마시고 피아노를 연주해요',
+      tag: '신규 산장 북카페 · 벽난로 & 피아노',
+      img: 'assets/venue_chalet.jpg?v=21',
+      isWide: true,
+      defaultZoom: 1.32,
+      charScale: 0.202,
+      spawnGirl: { u: 0.45, v: 0.70 },
+      spawnBoy:  { u: 0.55, v: 0.70 },
+      bounds: { minU: 0.14, maxU: 0.90, minV: 0.49, maxV: 0.93 },
+      hotspots: [
+        { id: 'chalet_sofa',      label: '🛋️ 벽난로 앞 포근한 크림 소파 나란히 앉기', hitU: 0.355, hitV: 0.485, hitR: 0.095, seats: [{ u: 0.334, v: 0.502, pose: 'sit_chair', facing: 1 }, { u: 0.382, v: 0.472, pose: 'sit_chair', facing: 1 }] },
+        { id: 'chalet_fireplace', label: '🔥 벽난로 장작 더 넣기 & 마시멜로 핫초코',   hitU: 0.555, hitV: 0.405, hitR: 0.095, walkU: 0.535, walkV: 0.515, action: 'chalet_fire_cocoa' },
+        { id: 'chalet_piano',     label: '🎹 원목 업라이트 피아노 녹턴 연주하기!',     hitU: 0.822, hitV: 0.485, hitR: 0.095, action: 'chalet_play_piano' },
+        { id: 'chalet_table',     label: '☕ 원형 원목 티테이블 마주 앉아 독서·대화',  hitU: 0.818, hitV: 0.775, hitR: 0.095, tableU: 0.818, tableV: 0.745, seats: [{ u: 0.742, v: 0.815, pose: 'sit_chair', facing: 1 }, { u: 0.892, v: 0.732, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'chalet_fire_cocoa',    label: '🔥 벽난로 핫초코' },
+        { id: 'chalet_play_piano',    label: '🎹 산장 피아노 연주' },
+        { id: 'chalet_read_together', label: '📖 나란히 독서하기' },
+        { id: 'couple_qcard',         label: '💌 겨울 산장 질문카드' },
+        { id: 'photobooth',           label: '📸 북카페 인생네컷' }
+      ]
+    },
+    artmuseum: {
+      id: 'artmuseum',
+      icon: '🎨',
+      name: '스카이라이트 감성 미술관',
+      shortName: '감성 미술관',
+      desc: '유리 천장 채광이 내리는 인상파 갤러리! 벨벳 벤치에 앉아 명화를 감상하고 커플 이젤에서 함께 그림을 그려요',
+      tag: '신규 미술관 · 명화 조명 & 커플 이젤',
+      img: 'assets/venue_artmuseum.jpg?v=21',
+      isWide: true,
+      defaultZoom: 1.32,
+      charScale: 0.200,
+      spawnGirl: { u: 0.44, v: 0.72 },
+      spawnBoy:  { u: 0.54, v: 0.72 },
+      bounds: { minU: 0.10, maxU: 0.90, minV: 0.52, maxV: 0.93 },
+      hotspots: [
+        { id: 'art_bench',  label: '🛋️ 인상파 명화 앞 로즈 벨벳 벤치 나란히 감상',     hitU: 0.262, hitV: 0.625, hitR: 0.098, seats: [{ u: 0.222, v: 0.650, pose: 'sit_chair', facing: 1 }, { u: 0.305, v: 0.598, pose: 'sit_chair', facing: -1 }] },
+        { id: 'art_easels', label: '🎨 커플 원목 이젤 · 실시간 커플 도화지 펼치기!',   hitU: 0.798, hitV: 0.648, hitR: 0.105, walkU: 0.705, walkV: 0.695, action: 'art_open_sketchpad' },
+        { id: 'art_starry', label: '🖼️ 별이 빛나는 밤 명화 스포트라이트 조명 전환',   hitU: 0.372, hitV: 0.315, hitR: 0.090, walkU: 0.395, walkV: 0.545, action: 'art_cycle_lighting' }
+      ],
+      quickActions: [
+        { id: 'art_open_sketchpad', label: '🎨 커플 이젤 도화지' },
+        { id: 'art_screen_doodle',  label: '✏️ 화면 펜 낙서' },
+        { id: 'art_cycle_lighting', label: '💡 갤러리 전시 조명' },
+        { id: 'art_sit_appreciate', label: '🛋️ 벤치 명화 감상' },
+        { id: 'photobooth',         label: '📸 미술관 인생네컷' }
+      ]
+    },
+    catcafe: {
+      id: 'catcafe',
+      icon: '🐱',
+      name: '햇살 고양이 & 강아지 펫카페',
+      shortName: '고양이 펫카페',
+      desc: '삼색냥·치즈냥·페르시안·포메라니안 5마리가 총총 뛰어노는 힐링 펫카페! 츄르 간식을 주면 품으로 모여들어요 ♥',
+      tag: '신규 펫카페 · 5마리 냥이·강아지 교감',
+      img: 'assets/venue_catcafe.jpg?v=21',
+      isWide: true,
+      defaultZoom: 1.32,
+      charScale: 0.200,
+      spawnGirl: { u: 0.44, v: 0.66 },
+      spawnBoy:  { u: 0.54, v: 0.66 },
+      bounds: { minU: 0.10, maxU: 0.88, minV: 0.47, maxV: 0.92 },
+      hotspots: [
+        { id: 'cat_tower',        label: '🐾 원목 캣타워 놀이터 · 깃털 장난감 흔들기!', hitU: 0.525, hitV: 0.335, hitR: 0.105, walkU: 0.525, walkV: 0.495, action: 'pet_feather_toy' },
+        { id: 'cat_counter',      label: '🧁 카페 카운터 냥발바닥 라떼 & 츄르 받기',    hitU: 0.165, hitV: 0.435, hitR: 0.095, walkU: 0.285, walkV: 0.525, action: 'pet_give_churu' },
+        { id: 'cat_window_bench', label: '🪟 햇살 아치 창가 쿠션 벤치 나란히 앉기',     hitU: 0.885, hitV: 0.535, hitR: 0.092, seats: [{ u: 0.835, v: 0.468, pose: 'sit_chair', facing: -1 }, { u: 0.920, v: 0.608, pose: 'sit_chair', facing: -1 }] },
+        { id: 'cat_table_l',      label: '🍵 왼쪽 파스텔 좌식 방석 테이블 마주 앉기',   hitU: 0.158, hitV: 0.825, hitR: 0.092, tableU: 0.158, tableV: 0.798, seats: [{ u: 0.095, v: 0.895, pose: 'sit_bed_1', facing: 1 }, { u: 0.225, v: 0.885, pose: 'sit_bed_2', facing: -1 }] },
+        { id: 'cat_table_r',      label: '🍵 오른쪽 파스텔 좌식 방석 테이블 마주 앉기', hitU: 0.815, hitV: 0.825, hitR: 0.092, tableU: 0.815, tableV: 0.798, seats: [{ u: 0.745, v: 0.885, pose: 'sit_bed_1', facing: 1 }, { u: 0.875, v: 0.895, pose: 'sit_bed_2', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'pet_give_churu',  label: '🐟 츄르 간식 주기!' },
+        { id: 'pet_feather_toy', label: '🪶 깃털 장난감 놀기' },
+        { id: 'pet_paw_latte',   label: '☕ 냥발바닥 라떼 주문' },
+        { id: 'photobooth',      label: '📸 펫카페 인생네컷' }
+      ]
+    },
+    arcadehall: {
+      id: 'arcadehall',
+      icon: '🕹️',
+      name: '네온 레트로 오락실 & 코스믹 볼링',
+      shortName: '레트로 오락실',
+      desc: '펌프 리듬 댄스 발판, UFO 인형뽑기 크레인, 네온 코스믹 볼링 스트라이크와 7종 실시간 멀티 아케이드 대전!',
+      tag: '신규 오락실 · 볼링·펌프·인형뽑기·7종게임',
+      img: 'assets/venue_arcadehall.jpg?v=21',
+      isWide: true,
+      defaultZoom: 1.33,
+      charScale: 0.198,
+      spawnGirl: { u: 0.42, v: 0.72 },
+      spawnBoy:  { u: 0.54, v: 0.72 },
+      bounds: { minU: 0.10, maxU: 0.90, minV: 0.42, maxV: 0.93 },
+      hotspots: [
+        { id: 'arc_cabinets', label: '🕹️ 레트로 아케이드 캐비닛 · 7종 실시간 멀티 대전 열기!', hitU: 0.285, hitV: 0.295, hitR: 0.110, walkU: 0.315, walkV: 0.445, action: 'arc_open_minigames' },
+        { id: 'arc_ddr',      label: '💃 펌프 리듬 댄스 발판 · 커플 댄스 스테이지!',           hitU: 0.145, hitV: 0.635, hitR: 0.105, action: 'arc_ddr_dance' },
+        { id: 'arc_claw',     label: '🧸 UFO 인형뽑기 크레인 도전하기!',                       hitU: 0.528, hitV: 0.345, hitR: 0.105, walkU: 0.515, walkV: 0.505, action: 'arc_claw_crane' },
+        { id: 'arc_bowling',  label: '🎳 코스믹 네온 볼링 레인 스트라이크 투구!',              hitU: 0.785, hitV: 0.435, hitR: 0.110, walkU: 0.715, walkV: 0.575, action: 'arc_bowl_strike' }
+      ],
+      quickActions: [
+        { id: 'arc_open_minigames', label: '🕹️ 7종 멀티 미니게임' },
+        { id: 'arc_waterballoon',   label: '🎈 물풍선 배틀 시작!' },
+        { id: 'arc_bowl_strike',    label: '🎳 코스믹 볼링 투구' },
+        { id: 'arc_claw_crane',     label: '🧸 인형뽑기 크레인' },
+        { id: 'arc_ddr_dance',      label: '💃 펌프 댄스 스테이지' }
+      ]
+    },
+    skyrestaurant: {
+      id: 'skyrestaurant',
+      icon: '🍽️',
+      name: '스카이 돔 파인다이닝 레스토랑',
+      shortName: '스카이 레스토랑',
+      desc: '360도 파노라마 야경 유리돔과 크리스탈 샹들리에! 그랜드 피아노 세레나데와 스테이크·샴페인 코스를 즐겨요',
+      tag: '신규 파인다이닝 · 야경 스테이크 & 피아노',
+      img: 'assets/venue_skyrestaurant.jpg?v=21',
+      isWide: true,
+      defaultZoom: 1.32,
+      charScale: 0.200,
+      spawnGirl: { u: 0.45, v: 0.70 },
+      spawnBoy:  { u: 0.55, v: 0.70 },
+      bounds: { minU: 0.10, maxU: 0.90, minV: 0.48, maxV: 0.93 },
+      hotspots: [
+        { id: 'sky_piano',     label: '🎹 화이트 그랜드 피아노 기념일 세레나데 연주!',   hitU: 0.245, hitV: 0.455, hitR: 0.105, action: 'sky_piano_serenade' },
+        { id: 'sky_table_top', label: '🕯️ 스카이라인 전망 캔들라이트 디너 테이블 착석', hitU: 0.708, hitV: 0.475, hitR: 0.098, tableU: 0.708, tableV: 0.435, seats: [{ u: 0.632, v: 0.448, pose: 'sit_chair', facing: 1 }, { u: 0.785, v: 0.515, pose: 'sit_chair', facing: -1 }] },
+        { id: 'sky_table_bot', label: '🥂 프라이빗 코너 파인다이닝 테이블 착석',         hitU: 0.918, hitV: 0.735, hitR: 0.098, tableU: 0.922, tableV: 0.702, seats: [{ u: 0.868, v: 0.658, pose: 'sit_chair', facing: 1 }, { u: 0.958, v: 0.835, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'sky_steak_course',    label: '🥩 스테이크 코스 디너' },
+        { id: 'sky_champagne_toast', label: '🥂 빈티지 샴페인 건배' },
+        { id: 'sky_piano_serenade',  label: '🎹 그랜드피아노 연주' },
+        { id: 'sky_propose_bouquet', label: '💐 장미 꽃다발 선물' },
+        { id: 'photobooth',          label: '📸 파인다이닝 네컷' }
+      ]
+    },
+    santorini: {
+      id: 'santorini',
+      icon: '🏛️',
+      name: '산토리니 블루돔 절벽마을',
+      shortName: '산토리니 마을',
+      desc: '황금빛 에게해 노을과 부겐빌레아 꽃길! 절벽 위 사랑의 종을 함께 울리고 파스텔 카트 수제 젤라또를 나눠 먹어요',
+      tag: '신규 산토리니 · 사랑의 종 & 젤라또',
+      img: 'assets/venue_santorini.jpg?v=21',
+      isWide: true,
+      defaultZoom: 1.34,
+      charScale: 0.196,
+      spawnGirl: { u: 0.44, v: 0.72 },
+      spawnBoy:  { u: 0.54, v: 0.72 },
+      bounds: { minU: 0.18, maxU: 0.88, minV: 0.54, maxV: 0.93 },
+      hotspots: [
+        { id: 'san_bell',        label: '🔔 에게해 절벽 사랑의 종 함께 울리기!',      hitU: 0.544, hitV: 0.425, hitR: 0.098, walkU: 0.544, walkV: 0.548, action: 'san_ring_bell' },
+        { id: 'san_gelato',      label: '🍨 스트라이프 카트 수제 피스타치오·딸기 젤라또', hitU: 0.882, hitV: 0.558, hitR: 0.095, walkU: 0.805, walkV: 0.648, action: 'san_gelato_cart' },
+        { id: 'san_table',       label: '🌅 산토리니 오션뷰 절벽 테이블 마주 앉기',   hitU: 0.802, hitV: 0.805, hitR: 0.095, tableU: 0.802, tableV: 0.768, seats: [{ u: 0.735, v: 0.842, pose: 'sit_chair', facing: 1 }, { u: 0.865, v: 0.825, pose: 'sit_chair', facing: -1 }] },
+        { id: 'san_flower_arch', label: '🌺 부겐빌레아 꽃아치 포토존 꽃다발 선물',    hitU: 0.198, hitV: 0.555, hitR: 0.092, walkU: 0.245, walkV: 0.655, action: 'san_bougainvillea' }
+      ],
+      quickActions: [
+        { id: 'san_ring_bell',     label: '🔔 사랑의 종 울리기!' },
+        { id: 'san_gelato_cart',   label: '🍨 산토리니 젤라또' },
+        { id: 'san_sunset_toast',  label: '🥂 에게해 노을 건배' },
+        { id: 'san_bougainvillea', label: '🌺 꽃아치 꽃다발' },
+        { id: 'photobooth',        label: '📸 산토리니 인생네컷' }
+      ]
+    },
+    underwatercafe: {
+      id: 'underwatercafe',
+      icon: '🫧',
+      name: '해저 크리스탈 유리돔 라운지',
+      shortName: '해저 유리돔',
+      desc: '머리 위 투명 유리돔 너머로 바다거북·만타가오리·돌고래가 유영하는 환상의 해저 디저트 카페 & 진주 조개 소파!',
+      tag: '신규 해저 유리돔 · 가오리 유영 & 진주소파',
+      img: 'assets/venue_underwatercafe.jpg?v=21',
+      isWide: true,
+      defaultZoom: 1.33,
+      charScale: 0.198,
+      spawnGirl: { u: 0.44, v: 0.68 },
+      spawnBoy:  { u: 0.54, v: 0.68 },
+      bounds: { minU: 0.16, maxU: 0.88, minV: 0.46, maxV: 0.93 },
+      hotspots: [
+        { id: 'uw_shell_sofa', label: '🐚 진주 조개껍질 벨벳 소파에 나란히 앉기',     hitU: 0.205, hitV: 0.565, hitR: 0.100, seats: [{ u: 0.168, v: 0.592, pose: 'sit_chair', facing: 1 }, { u: 0.244, v: 0.548, pose: 'sit_chair', facing: 1 }] },
+        { id: 'uw_counter',    label: '🧁 산호초 디저트 바 진주 마카롱 & 에이드 주문', hitU: 0.725, hitV: 0.495, hitR: 0.105, walkU: 0.655, walkV: 0.565, action: 'uw_pearl_dessert' },
+        { id: 'uw_table',      label: '🫧 해저 크리스탈 글래스 테이블 마주 앉기',     hitU: 0.825, hitV: 0.775, hitR: 0.095, tableU: 0.825, tableV: 0.742, seats: [{ u: 0.755, v: 0.832, pose: 'sit_chair', facing: 1 }, { u: 0.892, v: 0.722, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'uw_summon_dolphins', label: '🐬 유리돔 돌고래·가오리' },
+        { id: 'uw_pearl_dessert',   label: '🧁 진주 마카롱 티타임' },
+        { id: 'uw_shell_relax',     label: '🐚 진주 조개소파 휴식' },
+        { id: 'uw_biolum_glow',     label: '🪼 심해 야광 무드조명' },
+        { id: 'photobooth',         label: '📸 해저돔 인생네컷' }
+      ]
     }
   };
 
@@ -654,113 +928,242 @@
   let yachtDolphins = []; // { u0, v0, du, apexV, dir, bornAt, duration }
   let yachtTitanicUntil = 0;
   let yachtHelmBoostUntil = 0;
+
+  // v21: 10 Brand-New Venues Live Simulation & Interactive State!
+  let botanicalButterflies = [];
+  let botButterflyCallUntil = 0;
+  let botTableTeaUntil = 0;
+  let obsConstellationUntil = 0;
+  let obsConstellationStartedAt = 0;
+  let obsArmillaryUntil = 0;
+  const skiSnowboard = { girl: false, boy: false };
+  const skiGondolaRide = { girl: false, boy: false };
+  let skiGondolaPhase = 0;
+  let skiAuroraBoostUntil = 0;
+  let chaletPianoUntil = 0;
+  let chaletTeaUntil = 0;
+  let artLightMode = 0; // 0: Daylight Skylight, 1: Golden Docent Spotlights, 2: Starry-Night Indigo Mood
+  let catCafePets = [];
+  let catChuruUntil = 0;
+  let catChuruTarget = { u: 0.48, v: 0.66 };
+  let catLatteUntil = 0;
+  let arcBowlingStartedAt = 0;
+  let arcClawStartedAt = 0;
+  let arcDanceUntil = 0;
+  let skyPianoUntil = 0;
+  let skyCourseUntil = 0;
+  let sanBellStartedAt = 0;
+  let sanTableToastUntil = 0;
+  let uwDomeCreatures = [];
+  let uwBiolumMode = 0;
+  let uwDessertUntil = 0;
+
   const pendingVenueTasks = { girl: null, boy: null };
 
   // ==========================================================================
-  // v15: MAPLESTORY CONTINENT GRAPH, EDGE LIGHT-PILLAR PORTALS & SMOOTH WARP
+  // v21: 27-NODE MAPLESTORY CONTINENT GRAPH, EDGE LIGHT-PILLAR PORTALS & WARP
   // ==========================================================================
   const WORLD_MAP_REGIONS = {
     town:   { id: 'town',   label: '🏘️ 중앙 하트타운',     color: '#f97316' },
     nature: { id: 'nature', label: '🌸 호수·사파리·숲',    color: '#10b981' },
-    snow:   { id: 'snow',   label: '❄️ 설산·노천온천',     color: '#38bdf8' },
-    city:   { id: 'city',   label: '🎡 별빛 시티·축제',    color: '#a855f7' },
-    ocean:  { id: 'ocean',  label: '🌊 선셋 해안·바다',    color: '#0ea5e9' }
+    snow:   { id: 'snow',   label: '❄️ 설산·스키·온천',    color: '#38bdf8' },
+    city:   { id: 'city',   label: '🎡 시티·오락실·야경',  color: '#a855f7' },
+    ocean:  { id: 'ocean',  label: '🌊 해안·산토리니·해저', color: '#0ea5e9' }
   };
 
-  // Calibrated 1:1 against assets/maple_worldmap.jpg landmarks!
+  // Calibrated 1:1 against assets/maple_worldmap.jpg landmarks across all 27 venues!
   const WORLD_MAP_NODES = {
-    home:        { id: 'home',        u: 0.495, v: 0.628, region: 'town',   isHub: true,  neighbors: ['plaza', 'camping', 'beach', 'pool', 'nightmarket'] },
-    plaza:       { id: 'plaza',       u: 0.495, v: 0.488, region: 'town',   isHub: true,  neighbors: ['home', 'cafe', 'boardcafe', 'park', 'rink'] },
-    cafe:        { id: 'cafe',        u: 0.388, v: 0.515, region: 'town',   isHub: false, neighbors: ['plaza', 'park', 'camping'] },
-    boardcafe:   { id: 'boardcafe',   u: 0.608, v: 0.505, region: 'town',   isHub: false, neighbors: ['plaza', 'nightmarket', 'onsen'] },
-    park:        { id: 'park',        u: 0.335, v: 0.285, region: 'nature', isHub: false, neighbors: ['plaza', 'cafe', 'zoo', 'rink'] },
-    zoo:         { id: 'zoo',         u: 0.155, v: 0.395, region: 'nature', isHub: false, neighbors: ['park', 'camping'] },
-    camping:     { id: 'camping',     u: 0.212, v: 0.618, region: 'nature', isHub: false, neighbors: ['zoo', 'cafe', 'home', 'beach'] },
-    rink:        { id: 'rink',        u: 0.560, v: 0.258, region: 'snow',   isHub: false, neighbors: ['plaza', 'park', 'onsen'] },
-    onsen:       { id: 'onsen',       u: 0.708, v: 0.325, region: 'snow',   isHub: false, neighbors: ['rink', 'boardcafe', 'amusement'] },
-    amusement:   { id: 'amusement',   u: 0.858, v: 0.365, region: 'city',   isHub: false, neighbors: ['onsen', 'hotel', 'cinema'] },
-    hotel:       { id: 'hotel',       u: 0.835, v: 0.535, region: 'city',   isHub: false, neighbors: ['amusement', 'nightmarket', 'cinema'] },
-    cinema:      { id: 'cinema',      u: 0.896, v: 0.602, region: 'city',   isHub: false, neighbors: ['hotel', 'amusement', 'aquarium'] },
-    nightmarket: { id: 'nightmarket', u: 0.732, v: 0.598, region: 'city',   isHub: false, neighbors: ['boardcafe', 'hotel', 'aquarium', 'home'] },
-    beach:       { id: 'beach',       u: 0.368, v: 0.775, region: 'ocean',  isHub: false, neighbors: ['camping', 'yacht', 'pool', 'home'] },
-    yacht:       { id: 'yacht',       u: 0.228, v: 0.862, region: 'ocean',  isHub: false, neighbors: ['beach', 'pool', 'aquarium'] },
-    pool:        { id: 'pool',        u: 0.605, v: 0.818, region: 'ocean',  isHub: false, neighbors: ['home', 'beach', 'aquarium', 'yacht'] },
-    aquarium:    { id: 'aquarium',    u: 0.812, v: 0.768, region: 'ocean',  isHub: false, neighbors: ['nightmarket', 'pool', 'cinema', 'yacht'] }
+    // Central Heart Town (6)
+    home:           { id: 'home',           u: 0.495, v: 0.632, region: 'town',   isHub: true,  neighbors: ['plaza', 'camping', 'beach', 'pool', 'nightmarket'] },
+    plaza:          { id: 'plaza',          u: 0.495, v: 0.492, region: 'town',   isHub: true,  neighbors: ['home', 'cafe', 'boardcafe', 'park', 'rink', 'artmuseum', 'catcafe'] },
+    cafe:           { id: 'cafe',           u: 0.382, v: 0.528, region: 'town',   isHub: false, neighbors: ['plaza', 'park', 'camping', 'artmuseum'] },
+    boardcafe:      { id: 'boardcafe',      u: 0.612, v: 0.520, region: 'town',   isHub: false, neighbors: ['plaza', 'nightmarket', 'onsen', 'catcafe', 'arcadehall'] },
+    artmuseum:      { id: 'artmuseum',      u: 0.415, v: 0.405, region: 'town',   isHub: false, neighbors: ['plaza', 'cafe', 'park', 'catcafe'] },
+    catcafe:        { id: 'catcafe',        u: 0.582, v: 0.405, region: 'town',   isHub: false, neighbors: ['plaza', 'boardcafe', 'rink', 'artmuseum'] },
+
+    // Nature / Lake / Forest / Cloud Peaks (5)
+    park:           { id: 'park',           u: 0.335, v: 0.292, region: 'nature', isHub: false, neighbors: ['plaza', 'cafe', 'zoo', 'rink', 'botanical', 'observatory', 'artmuseum'] },
+    zoo:            { id: 'zoo',            u: 0.145, v: 0.395, region: 'nature', isHub: false, neighbors: ['park', 'camping', 'botanical'] },
+    camping:        { id: 'camping',        u: 0.212, v: 0.618, region: 'nature', isHub: false, neighbors: ['zoo', 'cafe', 'home', 'beach', 'santorini'] },
+    botanical:      { id: 'botanical',      u: 0.242, v: 0.195, region: 'nature', isHub: false, neighbors: ['park', 'zoo', 'observatory'] },
+    observatory:    { id: 'observatory',    u: 0.398, v: 0.155, region: 'nature', isHub: false, neighbors: ['botanical', 'park', 'chalet'] },
+
+    // Snow Peaks / Chalet / Ski / Onsen (4)
+    chalet:         { id: 'chalet',         u: 0.515, v: 0.168, region: 'snow',   isHub: false, neighbors: ['observatory', 'rink', 'ski'] },
+    ski:            { id: 'ski',            u: 0.658, v: 0.152, region: 'snow',   isHub: false, neighbors: ['chalet', 'rink', 'onsen'] },
+    rink:           { id: 'rink',           u: 0.562, v: 0.272, region: 'snow',   isHub: false, neighbors: ['plaza', 'park', 'onsen', 'chalet', 'ski', 'catcafe'] },
+    onsen:          { id: 'onsen',          u: 0.715, v: 0.312, region: 'snow',   isHub: false, neighbors: ['rink', 'boardcafe', 'amusement', 'ski'] },
+
+    // Starlight City / Arcade / Fine-Dining / Festival (6)
+    amusement:      { id: 'amusement',      u: 0.858, v: 0.345, region: 'city',   isHub: false, neighbors: ['onsen', 'hotel', 'cinema', 'arcadehall', 'skyrestaurant'] },
+    arcadehall:     { id: 'arcadehall',     u: 0.752, v: 0.455, region: 'city',   isHub: false, neighbors: ['boardcafe', 'amusement', 'hotel', 'nightmarket'] },
+    skyrestaurant:  { id: 'skyrestaurant',  u: 0.922, v: 0.468, region: 'city',   isHub: false, neighbors: ['amusement', 'hotel', 'cinema'] },
+    hotel:          { id: 'hotel',          u: 0.832, v: 0.538, region: 'city',   isHub: false, neighbors: ['amusement', 'nightmarket', 'cinema', 'arcadehall', 'skyrestaurant'] },
+    cinema:         { id: 'cinema',         u: 0.902, v: 0.615, region: 'city',   isHub: false, neighbors: ['hotel', 'amusement', 'aquarium', 'skyrestaurant'] },
+    nightmarket:    { id: 'nightmarket',    u: 0.728, v: 0.605, region: 'city',   isHub: false, neighbors: ['boardcafe', 'hotel', 'aquarium', 'home', 'arcadehall'] },
+
+    // Sunset Coastline / Santorini / Underwater Dome (6)
+    santorini:      { id: 'santorini',      u: 0.132, v: 0.755, region: 'ocean',  isHub: false, neighbors: ['camping', 'beach', 'yacht'] },
+    beach:          { id: 'beach',          u: 0.368, v: 0.775, region: 'ocean',  isHub: false, neighbors: ['camping', 'yacht', 'pool', 'home', 'santorini'] },
+    yacht:          { id: 'yacht',          u: 0.242, v: 0.872, region: 'ocean',  isHub: false, neighbors: ['beach', 'pool', 'aquarium', 'santorini', 'underwatercafe'] },
+    pool:           { id: 'pool',           u: 0.592, v: 0.812, region: 'ocean',  isHub: false, neighbors: ['home', 'beach', 'aquarium', 'yacht', 'underwatercafe'] },
+    underwatercafe: { id: 'underwatercafe', u: 0.718, v: 0.882, region: 'ocean',  isHub: false, neighbors: ['pool', 'aquarium', 'yacht'] },
+    aquarium:       { id: 'aquarium',       u: 0.822, v: 0.768, region: 'ocean',  isHub: false, neighbors: ['nightmarket', 'pool', 'cinema', 'yacht', 'underwatercafe'] }
   };
 
-  // Bidirectional MapleStory Glowing Edge Portals for all 15 Date Venues!
+  // Guarantee 100% Bidirectional Graph Symmetry Across All 27 Continent Nodes
+  Object.values(WORLD_MAP_NODES).forEach(node => {
+    (node.neighbors || []).forEach(nbId => {
+      const nb = WORLD_MAP_NODES[nbId];
+      if (nb && !nb.neighbors.includes(node.id)) nb.neighbors.push(node.id);
+    });
+  });
+
+  // Bidirectional MapleStory Glowing Edge Portals for all 25 Field Date Venues!
   const VENUE_EDGE_PORTALS = {
     rink: [
-      { id: 'ep_rink_park',  portalTo: 'park',        hitU: 0.405, hitV: 0.405, inwardU: 0.435, inwardV: 0.485, badge: '🌳 호수공원 ▴',   label: '🚪 [벚꽃 호수공원] 나무데크 포털 (클릭: 이동 / 더블클릭·E: 즉시 워프)' },
-      { id: 'ep_rink_onsen', portalTo: 'onsen',       hitU: 0.848, hitV: 0.605, inwardU: 0.775, inwardV: 0.615, badge: '♨️ 노천 온천 ▸',  label: '🚪 [별빛 노천 온천] 설산 포털 (클릭: 이동 / 더블클릭·E: 즉시 워프)' },
-      { id: 'ep_rink_plaza', portalTo: 'plaza',       hitU: 0.385, hitV: 0.875, inwardU: 0.415, inwardV: 0.805, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+      { id: 'ep_rink_park',   portalTo: 'park',          hitU: 0.265, hitV: 0.425, inwardU: 0.315, inwardV: 0.495, badge: '◂ 🌳 호수공원',    label: '🚪 [벚꽃 호수공원] 나무데크 포털' },
+      { id: 'ep_rink_chalet', portalTo: 'chalet',        hitU: 0.495, hitV: 0.382, inwardU: 0.495, inwardV: 0.465, badge: '📚 산장 북카페 ▴', label: '🚪 [벽난로 산장 북카페] 설원 오두막 포털' },
+      { id: 'ep_rink_ski',    portalTo: 'ski',           hitU: 0.735, hitV: 0.425, inwardU: 0.685, inwardV: 0.495, badge: '🎿 오로라 스키장 ▴', label: '🚪 [오로라 알파인 스키장] 슬로프 포털' },
+      { id: 'ep_rink_onsen',  portalTo: 'onsen',         hitU: 0.848, hitV: 0.605, inwardU: 0.775, inwardV: 0.615, badge: '♨️ 노천 온천 ▸',   label: '🚪 [별빛 노천 온천] 설산 포털' },
+      { id: 'ep_rink_plaza',  portalTo: 'plaza',         hitU: 0.385, hitV: 0.875, inwardU: 0.415, inwardV: 0.805, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 귀환 포털' }
     ],
     onsen: [
-      { id: 'ep_ons_rink',   portalTo: 'rink',        hitU: 0.295, hitV: 0.425, inwardU: 0.355, inwardV: 0.485, badge: '◂ ⛸️ 스케이트장', label: '🚪 [겨울 스케이트장] 정원문 포털' },
-      { id: 'ep_ons_amuse',  portalTo: 'amusement',   hitU: 0.835, hitV: 0.885, inwardU: 0.775, inwardV: 0.825, badge: '🎡 놀이동산 ▸',   label: '🚪 [별빛 놀이동산] 돌담길 포털' },
-      { id: 'ep_ons_plaza',  portalTo: 'plaza',       hitU: 0.565, hitV: 0.898, inwardU: 0.565, inwardV: 0.825, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+      { id: 'ep_ons_rink',    portalTo: 'rink',          hitU: 0.295, hitV: 0.425, inwardU: 0.355, inwardV: 0.485, badge: '◂ ⛸️ 스케이트장',  label: '🚪 [겨울 스케이트장] 정원문 포털' },
+      { id: 'ep_ons_ski',     portalTo: 'ski',           hitU: 0.645, hitV: 0.435, inwardU: 0.615, inwardV: 0.505, badge: '🎿 오로라 스키장 ▴', label: '🚪 [오로라 알파인 스키장] 설산 포털' },
+      { id: 'ep_ons_amuse',   portalTo: 'amusement',     hitU: 0.835, hitV: 0.885, inwardU: 0.775, inwardV: 0.825, badge: '🎡 놀이동산 ▸',    label: '🚪 [별빛 놀이동산] 돌담길 포털' },
+      { id: 'ep_ons_plaza',   portalTo: 'plaza',         hitU: 0.565, hitV: 0.898, inwardU: 0.565, inwardV: 0.825, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 귀환 포털' }
     ],
     amusement: [
-      { id: 'ep_amu_onsen',  portalTo: 'onsen',       hitU: 0.090, hitV: 0.835, inwardU: 0.165, inwardV: 0.815, badge: '◂ ♨️ 노천 온천',  label: '🚪 [별빛 노천 온천] 포털' },
-      { id: 'ep_amu_hotel',  portalTo: 'hotel',       hitU: 0.912, hitV: 0.665, inwardU: 0.840, inwardV: 0.680, badge: '🏨 호캉스 호텔 ▸', label: '🚪 [스카이뷰 호텔] 시티 포털' },
-      { id: 'ep_amu_plaza',  portalTo: 'plaza',       hitU: 0.500, hitV: 0.912, inwardU: 0.500, inwardV: 0.840, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 정문 포털' }
+      { id: 'ep_amu_onsen',   portalTo: 'onsen',         hitU: 0.090, hitV: 0.835, inwardU: 0.165, inwardV: 0.815, badge: '◂ ♨️ 노천 온천',   label: '🚪 [별빛 노천 온천] 포털' },
+      { id: 'ep_amu_arcade',  portalTo: 'arcadehall',    hitU: 0.255, hitV: 0.905, inwardU: 0.285, inwardV: 0.830, badge: '🕹️ 레트로 오락실 ▾', label: '🚪 [네온 레트로 오락실] 시티 포털' },
+      { id: 'ep_amu_skyrest', portalTo: 'skyrestaurant', hitU: 0.912, hitV: 0.565, inwardU: 0.840, inwardV: 0.595, badge: '🍽️ 스카이 레스토랑 ▸', label: '🚪 [스카이 파인다이닝 레스토랑] 전망 타워 포털' },
+      { id: 'ep_amu_hotel',   portalTo: 'hotel',         hitU: 0.912, hitV: 0.695, inwardU: 0.840, inwardV: 0.695, badge: '🏨 호캉스 호텔 ▸',  label: '🚪 [스카이뷰 호텔] 시티 포털' },
+      { id: 'ep_amu_plaza',   portalTo: 'plaza',         hitU: 0.500, hitV: 0.912, inwardU: 0.500, inwardV: 0.840, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 정문 포털' }
     ],
     hotel: [
-      { id: 'ep_hot_nm',     portalTo: 'nightmarket', hitU: 0.150, hitV: 0.845, inwardU: 0.225, inwardV: 0.825, badge: '◂ 🏮 소원 야시장', label: '🚪 [소원풍등 야시장] 거리 포털' },
-      { id: 'ep_hot_cinema', portalTo: 'cinema',      hitU: 0.805, hitV: 0.560, inwardU: 0.745, inwardV: 0.610, badge: '🎬 루프탑 시네마 ▴', label: '🚪 [루프탑 야외 시네마] 옥상 연결 포털' },
-      { id: 'ep_hot_plaza',  portalTo: 'plaza',       hitU: 0.485, hitV: 0.915, inwardU: 0.485, inwardV: 0.840, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 로비 포털' }
+      { id: 'ep_hot_nm',      portalTo: 'nightmarket',   hitU: 0.150, hitV: 0.845, inwardU: 0.225, inwardV: 0.825, badge: '◂ 🏮 소원 야시장',  label: '🚪 [소원풍등 야시장] 거리 포털' },
+      { id: 'ep_hot_arcade',  portalTo: 'arcadehall',    hitU: 0.150, hitV: 0.695, inwardU: 0.230, inwardV: 0.705, badge: '◂ 🕹️ 레트로 오락실', label: '🚪 [네온 레트로 오락실] 아케이드 포털' },
+      { id: 'ep_hot_skyrest', portalTo: 'skyrestaurant', hitU: 0.725, hitV: 0.555, inwardU: 0.685, inwardV: 0.615, badge: '🍽️ 스카이 레스토랑 ▴', label: '🚪 [스카이 파인다이닝] 펜트하우스 엘리베이터 포털' },
+      { id: 'ep_hot_cinema',  portalTo: 'cinema',        hitU: 0.865, hitV: 0.585, inwardU: 0.795, inwardV: 0.625, badge: '🎬 루프탑 시네마 ▸', label: '🚪 [루프탑 야외 시네마] 옥상 연결 포털' },
+      { id: 'ep_hot_plaza',   portalTo: 'plaza',         hitU: 0.485, hitV: 0.915, inwardU: 0.485, inwardV: 0.840, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 로비 포털' }
     ],
     cinema: [
-      { id: 'ep_cin_hotel',  portalTo: 'hotel',       hitU: 0.215, hitV: 0.815, inwardU: 0.285, inwardV: 0.785, badge: '◂ 🏨 호캉스 호텔', label: '🚪 [스카이뷰 호텔] 스위트룸 포털' },
-      { id: 'ep_cin_aqua',   portalTo: 'aquarium',    hitU: 0.855, hitV: 0.615, inwardU: 0.785, inwardV: 0.635, badge: '🐠 아쿠아리움 ▸', label: '🚪 [심해 아쿠아리움] 해안 엘리베이터 포털' },
-      { id: 'ep_cin_plaza',  portalTo: 'plaza',       hitU: 0.565, hitV: 0.890, inwardU: 0.545, inwardV: 0.820, badge: '⛲ 중앙 광장 ▾',  label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+      { id: 'ep_cin_hotel',   portalTo: 'hotel',         hitU: 0.215, hitV: 0.815, inwardU: 0.285, inwardV: 0.785, badge: '◂ 🏨 호캉스 호텔',  label: '🚪 [스카이뷰 호텔] 스위트룸 포털' },
+      { id: 'ep_cin_skyrest', portalTo: 'skyrestaurant', hitU: 0.245, hitV: 0.605, inwardU: 0.305, inwardV: 0.645, badge: '◂ 🍽️ 스카이 레스토랑', label: '🚪 [스카이 파인다이닝] 루프탑 브릿지 포털' },
+      { id: 'ep_cin_aqua',    portalTo: 'aquarium',      hitU: 0.855, hitV: 0.615, inwardU: 0.785, inwardV: 0.635, badge: '🐠 아쿠아리움 ▸',  label: '🚪 [심해 아쿠아리움] 해안 엘리베이터 포털' },
+      { id: 'ep_cin_plaza',   portalTo: 'plaza',         hitU: 0.565, hitV: 0.890, inwardU: 0.545, inwardV: 0.820, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 귀환 포털' }
     ],
     nightmarket: [
-      { id: 'ep_nm_bc',      portalTo: 'boardcafe',   hitU: 0.155, hitV: 0.825, inwardU: 0.230, inwardV: 0.800, badge: '◂ 🎲 보드게임카페', label: '🚪 [보드게임 카페] 돌다리 포털' },
-      { id: 'ep_nm_hotel',   portalTo: 'hotel',       hitU: 0.905, hitV: 0.565, inwardU: 0.835, inwardV: 0.585, badge: '🏨 호캉스 호텔 ▸', label: '🚪 [스카이뷰 호텔] 포털' },
-      { id: 'ep_nm_aqua',    portalTo: 'aquarium',    hitU: 0.465, hitV: 0.915, inwardU: 0.465, inwardV: 0.840, badge: '🐠 아쿠아리움 ▾', label: '🚪 [심해 아쿠아리움] 강변 선착장 포털' }
+      { id: 'ep_nm_bc',       portalTo: 'boardcafe',     hitU: 0.155, hitV: 0.825, inwardU: 0.230, inwardV: 0.800, badge: '◂ 🎲 보드게임카페', label: '🚪 [보드게임 카페] 돌다리 포털' },
+      { id: 'ep_nm_arcade',   portalTo: 'arcadehall',    hitU: 0.635, hitV: 0.505, inwardU: 0.615, inwardV: 0.575, badge: '🕹️ 레트로 오락실 ▴', label: '🚪 [네온 레트로 오락실] 축제 골목 포털' },
+      { id: 'ep_nm_hotel',    portalTo: 'hotel',         hitU: 0.905, hitV: 0.565, inwardU: 0.835, inwardV: 0.585, badge: '🏨 호캉스 호텔 ▸',  label: '🚪 [스카이뷰 호텔] 포털' },
+      { id: 'ep_nm_aqua',     portalTo: 'aquarium',      hitU: 0.465, hitV: 0.915, inwardU: 0.465, inwardV: 0.840, badge: '🐠 아쿠아리움 ▾',  label: '🚪 [심해 아쿠아리움] 강변 선착장 포털' }
     ],
     aquarium: [
-      { id: 'ep_aq_pool',    portalTo: 'pool',        hitU: 0.098, hitV: 0.845, inwardU: 0.175, inwardV: 0.825, badge: '◂ 🏊 리조트 수영장', label: '🚪 [트로피컬 리조트 수영장] 해안 포털' },
-      { id: 'ep_aq_nm',      portalTo: 'nightmarket', hitU: 0.902, hitV: 0.845, inwardU: 0.825, inwardV: 0.825, badge: '🏮 소원 야시장 ▸',  label: '🚪 [소원풍등 야시장] 포털' },
-      { id: 'ep_aq_plaza',   portalTo: 'plaza',       hitU: 0.500, hitV: 0.918, inwardU: 0.500, inwardV: 0.845, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+      { id: 'ep_aq_pool',     portalTo: 'pool',          hitU: 0.098, hitV: 0.845, inwardU: 0.175, inwardV: 0.825, badge: '◂ 🏊 리조트 수영장', label: '🚪 [트로피컬 리조트 수영장] 해안 포털' },
+      { id: 'ep_aq_uwcafe',   portalTo: 'underwatercafe',hitU: 0.295, hitV: 0.912, inwardU: 0.325, inwardV: 0.840, badge: '🫧 해저 유리돔 ▾',  label: '🚪 [해저 크리스탈 유리돔] 수중 터널 포털' },
+      { id: 'ep_aq_nm',       portalTo: 'nightmarket',   hitU: 0.902, hitV: 0.845, inwardU: 0.825, inwardV: 0.825, badge: '🏮 소원 야시장 ▸',  label: '🚪 [소원풍등 야시장] 포털' },
+      { id: 'ep_aq_plaza',    portalTo: 'plaza',         hitU: 0.500, hitV: 0.918, inwardU: 0.500, inwardV: 0.845, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 귀환 포털' }
     ],
     pool: [
-      { id: 'ep_pl_beach',   portalTo: 'beach',       hitU: 0.115, hitV: 0.865, inwardU: 0.190, inwardV: 0.860, badge: '◂ 🏖️ 오션뷰 해변', label: '🚪 [노을빛 오션뷰 해변] 해안 산책로 포털' },
-      { id: 'ep_pl_aqua',    portalTo: 'aquarium',    hitU: 0.885, hitV: 0.865, inwardU: 0.810, inwardV: 0.860, badge: '🐠 아쿠아리움 ▸',  label: '🚪 [심해 아쿠아리움] 포털' },
-      { id: 'ep_pl_home',    portalTo: 'home',        hitU: 0.500, hitV: 0.918, inwardU: 0.500, inwardV: 0.865, badge: '🏠 우리 방 ▾',     label: '🚪 [우리 방] 정원 귀가 포털' }
+      { id: 'ep_pl_beach',    portalTo: 'beach',         hitU: 0.115, hitV: 0.865, inwardU: 0.190, inwardV: 0.860, badge: '◂ 🏖️ 오션뷰 해변', label: '🚪 [노을빛 오션뷰 해변] 해안 산책로 포털' },
+      { id: 'ep_pl_uwcafe',   portalTo: 'underwatercafe',hitU: 0.725, hitV: 0.912, inwardU: 0.695, inwardV: 0.855, badge: '🫧 해저 유리돔 ▾',  label: '🚪 [해저 크리스탈 유리돔] 해저 엘리베이터 포털' },
+      { id: 'ep_pl_aqua',     portalTo: 'aquarium',      hitU: 0.885, hitV: 0.865, inwardU: 0.810, inwardV: 0.860, badge: '🐠 아쿠아리움 ▸',  label: '🚪 [심해 아쿠아리움] 포털' },
+      { id: 'ep_pl_home',     portalTo: 'home',          hitU: 0.500, hitV: 0.918, inwardU: 0.500, inwardV: 0.865, badge: '🏠 우리 방 ▾',     label: '🚪 [우리 방] 정원 귀가 포털' }
     ],
     beach: [
-      { id: 'ep_bc_yacht',   portalTo: 'yacht',       hitU: 0.095, hitV: 0.845, inwardU: 0.175, inwardV: 0.825, badge: '◂ 🛥️ 선셋 요트',   label: '🚪 [선셋 프라이빗 요트] 선착장 승선 포털' },
-      { id: 'ep_bc_pool',    portalTo: 'pool',        hitU: 0.895, hitV: 0.825, inwardU: 0.820, inwardV: 0.810, badge: '🏊 리조트 수영장 ▸', label: '🚪 [리조트 수영장] 포털' },
-      { id: 'ep_bc_camp',    portalTo: 'camping',     hitU: 0.885, hitV: 0.545, inwardU: 0.815, inwardV: 0.585, badge: '⛺ 별빛 글램핑 ▴',  label: '🚪 [별빛 글램핑 캠핑장] 숲길 포털' }
+      { id: 'ep_bc_santo',    portalTo: 'santorini',     hitU: 0.095, hitV: 0.645, inwardU: 0.175, inwardV: 0.665, badge: '◂ 🏛️ 산토리니 마을', label: '🚪 [산토리니 블루돔 절벽마을] 해안 절벽길 포털' },
+      { id: 'ep_bc_yacht',    portalTo: 'yacht',         hitU: 0.095, hitV: 0.845, inwardU: 0.175, inwardV: 0.825, badge: '◂ 🛥️ 선셋 요트',   label: '🚪 [선셋 프라이빗 요트] 선착장 승선 포털' },
+      { id: 'ep_bc_pool',     portalTo: 'pool',          hitU: 0.895, hitV: 0.825, inwardU: 0.820, inwardV: 0.810, badge: '🏊 리조트 수영장 ▸', label: '🚪 [리조트 수영장] 포털' },
+      { id: 'ep_bc_camp',     portalTo: 'camping',       hitU: 0.885, hitV: 0.545, inwardU: 0.815, inwardV: 0.585, badge: '⛺ 별빛 글램핑 ▴',  label: '🚪 [별빛 글램핑 캠핑장] 숲길 포털' }
     ],
     yacht: [
-      { id: 'ep_yc_beach',   portalTo: 'beach',       hitU: 0.872, hitV: 0.755, inwardU: 0.795, inwardV: 0.695, badge: '🏖️ 노을 해변 ▸',   label: '🚪 [노을빛 오션뷰 해변] 선착장 하선 포털' },
-      { id: 'ep_yc_pool',    portalTo: 'pool',        hitU: 0.825, hitV: 0.635, inwardU: 0.745, inwardV: 0.615, badge: '🏊 리조트 수영장 ▴', label: '🚪 [트로피컬 리조트 수영장] 크루즈 항로 포털' }
+      { id: 'ep_yc_santo',    portalTo: 'santorini',     hitU: 0.425, hitV: 0.515, inwardU: 0.475, inwardV: 0.525, badge: '◂ 🏛️ 산토리니 항구', label: '🚪 [산토리니 블루돔 마을] 크루즈 입항 포털' },
+      { id: 'ep_yc_beach',    portalTo: 'beach',         hitU: 0.872, hitV: 0.755, inwardU: 0.795, inwardV: 0.695, badge: '🏖️ 노을 해변 ▸',   label: '🚪 [노을빛 오션뷰 해변] 선착장 하선 포털' },
+      { id: 'ep_yc_uwcafe',   portalTo: 'underwatercafe',hitU: 0.825, hitV: 0.635, inwardU: 0.745, inwardV: 0.615, badge: '🫧 해저 유리돔 ▴',  label: '🚪 [해저 크리스탈 유리돔] 잠수 항로 포털' }
     ],
     camping: [
-      { id: 'ep_cp_zoo',     portalTo: 'zoo',         hitU: 0.165, hitV: 0.765, inwardU: 0.240, inwardV: 0.765, badge: '◂ 🦁 사파리 동물원', label: '🚪 [사파리 & 힐링 동물원] 숲길 포털' },
-      { id: 'ep_cp_home',    portalTo: 'home',        hitU: 0.892, hitV: 0.765, inwardU: 0.815, inwardV: 0.765, badge: '🏠 우리 방 ▸',      label: '🚪 [우리 방] 나무다리 귀가 포털' },
-      { id: 'ep_cp_beach',   portalTo: 'beach',       hitU: 0.485, hitV: 0.908, inwardU: 0.485, inwardV: 0.835, badge: '🏖️ 오션뷰 해변 ▾', label: '🚪 [노을빛 오션뷰 해변] 해안길 포털' }
+      { id: 'ep_cp_zoo',      portalTo: 'zoo',           hitU: 0.165, hitV: 0.765, inwardU: 0.240, inwardV: 0.765, badge: '◂ 🦁 사파리 동물원', label: '🚪 [사파리 & 힐링 동물원] 숲길 포털' },
+      { id: 'ep_cp_santo',    portalTo: 'santorini',     hitU: 0.245, hitV: 0.905, inwardU: 0.285, inwardV: 0.835, badge: '🏛️ 산토리니 마을 ▾', label: '🚪 [산토리니 블루돔 절벽마을] 해안 언덕 포털' },
+      { id: 'ep_cp_home',     portalTo: 'home',          hitU: 0.892, hitV: 0.765, inwardU: 0.815, inwardV: 0.765, badge: '🏠 우리 방 ▸',      label: '🚪 [우리 방] 나무다리 귀가 포털' },
+      { id: 'ep_cp_beach',    portalTo: 'beach',         hitU: 0.545, hitV: 0.908, inwardU: 0.545, inwardV: 0.835, badge: '🏖️ 오션뷰 해변 ▾', label: '🚪 [노을빛 오션뷰 해변] 해안길 포털' }
     ],
     zoo: [
-      { id: 'ep_zo_camp',    portalTo: 'camping',     hitU: 0.092, hitV: 0.745, inwardU: 0.170, inwardV: 0.755, badge: '◂ ⛺ 별빛 글램핑',  label: '🚪 [별빛 글램핑 캠핑장] 포털' },
-      { id: 'ep_zo_park',    portalTo: 'park',        hitU: 0.905, hitV: 0.865, inwardU: 0.830, inwardV: 0.850, badge: '🌳 호수공원 ▸',     label: '🚪 [벚꽃 호수공원] 산책로 포털' },
-      { id: 'ep_zo_plaza',   portalTo: 'plaza',       hitU: 0.485, hitV: 0.912, inwardU: 0.485, inwardV: 0.840, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+      { id: 'ep_zo_camp',     portalTo: 'camping',       hitU: 0.092, hitV: 0.745, inwardU: 0.170, inwardV: 0.755, badge: '◂ ⛺ 별빛 글램핑',  label: '🚪 [별빛 글램핑 캠핑장] 포털' },
+      { id: 'ep_zo_botan',    portalTo: 'botanical',     hitU: 0.345, hitV: 0.655, inwardU: 0.365, inwardV: 0.725, badge: '🌿 보타니컬 온실 ▴', label: '🚪 [크리스탈 보타니컬 유리온실] 정원 포털' },
+      { id: 'ep_zo_park',     portalTo: 'park',          hitU: 0.905, hitV: 0.865, inwardU: 0.830, inwardV: 0.850, badge: '🌳 호수공원 ▸',     label: '🚪 [벚꽃 호수공원] 산책로 포털' },
+      { id: 'ep_zo_plaza',    portalTo: 'plaza',         hitU: 0.485, hitV: 0.912, inwardU: 0.485, inwardV: 0.840, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 귀환 포털' }
     ],
     park: [
-      { id: 'ep_pk_zoo',     portalTo: 'zoo',         hitU: 0.090, hitV: 0.665, inwardU: 0.170, inwardV: 0.665, badge: '◂ 🦁 사파리 동물원', label: '🚪 [사파리 & 힐링 동물원] 포털' },
-      { id: 'ep_pk_rink',    portalTo: 'rink',        hitU: 0.912, hitV: 0.645, inwardU: 0.835, inwardV: 0.645, badge: '⛸️ 스케이트장 ▸',  label: '🚪 [겨울 스케이트장] 설산 포털' },
-      { id: 'ep_pk_cafe',    portalTo: 'cafe',        hitU: 0.525, hitV: 0.910, inwardU: 0.525, inwardV: 0.835, badge: '☕ 테라스 카페 ▾',  label: '🚪 [햇살 테라스 카페 · 광장] 다리 포털' }
+      { id: 'ep_pk_zoo',      portalTo: 'zoo',           hitU: 0.090, hitV: 0.665, inwardU: 0.170, inwardV: 0.665, badge: '◂ 🦁 사파리 동물원', label: '🚪 [사파리 & 힐링 동물원] 포털' },
+      { id: 'ep_pk_botan',    portalTo: 'botanical',     hitU: 0.095, hitV: 0.485, inwardU: 0.175, inwardV: 0.525, badge: '◂ 🌿 보타니컬 온실', label: '🚪 [보타니컬 유리온실] 숲속 산책로 포털' },
+      { id: 'ep_pk_obs',      portalTo: 'observatory',   hitU: 0.465, hitV: 0.345, inwardU: 0.465, inwardV: 0.425, badge: '🌌 별빛 천문대 ▴',  label: '🚪 [별빛 구름 천문대] 언덕 계단 포털' },
+      { id: 'ep_pk_rink',     portalTo: 'rink',          hitU: 0.912, hitV: 0.645, inwardU: 0.835, inwardV: 0.645, badge: '⛸️ 스케이트장 ▸',  label: '🚪 [겨울 스케이트장] 설산 포털' },
+      { id: 'ep_pk_art',      portalTo: 'artmuseum',     hitU: 0.745, hitV: 0.905, inwardU: 0.715, inwardV: 0.830, badge: '🎨 감성 미술관 ▾',  label: '🚪 [스카이라이트 감성 미술관] 산책로 포털' },
+      { id: 'ep_pk_cafe',     portalTo: 'cafe',          hitU: 0.485, hitV: 0.910, inwardU: 0.485, inwardV: 0.835, badge: '☕ 테라스 카페 ▾',  label: '🚪 [햇살 테라스 카페 · 광장] 다리 포털' }
     ],
     cafe: [
-      { id: 'ep_cf_park',    portalTo: 'park',        hitU: 0.652, hitV: 0.408, inwardU: 0.652, inwardV: 0.482, badge: '🌳 호수공원 테라스 ▴', label: '🚪 [벚꽃 호수공원] 유리 테라스문 포털' },
-      { id: 'ep_cf_plaza',   portalTo: 'plaza',       hitU: 0.500, hitV: 0.898, inwardU: 0.500, inwardV: 0.825, badge: '⛲ 중앙 광장 ▾',      label: '🚪 [중앙 데이트 광장] 정문 포털' }
+      { id: 'ep_cf_park',     portalTo: 'park',          hitU: 0.652, hitV: 0.408, inwardU: 0.652, inwardV: 0.482, badge: '🌳 호수공원 테라스 ▴', label: '🚪 [벚꽃 호수공원] 유리 테라스문 포털' },
+      { id: 'ep_cf_art',      portalTo: 'artmuseum',     hitU: 0.245, hitV: 0.895, inwardU: 0.285, inwardV: 0.825, badge: '◂ 🎨 감성 미술관',   label: '🚪 [스카이라이트 감성 미술관] 문화거리 포털' },
+      { id: 'ep_cf_plaza',    portalTo: 'plaza',         hitU: 0.545, hitV: 0.898, inwardU: 0.545, inwardV: 0.825, badge: '⛲ 중앙 광장 ▾',      label: '🚪 [중앙 데이트 광장] 정문 포털' }
     ],
     boardcafe: [
-      { id: 'ep_bc_plaza',   portalTo: 'plaza',       hitU: 0.205, hitV: 0.895, inwardU: 0.275, inwardV: 0.835, badge: '◂ ⛲ 중앙 광장',   label: '🚪 [중앙 데이트 광장] 정문 포털' },
-      { id: 'ep_bc_nm',      portalTo: 'nightmarket', hitU: 0.795, hitV: 0.895, inwardU: 0.725, inwardV: 0.835, badge: '🏮 소원 야시장 ▸',  label: '🚪 [소원풍등 야시장] 돌다리 포털' }
+      { id: 'ep_bc_plaza',    portalTo: 'plaza',         hitU: 0.205, hitV: 0.895, inwardU: 0.275, inwardV: 0.835, badge: '◂ ⛲ 중앙 광장',    label: '🚪 [중앙 데이트 광장] 정문 포털' },
+      { id: 'ep_bc_cat',      portalTo: 'catcafe',       hitU: 0.500, hitV: 0.905, inwardU: 0.500, inwardV: 0.835, badge: '🐱 고양이 펫카페 ▾', label: '🚪 [햇살 고양이 펫카페] 2층 계단 포털' },
+      { id: 'ep_bc_arcade',   portalTo: 'arcadehall',    hitU: 0.795, hitV: 0.895, inwardU: 0.725, inwardV: 0.835, badge: '🕹️ 레트로 오락실 ▸', label: '🚪 [네온 레트로 오락실] 아케이드 포털' }
+    ],
+
+    // === 10 BRAND-NEW V21 VENUES EDGE PORTALS ===
+    botanical: [
+      { id: 'ep_bot_zoo',     portalTo: 'zoo',           hitU: 0.205, hitV: 0.875, inwardU: 0.275, inwardV: 0.815, badge: '◂ 🦁 사파리 동물원', label: '🚪 [사파리 & 힐링 동물원] 온실 서문 포털' },
+      { id: 'ep_bot_obs',     portalTo: 'observatory',   hitU: 0.365, hitV: 0.505, inwardU: 0.405, inwardV: 0.575, badge: '🌌 별빛 천문대 ▴',  label: '🚪 [별빛 구름 천문대] 유리 아치문 포털' },
+      { id: 'ep_bot_park',    portalTo: 'park',          hitU: 0.525, hitV: 0.912, inwardU: 0.525, inwardV: 0.835, badge: '🌳 호수공원 ▾',     label: '🚪 [벚꽃 호수공원] 온실 정문 포털' }
+    ],
+    observatory: [
+      { id: 'ep_obs_botan',   portalTo: 'botanical',     hitU: 0.195, hitV: 0.875, inwardU: 0.265, inwardV: 0.815, badge: '◂ 🌿 보타니컬 온실', label: '🚪 [크리스탈 보타니컬 온실] 구름 계단 포털' },
+      { id: 'ep_obs_chalet',  portalTo: 'chalet',        hitU: 0.815, hitV: 0.865, inwardU: 0.745, inwardV: 0.805, badge: '📚 산장 북카페 ▸',  label: '🚪 [벽난로 산장 북카페] 설산 능선 포털' },
+      { id: 'ep_obs_park',    portalTo: 'park',          hitU: 0.500, hitV: 0.915, inwardU: 0.500, inwardV: 0.835, badge: '🌳 호수공원 ▾',     label: '🚪 [벚꽃 호수공원] 하산 포털' }
+    ],
+    ski: [
+      { id: 'ep_ski_chalet',  portalTo: 'chalet',        hitU: 0.205, hitV: 0.885, inwardU: 0.275, inwardV: 0.825, badge: '◂ 📚 산장 북카페',  label: '🚪 [벽난로 산장 북카페] 통나무 산장문 포털' },
+      { id: 'ep_ski_onsen',   portalTo: 'onsen',         hitU: 0.865, hitV: 0.875, inwardU: 0.795, inwardV: 0.815, badge: '♨️ 노천 온천 ▸',   label: '🚪 [별빛 노천 온천] 스키 후 온천욕 포털' },
+      { id: 'ep_ski_rink',    portalTo: 'rink',          hitU: 0.525, hitV: 0.918, inwardU: 0.525, inwardV: 0.840, badge: '⛸️ 스케이트장 ▾',  label: '🚪 [겨울 별빛 스케이트장] 설원 광장 포털' }
+    ],
+    chalet: [
+      { id: 'ep_cha_obs',     portalTo: 'observatory',   hitU: 0.175, hitV: 0.885, inwardU: 0.245, inwardV: 0.820, badge: '◂ 🌌 별빛 천문대',  label: '🚪 [별빛 구름 천문대] 전망대 포털' },
+      { id: 'ep_cha_ski',     portalTo: 'ski',           hitU: 0.645, hitV: 0.505, inwardU: 0.615, inwardV: 0.575, badge: '🎿 오로라 스키장 ▴', label: '🚪 [오로라 알파인 스키장] 슬로프 포털' },
+      { id: 'ep_cha_rink',    portalTo: 'rink',          hitU: 0.485, hitV: 0.912, inwardU: 0.485, inwardV: 0.835, badge: '⛸️ 스케이트장 ▾',  label: '🚪 [겨울 별빛 스케이트장] 포털' }
+    ],
+    artmuseum: [
+      { id: 'ep_art_park',    portalTo: 'park',          hitU: 0.135, hitV: 0.865, inwardU: 0.210, inwardV: 0.815, badge: '◂ 🌳 호수공원',    label: '🚪 [벚꽃 호수공원] 정원 산책로 포털' },
+      { id: 'ep_art_cat',     portalTo: 'catcafe',       hitU: 0.865, hitV: 0.885, inwardU: 0.790, inwardV: 0.825, badge: '🐱 고양이 펫카페 ▸', label: '🚪 [햇살 고양이 펫카페] 타운 골목 포털' },
+      { id: 'ep_art_plaza',   portalTo: 'plaza',         hitU: 0.500, hitV: 0.915, inwardU: 0.500, inwardV: 0.835, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 미술관 로비 포털' }
+    ],
+    catcafe: [
+      { id: 'ep_cat_art',     portalTo: 'artmuseum',     hitU: 0.315, hitV: 0.505, inwardU: 0.355, inwardV: 0.575, badge: '◂ 🎨 감성 미술관',  label: '🚪 [스카이라이트 감성 미술관] 포털' },
+      { id: 'ep_cat_bc',      portalTo: 'boardcafe',     hitU: 0.685, hitV: 0.505, inwardU: 0.645, inwardV: 0.575, badge: '🎲 보드게임카페 ▸', label: '🚪 [커플 보드게임 카페] 포털' },
+      { id: 'ep_cat_plaza',   portalTo: 'plaza',         hitU: 0.500, hitV: 0.905, inwardU: 0.500, inwardV: 0.825, badge: '⛲ 중앙 광장 ▾',   label: '🚪 [중앙 데이트 광장] 펫카페 정문 포털' }
+    ],
+    arcadehall: [
+      { id: 'ep_arc_bc',      portalTo: 'boardcafe',     hitU: 0.165, hitV: 0.885, inwardU: 0.240, inwardV: 0.820, badge: '◂ 🎲 보드게임카페', label: '🚪 [커플 보드게임 카페] 포털' },
+      { id: 'ep_arc_amuse',   portalTo: 'amusement',     hitU: 0.865, hitV: 0.785, inwardU: 0.790, inwardV: 0.755, badge: '🎡 별빛 놀이동산 ▸', label: '🚪 [별빛 테마파크 놀이동산] 포털' },
+      { id: 'ep_arc_nm',      portalTo: 'nightmarket',   hitU: 0.500, hitV: 0.915, inwardU: 0.500, inwardV: 0.835, badge: '🏮 소원 야시장 ▾',  label: '🚪 [소원풍등 야시장] 축제 거리 포털' }
+    ],
+    skyrestaurant: [
+      { id: 'ep_sky_amuse',   portalTo: 'amusement',     hitU: 0.155, hitV: 0.865, inwardU: 0.235, inwardV: 0.805, badge: '◂ 🎡 별빛 놀이동산', label: '🚪 [별빛 테마파크 놀이동산] 스카이워크 포털' },
+      { id: 'ep_sky_cinema',  portalTo: 'cinema',        hitU: 0.735, hitV: 0.895, inwardU: 0.685, inwardV: 0.825, badge: '🎬 루프탑 시네마 ▸', label: '🚪 [루프탑 별빛 시네마] 테라스 포털' },
+      { id: 'ep_sky_hotel',   portalTo: 'hotel',         hitU: 0.465, hitV: 0.915, inwardU: 0.465, inwardV: 0.835, badge: '🏨 호캉스 호텔 ▾',  label: '🚪 [스카이뷰 호캉스 호텔] 전용 엘리베이터 포털' }
+    ],
+    santorini: [
+      { id: 'ep_san_camp',    portalTo: 'camping',       hitU: 0.215, hitV: 0.885, inwardU: 0.285, inwardV: 0.820, badge: '◂ ⛺ 별빛 글램핑',  label: '🚪 [별빛 감성 글램핑] 해안 숲길 포털' },
+      { id: 'ep_san_beach',   portalTo: 'beach',         hitU: 0.645, hitV: 0.565, inwardU: 0.615, inwardV: 0.635, badge: '🏖️ 오션뷰 해변 ▴', label: '🚪 [노을빛 오션뷰 해변] 산책 계단 포털' },
+      { id: 'ep_san_yacht',   portalTo: 'yacht',         hitU: 0.485, hitV: 0.915, inwardU: 0.485, inwardV: 0.835, badge: '🛥️ 선셋 요트 ▾',   label: '🚪 [선셋 프라이빗 요트] 산토리니 부두 포털' }
+    ],
+    underwatercafe: [
+      { id: 'ep_uw_yacht',    portalTo: 'yacht',         hitU: 0.215, hitV: 0.875, inwardU: 0.285, inwardV: 0.815, badge: '◂ 🛥️ 선셋 요트',   label: '🚪 [선셋 프라이빗 요트] 해상 도크 포털' },
+      { id: 'ep_uw_aqua',     portalTo: 'aquarium',      hitU: 0.495, hitV: 0.485, inwardU: 0.495, inwardV: 0.565, badge: '🐠 심해 아쿠아리움 ▴', label: '🚪 [심해 파노라마 아쿠아리움] 해저 터널 포털' },
+      { id: 'ep_uw_pool',     portalTo: 'pool',          hitU: 0.525, hitV: 0.915, inwardU: 0.525, inwardV: 0.835, badge: '🏊 리조트 수영장 ▾', label: '🚪 [트로피컬 리조트 수영장] 라군 엘리베이터 포털' }
     ]
   };
 
@@ -1056,6 +1459,16 @@
       };
     }
 
+    if (currentVenue === 'ski' && skiGondolaRide[role]) {
+      const gp = getSkiGondolaCablePoint(skiGondolaPhase);
+      return {
+        u: gp.u,
+        v: gp.v + 0.052,
+        ride: 'ski_gondola',
+        label: '· 🚠 설산 곤돌라 탑승'
+      };
+    }
+
     if (currentVenue !== 'amusement') return null;
     const rType = getThemeRideActiveType(role);
     if (!rType) return null;
@@ -1114,13 +1527,74 @@
   // ==========================================================================
   // 60FPS SIMULATION STEP FOR ALL LIVING VENUES
   // ==========================================================================
+  function getSkiGondolaCablePoint(phase) {
+    // Oscillates smoothly along the alpine steel cable between upper mountain pylon (0.495, 0.445) and station platform (0.812, 0.465) -> high ridge (0.955, 0.105)!
+    const t = (Math.sin(phase) + 1) * 0.5; // 0 .. 1
+    // Two-segment mountain cable path matching venue_ski.jpg's diagonal lift line:
+    // t=0: Station approach (0.768, 0.425) -> t=1: High snowy peak ridge (0.945, 0.138)
+    const u = 0.655 + t * 0.275;
+    const v = 0.348 - t * 0.195;
+    return { u, v, t };
+  }
+
+  function initBotanicalButterflies() {
+    if (botanicalButterflies.length) return;
+    const colors = [
+      { wing: '#38bdf8', edge: '#0284c7', glow: 'rgba(125,211,252,0.45)' },
+      { wing: '#f472b6', edge: '#be185d', glow: 'rgba(244,114,182,0.45)' },
+      { wing: '#fde047', edge: '#ca8a04', glow: 'rgba(253,224,71,0.45)' },
+      { wing: '#c084fc', edge: '#7e22ce', glow: 'rgba(192,132,252,0.45)' }
+    ];
+    for (let i = 0; i < 8; i++) {
+      const c = colors[i % colors.length];
+      botanicalButterflies.push({
+        u: 0.18 + (i * 0.095) % 0.68,
+        v: 0.36 + (i % 3) * 0.14,
+        homeU: 0.18 + (i * 0.095) % 0.68,
+        homeV: 0.36 + (i % 3) * 0.14,
+        phase: i * 1.15,
+        col: c
+      });
+    }
+  }
+
+  function initCatCafePets() {
+    if (catCafePets.length) return;
+    catCafePets = [
+      { id: 'calico',     kind: 'cat', name: '삼색이', body: '#fffbeb', patch1: '#fb923c', patch2: '#451a03', u: 0.35, v: 0.62, targetU: 0.46, targetV: 0.65, dir: 1,  phase: 0.3, sleeping: false },
+      { id: 'ginger',     kind: 'cat', name: '치즈냥', body: '#fdba74', patch1: '#ea580c', patch2: '#fff7ed', u: 0.64, v: 0.58, targetU: 0.52, targetV: 0.62, dir: -1, phase: 1.7, sleeping: false },
+      { id: 'persian',    kind: 'cat', name: '설탕이', body: '#ffffff', patch1: '#fbcfe8', patch2: '#e2e8f0', u: 0.48, v: 0.78, targetU: 0.36, targetV: 0.74, dir: -1, phase: 2.9, sleeping: false, ribbon: true },
+      { id: 'pomeranian', kind: 'dog', name: '포메콩', body: '#fef3c7', patch1: '#f59e0b', patch2: '#ffffff', u: 0.58, v: 0.72, targetU: 0.68, targetV: 0.68, dir: 1,  phase: 4.1, sleeping: false },
+      { id: 'hammock',    kind: 'cat', name: '코코냥', body: '#fde68a', patch1: '#d97706', patch2: '#fffbeb', u: 0.376, v: 0.365, targetU: 0.376, targetV: 0.365, dir: 1, phase: 5.2, sleeping: true }
+    ];
+  }
+
+  function initUnderwaterDomeLife() {
+    if (uwDomeCreatures.length) return;
+    uwDomeCreatures = [
+      { sprite: 'assets/fish_mantaray.png',  u: 0.24, v: 0.16, baseV: 0.16, speed:  0.042, scale: 0.145, phase: 0.4 },
+      { sprite: 'assets/fish_turtle.png',    u: 0.72, v: 0.22, baseV: 0.22, speed: -0.034, scale: 0.105, phase: 1.9 },
+      { sprite: 'assets/fish_dolphin.png',   u: 0.52, v: 0.12, baseV: 0.12, speed:  0.056, scale: 0.128, phase: 3.1 },
+      { sprite: 'assets/fish_jellyfish.png', u: 0.14, v: 0.29, baseV: 0.29, speed:  0.012, scale: 0.058, phase: 0.8 },
+      { sprite: 'assets/fish_jellyfish.png', u: 0.86, v: 0.27, baseV: 0.27, speed: -0.012, scale: 0.054, phase: 2.6 },
+      { sprite: 'assets/fish_clown.png',     u: 0.36, v: 0.26, baseV: 0.26, speed:  0.048, scale: 0.040, phase: 1.2 },
+      { sprite: 'assets/fish_tang.png',      u: 0.41, v: 0.28, baseV: 0.28, speed:  0.048, scale: 0.040, phase: 2.0 },
+      { sprite: 'assets/fish_angelfish.png', u: 0.64, v: 0.24, baseV: 0.24, speed: -0.044, scale: 0.044, phase: 3.7 }
+    ];
+  }
+
   function ensureAmbientMotifs() {
-    const needed = (currentVenue === 'park' || currentVenue === 'onsen' || currentVenue === 'rink' || currentVenue === 'aquarium') ? 26 : 0;
+    const needed = (
+      currentVenue === 'park' || currentVenue === 'onsen' || currentVenue === 'rink' ||
+      currentVenue === 'ski' || currentVenue === 'aquarium' || currentVenue === 'botanical' ||
+      currentVenue === 'santorini' || currentVenue === 'underwatercafe'
+    ) ? 26 : 0;
     while (ambientMotifs.length < needed) {
+      const rising = currentVenue === 'aquarium' || currentVenue === 'underwatercafe';
       ambientMotifs.push({
         u: Math.random(),
         v: Math.random(),
-        speedV: (0.024 + Math.random() * 0.034) * (currentVenue === 'aquarium' ? -1 : 1),
+        speedV: (0.022 + Math.random() * 0.032) * (rising ? -1 : 1),
         driftU: (Math.random() - 0.5) * 0.028,
         phase: Math.random() * Math.PI * 2,
         size: 4 + Math.random() * 5
@@ -1199,8 +1673,8 @@
     ambientMotifs.forEach(m => {
       m.v += m.speedV * dtSec;
       m.u += (m.driftU + Math.sin(nowMs * 0.0015 + m.phase) * 0.015) * dtSec;
-      if (currentVenue === 'aquarium') {
-        if (m.v < 0.05) { m.v = 0.58; m.u = 0.07 + Math.random() * 0.85; }
+      if (currentVenue === 'aquarium' || currentVenue === 'underwatercafe') {
+        if (m.v < 0.03) { m.v = currentVenue === 'underwatercafe' ? 0.42 : 0.58; m.u = 0.07 + Math.random() * 0.85; }
       } else if (m.v > 0.98) {
         m.v = 0.02; m.u = Math.random();
       }
@@ -1507,19 +1981,87 @@
       lakeRipples = lakeRipples.filter(r => nowMs - r.bornAt < 1600);
     }
 
-    // 4B. Camping Milky Way Ambient Shooting Stars
-    if (currentVenue === 'camping') {
-      if (Math.random() < dtSec * 0.32 && campShootingStars.length < 8) {
+    // 4B. Camping & Observatory Milky Way Ambient Shooting Stars
+    if (currentVenue === 'camping' || currentVenue === 'observatory') {
+      if (Math.random() < dtSec * 0.34 && campShootingStars.length < 8) {
         campShootingStars.push({
-          u0: 0.38 + Math.random() * 0.46,
-          v0: 0.03 + Math.random() * 0.14,
+          u0: 0.24 + Math.random() * 0.56,
+          v0: 0.03 + Math.random() * 0.16,
           du: -(0.16 + Math.random() * 0.14),
-          dv: 0.09 + Math.random() * 0.08,
+          dv: 0.08 + Math.random() * 0.07,
           bornAt: nowMs,
           duration: 850 + Math.random() * 450
         });
       }
       campShootingStars = campShootingStars.filter(s => nowMs - s.bornAt < s.duration);
+    }
+
+    // 4E. Botanical Conservatory Butterflies
+    if (currentVenue === 'botanical') {
+      initBotanicalButterflies();
+      const callActive = Date.now() < botButterflyCallUntil;
+      const focusRole = bridge?.getMyRole?.() || 'girl';
+      const focusCh = chars?.[focusRole];
+      botanicalButterflies.forEach((bf, idx) => {
+        if (callActive && focusCh?.inRoom) {
+          const ang = wallSec * 1.65 + idx * ((Math.PI * 2) / botanicalButterflies.length);
+          const tu = focusCh.u + Math.cos(ang) * 0.068;
+          const tv = (focusCh.v - 0.085) + Math.sin(ang * 1.3) * 0.045;
+          bf.u += (tu - bf.u) * 2.8 * dtSec;
+          bf.v += (tv - bf.v) * 2.8 * dtSec;
+        } else {
+          const tu = bf.homeU + Math.sin(wallSec * 0.72 + bf.phase) * 0.055;
+          const tv = bf.homeV + Math.cos(wallSec * 0.94 + bf.phase) * 0.042;
+          bf.u += (tu - bf.u) * 1.6 * dtSec;
+          bf.v += (tv - bf.v) * 1.6 * dtSec;
+        }
+      });
+    }
+
+    // 4F. Aurora Ski Resort Gondola Lift Phase
+    if (currentVenue === 'ski') {
+      skiGondolaPhase = wallSec * 0.42;
+    }
+
+    // 4G. Cat & Puppy Pet Cafe 5 Roaming Chibi Pets
+    if (currentVenue === 'catcafe') {
+      initCatCafePets();
+      const churuActive = Date.now() < catChuruUntil;
+      catCafePets.forEach((pet, idx) => {
+        if (pet.sleeping) return;
+        if (churuActive) {
+          const ringAng = (idx / 4) * Math.PI * 2 + 0.4;
+          pet.targetU = Math.max(0.16, Math.min(0.82, catChuruTarget.u + Math.cos(ringAng) * 0.058));
+          pet.targetV = Math.max(0.50, Math.min(0.88, catChuruTarget.v + Math.sin(ringAng) * 0.036));
+        }
+        const du = pet.targetU - pet.u;
+        const dv = pet.targetV - pet.v;
+        const dist = Math.hypot(du, dv);
+        if (dist < 0.014) {
+          if (!churuActive && Math.random() < dtSec * 0.55) {
+            pet.targetU = 0.20 + Math.random() * 0.58;
+            pet.targetV = 0.50 + Math.random() * 0.34;
+          }
+          pet.moving = false;
+        } else {
+          const spd = churuActive ? (pet.kind === 'dog' ? 0.135 : 0.115) : (pet.kind === 'dog' ? 0.056 : 0.042);
+          pet.dir = du >= 0 ? 1 : -1;
+          pet.u += (du / dist) * spd * dtSec;
+          pet.v += (dv / dist) * spd * dtSec;
+          pet.moving = true;
+        }
+      });
+    }
+
+    // 4H. Underwater Glass Dome Overhead Marine Life
+    if (currentVenue === 'underwatercafe') {
+      initUnderwaterDomeLife();
+      uwDomeCreatures.forEach(mc => {
+        mc.u += mc.speed * dtSec;
+        mc.v = mc.baseV + Math.sin(wallSec * 0.95 + mc.phase) * 0.018;
+        if (mc.speed > 0 && mc.u > 1.12) mc.u = -0.12;
+        if (mc.speed < 0 && mc.u < -0.12) mc.u = 1.12;
+      });
     }
 
     // 4C. Night Market Rising Sky Wish Lanterns
@@ -1542,15 +2084,16 @@
       yachtDolphins = yachtDolphins.filter(d => nowMs - d.bornAt < d.duration);
     }
 
-    // 5. Ice Rink Blade Trails & Star Relay
-    if (currentVenue === 'rink' && chars) {
+    // 5. Ice Rink Blade Trails, Ski Snowboard Carve Trails & Star Relay
+    if ((currentVenue === 'rink' || currentVenue === 'ski') && chars) {
       ['girl', 'boy'].forEach(role => {
         const ch = chars[role];
         if (!ch || !ch.inRoom) return;
+        if (currentVenue === 'ski' && (!skiSnowboard[role] || skiGondolaRide[role])) return;
         const prev = lastTrailPos[role];
         const dist = Math.hypot(ch.u - prev.u, ch.v - prev.v);
         if (dist > 0.008 && dist < 0.15) {
-          const boosted = isRoleSpeedBoosted(role);
+          const boosted = isRoleSpeedBoosted(role) || (currentVenue === 'ski' && skiSnowboard[role]);
           iceTrails.push({
             u1: prev.u, v1: prev.v,
             u2: ch.u, v2: ch.v,
@@ -2455,6 +2998,31 @@
       });
       ctx.fillStyle = '#e11d48';
       ctx.beginPath(); ctx.arc(0, 2.2, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (kind === 'sky_steak') {
+      // Fine-Dining Filet Mignon Steak, Asparagus Garnish & Ruby Wine Glasses
+      ctx.fillStyle = '#7f1d1d';
+      ctx.strokeStyle = '#450a0a';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.ellipse(-2.5, 2.0, 6.2, 3.8, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-6, -1.5); ctx.lineTo(3, 4.2); ctx.stroke();
+      ctx.strokeStyle = '#4a3540';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(7.5, 3); ctx.lineTo(7.5, -2.5); ctx.stroke();
+      ctx.fillStyle = '#be123c';
+      ctx.beginPath(); ctx.roundRect(4.8, -9.5, 5.4, 7.0, [1, 1, 2.8, 2.8]); ctx.fill(); ctx.stroke();
+    } else if (kind === 'uw_macaron') {
+      // Pastel Pearl Macaron Tower & Aquamarine Sparkling Tea
+      [['#f9a8d4', -6.5, 2.2], ['#7dd3fc', -1.0, 2.6], ['#fde047', -3.8, -1.2]].forEach(([col, mx, my]) => {
+        ctx.fillStyle = col;
+        ctx.strokeStyle = '#4a3540';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.ellipse(mx, my, 3.3, 2.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = '#bae6fd';
+      ctx.strokeStyle = '#0369a1';
+      ctx.beginPath(); ctx.roundRect(4.2, -5.5, 6.2, 8.0, [1.5, 1.5, 3, 3]); ctx.fill(); ctx.stroke();
     } else if (kind === 'camping' || kind === 'nightmarket_1' || kind === 'nightmarket_2') {
       // Sizzling Grilled Skewers, Golden Corn/Takoyaki & Berry Tanghulu
       ctx.fillStyle = '#991b1b';
@@ -4157,7 +4725,39 @@
       ctx.restore();
     }
 
-    // Draw MapleStory Glowing Light-Column Edge Portals in All 15 Date Venues!
+    // 8. TEN BRAND-NEW V21 STUDIO DATE VENUES AMBIENCE & LIVING CREATURES!
+    if (currentVenue === 'botanical') {
+      drawBotanicalConservatoryAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'observatory') {
+      drawObservatoryAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'ski') {
+      drawAuroraSkiResortAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'chalet') {
+      drawChaletBookCafeAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'artmuseum') {
+      drawArtMuseumAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'catcafe') {
+      drawCatCafeAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'arcadehall') {
+      drawArcadeHallAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'skyrestaurant') {
+      drawSkyRestaurantAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'santorini') {
+      drawSantoriniAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'underwatercafe') {
+      drawUnderwaterDomeAmbience(ctx, roomRect, nowMs);
+    }
+
+    // Draw MapleStory Glowing Light-Column Edge Portals in All 25 Field Date Venues!
     if (currentVenue !== 'plaza' && currentVenue !== 'home') {
       (def.hotspots || []).forEach(sp => {
         if (!sp.portalTo) return;
@@ -4451,7 +5051,950 @@
     ctx.restore();
   }
 
-  function drawEquippedIceSkates(ctx, baseW, baseH, boosted, nowMs) {
+  function drawCelMelodyNote(ctx, x, y, r, color = '#fde047', alpha = 0.9) {
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(x, y);
+    ctx.strokeStyle = '#451a03';
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.35, r * 0.42, r * 0.38, r * 0.26, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.45, r * 0.24, r * 0.38, r * 0.26, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.04, r * 0.32);
+    ctx.lineTo(-r * 0.04, -r * 0.62);
+    ctx.lineTo(r * 0.74, -r * 0.78);
+    ctx.lineTo(r * 0.74, r * 0.16);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBotanicalConservatoryAmbience(ctx, roomRect, nowMs) {
+    initBotanicalButterflies();
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Warm Swaying Glass-Dome Sunbeams
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let b = 0; b < 3; b++) {
+      const topP = uv2s(0.32 + b * 0.20, 0.02);
+      const sway = Math.sin(nowMs * 0.0009 + b * 1.4) * 26;
+      const botP = uv2s(0.22 + b * 0.22, 0.86);
+      const sg = ctx.createLinearGradient(topP.x, topP.y, botP.x, botP.y);
+      sg.addColorStop(0, 'rgba(254, 249, 195, 0.16)');
+      sg.addColorStop(1, 'rgba(254, 249, 195, 0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.moveTo(topP.x - 28, topP.y);
+      ctx.lineTo(topP.x + 42, topP.y);
+      ctx.lineTo(botP.x + 76 + sway, botP.y);
+      ctx.lineTo(botP.x - 44 + sway, botP.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 2. Crystal 3-Tier Marble Fountain Sparkling Water Streams & Ripples (0.605, 0.295..0.505)
+    const topSpout = uv2s(0.603, 0.278);
+    const midBowl = uv2s(0.603, 0.375);
+    const basin = uv2s(0.605, 0.505);
+    for (let i = 0; i < 4; i++) {
+      const t = ((nowMs * 0.0014 + i * 0.25) % 1);
+      const rx = roomRect.w * (0.024 + t * 0.068);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${((1 - t) * 0.55).toFixed(2)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(basin.x, basin.y, rx, rx * 0.30, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.78)';
+    ctx.lineWidth = 1.6;
+    [-1, -0.45, 0.45, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.moveTo(topSpout.x, topSpout.y);
+      ctx.quadraticCurveTo(topSpout.x + side * roomRect.w * 0.018, topSpout.y - 10, midBowl.x + side * roomRect.w * 0.026, midBowl.y);
+      ctx.stroke();
+    });
+
+    // 3. Herbal Tea & Berry Cake Platter on Garden Wrought-Iron Table
+    if (Date.now() < botTableTeaUntil) {
+      const tp = uv2s(0.802, 0.715);
+      drawCelTableFeast(ctx, tp.x, tp.y, Math.max(0.85, roomRect.h / 720), 'cafe');
+    }
+
+    // 4. 8 Fluttering Cel-Shaded Pastel Morpho & Golden Butterflies
+    botanicalButterflies.forEach(bf => {
+      const p = uv2s(bf.u, bf.v);
+      const flap = 0.28 + Math.abs(Math.sin(nowMs * 0.020 + bf.phase)) * 0.85;
+      const r = Math.max(6.5, roomRect.h * 0.011);
+      ctx.save();
+      ctx.translate(p.x, p.y + Math.sin(nowMs * 0.005 + bf.phase) * 4);
+      ctx.rotate(Math.sin(nowMs * 0.003 + bf.phase) * 0.22);
+
+      const g = ctx.createRadialGradient(0, 0, 1, 0, 0, r * 2.2);
+      g.addColorStop(0, bf.col.glow);
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, r * 2.2, 0, Math.PI * 2); ctx.fill();
+
+      [-1, 1].forEach(side => {
+        ctx.save();
+        ctx.scale(side * flap, 1);
+        ctx.fillStyle = bf.col.wing;
+        ctx.strokeStyle = bf.col.edge;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.ellipse(r * 0.55, -r * 0.28, r * 0.62, r * 0.44, -0.35, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(r * 0.45, r * 0.34, r * 0.46, r * 0.34, 0.35, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  function drawObservatoryAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Twinkling Milky Way Diamond Stars & Shooting Stars across Open Sky Arches
+    for (let i = 0; i < 16; i++) {
+      const su = 0.14 + ((i * 0.056) % 0.72);
+      const sv = 0.06 + ((i * 0.037) % 0.22);
+      const sp = uv2s(su, sv);
+      const tw = (Math.sin(nowMs * 0.0038 + i * 1.7) + 1) * 0.5;
+      drawFourPointStar(ctx, sp.x, sp.y, 2.4 + tw * 2.6, i % 2 === 0 ? '#fef9c3' : '#bae6fd', 0.35 + tw * 0.60);
+    }
+
+    campShootingStars.forEach(st => {
+      const t = Math.min(1, (nowMs - st.bornAt) / st.duration);
+      const hp = uv2s(st.u0 + st.du * t, st.v0 + st.dv * t);
+      const tp = uv2s(st.u0 + st.du * Math.max(0, t - 0.22), st.v0 + st.dv * Math.max(0, t - 0.22));
+      const grad = ctx.createLinearGradient(tp.x, tp.y, hp.x, hp.y);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      grad.addColorStop(1, `rgba(254, 240, 138, ${Math.sin(t * Math.PI).toFixed(2)})`);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(tp.x, tp.y); ctx.lineTo(hp.x, hp.y); ctx.stroke();
+    });
+
+    // 2. Rotating Celestial Golden Orbit Aura around Armillary Sphere (0.562, 0.398)
+    const arm = uv2s(0.562, 0.395);
+    const armActive = Date.now() < obsArmillaryUntil;
+    const armR = roomRect.w * (armActive ? 0.068 : 0.055);
+    ctx.save();
+    ctx.translate(arm.x, arm.y);
+    ctx.globalCompositeOperation = 'screen';
+    for (let r = 0; r < 2; r++) {
+      ctx.save();
+      ctx.rotate(nowMs * (armActive ? 0.0026 : 0.0008) * (r === 0 ? 1 : -1.2) + r * 0.9);
+      ctx.strokeStyle = armActive ? 'rgba(253, 224, 71, 0.72)' : 'rgba(253, 224, 71, 0.28)';
+      ctx.lineWidth = armActive ? 2.0 : 1.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, armR, armR * 0.36, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 3. Progressive Golden Couple Heart Constellation in the Twilight Sky!
+    if (Date.now() < obsConstellationUntil) {
+      const prog = Math.min(1, (Date.now() - obsConstellationStartedAt) / 1600);
+      const heartPts = [
+        [0.562, 0.248], [0.515, 0.198], [0.492, 0.145], [0.515, 0.102], [0.545, 0.112],
+        [0.562, 0.142], [0.579, 0.112], [0.609, 0.102], [0.632, 0.145], [0.609, 0.198], [0.562, 0.248]
+      ];
+      const totalSegs = heartPts.length - 1;
+      const litSegs = prog * totalSegs;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < totalSegs; i++) {
+        if (i > litSegs) break;
+        const p0 = uv2s(heartPts[i][0], heartPts[i][1]);
+        const p1 = uv2s(heartPts[i + 1][0], heartPts[i + 1][1]);
+        const segT = Math.min(1, litSegs - i);
+        if (i === 0) ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p0.x + (p1.x - p0.x) * segT, p0.y + (p1.y - p0.y) * segT);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      heartPts.slice(0, -1).forEach(([hu, hv], idx) => {
+        if (idx <= litSegs + 0.2) {
+          const sp = uv2s(hu, hv);
+          drawFourPointStar(ctx, sp.x, sp.y, 5.5 + Math.sin(nowMs * 0.008 + idx) * 1.5, '#fef08a', 0.95);
+        }
+      });
+
+      if (prog >= 0.85) {
+        const names = bridge?.getNames?.() || { girl: '예솔', boy: '용관' };
+        const cp = uv2s(0.562, 0.278);
+        drawBannerPill(ctx, cp.x, cp.y, `✨ ${names.girl} ♥ ${names.boy} 영원의 별자리`, 'rgba(88, 28, 135, 0.90)', 11.5);
+      }
+      ctx.restore();
+    } else {
+      const scopeTip = uv2s(0.320, 0.245);
+      drawInteractiveGlint(ctx, scopeTip.x, scopeTip.y, nowMs, '#fde047');
+    }
+
+    ctx.restore();
+  }
+
+  function drawAuroraSkiResortAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const auroraBoost = Date.now() < skiAuroraBoostUntil;
+    ctx.save();
+
+    // 1. Live Undulating Emerald & Violet Aurora Borealis Curtains across Night Sky
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let c = 0; c < 3; c++) {
+      const baseAlpha = (auroraBoost ? 0.30 : 0.14) - c * 0.03;
+      const col = c === 1 ? `rgba(192, 132, 252, ${baseAlpha.toFixed(2)})` : `rgba(52, 211, 153, ${baseAlpha.toFixed(2)})`;
+      ctx.beginPath();
+      for (let s = 0; s <= 16; s++) {
+        const u = 0.06 + (s / 16) * 0.88;
+        const v = 0.08 + c * 0.035 + Math.sin(s * 0.55 + nowMs * 0.0014 + c * 1.6) * 0.032;
+        const p = uv2s(u, v);
+        if (s === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      for (let s = 16; s >= 0; s--) {
+        const u = 0.06 + (s / 16) * 0.88;
+        const v = 0.17 + c * 0.035 + Math.sin(s * 0.55 + nowMs * 0.0014 + c * 1.6) * 0.032;
+        const p = uv2s(u, v);
+        ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 2. Lodge Firepit Warm Hearth Glow & Rising Sparks (0.174, 0.595)
+    const fire = uv2s(0.174, 0.595);
+    const flk = 0.82 + Math.sin(nowMs * 0.016) * 0.18;
+    const fg = ctx.createRadialGradient(fire.x, fire.y, 3, fire.x, fire.y, roomRect.w * 0.085);
+    fg.addColorStop(0, `rgba(251, 146, 60, ${(0.36 * flk).toFixed(2)})`);
+    fg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.arc(fire.x, fire.y, roomRect.w * 0.085, 0, Math.PI * 2); ctx.fill();
+
+    for (let e = 0; e < 5; e++) {
+      const ep = ((nowMs * 0.0012 + e * 0.2) % 1);
+      ctx.fillStyle = `rgba(254, 240, 138, ${((1 - ep) * 0.85).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(fire.x + Math.sin(ep * 7 + e) * 8, fire.y - 8 - ep * 28, 1.9 * (1 - ep * 0.4), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Snowboard Carve Trails on Groomed Snow Slope
+    iceTrails.forEach(tr => {
+      const age = (nowMs - tr.bornAt) / 3400;
+      const a = Math.max(0, (1 - age) * 0.68);
+      const p1 = uv2s(tr.u1, tr.v1);
+      const p2 = uv2s(tr.u2, tr.v2);
+      ctx.strokeStyle = tr.role === 'girl' ? `rgba(244, 114, 182, ${a.toFixed(3)})` : `rgba(56, 189, 248, ${a.toFixed(3)})`;
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    });
+
+    // 4. Animated Ascending/Descending Alpine Cable-Car Gondola + Seated Couple Riders!
+    const gp = getSkiGondolaCablePoint(skiGondolaPhase);
+    const cabAnchor = uv2s(gp.u, gp.v);
+    const cabW = Math.max(36, roomRect.w * 0.052);
+    const cabH = cabW * 0.92;
+    const sway = Math.sin(nowMs * 0.0024) * 0.045;
+    const girlInCab = skiGondolaRide.girl;
+    const boyInCab = skiGondolaRide.boy;
+
+    ctx.save();
+    ctx.translate(cabAnchor.x, cabAnchor.y);
+    ctx.rotate(sway);
+
+    // Steel hanger arm & pulley wheel on cable
+    drawCelSteelBeam(ctx, 0, 0, 0, cabH * 0.36, 3.2, '#94a3b8', '#e2e8f0');
+    ctx.fillStyle = '#475569';
+    ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill();
+
+    const bodyTop = cabH * 0.34;
+    // Cabin shell
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-cabW * 0.5, bodyTop, cabW, cabH, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Warm sunlit glass window + couple inside!
+    ctx.save();
+    ctx.fillStyle = (girlInCab || boyInCab) ? 'rgba(254, 243, 199, 0.85)' : 'rgba(186, 230, 253, 0.46)';
+    ctx.beginPath();
+    ctx.roundRect(-cabW * 0.40, bodyTop + cabH * 0.14, cabW * 0.80, cabH * 0.52, 6);
+    ctx.fill();
+    ctx.clip();
+    if (girlInCab) drawRiderPortraitInBox(ctx, 'girl', boyInCab ? -cabW * 0.16 : 0, bodyTop + cabH * 0.46, cabH * 0.72, 'emote_love');
+    if (boyInCab)  drawRiderPortraitInBox(ctx, 'boy',  girlInCab ? cabW * 0.16 : 0, bodyTop + cabH * 0.46, cabH * 0.72, 'emote_love');
+    ctx.restore();
+
+    // Lower pastel accent stripe & glass mullion
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(-cabW * 0.46, bodyTop + cabH * 0.72, cabW * 0.92, cabH * 0.12);
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, bodyTop + cabH * 0.14);
+    ctx.lineTo(0, bodyTop + cabH * 0.66);
+    ctx.stroke();
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawChaletBookCafeAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Falling Snowflakes Clipped Strictly Inside the Two Arched Pine Windows!
+    const winBoxes = [
+      { u: 0.392, v: 0.015, w: 0.088, h: 0.335 },
+      { u: 0.656, v: 0.015, w: 0.094, h: 0.355 }
+    ];
+    winBoxes.forEach((wb, wIdx) => {
+      const tl = uv2s(wb.u, wb.v);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(tl.x, tl.y, wb.w * roomRect.w, wb.h * roomRect.h);
+      ctx.clip();
+      for (let s = 0; s < 9; s++) {
+        const ph = ((nowMs * 0.00024 + s * 0.11 + wIdx * 0.3) % 1);
+        const su = wb.u + ((s * 0.023 + Math.sin(ph * 6 + s) * 0.008) % wb.w);
+        const sv = wb.v + ph * wb.h;
+        const sp = uv2s(su, sv);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, 1.8 + (s % 2), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // 2. Crackling Stone Fireplace Hearth Glow (0.555, 0.405)
+    const hearth = uv2s(0.555, 0.408);
+    const flk = 0.84 + Math.sin(nowMs * 0.015) * 0.16;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const hg = ctx.createRadialGradient(hearth.x, hearth.y, 4, hearth.x, hearth.y + roomRect.h * 0.05, roomRect.w * 0.15);
+    hg.addColorStop(0, `rgba(251, 146, 60, ${(0.36 * flk).toFixed(2)})`);
+    hg.addColorStop(0.6, `rgba(253, 224, 71, ${(0.12 * flk).toFixed(2)})`);
+    hg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(hearth.x, hearth.y + roomRect.h * 0.04, roomRect.w * 0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    if (Date.now() < chaletTeaUntil) {
+      const tp = uv2s(0.818, 0.728);
+      drawCelTableFeast(ctx, tp.x, tp.y, Math.max(0.85, roomRect.h / 720), 'cafe');
+    }
+
+    // 3. Floating Golden Melody Notes from Upright Wooden Piano (0.825, 0.425)
+    if (Date.now() < chaletPianoUntil) {
+      const pianoP = uv2s(0.818, 0.415);
+      for (let n = 0; n < 4; n++) {
+        const ph = ((nowMs * 0.00075 + n * 0.25) % 1);
+        const nx = pianoP.x - 18 + n * 12 + Math.sin(ph * 6 + n) * 8;
+        const ny = pianoP.y - ph * 56;
+        drawCelMelodyNote(ctx, nx, ny, 8.5, n % 2 === 0 ? '#fde047' : '#fda4af', Math.sin(ph * Math.PI));
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawArtMuseumAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Switchable Gallery Exhibition Mood Wash & Spotlights
+    if (artLightMode === 1) {
+      // Golden Docent Gallery Spotlights over the 3 Masterpiece Frames
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+      ctx.fillRect(roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      [[0.155, 0.325], [0.372, 0.295], [0.592, 0.305], [0.862, 0.325]].forEach(([pu, pv]) => {
+        const pp = uv2s(pu, pv);
+        const sg = ctx.createRadialGradient(pp.x, pp.y, 4, pp.x, pp.y + 18, roomRect.w * 0.11);
+        sg.addColorStop(0, 'rgba(254, 240, 138, 0.36)');
+        sg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(pp.x, pp.y + 18, roomRect.w * 0.11, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    } else if (artLightMode === 2) {
+      // Starry-Night Twilight Indigo Gallery Mood
+      ctx.fillStyle = 'rgba(30, 27, 75, 0.28)';
+      ctx.fillRect(roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+      const stP = uv2s(0.372, 0.295);
+      drawFourPointStar(ctx, stP.x - 12, stP.y - 16, 5 + Math.sin(nowMs * 0.006) * 2, '#fde047', 0.85);
+      drawFourPointStar(ctx, stP.x + 14, stP.y - 8, 4 + Math.cos(nowMs * 0.006) * 1.5, '#7dd3fc', 0.85);
+    } else {
+      // Natural Glass Skylight Sunbeams
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      [[0.38, 0.04, 0.28, 0.82], [0.64, 0.04, 0.52, 0.84]].forEach(([u0, v0, u1, v1], idx) => {
+        const p0 = uv2s(u0, v0);
+        const p1 = uv2s(u1, v1);
+        const sway = Math.sin(nowMs * 0.001 + idx) * 16;
+        const g = ctx.createLinearGradient(p0.x, p0.y, p1.x, p1.y);
+        g.addColorStop(0, 'rgba(254, 249, 195, 0.17)');
+        g.addColorStop(1, 'rgba(254, 249, 195, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(p0.x - 36, p0.y);
+        ctx.lineTo(p0.x + 48, p0.y);
+        ctx.lineTo(p1.x + 74 + sway, p1.y);
+        ctx.lineTo(p1.x - 46 + sway, p1.y);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    // 2. Twin Couple Easels Shimmer Glint (0.798, 0.605)
+    const easelP = uv2s(0.845, 0.605);
+    drawInteractiveGlint(ctx, easelP.x, easelP.y, nowMs, '#f472b6');
+
+    ctx.restore();
+  }
+
+  function drawCelChibiPet(ctx, x, y, r, pet, nowMs, churuActive) {
+    const bob = pet.sleeping
+      ? 0
+      : (pet.moving ? Math.abs(Math.sin(nowMs * 0.015 + pet.phase)) * 4.2 : Math.sin(nowMs * 0.004 + pet.phase) * 0.8);
+    const breathe = 1 + Math.sin(nowMs * 0.0045 + pet.phase) * 0.035;
+    const flip = pet.dir === 1 ? -1 : 1; // native faces left (-X)
+
+    ctx.save();
+    if (!pet.sleeping) {
+      ctx.fillStyle = 'rgba(120, 53, 15, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 2, r * 0.95, r * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.translate(x, y - bob);
+    ctx.scale(flip, breathe);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    if (pet.sleeping) {
+      // Curled-up sleeping kitty on cat-tower hammock
+      ctx.fillStyle = pet.body;
+      ctx.strokeStyle = '#573b26';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.95, r * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = pet.patch1;
+      ctx.beginPath(); ctx.arc(r * 0.25, -r * 0.12, r * 0.28, 0, Math.PI * 2); ctx.fill();
+      // Closed peaceful eyes
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(-r * 0.45, 0, r * 0.14, 0.15, Math.PI - 0.15);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // Wagging curved tail (+X rear)
+    const tailWag = Math.sin(nowMs * (churuActive ? 0.024 : 0.009) + pet.phase) * 0.35;
+    ctx.save();
+    ctx.translate(r * 0.72, -r * 0.38);
+    ctx.rotate(tailWag);
+    ctx.strokeStyle = '#573b26';
+    ctx.lineWidth = pet.kind === 'dog' ? r * 0.42 : r * 0.28;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(r * 0.55, -r * 0.55, r * (pet.kind === 'dog' ? 0.25 : 0.48), -r * 0.92);
+    ctx.stroke();
+    ctx.strokeStyle = pet.kind === 'dog' ? pet.body : pet.patch1;
+    ctx.lineWidth = pet.kind === 'dog' ? r * 0.28 : r * 0.16;
+    ctx.stroke();
+    ctx.restore();
+
+    // Plump chibi body
+    ctx.fillStyle = pet.body;
+    ctx.strokeStyle = '#573b26';
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.ellipse(r * 0.12, -r * 0.42, r * 0.78, r * 0.54, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Calico / tabby back patch
+    if (pet.id === 'calico' || pet.id === 'ginger') {
+      ctx.fillStyle = pet.patch1;
+      ctx.beginPath();
+      ctx.ellipse(r * 0.22, -r * 0.68, r * 0.32, r * 0.20, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Little paws
+    const step = pet.moving ? Math.sin(nowMs * 0.022 + pet.phase) * r * 0.18 : 0;
+    ctx.fillStyle = pet.body;
+    [[-r * 0.32 + step, -r * 0.04], [r * 0.46 - step, -r * 0.04]].forEach(([px, py]) => {
+      ctx.beginPath(); ctx.arc(px, py, r * 0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    // Cute oversized chibi head (-X front)
+    const hx = -r * 0.42, hy = -r * 0.78;
+    // Ears
+    [[-r * 0.36, -0.24], [r * 0.28, 0.26]].forEach(([ex, tilt], ei) => {
+      ctx.save();
+      ctx.translate(hx + ex, hy - r * 0.46);
+      ctx.rotate(tilt);
+      ctx.fillStyle = (pet.id === 'calico' && ei === 1) ? pet.patch2 : (pet.id === 'calico' ? pet.patch1 : pet.body);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.24, r * 0.20);
+      ctx.lineTo(0, -r * (pet.kind === 'dog' ? 0.30 : 0.38));
+      ctx.lineTo(r * 0.24, r * 0.20);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.11, r * 0.14);
+      ctx.lineTo(0, -r * 0.18);
+      ctx.lineTo(r * 0.11, r * 0.14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+
+    ctx.fillStyle = pet.body;
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, r * (pet.kind === 'dog' ? 0.62 : 0.58), r * 0.52, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Eyes, blush & tiny pink nose
+    const blink = Math.sin(nowMs * 0.0023 + pet.phase * 3) > 0.97;
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(hx - r * 0.30, hy + r * 0.10, r * 0.11, r * 0.06, 0, 0, Math.PI * 2);
+    ctx.ellipse(hx + r * 0.16, hy + r * 0.10, r * 0.11, r * 0.06, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = pet.id === 'persian' ? '#0284c7' : '#1e293b';
+    if (blink) {
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(hx - r * 0.30, hy); ctx.lineTo(hx - r * 0.16, hy);
+      ctx.moveTo(hx + r * 0.04, hy); ctx.lineTo(hx + r * 0.18, hy);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(hx - r * 0.23, hy - r * 0.02, r * 0.085, 0, Math.PI * 2);
+      ctx.arc(hx + r * 0.11, hy - r * 0.02, r * 0.085, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = pet.kind === 'dog' ? '#1e293b' : '#f43f5e';
+    ctx.beginPath();
+    ctx.arc(hx - r * 0.07, hy + r * 0.09, r * 0.055, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (pet.ribbon) {
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(hx + r * 0.24, hy - r * 0.42, r * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    if (churuActive) {
+      drawCelGlossyHeart(ctx, x, y - r * 1.65 - bob, 5.5 + Math.sin(nowMs * 0.01 + pet.phase) * 1.0);
+    }
+  }
+
+  function drawCatCafeAmbience(ctx, roomRect, nowMs) {
+    initCatCafePets();
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const churuActive = Date.now() < catChuruUntil;
+    ctx.save();
+
+    // 1. Warm Window Sunbeams on Wood Planks
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const wTop = uv2s(0.88, 0.24);
+    const wBot = uv2s(0.66, 0.72);
+    const wg = ctx.createLinearGradient(wTop.x, wTop.y, wBot.x, wBot.y);
+    wg.addColorStop(0, 'rgba(254, 243, 199, 0.20)');
+    wg.addColorStop(1, 'rgba(254, 243, 199, 0)');
+    ctx.fillStyle = wg;
+    ctx.beginPath();
+    ctx.moveTo(wTop.x - 40, wTop.y);
+    ctx.lineTo(wTop.x + 35, wTop.y + 50);
+    ctx.lineTo(wBot.x + 90, wBot.y);
+    ctx.lineTo(wBot.x - 65, wBot.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    if (Date.now() < catLatteUntil) {
+      [[0.158, 0.790], [0.815, 0.790]].forEach(([tu, tv]) => {
+        const tp = uv2s(tu, tv);
+        drawCelTableFeast(ctx, tp.x, tp.y, Math.max(0.82, roomRect.h / 740), 'cafe');
+      });
+    }
+
+    // 2. 5 Live Roaming & Napping Chibi Cats & Pomeranian Puppy!
+    const petR = Math.max(13, roomRect.h * 0.025);
+    const sortedPets = [...catCafePets].sort((a, b) => a.v - b.v);
+    sortedPets.forEach(pet => {
+      const p = uv2s(pet.u, pet.v);
+      drawCelChibiPet(ctx, p.x, p.y, petR, pet, nowMs, churuActive);
+    });
+
+    ctx.restore();
+  }
+
+  function drawArcadeHallAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Pulsing Pastel CRT Screen Glows & DDR 9-Panel Rhythm Dance Floor!
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    [[0.08, 0.25, '#f472b6'], [0.21, 0.16, '#fb923c'], [0.26, 0.18, '#4ade80'], [0.33, 0.21, '#38bdf8'], [0.40, 0.24, '#c084fc']].forEach(([au, av, col], idx) => {
+      const ap = uv2s(au, av);
+      const pulse = 0.65 + Math.sin(nowMs * 0.006 + idx * 1.4) * 0.35;
+      ctx.globalAlpha = 0.24 * pulse;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(ap.x, ap.y, roomRect.w * 0.036, 0, Math.PI * 2); ctx.fill();
+    });
+
+    const danceOn = Date.now() < arcDanceUntil;
+    const padTiles = [
+      [0.105, 0.565, '#f472b6'], [0.155, 0.535, '#fde047'], [0.198, 0.575, '#4ade80'],
+      [0.068, 0.618, '#38bdf8'], [0.135, 0.625, '#fb923c'], [0.198, 0.648, '#c084fc'],
+      [0.095, 0.708, '#f43f5e'], [0.155, 0.695, '#38bdf8']
+    ];
+    padTiles.forEach(([tu, tv, col], idx) => {
+      const beat = danceOn
+        ? ((Math.floor(nowMs / 170) + idx) % 3 === 0 ? 0.85 : 0.18)
+        : (0.16 + Math.max(0, Math.sin(nowMs * 0.004 + idx)) * 0.24);
+      const tp = uv2s(tu, tv);
+      ctx.globalAlpha = beat;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.ellipse(tp.x, tp.y, roomRect.w * 0.025, roomRect.h * 0.022, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // 2. Animated UFO Claw Crane Drop inside Pink Teddy-Bear Cabinet (0.482, 0.215)
+    if (arcClawStartedAt > 0) {
+      const el = nowMs - arcClawStartedAt;
+      if (el < 1800) {
+        const t = el / 1800;
+        const drop = Math.sin(t * Math.PI);
+        const topP = uv2s(0.515, 0.185);
+        const clawY = topP.y + drop * roomRect.h * 0.105;
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(topP.x, topP.y); ctx.lineTo(topP.x, clawY); ctx.stroke();
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(topP.x, clawY + 5, 7, Math.PI * 0.15, Math.PI * 0.85);
+        ctx.stroke();
+      } else {
+        arcClawStartedAt = 0;
+      }
+    }
+
+    // 3. Cosmic Neon Bowling Ball Rolling & Strike Pin Scatter!
+    if (arcBowlingStartedAt > 0) {
+      const el = nowMs - arcBowlingStartedAt;
+      if (el < 1550) {
+        const rollT = Math.min(1, el / 920);
+        const bu = 0.725 + (0.872 - 0.725) * rollT;
+        const bv = 0.455 + (0.148 - 0.455) * rollT;
+        const bp = uv2s(bu, bv);
+        const br = Math.max(5.5, roomRect.w * (0.013 - rollT * 0.004));
+
+        if (el < 960) {
+          const bg = ctx.createRadialGradient(bp.x - br * 0.3, bp.y - br * 0.3, 1, bp.x, bp.y, br);
+          bg.addColorStop(0, '#bae6fd');
+          bg.addColorStop(1, '#0284c7');
+          ctx.fillStyle = bg;
+          ctx.strokeStyle = '#0c4a6e';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(bp.x, bp.y, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          // Strike Pin Burst!
+          const stT = (el - 920) / 630;
+          const pinCenter = uv2s(0.872, 0.145);
+          drawFourPointStar(ctx, pinCenter.x, pinCenter.y, (18 + stT * 14) * (1 - stT * 0.5), '#fde047', 1 - stT * 0.6);
+          for (let p = 0; p < 5; p++) {
+            const ang = -Math.PI * 0.85 + p * 0.34;
+            const px = pinCenter.x + Math.cos(ang) * stT * 34;
+            const py = pinCenter.y + Math.sin(ang) * stT * 26 - Math.sin(stT * Math.PI) * 14;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(stT * 5 * (p % 2 === 0 ? 1 : -1));
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.roundRect(-2.5, -6, 5, 12, 2.5); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+          drawBannerPill(ctx, pinCenter.x - 16, pinCenter.y + 18, '🎳 STRIKE!! 퍼펙트 스트라이크!', 'rgba(124, 58, 237, 0.92)', 11);
+        }
+      } else {
+        arcBowlingStartedAt = 0;
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawSkyRestaurantAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Twinkling Twilight City Skyline Lights & Crystal Chandelier Diamond Flares
+    for (let i = 0; i < 20; i++) {
+      const su = 0.06 + ((i * 0.046) % 0.88);
+      const sv = 0.27 + ((i * 0.029) % 0.11);
+      const sp = uv2s(su, sv);
+      const tw = (Math.sin(nowMs * 0.0038 + i * 1.5) + 1) * 0.5;
+      ctx.fillStyle = i % 2 === 0 ? `rgba(254, 240, 138, ${(0.25 + tw * 0.65).toFixed(2)})` : `rgba(244, 114, 182, ${(0.20 + tw * 0.55).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, 1.4 + tw * 1.3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    [[0.498, 0.155], [0.465, 0.135], [0.535, 0.135], [0.498, 0.215]].forEach(([cu, cv], idx) => {
+      const cp = uv2s(cu, cv);
+      const tw = (Math.sin(nowMs * 0.005 + idx * 1.6) + 1) * 0.5;
+      drawFourPointStar(ctx, cp.x, cp.y, 3.5 + tw * 3.0, '#fef9c3', 0.45 + tw * 0.5);
+    });
+
+    // 2. Warm Flickering Table Candelabras & Fine-Dining Steak Course Platters
+    [[0.708, 0.365], [0.942, 0.625]].forEach(([cu, cv], idx) => {
+      const cp = uv2s(cu, cv);
+      const flk = 0.8 + Math.sin(nowMs * 0.015 + idx) * 0.2;
+      ctx.fillStyle = `rgba(253, 224, 71, ${(0.22 * flk).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(cp.x, cp.y, roomRect.w * 0.026, 0, Math.PI * 2); ctx.fill();
+    });
+
+    if (Date.now() < skyCourseUntil) {
+      [[0.708, 0.428], [0.922, 0.695]].forEach(([tu, tv]) => {
+        const tp = uv2s(tu, tv);
+        drawCelTableFeast(ctx, tp.x, tp.y, Math.max(0.88, roomRect.h / 700), 'sky_steak');
+      });
+    }
+
+    // 3. White Grand Piano Serenade Notes (0.245, 0.405)
+    if (Date.now() < skyPianoUntil) {
+      const pp = uv2s(0.245, 0.395);
+      for (let n = 0; n < 4; n++) {
+        const ph = ((nowMs * 0.00072 + n * 0.25) % 1);
+        drawCelMelodyNote(ctx, pp.x - 16 + n * 12 + Math.sin(ph * 6 + n) * 7, pp.y - ph * 58, 9, n % 2 === 0 ? '#fde047' : '#fbcfe8', Math.sin(ph * Math.PI));
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawSantoriniAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Shimmering Golden Aegean Sunset Glints
+    for (let g = 0; g < 14; g++) {
+      const gu = 0.62 + ((g * 0.023) % 0.24);
+      const gv = 0.28 + ((g * 0.017) % 0.18);
+      const gp = uv2s(gu, gv);
+      const tw = (Math.sin(nowMs * 0.0042 + g * 1.5) + 1) * 0.5;
+      ctx.fillStyle = `rgba(254, 240, 138, ${(0.25 + tw * 0.65).toFixed(2)})`;
+      ctx.beginPath(); ctx.ellipse(gp.x, gp.y, 8 * tw, 1.8 * tw, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 2. Drifting Rose Bougainvillea Petals
+    ambientMotifs.forEach(m => {
+      const p = uv2s(m.u, m.v);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(nowMs * 0.0024 + m.phase);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.78)';
+      ctx.beginPath(); ctx.ellipse(0, 0, m.size * 0.72, m.size * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+
+    if (Date.now() < sanTableToastUntil) {
+      const tp = uv2s(0.802, 0.755);
+      drawCelTableFeast(ctx, tp.x, tp.y, Math.max(0.85, roomRect.h / 720), 'hotel');
+    }
+
+    // 3. Cliffside Wishing Bell Sonic Chime Rings & Soaring White Aegean Doves (0.544, 0.390)
+    const bellP = uv2s(0.544, 0.390);
+    if (sanBellStartedAt > 0 && nowMs - sanBellStartedAt < 3800) {
+      const el = (nowMs - sanBellStartedAt) / 1000;
+      for (let r = 0; r < 3; r++) {
+        const rt = ((el * 0.9 + r * 0.33) % 1);
+        ctx.strokeStyle = `rgba(253, 224, 71, ${((1 - rt) * 0.75).toFixed(2)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.arc(bellP.x, bellP.y, 12 + rt * 58, 0, Math.PI * 2); ctx.stroke();
+      }
+      drawCelMelodyNote(ctx, bellP.x - 24, bellP.y - 18 - (el % 1) * 20, 8.5, '#fde047', 0.85);
+      drawCelMelodyNote(ctx, bellP.x + 26, bellP.y - 14 - ((el + 0.4) % 1) * 20, 8.5, '#fda4af', 0.85);
+
+      const dFly1 = getImg('assets/bird_dove_fly1.png');
+      const dFly2 = getImg('assets/bird_dove_fly2.png');
+      if (isImgReady(dFly1) && isImgReady(dFly2)) {
+        for (let d = 0; d < 2; d++) {
+          const du = 0.54 + (d === 0 ? 1 : -1) * el * 0.085;
+          const dv = 0.36 - el * 0.055 - d * 0.02;
+          const dp = uv2s(du, dv);
+          const spr = Math.sin(nowMs * 0.02 + d) >= 0 ? dFly1 : dFly2;
+          const bw = roomRect.w * 0.028;
+          const bh = bw * (spr.naturalHeight / spr.naturalWidth);
+          ctx.save();
+          ctx.translate(dp.x, dp.y);
+          ctx.scale(d === 0 ? -1 : 1, 1);
+          ctx.drawImage(spr, -bw * 0.5, -bh * 0.5, bw, bh);
+          ctx.restore();
+        }
+      }
+    } else {
+      drawInteractiveGlint(ctx, bellP.x, bellP.y, nowMs, '#fde047');
+    }
+
+    ctx.restore();
+  }
+
+  function drawUnderwaterDomeAmbience(ctx, roomRect, nowMs) {
+    initUnderwaterDomeLife();
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    ctx.save();
+
+    // 1. Overhead Glass Dome Marine Creatures (Clipped Strictly to Upper Curved Ocean Glass Arch!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(roomRect.x, roomRect.y);
+    ctx.lineTo(roomRect.x + roomRect.w, roomRect.y);
+    ctx.lineTo(roomRect.x + roomRect.w, roomRect.y + roomRect.h * 0.44);
+    ctx.quadraticCurveTo(
+      roomRect.x + roomRect.w * 0.5,
+      roomRect.y + roomRect.h * 0.36,
+      roomRect.x,
+      roomRect.y + roomRect.h * 0.44
+    );
+    ctx.closePath();
+    ctx.clip();
+
+    uwDomeCreatures.forEach(mc => {
+      const im = getImg(mc.sprite);
+      if (!isImgReady(im)) return;
+      const p = uv2s(mc.u, mc.v);
+      const dw = roomRect.w * mc.scale;
+      const dh = dw * (im.naturalHeight / im.naturalWidth);
+      const flip = mc.speed > 0 ? -1 : 1;
+      const wave = 1 + Math.sin(nowMs * 0.004 + mc.phase) * 0.035;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(flip * wave, 1 / wave);
+      ctx.globalAlpha = 0.90;
+      ctx.drawImage(im, -dw * 0.5, -dh * 0.5, dw, dh);
+      ctx.restore();
+    });
+
+    ambientMotifs.forEach(b => {
+      if (b.v > 0.42) return;
+      const p = uv2s(b.u, b.v);
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.58)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, b.size * 0.55, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.restore();
+
+    // 2. Shimmering Turquoise Water-Caustic Light Ripples on the Mosaic Marble Floor!
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const floorC = uv2s(0.495, 0.685);
+    for (let r = 0; r < 2; r++) {
+      const pulse = 0.85 + Math.sin(nowMs * 0.0022 + r * 1.6) * 0.15;
+      ctx.strokeStyle = uwBiolumMode === 1 ? 'rgba(192, 132, 252, 0.22)' : 'rgba(125, 211, 252, 0.20)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(floorC.x, floorC.y, roomRect.w * (0.16 + r * 0.07) * pulse, roomRect.h * (0.08 + r * 0.04) * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (uwBiolumMode === 1) {
+      ctx.fillStyle = 'rgba(139, 92, 246, 0.14)';
+      ctx.fillRect(roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+    }
+    ctx.restore();
+
+    if (Date.now() < uwDessertUntil) {
+      const tp = uv2s(0.825, 0.728);
+      drawCelTableFeast(ctx, tp.x, tp.y, Math.max(0.88, roomRect.h / 700), 'uw_macaron');
+    }
+
+    ctx.restore();
+  }
+
+  function drawEquippedIceSkates(ctx, baseW, baseH, boosted, nowMs, role = '') {
+    if (currentVenue === 'ski' && role && skiSnowboard[role]) {
+      // Sleek Cel-Shaded Pastel Couple Snowboard under Feet!
+      ctx.save();
+      const boardW = Math.max(30, baseW * 0.72);
+      const boardH = Math.max(8, baseW * 0.14);
+      const bg = ctx.createLinearGradient(-boardW * 0.5, 0, boardW * 0.5, 0);
+      if (role === 'girl') {
+        bg.addColorStop(0, '#f43f5e');
+        bg.addColorStop(0.5, '#fbcfe8');
+        bg.addColorStop(1, '#ec4899');
+      } else {
+        bg.addColorStop(0, '#0284c7');
+        bg.addColorStop(0.5, '#bae6fd');
+        bg.addColorStop(1, '#2563eb');
+      }
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-boardW * 0.5, -boardH * 0.48, boardW, boardH, boardH * 0.5);
+      ctx.fill();
+      ctx.stroke();
+      // Bindings
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-boardW * 0.22, -boardH * 0.52, 4.5, boardH * 1.04);
+      ctx.fillRect(boardW * 0.14, -boardH * 0.52, 4.5, boardH * 1.04);
+      ctx.restore();
+      return;
+    }
     if (currentVenue !== 'rink') return;
     ctx.save();
     const shoeY = -2;
@@ -4542,18 +6085,18 @@
     });
 
     // 3. Snowflakes & Cherry Blossom Petals
-    if (currentVenue === 'rink' || currentVenue === 'park' || currentVenue === 'onsen') {
+    if (currentVenue === 'rink' || currentVenue === 'ski' || currentVenue === 'park' || currentVenue === 'onsen' || currentVenue === 'botanical') {
       ctx.save();
       ambientMotifs.forEach(m => {
         const p = uv2s(m.u, m.v);
-        if (currentVenue === 'rink') {
+        if (currentVenue === 'rink' || currentVenue === 'ski') {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
           ctx.beginPath(); ctx.arc(p.x, p.y, m.size * 0.45, 0, Math.PI * 2); ctx.fill();
         } else {
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(nowMs * 0.002 + m.phase);
-          ctx.fillStyle = 'rgba(255, 183, 206, 0.88)';
+          ctx.fillStyle = currentVenue === 'botanical' ? 'rgba(254, 240, 138, 0.72)' : 'rgba(255, 183, 206, 0.88)';
           ctx.beginPath(); ctx.ellipse(0, 0, m.size * 0.85, m.size * 0.48, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
@@ -5050,6 +6593,7 @@
     const boosted = isRoleSpeedBoosted(role);
     let base = 0.245;
     if (currentVenue === 'rink') base = boosted ? 0.64 : 0.39;
+    else if (currentVenue === 'ski' && skiSnowboard[role]) base = boosted ? 0.62 : 0.43;
     else if (currentVenue !== 'home') base = boosted ? 0.41 : 0.255;
     else base = boosted ? 0.35 : 0.245;
 
@@ -5324,6 +6868,30 @@
         return true;
       }
     }
+
+    // 6. CAT CAFE: Clicking directly on a roaming cat or puppy pets them & calls them over with hearts!
+    if (currentVenue === 'catcafe') {
+      initCatCafePets();
+      for (const pet of catCafePets) {
+        if (Math.hypot(u - pet.u, v - pet.v) < 0.055) {
+          catChuruUntil = Date.now() + 7500;
+          catChuruTarget = { u: pet.u, v: pet.v };
+          bridge?.playSfx?.('love');
+          bridge?.spawnParticles?.(pet.u, pet.v, ['🐾', '💗', '✨'], 8, 0.05);
+          bridge?.showToast?.(`🐾 [${pet.name}]를 쓰다듬어줬어요! 골골송을 부르며 좋아합니다 ♥`);
+          bridge?.boostLove?.(5);
+          bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'cat_churu', u: pet.u, v: pet.v });
+          return true;
+        }
+      }
+    }
+
+    // 7. UNDERWATER DOME: Clicking the upper glass dome summons marine life overhead!
+    if (currentVenue === 'underwatercafe' && v <= 0.38) {
+      runVenueAction('uw_summon_dolphins');
+      return true;
+    }
+
     return false;
   }
 
@@ -6306,6 +7874,451 @@
       });
       return;
     }
+
+    // ========================================================================
+    // NEW V21 VENUES (10 STUDIO DATE PLACES: BOTANICAL ~ UNDERWATER DOME)
+    // ========================================================================
+
+    // 1. BOTANICAL CONSERVATORY (botanical)
+    if (actionId === 'bot_herb_tea') {
+      seatAtHotspotAndEquip('bot_teatable', 'cocoa', () => {
+        botTableTeaUntil = Date.now() + 90000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.802, 0.72, ['🫖', '🌸', '🍰', '💗'], 10, 0.07);
+        bridge.sendSpeechBubble('🫖 햇살 가득한 유리온실 수국 정원에서 향긋한 캐모마일 허브티 타임 ♥', false, true);
+        bridge.boostLove(10);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'bot_tea' });
+      });
+      return;
+    }
+    if (actionId === 'bot_butterflies') {
+      botButterflyCallUntil = Date.now() + 11000;
+      me.hopVel = 0.0042;
+      bridge.playSfx('love');
+      bridge.spawnParticles(me.u, me.v - 0.06, ['🦋', '✨', '🌸', '💗'], 12, 0.09);
+      bridge.sendSpeechBubble('🦋 우와!! 온실 속 빛나는 파스텔 나비들이 우리 주변으로 날아왔어 ♥', false, true);
+      bridge.boostLove(11);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'bot_butterflies' });
+      return;
+    }
+    if (actionId === 'bot_bouquet') {
+      bridge.setHeldProp?.(meRole, 'bouquet', 70000, bothProps);
+      bridge.playSfx('love');
+      bridge.spawnParticles(me.u, me.v, ['💐', '🌺', '✨', '💗'], 11, 0.07);
+      bridge.sendSpeechBubble('💐 온실에서 제일 예쁘게 핀 수국이랑 장미 꽃다발이야! 선물할게 ♥', false, true);
+      bridge.boostLove(12);
+      return;
+    }
+    if (actionId === 'bot_fountain_wish') {
+      walkToAndPerform(0.555, 0.575, 1, () => {
+        bridge.playSfx('bubble');
+        bridge.spawnParticles(0.605, 0.48, ['🌸', '💦', '✨', '💗'], 12, 0.08);
+        bridge.sendSpeechBubble('⛲ 크리스탈 온실 분수대에 꽃잎을 띄우며 우리 소원 빌었어 ♥', false, true);
+        bridge.boostLove(10);
+      });
+      return;
+    }
+
+    // 2. STARLIGHT CLOUD OBSERVATORY (observatory)
+    if (actionId === 'obs_draw_constellation') {
+      walkToAndPerform(0.345, 0.565, -1, () => {
+        obsConstellationStartedAt = Date.now();
+        obsConstellationUntil = Date.now() + 16000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.56, 0.18, ['✨', '🌟', '💫', '💗'], 14, 0.12);
+        bridge.sendSpeechBubble(`🔭 망원경으로 밤하늘 별들을 이어서 [${names.girl} ♥ ${names.boy}] 하트 별자리를 완성했어!! ♥`, false, true);
+        bridge.boostLove(15);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'obs_constellation' });
+      });
+      return;
+    }
+    if (actionId === 'obs_armillary_spin') {
+      walkToAndPerform(0.562, 0.555, -1, () => {
+        obsArmillaryUntil = Date.now() + 14000;
+        triggerMeteorShowerBurst(true);
+        bridge.sendSpeechBubble('🪐 천구의 황금 혼천의가 회전하면서 별빛 공명이 시작됐어! 너무 신비롭다 ✨', false, true);
+        bridge.boostLove(12);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'obs_armillary' });
+      });
+      return;
+    }
+    if (actionId === 'obs_starlight_tea') {
+      seatAtHotspotAndEquip('obs_sofa', 'champagne', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.848, 0.58, ['🥂', '🌌', '✨', '💗'], 10, 0.07);
+        bridge.sendSpeechBubble('🥂 구름 바다 위 천문대 테라스 소파에 나란히 앉아 별빛 건배 ♥', false, true);
+        bridge.boostLove(11);
+      });
+      return;
+    }
+
+    // 3. AURORA ALPINE SKI RESORT (ski)
+    if (actionId === 'ski_snowboard_toggle') {
+      const next = !skiSnowboard[meRole];
+      skiGondolaRide[meRole] = false;
+      skiSnowboard[meRole] = next;
+      if (bothProps) {
+        const pRole = meRole === 'girl' ? 'boy' : 'girl';
+        skiGondolaRide[pRole] = false;
+        skiSnowboard[pRole] = next;
+      }
+      if (next) boostUntil[meRole] = Date.now() + 6000;
+      bridge.playSfx('dress');
+      bridge.spawnParticles(me.u, me.v, ['🏂', '❄️', '💨', '✨'], 10, 0.07);
+      bridge.showToast(next ? '🏂 커플 스노보드 장착! 설원 위를 1.8배 속도로 시원하게 활강합니다!' : '🚶 스노보드를 벗고 도보 이동으로 전환했어요');
+      if (next) bridge.sendSpeechBubble('🏂 커플 스노보드 장착 완료!! 오로라 설원 위를 같이 슝슝 달려보자 💨', false, true);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'ski_snowboard', role: meRole, both: bothProps, active: next });
+      renderVenueActionBarUI();
+      return;
+    }
+    if (actionId === 'ski_gondola_ride') {
+      const next = !skiGondolaRide[meRole];
+      const toggleGondola = () => {
+        skiGondolaRide[meRole] = next;
+        if (bothProps) skiGondolaRide[meRole === 'girl' ? 'boy' : 'girl'] = next;
+        bridge.playSfx(next ? 'love' : 'switch');
+        if (next) {
+          skiAuroraBoostUntil = Date.now() + 16000;
+          bridge.spawnParticles(0.81, 0.46, ['🚠', '🌌', '❄️', '💗'], 12, 0.09);
+          bridge.sendSpeechBubble('🚠 알파인 설산 곤돌라 탑승!! 오로라 밤하늘 아래서 둘이 올라가니까 너무 로맨틱해 ♥', false, true);
+          bridge.boostLove(14);
+        } else {
+          bridge.showToast('🚠 곤돌라 승강장에 안전하게 하차했어요');
+        }
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'ski_gondola', role: meRole, both: bothProps, active: next });
+        renderVenueActionBarUI();
+      };
+      if (next) walkToAndPerform(0.745, 0.655, 1, toggleGondola);
+      else toggleGondola();
+      return;
+    }
+    if (actionId === 'ski_aurora_flare') {
+      skiAuroraBoostUntil = Date.now() + 18000;
+      bridge.playSfx('love');
+      bridge.spawnParticles(0.50, 0.16, ['🌌', '✨', '💫', '💚'], 16, 0.28);
+      bridge.sendSpeechBubble('🌌 우와아!! 설산 밤하늘 가득 에메랄드랑 보랏빛 오로라가 물결치고 있어!! ♥', false, true);
+      bridge.boostLove(12);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'ski_aurora' });
+      return;
+    }
+    if (actionId === 'ski_lodge_cocoa') {
+      skiGondolaRide[meRole] = false;
+      skiSnowboard[meRole] = false;
+      seatAtHotspotAndEquip('ski_firepit', 'cocoa', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.175, 0.57, ['🔥', '☕', '❄️', '💗'], 10, 0.07);
+        bridge.sendSpeechBubble('☕ 스키 타고 나서 산장 모닥불 앞에 앉아 마시는 마시멜로 핫초코 최고다 ♥', false, true);
+        bridge.boostLove(10);
+        renderVenueActionBarUI();
+      });
+      return;
+    }
+
+    // 4. FIREPLACE CHALET BOOK CAFE (chalet)
+    if (actionId === 'chalet_fire_cocoa') {
+      seatAtHotspotAndEquip('chalet_sofa', 'cocoa', () => {
+        chaletTeaUntil = Date.now() + 90000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.555, 0.42, ['🔥', '☕', '📖', '💗'], 10, 0.08);
+        bridge.sendSpeechBubble('🔥 창밖엔 눈 내리고 벽난로는 따뜻하고.. 나란히 코코아 마시니까 천국이야 ♥', false, true);
+        bridge.boostLove(11);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'chalet_tea' });
+      });
+      return;
+    }
+    if (actionId === 'chalet_play_piano') {
+      walkToAndPerform(0.802, 0.548, 1, () => {
+        chaletPianoUntil = Date.now() + 18000;
+        window.CoupleMusic?.selectTrack?.('classic_nocturne');
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.822, 0.44, ['🎹', '🎵', '✨', '💗'], 12, 0.08);
+        bridge.sendSpeechBubble('🎹 눈 내리는 겨울 산장에서 너를 위한 쇼팽 녹턴 피아노 연주 중 ♥', false, true);
+        bridge.boostLove(13);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'chalet_piano' });
+      });
+      return;
+    }
+    if (actionId === 'chalet_read_together') {
+      seatAtHotspotAndEquip('chalet_table', 'cocoa', () => {
+        chaletTeaUntil = Date.now() + 90000;
+        bridge.setActivity?.('study');
+        bridge.playSfx('switch');
+        bridge.sendSpeechBubble('📖 따뜻한 산장 원목 테이블에 마주 앉아 조용히 책 읽고 도란도란 이야기하자 ♥', false, true);
+        bridge.boostLove(9);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'chalet_tea' });
+      });
+      return;
+    }
+
+    // 5. SKYLIGHT IMPRESSIONIST ART MUSEUM (artmuseum)
+    if (actionId === 'art_open_sketchpad') {
+      walkToAndPerform(0.705, 0.695, 1, () => {
+        window.CoupleDoodle?.openSketchpad?.();
+        bridge.playSfx('switch');
+        bridge.showToast('🎨 커플 이젤 앞에 섰어요! 함께 도화지에 명화를 그려 보관함에 남겨보세요 ♥');
+      });
+      return;
+    }
+    if (actionId === 'art_screen_doodle') {
+      window.CoupleDoodle?.setScreenPenMode?.(true);
+      bridge.playSfx('switch');
+      return;
+    }
+    if (actionId === 'art_cycle_lighting') {
+      artLightMode = (artLightMode + 1) % 3;
+      const modeNames = ['☀️ 유리천장 자연 채광', '💡 골든 도슨트 스포트라이트', '🌌 별이 빛나는 밤 무드 조명'];
+      bridge.playSfx('switch');
+      bridge.showToast(`🖼️ 미술관 전시 조명 전환: [${modeNames[artLightMode]}]`);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'art_light', mode: artLightMode });
+      return;
+    }
+    if (actionId === 'art_sit_appreciate') {
+      seatAtHotspotAndEquip('art_bench', '', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.262, 0.58, ['🖼️', '✨', '💗'], 9, 0.07);
+        bridge.sendSpeechBubble('🛋️ 벨벳 벤치에 나란히 앉아 명화를 보고 있으니까 마음이 차분해진다 ♥', false, true);
+        bridge.boostLove(10);
+      });
+      return;
+    }
+
+    // 6. SUNLIT CAT & PUPPY PET CAFE (catcafe)
+    if (actionId === 'pet_give_churu') {
+      catChuruUntil = Date.now() + 9500;
+      catChuruTarget = { u: me.u, v: me.v };
+      bridge.playSfx('love');
+      bridge.spawnParticles(me.u, me.v, ['🐟', '🐾', '🐱', '💗'], 12, 0.08);
+      bridge.sendSpeechBubble('🐟 츄르 간식 봉지 뜯자마자 고양이들이랑 포메 강아지가 다 몰려왔어!! 심장 아파 ♥', false, true);
+      bridge.boostLove(13);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'cat_churu', u: me.u, v: me.v });
+      return;
+    }
+    if (actionId === 'pet_feather_toy') {
+      walkToAndPerform(0.525, 0.505, -1, () => {
+        catChuruUntil = Date.now() + 8500;
+        catChuruTarget = { u: 0.525, v: 0.525 };
+        me.hopVel = 0.0040;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.525, 0.44, ['🪶', '🐾', '✨', '💗'], 11, 0.08);
+        bridge.sendSpeechBubble('🪶 캣타워 앞에서 깃털 낚싯대 흔들었더니 아기냥이들이 폴짝폴짝 뛰어놀아 ♥', false, true);
+        bridge.boostLove(11);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'cat_churu', u: 0.525, v: 0.525 });
+      });
+      return;
+    }
+    if (actionId === 'pet_paw_latte') {
+      const targetTbl = me.u <= 0.5 ? 'cat_table_l' : 'cat_table_r';
+      seatAtHotspotAndEquip(targetTbl, 'cocoa', () => {
+        catLatteUntil = Date.now() + 90000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(me.u, me.v, ['☕', '🐾', '🍰', '💗'], 10, 0.06);
+        bridge.sendSpeechBubble('☕ 말랑말랑 고양이 발바닥 마시멜로가 올라간 라떼 시켰어! 좌식 쿠션에 앉자 ♥', false, true);
+        bridge.boostLove(10);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'cat_latte' });
+      });
+      return;
+    }
+
+    // 7. RETRO NEON ARCADE & COSMIC BOWLING (arcadehall)
+    if (actionId === 'arc_open_minigames') {
+      window.CoupleArcade?.open?.();
+      return;
+    }
+    if (actionId === 'arc_waterballoon') {
+      window.CoupleArcade?.open?.('waterballoon');
+      return;
+    }
+    if (actionId === 'arc_bowl_strike') {
+      walkToAndPerform(0.715, 0.575, 1, () => {
+        arcBowlingStartedAt = performance.now();
+        me.hopVel = 0.0044;
+        bridge.playSfx('dress');
+        setTimeout(() => {
+          bridge.playSfx('love');
+          bridge.spawnParticles(0.87, 0.16, ['🎳', '⚡', '🎉', '💗'], 12, 0.08);
+        }, 900);
+        bridge.sendSpeechBubble('🎳 간다앗~ 코스믹 볼링 풀파워 스핀 투구!! 시원하게 퍼펙트 스트라이크!! 🎉', false, true);
+        bridge.boostLove(12);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'arc_bowling' });
+      });
+      return;
+    }
+    if (actionId === 'arc_claw_crane') {
+      walkToAndPerform(0.515, 0.505, -1, () => {
+        arcClawStartedAt = performance.now();
+        bridge.playSfx('switch');
+        setTimeout(() => {
+          me.hopVel = 0.0048;
+          bridge.setHeldProp?.(meRole, 'plushie', 75000, false);
+          bridge.playSfx('love');
+          bridge.spawnParticles(0.52, 0.34, ['🧸', '🎉', '✨', '💗'], 12, 0.08);
+          bridge.sendSpeechBubble('🧸 대박!! UFO 인형뽑기 한 번에 핑크 리본 곰돌이 뽑았어!! 너 줄게 ♥', false, true);
+          bridge.boostLove(13);
+        }, 1050);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'arc_claw' });
+      });
+      return;
+    }
+    if (actionId === 'arc_ddr_dance') {
+      const du = meRole === 'girl' ? 0.125 : 0.185;
+      const dv = meRole === 'girl' ? 0.612 : 0.655;
+      if (bothProps) {
+        const pRole = meRole === 'girl' ? 'boy' : 'girl';
+        const partner = bridge.getCharacters()[pRole];
+        if (partner?.inRoom) {
+          partner.pose = 'walk';
+          partner.targetU = pRole === 'girl' ? 0.125 : 0.185;
+          partner.targetV = pRole === 'girl' ? 0.612 : 0.655;
+        }
+      }
+      walkToAndPerform(du, dv, -1, () => {
+        arcDanceUntil = Date.now() + 12000;
+        me.hopVel = 0.0052;
+        window.CoupleMusic?.selectTrack?.('city_pop');
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.145, 0.62, ['💃', '🎵', '⚡', '💗'], 12, 0.08);
+        bridge.sendSpeechBubble('💃 펌프 리듬 댄스 스테이지 스타트!! 스텝 밟으며 풀콤보 가자~!! 🎵', false, true);
+        bridge.boostLove(12);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'arc_dance' });
+      });
+      return;
+    }
+
+    // 8. SKY DOME FINE-DINING RESTAURANT (skyrestaurant)
+    if (actionId === 'sky_steak_course') {
+      const tbl = me.v < 0.64 ? 'sky_table_top' : 'sky_table_bot';
+      seatAtHotspotAndEquip(tbl, 'champagne', () => {
+        skyCourseUntil = Date.now() + 95000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.71, 0.44, ['🥩', '🍷', '🕯️', '💗'], 12, 0.08);
+        bridge.sendSpeechBubble('🥩 반짝이는 스카이라인 야경 보며 안심 스테이크 코스 디너! 분위기 최고야 ♥', false, true);
+        bridge.boostLove(14);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'sky_course' });
+      });
+      return;
+    }
+    if (actionId === 'sky_champagne_toast') {
+      const tbl = me.v < 0.64 ? 'sky_table_top' : 'sky_table_bot';
+      seatAtHotspotAndEquip(tbl, 'champagne', () => {
+        skyCourseUntil = Date.now() + 95000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(me.u, me.v - 0.05, ['🥂', '✨', '🌃', '💗'], 11, 0.07);
+        bridge.sendSpeechBubble('🥂 우리가 함께한 소중한 날들을 위해 빈티지 샴페인 건배 ♥', false, true);
+        bridge.boostLove(13);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'sky_course' });
+      });
+      return;
+    }
+    if (actionId === 'sky_piano_serenade') {
+      walkToAndPerform(0.185, 0.535, 1, () => {
+        skyPianoUntil = Date.now() + 18000;
+        window.CoupleMusic?.selectTrack?.('ghibli_waltz');
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.245, 0.42, ['🎹', '🎶', '🌹', '💗'], 13, 0.09);
+        bridge.sendSpeechBubble('🎹 화이트 그랜드 피아노에서 오직 한 사람만을 위한 세레나데를 연주할게 ♥', false, true);
+        bridge.boostLove(15);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'sky_piano' });
+      });
+      return;
+    }
+    if (actionId === 'sky_propose_bouquet') {
+      bridge.setHeldProp?.(meRole, 'bouquet', 75000, bothProps);
+      bridge.playSfx('love');
+      bridge.spawnParticles(me.u, me.v, ['💐', '💍', '✨', '💗'], 13, 0.08);
+      bridge.sendSpeechBubble('💐 오늘 데이트 너무 행복했어! 스카이 레스토랑 기념 장미 꽃다발 받아줘 ♥', false, true);
+      bridge.boostLove(14);
+      return;
+    }
+
+    // 9. SANTORINI BLUE-DOME CLIFF VILLAGE (santorini)
+    if (actionId === 'san_ring_bell') {
+      walkToAndPerform(0.544, 0.548, -1, () => {
+        sanBellStartedAt = performance.now();
+        me.hopVel = 0.0044;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.544, 0.39, ['🔔', '🕊️', '🌅', '💗'], 14, 0.10);
+        bridge.sendSpeechBubble('🔔 땡그랑~!! 산토리니 절벽 사랑의 종을 함께 울렸어! 영원히 행복해진대 ♥', false, true);
+        bridge.boostLove(15);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'san_bell' });
+      });
+      return;
+    }
+    if (actionId === 'san_gelato_cart') {
+      walkToAndPerform(0.805, 0.648, 1, () => {
+        bridge.setHeldProp?.(meRole, 'gelato', 70000, bothProps);
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.86, 0.55, ['🍨', '🍋', '🍓', '💗'], 10, 0.06);
+        bridge.sendSpeechBubble('🍨 산토리니 카트에서 피스타치오랑 딸기·레몬 3단 수제 젤라또 샀어! 상큼해 ♥', false, true);
+        bridge.boostLove(10);
+      });
+      return;
+    }
+    if (actionId === 'san_sunset_toast') {
+      seatAtHotspotAndEquip('san_table', 'champagne', () => {
+        sanTableToastUntil = Date.now() + 90000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.802, 0.77, ['🥂', '🌅', '🌺', '💗'], 11, 0.07);
+        bridge.sendSpeechBubble('🌅 황금빛으로 물드는 에게해 수평선을 보면서 노을 와인 한 잔 ♥', false, true);
+        bridge.boostLove(12);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'san_toast' });
+      });
+      return;
+    }
+    if (actionId === 'san_bougainvillea') {
+      walkToAndPerform(0.245, 0.655, -1, () => {
+        bridge.setHeldProp?.(meRole, 'bouquet', 70000, bothProps);
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.21, 0.52, ['🌺', '💐', '✨', '💗'], 11, 0.08);
+        bridge.sendSpeechBubble('🌺 산토리니 하얀 담벼락에 핀 분홍 부겐빌레아 꽃아치 아래서 기념사진 찍자 ♥', false, true);
+        bridge.boostLove(11);
+      });
+      return;
+    }
+
+    // 10. UNDERWATER CRYSTAL GLASS DOME LOUNGE (underwatercafe)
+    if (actionId === 'uw_summon_dolphins') {
+      initUnderwaterDomeLife();
+      uwDomeCreatures.forEach((mc, idx) => {
+        if (idx < 3) {
+          mc.u = 0.22 + idx * 0.26;
+          mc.baseV = 0.14 + idx * 0.05;
+        }
+      });
+      bridge.playSfx('bubble');
+      bridge.spawnParticles(0.50, 0.24, ['🐬', '🐢', '🫧', '💗'], 14, 0.16);
+      bridge.sendSpeechBubble('🐬 머리 위 유리돔 바로 너머로 돌고래랑 만타가오리, 바다거북이가 인사하러 왔어!! ♥', false, true);
+      bridge.boostLove(13);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'uw_dolphins' });
+      return;
+    }
+    if (actionId === 'uw_pearl_dessert') {
+      seatAtHotspotAndEquip('uw_table', 'cocktail', () => {
+        uwDessertUntil = Date.now() + 90000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.825, 0.74, ['🧁', '🫧', '🍹', '💗'], 11, 0.07);
+        bridge.sendSpeechBubble('🧁 해저 유리돔 크리스탈 테이블에 진주 마카롱이랑 오션 블루 에이드 세팅 완료 ♥', false, true);
+        bridge.boostLove(12);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'uw_dessert' });
+      });
+      return;
+    }
+    if (actionId === 'uw_shell_relax') {
+      seatAtHotspotAndEquip('uw_shell_sofa', 'cocktail', () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.205, 0.54, ['🐚', '🫧', '✨', '💗'], 11, 0.07);
+        bridge.sendSpeechBubble('🐚 인어공주 진주 조개 소파에 나란히 앉아 물결 그림자 보니까 너무 몽환적이야 ♥', false, true);
+        bridge.boostLove(12);
+      });
+      return;
+    }
+    if (actionId === 'uw_biolum_glow') {
+      uwBiolumMode = (uwBiolumMode + 1) % 2;
+      bridge.playSfx('switch');
+      bridge.spawnParticles(0.50, 0.35, ['🪼', '🫧', '✨'], 12, 0.18);
+      bridge.showToast(uwBiolumMode === 1 ? '🪼 심해 바이올렛 발광 해파리 무드조명 ON!' : '🫧 에메랄드 산호초 자연 채광 모드로 전환했어요');
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'uw_biolum', mode: uwBiolumMode });
+      return;
+    }
   }
 
   function triggerMeteorShowerBurst(broadcast = true) {
@@ -6361,6 +8374,10 @@
     hotelJacuzzi.boy  = false;
     onsenBathing.girl = false;
     onsenBathing.boy  = false;
+    skiSnowboard.girl = false;
+    skiSnowboard.boy  = false;
+    skiGondolaRide.girl = false;
+    skiGondolaRide.boy  = false;
     poolSlides.girl = 0;
     poolSlides.boy  = 0;
     pendingVenueTasks.girl = null;
@@ -6698,8 +8715,10 @@
       const isDiveBtn = qa.id === 'toggle_tank_dive' && tankDive[myRole]?.active;
       const isBoostBtn = (qa.id === 'skate_boost' || qa.id === 'sprint_boost') && Date.now() < (boostUntil[myRole] || 0);
       const isYtProjBtn = qa.id === 'cinema_youtube' && window.CoupleYouTube?.isProjected?.();
-      btn.className = 'venue-bar-chip' + ((isDiveBtn || isBoostBtn || isYtProjBtn) ? ' active-rose' : '');
-      btn.textContent = isDiveBtn ? '🪜 수조 밖으로 나오기' : qa.label;
+      const isBoardBtn = qa.id === 'ski_snowboard_toggle' && skiSnowboard[myRole];
+      const isGondolaBtn = qa.id === 'ski_gondola_ride' && skiGondolaRide[myRole];
+      btn.className = 'venue-bar-chip' + ((isDiveBtn || isBoostBtn || isYtProjBtn || isBoardBtn || isGondolaBtn) ? ' active-rose' : '');
+      btn.textContent = isDiveBtn ? '🪜 수조 밖으로 나오기' : (isGondolaBtn ? '🚠 곤돌라 하차하기' : qa.label);
       btn.addEventListener('click', () => runVenueAction(qa.id));
       bar.appendChild(btn);
     });
@@ -7324,6 +9343,12 @@
         renderVenueActionBarUI();
         return true;
       }
+      if (currentVenue === 'ski' && skiGondolaRide[role]) {
+        skiGondolaRide[role] = false;
+        bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'ski_gondola', role, both: false, active: false });
+        renderVenueActionBarUI();
+        return true;
+      }
       const rType = getThemeRideActiveType(role);
       if (!rType) return false;
       activeThemeRide[role] = { type: '', until: 0 };
@@ -7518,6 +9543,59 @@
           spawnYachtDolphinLeap(0, false);
           spawnYachtDolphinLeap(280, true);
           spawnYachtDolphinLeap(560, false);
+        } else if (pkt.fx === 'bot_tea') {
+          botTableTeaUntil = Date.now() + 90000;
+        } else if (pkt.fx === 'bot_butterflies') {
+          botButterflyCallUntil = Date.now() + 11000;
+        } else if (pkt.fx === 'obs_constellation') {
+          obsConstellationStartedAt = Date.now();
+          obsConstellationUntil = Date.now() + 16000;
+        } else if (pkt.fx === 'obs_armillary') {
+          obsArmillaryUntil = Date.now() + 14000;
+        } else if (pkt.fx === 'ski_snowboard' && pkt.role) {
+          skiSnowboard[pkt.role] = Boolean(pkt.active);
+          if (pkt.both) { skiSnowboard.girl = Boolean(pkt.active); skiSnowboard.boy = Boolean(pkt.active); }
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'ski_gondola' && pkt.role) {
+          skiGondolaRide[pkt.role] = Boolean(pkt.active);
+          if (pkt.both) { skiGondolaRide.girl = Boolean(pkt.active); skiGondolaRide.boy = Boolean(pkt.active); }
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'ski_aurora') {
+          skiAuroraBoostUntil = Date.now() + 18000;
+        } else if (pkt.fx === 'chalet_tea') {
+          chaletTeaUntil = Date.now() + 90000;
+        } else if (pkt.fx === 'chalet_piano') {
+          chaletPianoUntil = Date.now() + 18000;
+        } else if (pkt.fx === 'art_light') {
+          artLightMode = Number(pkt.mode || 0) % 3;
+        } else if (pkt.fx === 'cat_churu') {
+          catChuruUntil = Date.now() + 9500;
+          catChuruTarget = { u: pkt.u ?? 0.5, v: pkt.v ?? 0.66 };
+        } else if (pkt.fx === 'cat_latte') {
+          catLatteUntil = Date.now() + 90000;
+        } else if (pkt.fx === 'arc_bowling') {
+          arcBowlingStartedAt = performance.now();
+        } else if (pkt.fx === 'arc_claw') {
+          arcClawStartedAt = performance.now();
+        } else if (pkt.fx === 'arc_dance') {
+          arcDanceUntil = Date.now() + 12000;
+        } else if (pkt.fx === 'sky_course') {
+          skyCourseUntil = Date.now() + 95000;
+        } else if (pkt.fx === 'sky_piano') {
+          skyPianoUntil = Date.now() + 18000;
+        } else if (pkt.fx === 'san_bell') {
+          sanBellStartedAt = performance.now();
+        } else if (pkt.fx === 'san_toast') {
+          sanTableToastUntil = Date.now() + 90000;
+        } else if (pkt.fx === 'uw_dolphins') {
+          initUnderwaterDomeLife();
+          uwDomeCreatures.forEach((mc, idx) => {
+            if (idx < 3) { mc.u = 0.22 + idx * 0.26; mc.baseV = 0.14 + idx * 0.05; }
+          });
+        } else if (pkt.fx === 'uw_dessert') {
+          uwDessertUntil = Date.now() + 90000;
+        } else if (pkt.fx === 'uw_biolum') {
+          uwBiolumMode = Number(pkt.mode || 0) % 2;
         }
       }
     }

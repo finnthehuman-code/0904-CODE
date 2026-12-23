@@ -2939,6 +2939,30 @@
             ctx.fillStyle = '#ef4444';
             ctx.fillRect(10, h - 7, (w - 20) * ytProg, 2.6);
           }
+        } else if (activeGame === 'waterballoon') {
+          // Live Mini Crazy Water-Balloon Arena Preview on Wall TV!
+          ctx.fillStyle = '#86efac';
+          ctx.fillRect(0, 0, w, h);
+          for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 8; c++) {
+              if ((r + c) % 2 === 0) {
+                ctx.fillStyle = '#bbf7d0';
+                ctx.fillRect(c * 20, r * 20, 20, 20);
+              }
+            }
+          }
+          // Gift blocks
+          ctx.fillStyle = '#fb923c';
+          [[2, 1], [5, 1], [3, 3], [6, 3]].forEach(([gx, gy]) => ctx.fillRect(gx * 20 + 2, gy * 20 + 2, 16, 16));
+          // Pulsing water balloon & cross stream
+          const pulse = 6.5 + Math.sin(nowMs * 0.012) * 1.4;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.fillRect(4 * 20 + 4, 20, 12, 60);
+          ctx.fillRect(2 * 20, 2 * 20 + 4, 80, 12);
+          ctx.fillStyle = '#0ea5e9';
+          ctx.beginPath(); ctx.arc(4 * 20 + 10, 2 * 20 + 10, pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(28, 50, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(132, 50, 6.5, 0, Math.PI * 2); ctx.fill();
         } else if (activeGame === 'volleyball') {
           // Live Mini Beach Volleyball Preview on Wall TV!
           const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
@@ -3584,6 +3608,53 @@
       ctx.arc(3.2 * s, -4.8 * s, 3.8 * s, 0, Math.PI * 2);
       ctx.arc(0, -7.8 * s, 4.4 * s, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
+    } else if (prop === 'bouquet') {
+      // Cel-shaded Romantic Hydrangea & Rose Bouquet wrapped in pastel ribbon!
+      ctx.fillStyle = '#fbcfe8';
+      ctx.strokeStyle = '#9d174d';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-4.8 * s, -2.5 * s);
+      ctx.lineTo(4.8 * s, -2.5 * s);
+      ctx.lineTo(1.4 * s, 8.2 * s);
+      ctx.lineTo(-1.4 * s, 8.2 * s);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Ribbon bow
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.arc(0, 2.5 * s, 2.1 * s, 0, Math.PI * 2); ctx.fill();
+      // Pastel blossoms & green leaves
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath();
+      ctx.ellipse(-4.5 * s, -4.5 * s, 3.2 * s, 1.8 * s, -0.5, 0, Math.PI * 2);
+      ctx.ellipse(4.5 * s, -4.5 * s, 3.2 * s, 1.8 * s, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      [['#f43f5e', -2.8, -5.8], ['#60a5fa', 2.8, -5.8], ['#fb7185', 0, -8.2], ['#fde047', 0, -4.8]].forEach(([col, bx, by]) => {
+        ctx.fillStyle = col;
+        ctx.strokeStyle = '#4a2535';
+        ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.arc(bx * s, by * s, 2.9 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+    } else if (prop === 'gelato') {
+      // Double-scoop Artisanal Santorini Pistachio & Strawberry Gelato Waffle Cone!
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-3.6 * s, -1.8 * s);
+      ctx.lineTo(3.6 * s, -1.8 * s);
+      ctx.lineTo(0, 8.0 * s);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#86efac';
+      ctx.strokeStyle = '#166534';
+      ctx.beginPath(); ctx.arc(-2.2 * s, -4.2 * s, 3.4 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.strokeStyle = '#be123c';
+      ctx.beginPath(); ctx.arc(2.2 * s, -4.4 * s, 3.4 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.strokeStyle = '#ca8a04';
+      ctx.beginPath(); ctx.arc(0, -7.6 * s, 3.5 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     } else if (prop === 'plushie') {
       // Cute Caramel Chibi Teddy Bear Plushie with Rose Ribbon!
       const br = 6.2 * s;
@@ -3992,7 +4063,8 @@
           petW * 0.82,
           petH,
           Boolean(window.CoupleVenues?.isRoleSpeedBoosted?.(ch.role)),
-          nowMs
+          nowMs,
+          ch.role
         );
       }
       ctx.restore();
@@ -4198,7 +4270,8 @@
         baseW,
         baseH,
         Boolean(window.CoupleVenues?.isRoleSpeedBoosted?.(ch.role)),
-        nowMs
+        nowMs,
+        ch.role
       );
     }
 
@@ -7488,10 +7561,11 @@
       inviteBanner?.classList.add('hidden');
     });
 
-    // TV Mini-Game Arcade Controls (Pure 2P Live Multiplayer)
+    // TV Mini-Game Arcade Controls (Pure 2P Live Multiplayer — 7 Studio Games)
     const gameTitleKo = {
       gomoku: '오목',
       volleyball: '피카츄 커플 배구',
+      waterballoon: '크레이지 물풍선 배틀',
       quoridor: '쿼리도',
       airhockey: '네온 에어하키',
       alkkagi: '커플 알까기',
@@ -7513,6 +7587,12 @@
       getCharImg: (role, poseKey) => getCharSprite(role, state.outfits[role], poseKey),
       playSfx,
       showToast,
+      shareResult: text => {
+        if (!text) return;
+        sendSpeechBubble(text, false);
+        closeTopLayer(document.getElementById('arcade-dialog'));
+        showToast('💬 커플톡과 말풍선에 미니게임 결과를 공유했어요 ♥');
+      },
       onGameInvite: (gameKey, fromRole) => {
         pendingInvitedGame = gameKey || 'gomoku';
         const txtEl = document.getElementById('game-invite-text');

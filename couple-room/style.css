@@ -2182,15 +2182,24 @@ body.is-grabbing-partner #room-canvas {
   border-radius: 12px;
   background: var(--surface-subtle);
   gap: 3px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.arcade-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .arcade-tab {
   height: 32px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: 9px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--ink-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .arcade-tab.active {
@@ -2257,10 +2266,11 @@ body.is-grabbing-partner #room-canvas {
 
 .arcade-stage-wrap {
   width: 100%;
-  height: min(410px, 50dvh);
-  border-radius: 16px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-hairline);
+  height: min(454px, 54dvh);
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 35%, #1e293b, #090f1f);
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(15, 23, 42, 0.16);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -5422,16 +5432,16 @@ body.screen-pen-mode #ephemeral-doodle-canvas {
 
 .maple-gem {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: 27px;
+  height: 27px;
   border-radius: 50%;
   background: radial-gradient(circle at 32% 28%, #93c5fd, #2563eb 68%, #1e3a8a);
-  border: 2.5px solid #ffffff;
+  border: 2px solid #ffffff;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .maple-node-pin.is-hub .maple-gem {
@@ -5480,12 +5490,12 @@ body.screen-pen-mode #ephemeral-doodle-canvas {
 }
 
 .maple-node-label {
-  padding: 2px 7px;
+  padding: 1.5px 6px;
   border-radius: 99px;
-  background: rgba(15, 23, 42, 0.86);
+  background: rgba(15, 23, 42, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.26);
   color: #f8fafc;
-  font-size: 10.5px;
+  font-size: 9.8px;
   font-weight: 800;
   white-space: nowrap;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
