@@ -2325,6 +2325,12 @@
         bgHint = '🌊 클릭하여 시원한 노을 바닷물 파도에 발 담그기!';
       } else if (curVenue === 'park' && u >= 0.45 && v <= 0.28) {
         bgHint = '🍞 클릭하여 헤엄치는 백조 & 오리 가족에게 먹이 주기';
+      } else if (curVenue === 'ranch' && v >= 0.56) {
+        bgHint = '🐑 양을 직접 클릭하면 쪼르르 달려와 건초를 받아먹어요!';
+      } else if (curVenue === 'bamboo' && u >= 0.36 && u <= 0.62 && v <= 0.60) {
+        bgHint = '🐟 클릭하여 대나무숲 옥빛 시냇물 비단잉어에게 먹이 주기';
+      } else if (curVenue === 'maldives' && u >= 0.64 && v >= 0.70) {
+        bgHint = '🐠 클릭하여 수상 해먹 아래 산호초 열대어·바다거북 부르기';
       }
 
       canvas.dataset.cursor = bgHint ? 'interact' : 'move';
@@ -3700,6 +3706,84 @@
       // Cute rose bow tie
       ctx.fillStyle = '#f43f5e';
       ctx.beginPath(); ctx.arc(0, br * 0.18, 2.2 * s, 0, Math.PI * 2); ctx.fill();
+    } else if (prop === 'ramyun') {
+      // Steaming Hangang Foil-Bowl Instant Ramyun + Chopsticks!
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-6.2 * s, -2.5 * s);
+      ctx.lineTo(6.2 * s, -2.5 * s);
+      ctx.lineTo(4.4 * s, 4.8 * s);
+      ctx.lineTo(-4.4 * s, 4.8 * s);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.ellipse(0, -2.5 * s, 5.5 * s, 2.0 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.ellipse(0, -2.6 * s, 3.6 * s, 1.1 * s, 0, 0, Math.PI * 2); ctx.fill();
+      // Chopsticks
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(1.2 * s, -2.8 * s); ctx.lineTo(6.8 * s, -8.5 * s);
+      ctx.moveTo(2.6 * s, -2.4 * s); ctx.lineTo(7.4 * s, -7.2 * s);
+      ctx.stroke();
+      for (let w = 0; w < 2; w++) {
+        const ph = ((nowMs * 0.0016 + w * 0.5) % 1);
+        ctx.fillStyle = `rgba(255, 255, 255, ${((1 - ph) * 0.72).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc((w === 0 ? -2 : 1.8) + Math.sin(ph * 6) * 1.6, -5.8 * s - ph * 8, 1.5 + ph * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (prop === 'wand') {
+      // Glowing Starlight Magic Wand with Twinkling Golden Star Tip!
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-2.5 * s, 4.5 * s);
+      ctx.lineTo(5.8 * s, -7.8 * s);
+      ctx.stroke();
+      const pulse = 0.75 + Math.sin(nowMs * 0.012) * 0.25;
+      ctx.fillStyle = `rgba(253, 224, 71, ${(0.38 * pulse).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(5.8 * s, -7.8 * s, 6.8 * s * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.arc(5.8 * s, -7.8 * s, 2.8 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (prop === 'tambourine') {
+      // Shaking Golden Karaoke Tambourine with Silver Jingles!
+      const shake = Math.sin(nowMs * 0.028) * 0.22;
+      ctx.save();
+      ctx.rotate(shake);
+      ctx.strokeStyle = '#ec4899';
+      ctx.lineWidth = 2.4 * s;
+      ctx.beginPath();
+      ctx.arc(0, -1.5 * s, 5.2 * s, 0.35, Math.PI * 2 - 0.35);
+      ctx.stroke();
+      for (let j = 0; j < 4; j++) {
+        const a = 0.7 + j * 1.35;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * 5.2 * s, -1.5 * s + Math.sin(a) * 5.2 * s, 1.5 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (prop === 'perfume') {
+      // Crystal Ribbon-Bow Couple Perfume Flacon!
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.78)';
+      ctx.strokeStyle = '#9d174d';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.roundRect(-4.2 * s, -3.8 * s, 8.4 * s, 8.8 * s, 2.6 * s);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.roundRect(-2.0 * s, -7.2 * s, 4.0 * s, 3.4 * s, 1.0 * s);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-1.6 * s, -0.5 * s, 1.2 * s, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -7358,8 +7442,9 @@
       hideContextMenus();
       state.tvOn = true;
       playSfx('switch');
-      const inCinema = (window.CoupleVenues?.getCurrentVenue?.() === 'cinema');
-      window.CoupleYouTube?.toggle?.(inCinema ? { autoProjectInCinema: true } : {});
+      const curV = window.CoupleVenues?.getCurrentVenue?.();
+      const inScreenVenue = (curV === 'cinema' || curV === 'karaoke');
+      window.CoupleYouTube?.toggle?.(inScreenVenue ? { autoProjectInCinema: true } : {});
       bumpAndPublishMeta();
     });
 

@@ -132,10 +132,14 @@
     onsen: 'watergun',
     aquarium: 'watergun',
     underwatercafe: 'watergun',
+    maldives: 'watergun',
+    cruise: 'watergun',
 
     ski: 'snowball',
     rink: 'snowball',
     chalet: 'snowball',
+    igloo: 'snowball',
+    santa: 'snowball',
 
     hotel: 'pillow',
     home: 'pillow',
@@ -145,6 +149,7 @@
     amusement: 'toyhammer',
     boardcafe: 'toyhammer',
     cinema: 'toyhammer',
+    karaoke: 'toyhammer',
 
     botanical: 'bubblegun',
     park: 'bubblegun',
@@ -153,11 +158,16 @@
     catcafe: 'bubblegun',
     cafe: 'bubblegun',
     artmuseum: 'bubblegun',
+    ranch: 'bubblegun',
+    bamboo: 'bubblegun',
+    perfume: 'bubblegun',
 
     plaza: 'starblaster',
     nightmarket: 'starblaster',
     observatory: 'starblaster',
-    skyrestaurant: 'starblaster'
+    skyrestaurant: 'starblaster',
+    hangang: 'starblaster',
+    witchcastle: 'starblaster'
   };
 
   const ITEM_TYPES = [
