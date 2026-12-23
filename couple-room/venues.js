@@ -220,9 +220,10 @@
       spawnBoy:  { u: 0.53, v: 0.76 },
       bounds: { minU: 0.12, maxU: 0.94, minV: 0.52, maxV: 0.94 },
       hotspots: [
-        { id: 'hotel_jacuzzi', label: '🛁 야경 장미꽃잎 자쿠지 스파 입욕하기!', hitU: 0.208, hitV: 0.545, hitR: 0.105, walkU: 0.265, walkV: 0.625, action: 'toggle_jacuzzi' },
-        { id: 'hotel_bed',     label: '🛏️ 킹사이즈 호텔 침대에 마주 앉기',     hitU: 0.625, hitV: 0.510, hitR: 0.112, seats: [{ u: 0.585, v: 0.525, pose: 'sit_bed_1', facing: 1 }, { u: 0.662, v: 0.540, pose: 'sit_bed_2', facing: -1 }] },
-        { id: 'hotel_dining',  label: '🥂 캔들라이트 라운지 체어 착석',         hitU: 0.895, hitV: 0.745, hitR: 0.095, seats: [{ u: 0.792, v: 0.715, pose: 'sit_chair', facing: 1 }, { u: 0.918, v: 0.748, pose: 'sit_chair', facing: -1 }] }
+        { id: 'hotel_jacuzzi',      label: '🛁 야경 장미꽃잎 자쿠지 스파 입욕하기!',       hitU: 0.208, hitV: 0.545, hitR: 0.105, walkU: 0.265, walkV: 0.625, action: 'toggle_jacuzzi' },
+        { id: 'hotel_pillow_fight', label: '🪶 호텔 구스다운 베개더미 · 커플 베개싸움 시작!', hitU: 0.515, hitV: 0.595, hitR: 0.075, action: 'toggle_venue_battle' },
+        { id: 'hotel_bed',          label: '🛏️ 킹사이즈 호텔 침대에 마주 앉기',           hitU: 0.625, hitV: 0.510, hitR: 0.102, seats: [{ u: 0.585, v: 0.525, pose: 'sit_bed_1', facing: 1 }, { u: 0.662, v: 0.540, pose: 'sit_bed_2', facing: -1 }] },
+        { id: 'hotel_dining',       label: '🥂 캔들라이트 라운지 체어 착석',               hitU: 0.895, hitV: 0.745, hitR: 0.095, seats: [{ u: 0.792, v: 0.715, pose: 'sit_chair', facing: 1 }, { u: 0.918, v: 0.748, pose: 'sit_chair', facing: -1 }] }
       ],
       quickActions: [
         { id: 'toggle_jacuzzi',  label: '🛁 자쿠지 스파 입욕' },
@@ -248,9 +249,10 @@
       spawnBoy:  { u: 0.56, v: 0.87 },
       bounds: { minU: 0.08, maxU: 0.92, minV: 0.44, maxV: 0.94 },
       hotspots: [
-        { id: 'pool_slide',   label: '🛝 핑크 워터슬라이드 타고 풍덩 입수!', hitU: 0.695, hitV: 0.475, hitR: 0.082, walkU: 0.715, walkV: 0.505, action: 'pool_waterslide' },
-        { id: 'pool_sunbeds', label: '🏖️ 파라솔 스트라이프 썬베드 휴식',     hitU: 0.155, hitV: 0.555, hitR: 0.085, seats: [{ u: 0.178, v: 0.525, pose: 'sit_bed_1', facing: 1 }, { u: 0.122, v: 0.592, pose: 'sit_bed_2', facing: 1 }] },
-        { id: 'pool_tikibar', label: '🍹 트로피컬 티키바 생과일 칵테일 주문', hitU: 0.848, hitV: 0.545, hitR: 0.085, walkU: 0.815, walkV: 0.625, action: 'pool_cocktail' }
+        { id: 'pool_slide',         label: '🛝 핑크 워터슬라이드 타고 풍덩 입수!',           hitU: 0.695, hitV: 0.475, hitR: 0.082, walkU: 0.715, walkV: 0.505, action: 'pool_waterslide' },
+        { id: 'pool_watergun_rack', label: '🔫 워터건 보급함 · 실시간 커플 물총 서바이벌 시작!', hitU: 0.355, hitV: 0.865, hitR: 0.075, action: 'toggle_venue_battle' },
+        { id: 'pool_sunbeds',       label: '🏖️ 파라솔 스트라이프 썬베드 휴식',               hitU: 0.155, hitV: 0.555, hitR: 0.085, seats: [{ u: 0.178, v: 0.525, pose: 'sit_bed_1', facing: 1 }, { u: 0.122, v: 0.592, pose: 'sit_bed_2', facing: 1 }] },
+        { id: 'pool_tikibar',       label: '🍹 트로피컬 티키바 생과일 칵테일 주문',           hitU: 0.848, hitV: 0.545, hitR: 0.085, walkU: 0.815, walkV: 0.625, action: 'pool_cocktail' }
       ],
       quickActions: [
         { id: 'pool_jump_in',    label: '🏊 수영장 풍덩 입수!' },
@@ -576,9 +578,10 @@
       spawnBoy:  { u: 0.54, v: 0.75 },
       bounds: { minU: 0.16, maxU: 0.90, minV: 0.55, maxV: 0.94 },
       hotspots: [
-        { id: 'ski_gondola',   label: '🚠 오로라 알파인 곤돌라 캐빈에 커플 탑승하기!', hitU: 0.818, hitV: 0.525, hitR: 0.105, walkU: 0.745, walkV: 0.655, action: 'ski_gondola_ride' },
-        { id: 'ski_firepit',   label: '🔥 통나무 산장 테라스 모닥불 벤치 휴식',        hitU: 0.185, hitV: 0.585, hitR: 0.100, seats: [{ u: 0.112, v: 0.588, pose: 'sit_chair', facing: 1 }, { u: 0.238, v: 0.572, pose: 'sit_chair', facing: -1 }] },
-        { id: 'ski_slope_run', label: '🏂 커플 스노보드 장착 & 설원 슬로프 활강!',     hitU: 0.520, hitV: 0.565, hitR: 0.088, walkU: 0.520, walkV: 0.620, action: 'ski_snowboard_toggle' }
+        { id: 'ski_gondola',       label: '🚠 오로라 알파인 곤돌라 캐빈에 커플 탑승하기!', hitU: 0.818, hitV: 0.525, hitR: 0.105, walkU: 0.745, walkV: 0.655, action: 'ski_gondola_ride' },
+        { id: 'ski_snowball_pile', label: '⛄ 눈뭉치 요새 · 실시간 커플 눈싸움 대결 시작!', hitU: 0.365, hitV: 0.745, hitR: 0.082, action: 'toggle_venue_battle' },
+        { id: 'ski_firepit',       label: '🔥 통나무 산장 테라스 모닥불 벤치 휴식',        hitU: 0.185, hitV: 0.585, hitR: 0.100, seats: [{ u: 0.112, v: 0.588, pose: 'sit_chair', facing: 1 }, { u: 0.238, v: 0.572, pose: 'sit_chair', facing: -1 }] },
+        { id: 'ski_slope_run',     label: '🏂 커플 스노보드 장착 & 설원 슬로프 활강!',     hitU: 0.520, hitV: 0.565, hitR: 0.088, walkU: 0.520, walkV: 0.620, action: 'ski_snowboard_toggle' }
       ],
       quickActions: [
         { id: 'ski_snowboard_toggle', label: '🏂 스노보드 활강 ON/OFF' },
@@ -7173,6 +7176,7 @@
 
     if (actionId === 'open_worldmap') { openWorldMapDialog(); return; }
     if (actionId === 'photobooth') { openPhotoBoothDialog(); return; }
+    if (actionId === 'toggle_venue_battle') { window.CoupleBattle?.toggleBattle?.(); return; }
 
     if (actionId === 'toggle_tank_dive') {
       if (!tankDive[meRole]?.active) {
@@ -8708,6 +8712,28 @@
       renderVenueActionBarUI();
     });
     bar.appendChild(handBtn);
+
+    // Contextual In-Venue Real-Time Play-Battle Chip (Water-Gun / Snowball / Pillow Fight / Pop-Hammer / Bubble Gun!)
+    if (window.CoupleBattle) {
+      const bTheme = window.CoupleBattle.getThemeForVenue(currentVenue);
+      const bActive = window.CoupleBattle.isActive();
+      const battleBtn = document.createElement('button');
+      battleBtn.type = 'button';
+      battleBtn.className = 'venue-bar-chip is-battle-chip' + (bActive ? ' active-battle' : '');
+      battleBtn.textContent = bActive ? `⚔️ ${bTheme.name} 종료` : bTheme.shortBtn;
+      battleBtn.title = '단축키 B로 언제든 대결을 시작/종료할 수 있어요!';
+      battleBtn.addEventListener('click', () => window.CoupleBattle.toggleBattle());
+      bar.appendChild(battleBtn);
+
+      if (bActive) {
+        const fireChip = document.createElement('button');
+        fireChip.type = 'button';
+        fireChip.className = 'venue-bar-chip is-battle-fire-chip';
+        fireChip.textContent = bTheme.fireLabel;
+        fireChip.addEventListener('click', () => window.CoupleBattle.fireMyWeaponAt());
+        bar.appendChild(fireChip);
+      }
+    }
 
     (def.quickActions || []).forEach(qa => {
       const btn = document.createElement('button');

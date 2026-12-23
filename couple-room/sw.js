@@ -4,8 +4,8 @@
    - Stale-While-Revalidate + Quota Cap for Studio Image Assets (0ms transitions)
    ========================================================================== */
 
-const CACHE_STATIC = 'couple-room-code-v21';
-const CACHE_ASSETS = 'couple-room-assets-v21';
+const CACHE_STATIC = 'couple-room-code-v22';
+const CACHE_ASSETS = 'couple-room-assets-v22';
 const MAX_ASSET_ENTRIES = 190;
 
 const CORE_SHELL = [

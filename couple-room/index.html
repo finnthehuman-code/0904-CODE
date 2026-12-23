@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body data-lighting="day">
   <div class="app-shell" id="app-shell">
@@ -480,10 +480,11 @@
           <button type="button" data-couple-action="poke" role="menuitem">콕 찌르기</button>
         </div>
 
-        <!-- Bed Context Menu (Sit on Bed Edge vs Lie Down) -->
+        <!-- Bed Context Menu (Sit on Bed Edge vs Lie Down vs Pillow Fight!) -->
         <div class="partner-context-menu hidden" id="bed-context-menu" role="menu" aria-label="침대 행동 메뉴">
           <button type="button" id="bed-menu-sit-btn" role="menuitem">침대에 걸터앉기</button>
           <button type="button" id="bed-menu-sleep-btn" role="menuitem">침대에 눕기</button>
+          <button type="button" id="bed-menu-pillow-btn" role="menuitem">🪶 침대 베개싸움 시작!</button>
         </div>
 
         <!-- Middle Sliding Door Context Menu -->
@@ -550,12 +551,29 @@
           </div>
         </div>
         <div class="touch-action-cluster">
+          <button type="button" class="touch-pad-btn is-battle-fire hidden" id="touch-battle-fire-btn" aria-label="배틀 무기 발사">🔫<span>발사!</span></button>
           <button type="button" class="touch-pad-btn is-sub" id="touch-wheel-btn" aria-label="감정 휠 열기">🎡<span>감정</span></button>
           <button type="button" class="touch-pad-btn is-sub" id="touch-dash-btn" aria-label="샤샤삭 부스트">⚡<span>샤샤삭</span></button>
           <button type="button" class="touch-pad-btn is-interact" id="touch-interact-btn" aria-label="주변 상호작용">E<span>상호작용</span></button>
           <button type="button" class="touch-pad-btn is-jump" id="touch-jump-btn" aria-label="점프">⤴<span>점프</span></button>
         </div>
       </div>
+
+      <!-- Non-Blocking Live In-Venue Couple Battle HUD (Water-Gun / Snowball / Pillow Fight) -->
+      <section class="venue-battle-hud hidden" id="venue-battle-hud" role="region" aria-label="실시간 미니 대결 상태바">
+        <div class="vbh-top-row">
+          <strong class="vbh-title" id="vbh-title">🔫 워터건 물총 서바이벌</strong>
+          <span class="vbh-hp-chip is-girl" id="vbh-hp-girl">예솔 ❤️❤️❤️❤️❤️</span>
+          <span class="vbh-score-pill" id="vbh-score">🏆 0 : 0</span>
+          <span class="vbh-hp-chip is-boy" id="vbh-hp-boy">❤️❤️❤️❤️❤️ 용관</span>
+        </div>
+        <div class="vbh-controls-row">
+          <button type="button" class="vbh-fire-btn" id="vbh-fire-btn" title="상대 또는 마우스 방향으로 즉시 공격 발사! (단축키 X 또는 우클릭)">💦 물총 발사! [X]</button>
+          <button type="button" class="vbh-aim-btn" id="vbh-aimmode-btn" title="좌클릭 이동 모드와 좌클릭 즉시 발사(WASD 이동) 모드를 전환합니다">🖱️ 우클릭·연인클릭=발사</button>
+          <span class="vbh-tip">Space: 점프 회피 · 맵 아이템 획득!</span>
+          <button type="button" class="vbh-stop-btn" id="vbh-stop-btn" title="미니 대결 종료 (단축키 B)">🏳️ 종료</button>
+        </div>
+      </section>
 
       <div class="control-guide-toast" id="control-guide-toast">
         <span>클릭 또는 방향키(<kbd class="toast-kbd">WASD</kbd>) 이동 · 오브젝트·포털 클릭 상호작용 · <kbd class="toast-kbd">G</kbd> 월드맵</span>
@@ -726,6 +744,19 @@
               <path d="M5 20h14"/>
             </svg>
             <span class="btn-label">점프</span>
+          </button>
+
+          <button type="button" class="dock-btn game-slot battle-dock-slot" id="act-battle-btn" title="현재 장소 미니 배틀 시작/종료 (물총 · 눈싸움 · 베개싸움 · 단축키 B)">
+            <kbd class="slot-kbd">B</kbd>
+            <svg class="dock-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+              <line x1="13" y1="19" x2="19" y2="13"/>
+              <line x1="16" y1="16" x2="20" y2="20"/>
+              <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
+              <line x1="5" y1="14" x2="9" y2="18"/>
+              <line x1="7" y1="17" x2="4" y2="20"/>
+            </svg>
+            <span class="btn-label" id="battle-dock-label">베개싸움</span>
           </button>
 
           <button type="button" class="dock-btn game-slot" id="act-door-btn" data-action="door" title="데이트 광장 외출 / 우리 방 귀가">
@@ -1737,12 +1768,13 @@
 
   <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle, Venues & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
-  <script src="music.js?v=21" defer></script>
-  <script src="youtube_sync.js?v=21" defer></script>
-  <script src="ai_hub.js?v=21" defer></script>
-  <script src="arcade.js?v=21" defer></script>
-  <script src="doodle.js?v=21" defer></script>
-  <script src="venues.js?v=21" defer></script>
-  <script src="script.js?v=21" defer></script>
+  <script src="music.js?v=22" defer></script>
+  <script src="youtube_sync.js?v=22" defer></script>
+  <script src="ai_hub.js?v=22" defer></script>
+  <script src="arcade.js?v=22" defer></script>
+  <script src="doodle.js?v=22" defer></script>
+  <script src="venues.js?v=22" defer></script>
+  <script src="battle.js?v=22" defer></script>
+  <script src="script.js?v=22" defer></script>
 </body>
 </html>

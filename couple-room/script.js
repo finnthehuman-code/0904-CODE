@@ -2192,9 +2192,14 @@
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
     const { u, v } = screenToUv(sx, sy);
+    window.CoupleBattle?.setAimUV?.(u, v);
 
     if (state.grabSession.active) {
       finishDroppingPartner(u, v);
+      return;
+    }
+    // In active Play-Battle mode, Right-Clicking anywhere aims & shoots immediately!
+    if (window.CoupleBattle?.handleStagePointerDown?.(u, v, 2, isPointOnPartner(sx, sy))) {
       return;
     }
     if (isPointOnPartner(sx, sy)) {
@@ -2222,6 +2227,7 @@
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
     const { u, v } = screenToUv(sx, sy);
+    window.CoupleBattle?.setAimUV?.(u, v);
 
     // If in click-to-drop carry mode, drop partner here!
     if (state.grabSession.active && state.grabSession.clickToDrop) {
@@ -2229,7 +2235,12 @@
       return;
     }
 
-    if (isPointOnPartner(sx, sy)) {
+    const onPartnerNow = isPointOnPartner(sx, sy);
+    if (window.CoupleBattle?.handleStagePointerDown?.(u, v, e.button, onPartnerNow)) {
+      return;
+    }
+
+    if (onPartnerNow) {
       partnerPress = { startX: sx, startY: sy, pointerId: e.pointerId };
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       return;
@@ -2253,6 +2264,7 @@
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
     const { u, v } = screenToUv(sx, sy);
+    window.CoupleBattle?.setAimUV?.(u, v);
 
     // Check drag threshold to lift partner!
     if (partnerPress && !state.grabSession.active) {
@@ -2274,7 +2286,11 @@
       state.hoveredHotspot = null;
       canvas.dataset.cursor = 'partner';
       if (hintEl) {
-        hintEl.textContent = `💗 ${state.names[getPartnerRole()]} (클릭: 스킨십 · 드래그: 들어서 옮기기)`;
+        const bActive = Boolean(window.CoupleBattle?.isActive?.());
+        const bTheme = bActive ? window.CoupleBattle.getCurrentTheme() : null;
+        hintEl.textContent = bActive
+          ? `${bTheme.icon} 클릭하여 ${state.names[getPartnerRole()]}에게 공격 발사!!`
+          : `💗 ${state.names[getPartnerRole()]} (클릭: 스킨십 · 드래그: 들어서 옮기기)`;
         hintEl.style.left = `${sx}px`;
         hintEl.style.top = `${sy}px`;
         hintEl.classList.remove('hidden');
@@ -2328,6 +2344,7 @@
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
     const { u, v } = screenToUv(sx, sy);
+    window.CoupleBattle?.setAimUV?.(u, v);
 
     if (partnerPress) {
       try { canvas.releasePointerCapture(partnerPress.pointerId); } catch (_) {}
@@ -2347,6 +2364,7 @@
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
     const { u, v } = screenToUv(sx, sy);
+    window.CoupleBattle?.setAimUV?.(u, v);
 
     if (window.CoupleVenues?.isHome?.()) {
       const doorSpot = HOTSPOTS.find(h => h.id === 'middle_door');
@@ -2411,6 +2429,7 @@
     const dtSec = Math.min(0.05, dt / 1000);
     const isIceRink = window.CoupleVenues?.getCurrentVenue?.() === 'rink';
     window.CoupleVenues?.updateVenueSimulation?.(dtSec, nowMs, state.characters);
+    window.CoupleBattle?.update?.(dtSec, nowMs);
 
     // Continuous WASD / Arrow-Key + Virtual Analog Touch Thumbstick Movement (+ Shift Turbo Booster & Hand-in-Hand Sync!)
     const me = getMe();
@@ -4054,8 +4073,10 @@
         drawShashasakLiveAura(ch, activeShDef, nowMs, petW, petH, ch.pose === 'walk');
       }
       ctx.rotate(speciesTilt);
-      ctx.scale(flipPet * scaleX, petScaleY);
+      const petSquish = window.CoupleBattle?.isSquished?.(ch.role) ? 0.72 : 1;
+      ctx.scale(flipPet * scaleX * (petSquish < 1 ? 1.24 : 1), petScaleY * petSquish);
       ctx.drawImage(petImg, -petW * 0.5, -petH, petW, petH);
+      window.CoupleBattle?.drawCharacterWeaponAndStatus?.(ctx, ch, petW * 0.9, petH, nowMs, flipPet);
 
       if (!ch.pose.startsWith('sleep') && !inPoolWater) {
         window.CoupleVenues?.drawEquippedIceSkates?.(
@@ -4260,10 +4281,12 @@
       drawShashasakLiveAura(ch, activeShDef, nowMs, baseW, baseH, ch.pose === 'walk');
     }
     ctx.rotate(walkLean);
-    ctx.scale(flipX * scaleMagX, scaleY);
+    const humanSquish = window.CoupleBattle?.isSquished?.(ch.role) ? 0.74 : 1;
+    ctx.scale(flipX * scaleMagX * (humanSquish < 1 ? 1.22 : 1), scaleY * humanSquish);
 
     ctx.drawImage(sprite, -baseW * 0.5, -baseH, baseW, baseH);
     drawHeldVenueProp(ch, baseW, baseH, nowMs, false, flipX);
+    window.CoupleBattle?.drawCharacterWeaponAndStatus?.(ctx, ch, baseW, baseH, nowMs, flipX);
     if (!inPoolWater) {
       window.CoupleVenues?.drawEquippedIceSkates?.(
         ctx,
@@ -5554,6 +5577,7 @@
 
     drawHotspotHoverRing(nowMs);
     drawStepDustsAndRipples(nowMs);
+    window.CoupleBattle?.drawUnderCharacters?.(ctx, roomRect, nowMs);
 
     if (isCombinedInteractionActive()) {
       drawCombinedCoupleInteraction(state.activeInteraction, nowMs);
@@ -5570,6 +5594,7 @@
       window.CoupleVenues.drawVenueWorldOverCharacters(ctx, roomRect, nowMs, state.characters, state.myRole);
       window.CoupleYouTube?.syncProjectedScreenQuad?.(window.CoupleVenues?.getProjectableScreenQuad?.(roomRect) || null);
     }
+    window.CoupleBattle?.drawOverCharacters?.(ctx, roomRect, nowMs);
     drawParticlesAndBadges(nowMs);
     window.CoupleDoodle?.renderEphemeralFrame?.();
     syncCharacterDOMOverlays();
@@ -6902,6 +6927,11 @@
       return;
     }
 
+    if (ev.kind === 'battle' && ev.pkt) {
+      window.CoupleBattle?.onPacket?.(ev.pkt);
+      return;
+    }
+
     if (ev.kind === 'morph_mount') {
       const targets = ev.both ? ['girl', 'boy'] : [ev.actor];
       targets.forEach(r => {
@@ -7929,11 +7959,54 @@
       onVenueChanged: (venueId) => {
         state.characters.girl.heldProp = '';
         state.characters.boy.heldProp = '';
+        window.CoupleBattle?.onVenueChanged?.(venueId);
         resizeCanvas();
         updateDockActiveStates();
         publishMyCharacter(true);
         const def = window.CoupleVenues.getDef(venueId);
         addTimelineEntry(state.myRole, `${def.icon} [${def.name}](으)로 이동했어요`, true);
+      }
+    });
+
+    // In-World Real-Time Couple Play-Battle Engine (Water-Gun / Snowball / Pillow Fight / Pop-Hammer / Bubble Gun!)
+    window.CoupleBattle?.init?.({
+      getMyRole: () => state.myRole,
+      getNames: () => state.names,
+      getCharacters: () => state.characters,
+      isPartnerOnline: () => isPartnerLiveOnline(),
+      getCurrentVenue: () => window.CoupleVenues?.getCurrentVenue?.() || 'home',
+      getVenueDef: vid => window.CoupleVenues?.getDef?.(vid),
+      getRideOverride: role => window.CoupleVenues?.getCharacterRideOverrideUV?.(role) || null,
+      clampPoint: (u, v) => clampToFloor(u, v),
+      wakeCharacterForBattle: role => {
+        const c = state.characters[role];
+        if (!c) return;
+        if (!c.inRoom) c.inRoom = true;
+        window.CoupleVenues?.disembarkRide?.(role);
+        if (c.pose.startsWith('sleep') || isAnySitPose(c.pose)) {
+          c.pose = 'idle';
+          c.targetU = c.u;
+          c.targetV = c.v;
+        }
+      },
+      sendSpeechBubble,
+      spawnParticles,
+      boostLove: delta => {
+        state.loveScore = Math.min(100, state.loveScore + delta);
+        updateLoveMeterUI();
+      },
+      playSfx,
+      showToast,
+      hideMenus: hideContextMenus,
+      onBattleStateChanged: () => {
+        window.CoupleVenues?.refreshActionBar?.();
+      },
+      sendPacket: (pkt, highFreq = true) => {
+        publishRealtimeEvent({
+          kind: 'battle',
+          id: highFreq ? '' : ('bt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+          pkt
+        }, highFreq);
       }
     });
 

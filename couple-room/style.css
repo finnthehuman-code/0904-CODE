@@ -6806,3 +6806,159 @@ body.hud-immersive .venue-action-bar {
 .top-hud .weather-pill {
   padding: 5px 13px 5px 10px;
 }
+
+/* ==========================================================================
+   v22: In-Venue Real-Time Play-Battle HUD (Water-Gun / Snowball / Pillow Fight)
+   ========================================================================== */
+.venue-battle-hud {
+  position: fixed;
+  left: 50%;
+  top: 66px;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.90);
+  border: 1.5px solid rgba(56, 189, 248, 0.48);
+  box-shadow: 0 14px 34px rgba(2, 6, 23, 0.42), 0 0 22px rgba(56, 189, 248, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f8fafc;
+  max-width: calc(100vw - 24px);
+}
+
+.vbh-top-row,
+.vbh-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vbh-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #fde047;
+  padding-right: 4px;
+}
+
+.vbh-hp-chip {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.vbh-score-pill {
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(244, 63, 94, 0.24));
+  border: 1px solid rgba(250, 204, 21, 0.50);
+  color: #fef9c3;
+  white-space: nowrap;
+}
+
+.vbh-fire-btn {
+  height: 28px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #f43f5e, #fb923c);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 4px 12px rgba(244, 63, 94, 0.36);
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.vbh-fire-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.vbh-fire-btn:active {
+  transform: scale(0.95);
+}
+
+.vbh-aim-btn {
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.vbh-aim-btn.is-aim-lock {
+  background: rgba(14, 165, 233, 0.28);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.vbh-tip {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+@media (max-width: 760px) {
+  .vbh-tip {
+    display: none;
+  }
+}
+
+.vbh-stop-btn {
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  color: #fecaca;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.venue-bar-chip.is-battle-chip {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(244, 63, 94, 0.22));
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #ffffff;
+  font-weight: 900;
+}
+
+.venue-bar-chip.is-battle-chip.active-battle {
+  background: linear-gradient(135deg, #e11d48, #f97316);
+  border-color: #fde047;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.40);
+}
+
+.venue-bar-chip.is-battle-fire-chip {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: #7dd3fc;
+  color: #ffffff;
+  font-weight: 900;
+}
+
+#act-battle-btn.is-active {
+  background: linear-gradient(135deg, #e11d48, #f97316);
+  color: #ffffff;
+  border-color: #fde047;
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.36);
+}
+
+.touch-pad-btn.is-battle-fire {
+  background: linear-gradient(135deg, #f43f5e, #fb923c) !important;
+  border-color: #fde047 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(244, 63, 94, 0.45);
+}
