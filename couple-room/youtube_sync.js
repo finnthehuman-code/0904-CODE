@@ -1,32 +1,43 @@
 /* ==========================================================================
-   Couple Room Real-Time YouTube Watch Party Engine v19 (youtube_sync.js)
+   Couple Room Real-Time YouTube Watch Party Engine v20 (youtube_sync.js)
    - Official YouTube IFrame Player API + WebSocket (MQTT WSS) Timestamp Sync
-   - Dual Display Engine:
-     1) 🎬 True 3D Perspective In-World Screen Projection (CSS matrix3d Homography
-        directly onto Rooftop Cinema Truss Screen & Home Room Isometric Wall TV!)
-     2) 🪟 Freely Draggable & 8-Direction (4-Corner Diagonal + 4-Edge) 2D Resizable
-        Floating Window (1:1 X/Y diagonal cursor tracking + double-click 16:9 snap!)
+   - Simultaneous Dual-Screen Engine:
+     1) 🪟 Always-Visible Floating Window (#yt-watch-panel):
+        - Plays primary audio & interactive controls
+        - 8-Direction (4-Corner Diagonal + 4-Edge) 1:1 Free Drag-Resize
+        - 1-Click Foldable Mini-Pill Mode (➖ 접기 ↔ ▢ 펼치기, double-click header
+          to fold/unfold while keeping audio & 3D world screen playing!)
+     2) 🎬 Simultaneous Live 3D In-World Screen Sync (#yt-world-screen-stage):
+        - Muted borderless companion YT.Player mapped via exact 8-DOF 2D
+          projective homography (CSS matrix3d) directly onto the Rooftop Cinema
+          Giant Screen & Home Room Isometric Wall TV simultaneously!
+   - Broken Lofi stream (jfKfPfyJRdk) removed & auto-healed to verified embeds
    ========================================================================== */
 
 (() => {
   'use strict';
 
+  const DEFAULT_VIDEO_ID = '5yx6BWlEVcY';
+  const DEFAULT_VIDEO_TITLE = '🎷 재즈 카페';
+  const BROKEN_VIDEO_IDS = new Set(['jfKfPfyJRdk']);
+
+  // All 5 presets verified HTTP 200 + playabilityStatus=OK + playableInEmbed=true
   const PRESETS = [
-    { id: 'jfKfPfyJRdk', label: '☕ 로파이 라디오' },
     { id: '5yx6BWlEVcY', label: '🎷 재즈 카페' },
+    { id: 'HSOtku1j600', label: '🎹 감성 피아노' },
     { id: 'L_LUpnjgPso', label: '🔥 불멍 4K' },
-    { id: 'HSOtku1j600', label: '🎹 지브리 피아노' },
+    { id: 'mPZkdNFkNps', label: '🌧️ 창밖 빗소리' },
     { id: 'tpiyEe_CqB4', label: '🐱 힐링 동물' }
   ];
 
   const SIZE_PRESETS = [
-    { key: 'mini',   width: 264, height: 149, label: '미니 (264×149)',   btnText: '⤢ 미니',   hideControls: true },
+    { key: 'mini',   width: 280, height: 158, label: '미니 (280×158)',   btnText: '⤢ 미니',   hideControls: true },
     { key: 'normal', width: 400, height: 225, label: '기본 (400×225)',   btnText: '⤢ 기본',   hideControls: false },
     { key: 'wide',   width: 576, height: 324, label: '와이드 (576×324)', btnText: '⤢ 와이드', hideControls: false },
     { key: 'cinema', width: 768, height: 432, label: '시네마 (768×432)', btnText: '⤢ 시네마', hideControls: true }
   ];
 
-  const STORAGE_KEY = 'couple_yt_panel_v19';
+  const STORAGE_KEY = 'couple_yt_panel_v20';
   const MIN_PANEL_W = 240;
   const MAX_PANEL_W = 1120;
   const MIN_VIDEO_H = 135;
@@ -36,33 +47,53 @@
 
   let bridge = null;
   let player = null;
+  let playerReady = false;
+  let worldPlayer = null;
+  let worldPlayerReady = false;
+  let worldStageVisible = false;
+
   let apiReady = false;
   let apiLoading = false;
   let suppressOutboundUntil = 0;
   let isPanelOpen = false;
-  let sizePresetIdx = 1;
+  let windowFolded = false;
   let controlsCollapsed = false;
-  let projectedMode = false;
+  let screenSyncEnabled = true;
   let currentProjectableAvailable = false;
+  let sizePresetIdx = 1;
+  let savedExpandedWidth = 400;
   let customVideoHeight = 225;
   let lastMatrixKey = '';
+  let driftSyncTimer = null;
 
   const thumbCache = new Map();
 
   let roomYtState = {
     active: false,
-    videoId: 'jfKfPfyJRdk',
-    title: '☕ 로파이 라디오',
+    videoId: DEFAULT_VIDEO_ID,
+    title: DEFAULT_VIDEO_TITLE,
     playing: false,
     currentTime: 0,
     updatedAt: 0,
-    updatedBy: '',
-    projected: false
+    updatedBy: ''
   };
+
+  function sanitizeVideoId(vid) {
+    const clean = String(vid || '').trim();
+    if (!clean || BROKEN_VIDEO_IDS.has(clean)) return DEFAULT_VIDEO_ID;
+    return clean;
+  }
+
+  function sanitizeTitle(vid, title) {
+    if (!vid || BROKEN_VIDEO_IDS.has(vid) || title === '☕ 로파이 라디오') {
+      return DEFAULT_VIDEO_TITLE;
+    }
+    return title || 'YouTube 같이 보기';
+  }
 
   function loadPanelPrefs() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('couple_yt_panel_v13');
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('couple_yt_panel_v19');
       return raw ? JSON.parse(raw) : null;
     } catch (_) {
       return null;
@@ -70,15 +101,16 @@
   }
 
   function savePanelPrefs(panel) {
-    if (!panel || panel.classList.contains('is-screen-projected')) return;
+    if (!panel) return;
     try {
       const rect = panel.getBoundingClientRect();
       const prefs = {
-        width: Math.round(rect.width),
+        width: Math.round(windowFolded ? savedExpandedWidth : (rect.width || savedExpandedWidth)),
         videoHeight: Math.round(customVideoHeight),
         left: panel.style.left && panel.style.left !== 'auto' ? Math.round(rect.left) : null,
         top: panel.style.top && panel.style.top !== 'auto' ? Math.round(rect.top) : null,
         controlsCollapsed,
+        screenSyncEnabled,
         sizePresetIdx
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
@@ -107,7 +139,7 @@
     const clampedH = Math.round(Math.max(MIN_VIDEO_H, Math.min(getMaxAllowedVideoHeight(), heightPx)));
     customVideoHeight = clampedH;
     if (panel) panel.style.setProperty('--yt-video-h', `${clampedH}px`);
-    if (frame && !panel?.classList.contains('is-screen-projected')) {
+    if (frame && !windowFolded) {
       frame.style.height = `${clampedH}px`;
     }
     return clampedH;
@@ -115,25 +147,59 @@
 
   function clampPanelToViewport() {
     const panel = document.getElementById('yt-watch-panel');
-    if (!panel || panel.classList.contains('hidden') || panel.classList.contains('is-screen-projected')) return;
+    if (!panel || panel.classList.contains('hidden')) return;
 
-    const maxW = getMaxAllowedWidth();
-    const curW = panel.offsetWidth || 400;
-    if (curW > maxW) {
-      panel.style.width = `${maxW}px`;
-    }
-    if (customVideoHeight > getMaxAllowedVideoHeight()) {
-      applyVideoHeight(panel, getMaxAllowedVideoHeight());
+    if (!windowFolded) {
+      const maxW = getMaxAllowedWidth();
+      const curW = panel.offsetWidth || savedExpandedWidth || 400;
+      if (curW > maxW) {
+        savedExpandedWidth = maxW;
+        panel.style.width = `${maxW}px`;
+      }
+      if (customVideoHeight > getMaxAllowedVideoHeight()) {
+        applyVideoHeight(panel, getMaxAllowedVideoHeight());
+      }
     }
 
     if (panel.style.left && panel.style.left !== 'auto') {
       const rect = panel.getBoundingClientRect();
-      const maxLeft = Math.max(6, window.innerWidth - rect.width - 6);
-      const maxTop = Math.max(6, window.innerHeight - rect.height - 6);
+      const bw = rect.width || (windowFolded ? 276 : savedExpandedWidth);
+      const bh = rect.height || 46;
+      const maxLeft = Math.max(6, window.innerWidth - bw - 6);
+      const maxTop = Math.max(6, window.innerHeight - bh - 6);
       const clampedL = Math.max(6, Math.min(maxLeft, rect.left));
       const clampedT = Math.max(6, Math.min(maxTop, rect.top));
       panel.style.left = `${Math.round(clampedL)}px`;
       panel.style.top = `${Math.round(clampedT)}px`;
+    }
+  }
+
+  function applyWindowFolded(folded, showFeedback = false) {
+    const panel = document.getElementById('yt-watch-panel');
+    const frame = document.getElementById('yt-video-frame') || panel?.querySelector('.yt-video-frame');
+    if (!panel) return;
+
+    if (folded && !windowFolded) {
+      savedExpandedWidth = Math.max(MIN_PANEL_W, Math.round(panel.offsetWidth || savedExpandedWidth || 400));
+    }
+
+    windowFolded = Boolean(folded);
+    panel.classList.toggle('is-window-folded', windowFolded);
+
+    if (!windowFolded) {
+      const restoreW = Math.max(MIN_PANEL_W, Math.min(getMaxAllowedWidth(), savedExpandedWidth || 400));
+      panel.style.width = `${restoreW}px`;
+      if (frame) frame.style.height = `${customVideoHeight}px`;
+    }
+
+    clampPanelToViewport();
+    updatePanelUI();
+    if (showFeedback) {
+      bridge?.showToast?.(windowFolded
+        ? (currentProjectableAvailable && screenSyncEnabled
+            ? '➖ 유튜브 창을 접어두었어요 · 공간 속 스크린 영상과 소리는 계속 재생됩니다!'
+            : '➖ 유튜브 창을 미니 바 형태로 접어두었어요 · [▢ 펼치기]로 언제든 다시 열 수 있어요!')
+        : '▢ 유튜브 창을 다시 펼쳤어요!');
     }
   }
 
@@ -143,9 +209,9 @@
     const btn = document.getElementById('yt-toggle-controls-btn');
     if (panel) panel.classList.toggle('is-controls-collapsed', controlsCollapsed);
     if (btn) {
-      btn.textContent = controlsCollapsed ? '🔍 링크' : '🔼 접기';
+      btn.textContent = controlsCollapsed ? '🔍 링크' : '🔼 링크접기';
       btn.setAttribute('aria-expanded', controlsCollapsed ? 'false' : 'true');
-      btn.title = controlsCollapsed ? '유튜브 링크 입력 및 추천 채널 펼치기' : '링크 입력창 접고 영상만 깔끔하게 보기';
+      btn.title = controlsCollapsed ? '유튜브 링크 입력창 및 추천 채널 펼치기' : '링크 입력창만 접고 영상 화면 깔끔하게 보기';
     }
     if (persist && panel) savePanelPrefs(panel);
   }
@@ -153,7 +219,10 @@
   function applySizeAndPresetUI(widthPx, videoHeightPx, presetIndex = -1, persist = true) {
     const panel = document.getElementById('yt-watch-panel');
     if (!panel) return;
+    if (windowFolded) applyWindowFolded(false, false);
+
     const clampedW = Math.round(Math.max(MIN_PANEL_W, Math.min(getMaxAllowedWidth(), widthPx)));
+    savedExpandedWidth = clampedW;
     panel.classList.remove('is-pip');
     panel.style.width = `${clampedW}px`;
     const nextH = applyVideoHeight(panel, videoHeightPx || Math.round(clampedW * (9 / 16)));
@@ -181,6 +250,9 @@
 
     if (typeof prefs.sizePresetIdx === 'number' && SIZE_PRESETS[prefs.sizePresetIdx]) {
       sizePresetIdx = prefs.sizePresetIdx;
+    }
+    if (typeof prefs.screenSyncEnabled === 'boolean') {
+      screenSyncEnabled = prefs.screenSyncEnabled;
     }
     if (typeof prefs.controlsCollapsed === 'boolean') {
       applyControlsCollapsed(prefs.controlsCollapsed, false);
@@ -226,69 +298,63 @@
            `${c.toFixed(2)}, ${f.toFixed(2)}, 0, 1)`;
   }
 
-  function setProjectedMode(enabled, showFeedback = false, broadcast = false) {
-    const panel = document.getElementById('yt-watch-panel');
-    const frame = document.getElementById('yt-video-frame') || panel?.querySelector('.yt-video-frame');
-    projectedMode = Boolean(enabled);
-    roomYtState.projected = projectedMode;
+  function setProjectedMode(enabled, showFeedback = false, persist = true) {
+    screenSyncEnabled = Boolean(enabled);
     lastMatrixKey = '';
-
-    if (!projectedMode && panel) {
-      panel.classList.remove('is-screen-projected');
-      if (frame) {
-        frame.style.transform = '';
-        frame.style.width = '';
-        frame.style.height = `${customVideoHeight}px`;
-      }
-      clampPanelToViewport();
-    } else if (projectedMode) {
-      // Collapse URL bar automatically when projecting onto big cinema screen so viewport stays ultra-clean!
-      applyControlsCollapsed(true, false);
+    if (!screenSyncEnabled) {
+      hideWorldScreenStage(true);
+    } else if (isPanelOpen && currentProjectableAvailable) {
+      ensureWorldPlayerMounted();
+      syncWorldPlayerWithPrimary(true);
     }
-
     updatePanelUI();
+    const panel = document.getElementById('yt-watch-panel');
+    if (persist && panel) savePanelPrefs(panel);
     if (showFeedback) {
-      bridge?.showToast?.(projectedMode
-        ? '🎬 유튜브 영상을 공간 속 스크린에 직접 영사합니다! ([🪟 자유 창]으로 언제든 분리 가능)'
-        : '🪟 자유 이동 창 모드 · 네 모서리를 대각선으로 드래그해 원하는 크기로 늘려보세요!');
-    }
-    if (broadcast) {
-      bridge?.sendPacket?.({ kind: 'yt_sync', state: { ...roomYtState } });
-      bridge?.syncMeta?.();
+      bridge?.showToast?.(screenSyncEnabled
+        ? '🎬 공간 스크린 실시간 영상 연동을 켰어요! (플로팅 창과 스크린에 동시에 표시됩니다)'
+        : '🪟 공간 스크린 연동을 끄고 플로팅 창에서만 재생합니다.');
     }
     bridge?.onStateChanged?.(roomYtState);
   }
 
-  function syncProjectedScreenQuad(quadScreenPts) {
-    const panel = document.getElementById('yt-watch-panel');
-    const frame = document.getElementById('yt-video-frame') || panel?.querySelector('.yt-video-frame');
-    const canProjectNow = Boolean(quadScreenPts && quadScreenPts.length === 4);
+  function hideWorldScreenStage(pauseMirror = true) {
+    const stage = document.getElementById('yt-world-screen-stage');
+    if (stage && !stage.classList.contains('hidden')) {
+      stage.classList.add('hidden');
+    }
+    if (worldStageVisible) {
+      worldStageVisible = false;
+      lastMatrixKey = '';
+    }
+    if (pauseMirror && worldPlayer && worldPlayerReady) {
+      try { worldPlayer.pauseVideo?.(); } catch (_) {}
+    }
+  }
 
+  function syncProjectedScreenQuad(quadScreenPts) {
+    const canProjectNow = Boolean(quadScreenPts && quadScreenPts.length === 4);
     if (canProjectNow !== currentProjectableAvailable) {
       currentProjectableAvailable = canProjectNow;
       updatePanelUI();
     }
 
-    if (!panel || !frame || !isPanelOpen) return;
+    const stage = document.getElementById('yt-world-screen-stage');
+    const shouldShowWorldScreen = Boolean(isPanelOpen && roomYtState.active && screenSyncEnabled && canProjectNow);
 
-    const activeProjection = Boolean(projectedMode && canProjectNow);
-    if (!activeProjection) {
-      if (panel.classList.contains('is-screen-projected')) {
-        panel.classList.remove('is-screen-projected');
-        frame.style.transform = '';
-        frame.style.width = '';
-        frame.style.height = `${customVideoHeight}px`;
-        lastMatrixKey = '';
-        clampPanelToViewport();
-      }
+    if (!stage || !shouldShowWorldScreen) {
+      hideWorldScreenStage(true);
       return;
     }
 
-    if (!panel.classList.contains('is-screen-projected')) {
-      panel.classList.add('is-screen-projected');
-      frame.style.width = `${PROJ_LOGICAL_W}px`;
-      frame.style.height = `${PROJ_LOGICAL_H}px`;
+    if (!worldStageVisible || stage.classList.contains('hidden')) {
+      stage.classList.remove('hidden');
+      stage.style.width = `${PROJ_LOGICAL_W}px`;
+      stage.style.height = `${PROJ_LOGICAL_H}px`;
+      worldStageVisible = true;
       lastMatrixKey = '';
+      ensureWorldPlayerMounted();
+      syncWorldPlayerWithPrimary(true);
     }
 
     const [q0, q1, q2, q3] = quadScreenPts;
@@ -298,12 +364,12 @@
 
     const m3d = computeQuadMatrix3d(PROJ_LOGICAL_W, PROJ_LOGICAL_H, q0, q1, q2, q3);
     if (m3d) {
-      frame.style.transform = m3d;
+      stage.style.transform = m3d;
     }
   }
 
   function getThumbnailImage(videoId = roomYtState.videoId) {
-    const vid = videoId || 'jfKfPfyJRdk';
+    const vid = sanitizeVideoId(videoId);
     if (!thumbCache.has(vid) && typeof Image !== 'undefined') {
       const im = new Image();
       im.decoding = 'async';
@@ -344,6 +410,7 @@
     if (window.YT && window.YT.Player) {
       apiReady = true;
       ensurePlayerMounted();
+      if (worldStageVisible) ensureWorldPlayerMounted();
       return;
     }
     if (apiLoading) return;
@@ -354,6 +421,7 @@
       if (typeof prevCb === 'function') prevCb();
       apiReady = true;
       ensurePlayerMounted();
+      if (worldStageVisible) ensureWorldPlayerMounted();
     };
 
     const tag = document.createElement('script');
@@ -371,51 +439,181 @@
       return;
     }
     if (errLink) {
-      errLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(roomYtState.videoId)}`;
+      errLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(sanitizeVideoId(roomYtState.videoId))}`;
     }
     errBox.classList.remove('hidden');
   }
 
+  function getPlayingConst() {
+    return window.YT?.PlayerState?.PLAYING ?? 1;
+  }
+
+  function getPausedConst() {
+    return window.YT?.PlayerState?.PAUSED ?? 2;
+  }
+
   function ensurePlayerMounted() {
     if (!apiReady || player || !document.getElementById('yt-player-mount')) return;
+    const initVid = sanitizeVideoId(roomYtState.videoId);
+    roomYtState.videoId = initVid;
 
-    player = new window.YT.Player('yt-player-mount', {
-      width: '100%',
-      height: '100%',
-      videoId: roomYtState.videoId || 'jfKfPfyJRdk',
-      playerVars: {
-        autoplay: 0,
-        playsinline: 1,
-        rel: 0,
-        modestbranding: 1,
-        origin: window.location.origin && window.location.origin !== 'null' ? window.location.origin : undefined
-      },
-      events: {
-        onReady: () => {
-          const iframe = player?.getIframe?.();
-          if (iframe && !iframe.getAttribute('title')) {
-            iframe.setAttribute('title', '유튜브 실시간 같이 보기 플레이어');
-          }
-          setErrorNotice(null);
-          applyRoomStateToPlayer(true);
+    try {
+      player = new window.YT.Player('yt-player-mount', {
+        width: '100%',
+        height: '100%',
+        videoId: initVid,
+        playerVars: {
+          autoplay: 0,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          origin: window.location.origin && window.location.origin !== 'null' ? window.location.origin : undefined
         },
-        onStateChange: e => {
-          if (Date.now() < suppressOutboundUntil) return;
-          const st = e.data;
-          if (st === window.YT.PlayerState.PLAYING) {
+        events: {
+          onReady: () => {
+            playerReady = true;
+            const iframe = player?.getIframe?.();
+            if (iframe && !iframe.getAttribute('title')) {
+              iframe.setAttribute('title', '유튜브 실시간 같이 보기 플레이어');
+            }
             setErrorNotice(null);
-            broadcastLocalPlayerState(true);
-          } else if (st === window.YT.PlayerState.PAUSED) {
-            broadcastLocalPlayerState(false);
-          }
-        },
-        onError: e => {
-          if ([100, 101, 150, 153].includes(Number(e.data))) {
-            setErrorNotice(e.data);
+            applyRoomStateToPlayer(true);
+          },
+          onStateChange: e => {
+            const st = e.data;
+            if (st === getPlayingConst()) {
+              setErrorNotice(null);
+              syncWorldPlayerWithPrimary(false);
+              if (Date.now() >= suppressOutboundUntil) broadcastLocalPlayerState(true);
+            } else if (st === getPausedConst()) {
+              syncWorldPlayerWithPrimary(false);
+              if (Date.now() >= suppressOutboundUntil) broadcastLocalPlayerState(false);
+            }
+          },
+          onError: e => {
+            const errCode = Number(e.data);
+            if ([100, 101, 150, 153].includes(errCode)) {
+              setErrorNotice(errCode);
+            }
           }
         }
+      });
+    } catch (_) {}
+  }
+
+  function ensureWorldPlayerMounted() {
+    if (!apiReady || worldPlayer || !document.getElementById('yt-world-screen-mount')) return;
+    const initVid = sanitizeVideoId(roomYtState.videoId);
+
+    try {
+      worldPlayer = new window.YT.Player('yt-world-screen-mount', {
+        width: '100%',
+        height: '100%',
+        videoId: initVid,
+        playerVars: {
+          autoplay: 0,
+          mute: 1,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          iv_load_policy: 3,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          origin: window.location.origin && window.location.origin !== 'null' ? window.location.origin : undefined
+        },
+        events: {
+          onReady: () => {
+            worldPlayerReady = true;
+            try { worldPlayer.mute?.(); } catch (_) {}
+            const iframe = worldPlayer?.getIframe?.();
+            if (iframe) {
+              iframe.setAttribute('tabindex', '-1');
+              iframe.setAttribute('aria-hidden', 'true');
+              iframe.setAttribute('title', '공간 내 스크린 연동 화면');
+            }
+            syncWorldPlayerWithPrimary(true);
+          },
+          onStateChange: () => {
+            try { worldPlayer?.mute?.(); } catch (_) {}
+          }
+        }
+      });
+    } catch (_) {}
+  }
+
+  function getAuthoritativePlaybackTime() {
+    if (player && playerReady && typeof player.getCurrentTime === 'function') {
+      try {
+        const t = Number(player.getCurrentTime());
+        if (Number.isFinite(t) && t >= 0) return t;
+      } catch (_) {}
+    }
+    return getEstimatedRemoteTime();
+  }
+
+  function isPrimaryCurrentlyPlaying() {
+    if (player && playerReady && typeof player.getPlayerState === 'function') {
+      try {
+        const st = player.getPlayerState();
+        if (st === getPlayingConst()) return true;
+        if (st === getPausedConst()) return false;
+      } catch (_) {}
+    }
+    return Boolean(roomYtState.playing);
+  }
+
+  function syncWorldPlayerWithPrimary(forceSeek = false) {
+    if (!worldPlayer || !worldPlayerReady) return;
+    if (!worldStageVisible || !isPanelOpen || !screenSyncEnabled) {
+      try { worldPlayer.pauseVideo?.(); } catch (_) {}
+      return;
+    }
+
+    try {
+      worldPlayer.mute?.();
+      const targetVid = sanitizeVideoId(roomYtState.videoId);
+      const curData = typeof worldPlayer.getVideoData === 'function' ? worldPlayer.getVideoData() : null;
+      const loadedId = curData?.video_id || '';
+      const targetTime = getAuthoritativePlaybackTime();
+      const shouldPlay = isPrimaryCurrentlyPlaying();
+
+      if (loadedId !== targetVid) {
+        if (shouldPlay) {
+          worldPlayer.loadVideoById?.({ videoId: targetVid, startSeconds: targetTime });
+        } else {
+          worldPlayer.cueVideoById?.({ videoId: targetVid, startSeconds: targetTime });
+        }
+        return;
       }
-    });
+
+      const mirrorTime = typeof worldPlayer.getCurrentTime === 'function' ? (Number(worldPlayer.getCurrentTime()) || 0) : 0;
+      if (forceSeek || Math.abs(mirrorTime - targetTime) > 1.15) {
+        worldPlayer.seekTo?.(targetTime, true);
+      }
+
+      const mState = typeof worldPlayer.getPlayerState === 'function' ? worldPlayer.getPlayerState() : -1;
+      if (shouldPlay && mState !== getPlayingConst()) {
+        worldPlayer.playVideo?.();
+      } else if (!shouldPlay && mState === getPlayingConst()) {
+        worldPlayer.pauseVideo?.();
+      }
+    } catch (_) {}
+  }
+
+  function startDriftSyncLoop() {
+    if (driftSyncTimer) return;
+    driftSyncTimer = setInterval(() => {
+      if (!isPanelOpen || !worldStageVisible || !worldPlayerReady || document.hidden) return;
+      syncWorldPlayerWithPrimary(false);
+    }, 2400);
+  }
+
+  function stopDriftSyncLoop() {
+    if (driftSyncTimer) {
+      clearInterval(driftSyncTimer);
+      driftSyncTimer = null;
+    }
   }
 
   function getEstimatedRemoteTime() {
@@ -428,79 +626,94 @@
   }
 
   function applyRoomStateToPlayer(forceSeek = false) {
+    roomYtState.videoId = sanitizeVideoId(roomYtState.videoId);
+    roomYtState.title = sanitizeTitle(roomYtState.videoId, roomYtState.title);
     getThumbnailImage(roomYtState.videoId);
     updatePanelUI();
-    if (!player || typeof player.loadVideoById !== 'function') return;
 
-    suppressOutboundUntil = Date.now() + 1150;
-    const curData = typeof player.getVideoData === 'function' ? player.getVideoData() : null;
-    const loadedId = curData?.video_id || '';
-    const targetTime = getEstimatedRemoteTime();
+    if (player && playerReady && typeof player.loadVideoById === 'function') {
+      suppressOutboundUntil = Date.now() + 1150;
+      try {
+        const curData = typeof player.getVideoData === 'function' ? player.getVideoData() : null;
+        const loadedId = curData?.video_id || '';
+        const targetTime = getEstimatedRemoteTime();
 
-    if (loadedId !== roomYtState.videoId) {
-      setErrorNotice(null);
-      if (roomYtState.playing) {
-        player.loadVideoById({ videoId: roomYtState.videoId, startSeconds: targetTime });
-      } else {
-        player.cueVideoById({ videoId: roomYtState.videoId, startSeconds: targetTime });
-      }
-      return;
+        if (loadedId !== roomYtState.videoId) {
+          setErrorNotice(null);
+          if (roomYtState.playing) {
+            player.loadVideoById({ videoId: roomYtState.videoId, startSeconds: targetTime });
+          } else {
+            player.cueVideoById({ videoId: roomYtState.videoId, startSeconds: targetTime });
+          }
+        } else {
+          const localTime = typeof player.getCurrentTime === 'function' ? (player.getCurrentTime() || 0) : 0;
+          if (forceSeek || Math.abs(localTime - targetTime) > 1.8) {
+            player.seekTo?.(targetTime, true);
+          }
+
+          const pState = typeof player.getPlayerState === 'function' ? player.getPlayerState() : -1;
+          if (roomYtState.playing && pState !== getPlayingConst()) {
+            player.playVideo?.();
+          } else if (!roomYtState.playing && pState === getPlayingConst()) {
+            player.pauseVideo?.();
+          }
+        }
+      } catch (_) {}
     }
 
-    const localTime = typeof player.getCurrentTime === 'function' ? (player.getCurrentTime() || 0) : 0;
-    if (forceSeek || Math.abs(localTime - targetTime) > 1.8) {
-      try { player.seekTo(targetTime, true); } catch (_) {}
-    }
-
-    const pState = typeof player.getPlayerState === 'function' ? player.getPlayerState() : -1;
-    if (roomYtState.playing && pState !== window.YT.PlayerState.PLAYING) {
-      try { player.playVideo(); } catch (_) {}
-    } else if (!roomYtState.playing && pState === window.YT.PlayerState.PLAYING) {
-      try { player.pauseVideo(); } catch (_) {}
-    }
+    syncWorldPlayerWithPrimary(forceSeek);
   }
 
   function broadcastLocalPlayerState(playingOverride = null) {
-    if (!player) return;
-    const curTime = typeof player.getCurrentTime === 'function' ? (player.getCurrentTime() || 0) : 0;
-    const vData = typeof player.getVideoData === 'function' ? player.getVideoData() : null;
-    const isPl = playingOverride !== null
-      ? Boolean(playingOverride)
-      : (typeof player.getPlayerState === 'function' && player.getPlayerState() === window.YT.PlayerState.PLAYING);
+    if (!player || !playerReady) return;
+    let curTime = 0;
+    let vData = null;
+    let isPl = false;
+    try {
+      curTime = typeof player.getCurrentTime === 'function' ? (player.getCurrentTime() || 0) : 0;
+      vData = typeof player.getVideoData === 'function' ? player.getVideoData() : null;
+      isPl = playingOverride !== null
+        ? Boolean(playingOverride)
+        : (typeof player.getPlayerState === 'function' && player.getPlayerState() === getPlayingConst());
+    } catch (_) {
+      isPl = Boolean(playingOverride);
+    }
 
     roomYtState.active = true;
+    roomYtState.videoId = sanitizeVideoId(roomYtState.videoId);
     roomYtState.playing = isPl;
-    roomYtState.currentTime = Number(curTime.toFixed(2));
+    roomYtState.currentTime = Number((Number(curTime) || 0).toFixed(2));
     roomYtState.updatedAt = Date.now();
     if (vData?.title) roomYtState.title = vData.title;
     roomYtState.updatedBy = bridge?.getMyName?.() || '';
-    roomYtState.projected = projectedMode;
 
     updatePanelUI();
+    syncWorldPlayerWithPrimary(false);
     bridge?.sendPacket?.({ kind: 'yt_sync', state: { ...roomYtState } });
     bridge?.syncMeta?.();
     bridge?.onStateChanged?.(roomYtState);
   }
 
   function selectVideo(videoId, label = '') {
-    if (!videoId) return;
+    const cleanId = sanitizeVideoId(videoId);
+    if (!cleanId) return;
     setErrorNotice(null);
-    getThumbnailImage(videoId);
+    getThumbnailImage(cleanId);
     roomYtState = {
       active: true,
-      videoId,
-      title: label || 'YouTube 같이 보기',
+      videoId: cleanId,
+      title: sanitizeTitle(cleanId, label || 'YouTube 같이 보기'),
       playing: true,
       currentTime: 0,
       updatedAt: Date.now(),
-      updatedBy: bridge?.getMyName?.() || '',
-      projected: projectedMode
+      updatedBy: bridge?.getMyName?.() || ''
     };
-    openPanel();
-    if (player && typeof player.loadVideoById === 'function') {
+    openPanel({ unfold: false });
+    if (player && playerReady && typeof player.loadVideoById === 'function') {
       suppressOutboundUntil = Date.now() + 1100;
-      player.loadVideoById({ videoId, startSeconds: 0 });
+      try { player.loadVideoById({ videoId: cleanId, startSeconds: 0 }); } catch (_) {}
     }
+    syncWorldPlayerWithPrimary(true);
     updatePanelUI();
     bridge?.sendPacket?.({ kind: 'yt_sync', state: { ...roomYtState }, invite: true });
     bridge?.syncMeta?.();
@@ -508,82 +721,93 @@
   }
 
   function updatePanelUI() {
+    const activeMirror = Boolean(isPanelOpen && screenSyncEnabled && currentProjectableAvailable);
     const statusEl = document.getElementById('yt-sync-status-label');
     if (statusEl) {
-      statusEl.textContent = roomYtState.playing
-        ? `🟢 ${projectedMode && currentProjectableAvailable ? '스크린 상영' : '동시 재생'}`
-        : '⏸ 대기';
+      if (windowFolded) {
+        statusEl.textContent = roomYtState.playing
+          ? (activeMirror ? '🟢 스크린 상영 중' : '🟢 재생 중')
+          : '⏸ 접힘';
+      } else {
+        statusEl.textContent = roomYtState.playing
+          ? (activeMirror ? '🟢 화면 동시연동' : '🟢 동시 재생')
+          : (activeMirror ? '🎬 화면 연동 대기' : '⏸ 대기');
+      }
     }
+
     document.querySelectorAll('[data-yt-preset]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.ytPreset === roomYtState.videoId);
     });
+
     const dot = document.getElementById('yt-playing-dot');
     if (dot) dot.classList.toggle('hidden', !(roomYtState.active && roomYtState.playing));
 
-    const projBtn = document.getElementById('yt-project-toggle-btn');
-    if (projBtn) {
-      projBtn.classList.toggle('hidden', !currentProjectableAvailable);
-      const activeProj = projectedMode && currentProjectableAvailable;
-      projBtn.classList.toggle('is-active-proj', activeProj);
-      projBtn.setAttribute('aria-pressed', activeProj ? 'true' : 'false');
-      projBtn.textContent = activeProj ? '🪟 자유 창' : '🎬 스크린 영사';
-      projBtn.title = activeProj
-        ? '스크린에서 분리하여 대각선으로 크기 조절이 가능한 자유 창으로 보기'
-        : '현재 공간의 대형 스크린 / 벽걸이 TV 화면 안에 직접 유튜브 띄우기!';
+    const foldBtn = document.getElementById('yt-fold-window-btn');
+    if (foldBtn) {
+      foldBtn.textContent = windowFolded ? '▢ 펼치기' : '➖ 접기';
+      foldBtn.setAttribute('aria-expanded', windowFolded ? 'false' : 'true');
+      foldBtn.classList.toggle('is-folded-pill', windowFolded);
+      foldBtn.title = windowFolded
+        ? '유튜브 플로팅 영상 창 다시 펼치기'
+        : '유튜브 창을 작게 접어두기 (소리와 공간 스크린 연동은 계속 유지됩니다!)';
     }
 
-    const sizeBtn = document.getElementById('yt-pip-toggle-btn');
-    if (sizeBtn) {
-      sizeBtn.classList.toggle('hidden', Boolean(projectedMode && currentProjectableAvailable));
+    const projBtn = document.getElementById('yt-project-toggle-btn');
+    if (projBtn) {
+      projBtn.classList.toggle('hidden', !currentProjectableAvailable || windowFolded);
+      projBtn.classList.toggle('is-active-proj', screenSyncEnabled);
+      projBtn.setAttribute('aria-pressed', screenSyncEnabled ? 'true' : 'false');
+      projBtn.textContent = screenSyncEnabled ? '🎬 화면연동 ON' : '🎬 화면연동 OFF';
+      projBtn.title = screenSyncEnabled
+        ? '현재 공간 스크린과 플로팅 창에서 동시에 유튜브가 연동됩니다 (클릭 시 스크린 연동 끄기)'
+        : '현재 공간의 대형 스크린 / 벽걸이 TV에도 유튜브 영상을 함께 띄우기';
     }
   }
 
   function openPanel(opts = {}) {
     const panel = document.getElementById('yt-watch-panel');
     if (!panel) return;
-    const wasOpen = isPanelOpen;
     isPanelOpen = true;
     roomYtState.active = true;
+    roomYtState.videoId = sanitizeVideoId(roomYtState.videoId);
+    roomYtState.title = sanitizeTitle(roomYtState.videoId, roomYtState.title);
     getThumbnailImage(roomYtState.videoId);
 
-    const venue = bridge?.getCurrentVenue?.() || 'home';
     if (typeof opts.projectToScreen === 'boolean') {
-      projectedMode = opts.projectToScreen;
-    } else if (venue === 'cinema' && opts.fromCinema !== false && !wasOpen) {
-      projectedMode = true;
+      screenSyncEnabled = opts.projectToScreen;
+    } else if (opts.autoProjectInCinema) {
+      screenSyncEnabled = true;
     }
-    if (opts.autoProjectInCinema && venue === 'cinema') {
-      projectedMode = true;
+
+    if (opts.unfold !== false && windowFolded && opts.keepFolded !== true) {
+      applyWindowFolded(false, false);
     }
-    roomYtState.projected = projectedMode;
 
     panel.classList.remove('hidden');
-    if (projectedMode && (venue === 'cinema' || venue === 'home')) {
-      applyControlsCollapsed(Boolean(opts.collapseControls ?? false), false);
-    } else {
-      clampPanelToViewport();
-    }
+    panel.classList.remove('is-screen-projected'); // Always keep video visible inside floating window too!
+    clampPanelToViewport();
+
     loadYouTubeIframeAPI();
     ensurePlayerMounted();
+    if (screenSyncEnabled && currentProjectableAvailable) {
+      ensureWorldPlayerMounted();
+      syncWorldPlayerWithPrimary(true);
+    }
+    startDriftSyncLoop();
     updatePanelUI();
     bridge?.onStateChanged?.(roomYtState);
   }
 
   function closePanel(stopForRoom = false) {
     const panel = document.getElementById('yt-watch-panel');
-    const frame = document.getElementById('yt-video-frame') || panel?.querySelector('.yt-video-frame');
     if (panel) {
       panel.classList.add('hidden');
-      panel.classList.remove('is-screen-projected');
     }
-    if (frame) {
-      frame.style.transform = '';
-      frame.style.width = '';
-      frame.style.height = `${customVideoHeight}px`;
-    }
-    lastMatrixKey = '';
+    hideWorldScreenStage(true);
+    stopDriftSyncLoop();
     isPanelOpen = false;
-    if (player && typeof player.pauseVideo === 'function') {
+
+    if (player && playerReady && typeof player.pauseVideo === 'function') {
       suppressOutboundUntil = Date.now() + 900;
       try { player.pauseVideo(); } catch (_) {}
     }
@@ -599,24 +823,16 @@
   }
 
   function movePanelTo(panel, left, top) {
-    const isProj = panel.classList.contains('is-screen-projected');
-    const targetBox = isProj ? (panel.querySelector('.yt-remote-shell') || panel) : panel;
-    const bw = targetBox.offsetWidth || 340;
-    const bh = targetBox.offsetHeight || 48;
+    const bw = panel.offsetWidth || (windowFolded ? 276 : 360);
+    const bh = panel.offsetHeight || 46;
     const maxLeft = Math.max(6, window.innerWidth - bw - 6);
     const maxTop = Math.max(6, window.innerHeight - bh - 6);
     const clampedL = Math.round(Math.max(6, Math.min(left, maxLeft)));
     const clampedT = Math.round(Math.max(6, Math.min(top, maxTop)));
-    if (isProj) {
-      panel.style.setProperty('--yt-remote-right', 'auto');
-      panel.style.setProperty('--yt-remote-left', `${clampedL}px`);
-      panel.style.setProperty('--yt-remote-top', `${clampedT}px`);
-    } else {
-      panel.style.right = 'auto';
-      panel.style.bottom = 'auto';
-      panel.style.left = `${clampedL}px`;
-      panel.style.top = `${clampedT}px`;
-    }
+    panel.style.right = 'auto';
+    panel.style.bottom = 'auto';
+    panel.style.left = `${clampedL}px`;
+    panel.style.top = `${clampedT}px`;
   }
 
   function setupDraggableAndResizablePanel() {
@@ -625,17 +841,14 @@
     const gripBtn = document.getElementById('yt-grip-move-btn');
     if (!panel || !handle) return;
 
-    // 1. Modern Web Guidance Compliant Header Dragging (pointer offset + capture + keyboard arrows)
+    // 1. Modern Web Guidance Compliant Header Dragging + Double-Click Header to Fold/Unfold!
     let offsetX = 0, offsetY = 0;
 
     handle.addEventListener('pointerdown', event => {
       const control = event.target.closest('button, input, select, textarea, a');
       if (event.button !== 0 || (control && control !== gripBtn)) return;
 
-      const dragBox = panel.classList.contains('is-screen-projected')
-        ? (panel.querySelector('.yt-remote-shell') || panel)
-        : panel;
-      const rect = dragBox.getBoundingClientRect();
+      const rect = panel.getBoundingClientRect();
       offsetX = event.clientX - rect.left;
       offsetY = event.clientY - rect.top;
       movePanelTo(panel, rect.left, rect.top);
@@ -659,6 +872,11 @@
     handle.addEventListener('pointerup', endHeaderDrag);
     handle.addEventListener('pointercancel', endHeaderDrag);
 
+    handle.addEventListener('dblclick', event => {
+      if (event.target.closest('button, input, select, textarea, a')) return;
+      applyWindowFolded(!windowFolded, true);
+    });
+
     gripBtn?.addEventListener('keydown', e => {
       const step = e.shiftKey ? 40 : 18;
       let dx = 0, dy = 0, dirName = '';
@@ -668,10 +886,7 @@
       if (e.key === 'ArrowDown')  { dy = step;  dirName = '아래쪽'; }
       if (!dx && !dy) return;
       e.preventDefault();
-      const dragBox = panel.classList.contains('is-screen-projected')
-        ? (panel.querySelector('.yt-remote-shell') || panel)
-        : panel;
-      const rect = dragBox.getBoundingClientRect();
+      const rect = panel.getBoundingClientRect();
       movePanelTo(panel, rect.left + dx, rect.top + dy);
       savePanelPrefs(panel);
       announceA11y(`유튜브 창을 ${dirName}으로 이동했습니다.`);
@@ -684,7 +899,7 @@
       const dir = resizer.dataset.ytResize;
 
       resizer.addEventListener('pointerdown', e => {
-        if (e.button !== 0 || panel.classList.contains('is-screen-projected')) return;
+        if (e.button !== 0 || windowFolded) return;
         e.preventDefault();
         e.stopPropagation();
         const rect = panel.getBoundingClientRect();
@@ -716,7 +931,6 @@
         let nextVideoH = startVideoH;
         let nextTop = startTop;
 
-        // Horizontal axis (East / West components of diagonal or edge drag)
         if (dir.includes('e')) {
           const maxRightW = window.innerWidth - startLeft - 6;
           nextW = Math.round(Math.max(MIN_PANEL_W, Math.min(getMaxAllowedWidth(), maxRightW, startW + dx)));
@@ -726,7 +940,6 @@
           nextLeft = Math.round(anchorRight - nextW);
         }
 
-        // Vertical axis (South / North components of diagonal or edge drag)
         if (dir.includes('s')) {
           const maxBottomVideoH = window.innerHeight - startTop - chromeH - 6;
           nextVideoH = Math.round(Math.max(MIN_VIDEO_H, Math.min(MAX_VIDEO_H, maxBottomVideoH, startVideoH + dy)));
@@ -736,12 +949,12 @@
           nextTop = Math.round(anchorBottom - chromeH - nextVideoH);
         }
 
-        // Optional Shift-key 16:9 aspect lock during diagonal corner drag
         if (e.shiftKey && dir.length === 2) {
           nextVideoH = Math.round(Math.max(MIN_VIDEO_H, Math.min(getMaxAllowedVideoHeight(chromeH), nextW * (9 / 16))));
           if (dir.includes('n')) nextTop = Math.round(anchorBottom - chromeH - nextVideoH);
         }
 
+        savedExpandedWidth = nextW;
         panel.style.width = `${nextW}px`;
         panel.style.left = `${nextLeft}px`;
         panel.style.top = `${nextTop}px`;
@@ -751,12 +964,11 @@
         if (sizeBtn) sizeBtn.textContent = `⤢ ${nextW}×${nextVideoH}`;
       });
 
-      // Double-click any corner handle to snap cleanly to 16:9 widescreen!
       resizer.addEventListener('dblclick', e => {
-        if (panel.classList.contains('is-screen-projected')) return;
+        if (windowFolded) return;
         e.preventDefault();
         e.stopPropagation();
-        const curW = panel.offsetWidth || 400;
+        const curW = panel.offsetWidth || savedExpandedWidth || 400;
         const h16x9 = Math.round(curW * (9 / 16));
         applySizeAndPresetUI(curW, h16x9, -1, true);
         bridge?.showToast?.('📐 유튜브 창을 16:9 와이드 비율로 맞췄어요!');
@@ -773,13 +985,15 @@
       resizer.addEventListener('pointercancel', finishResize);
     });
 
-    window.addEventListener('resize', clampPanelToViewport);
+    window.addEventListener('resize', clampPanelToViewport, { passive: true });
   }
 
   window.CoupleYouTube = {
     PRESETS,
     init(bridgeConfig) {
       bridge = bridgeConfig;
+      roomYtState.videoId = sanitizeVideoId(roomYtState.videoId);
+      roomYtState.title = sanitizeTitle(roomYtState.videoId, roomYtState.title);
       getThumbnailImage(roomYtState.videoId);
 
       const presetWrap = document.getElementById('yt-preset-chips');
@@ -805,19 +1019,28 @@
           bridge?.showToast?.('유효한 유튜브 링크(watch?v= 또는 youtu.be/)를 붙여넣어 주세요!');
           return;
         }
+        if (BROKEN_VIDEO_IDS.has(vid)) {
+          bridge?.showToast?.('종료된 스트림 링크예요. 다른 유튜브 링크나 추천 채널을 선택해 주세요!');
+          return;
+        }
         if (inp) inp.value = '';
         selectVideo(vid, '유튜브 공유 영상');
       });
 
+      document.getElementById('yt-fold-window-btn')?.addEventListener('click', () => {
+        applyWindowFolded(!windowFolded, true);
+      });
+
       document.getElementById('yt-project-toggle-btn')?.addEventListener('click', () => {
-        setProjectedMode(!projectedMode, true, true);
+        setProjectedMode(!screenSyncEnabled, true, true);
       });
 
       document.getElementById('yt-resync-btn')?.addEventListener('click', () => {
         broadcastLocalPlayerState(null);
         roomYtState.active = true;
+        syncWorldPlayerWithPrimary(true);
         bridge?.sendPacket?.({ kind: 'yt_sync', state: { ...roomYtState }, invite: true });
-        bridge?.showToast?.('📺 연인 화면과 유튜브 재생 위치·창을 동기화했어요!');
+        bridge?.showToast?.('📺 연인 화면 및 공간 스크린 재생 위치를 동기화했어요!');
       });
 
       document.getElementById('yt-invite-partner-btn')?.addEventListener('click', () => {
@@ -831,10 +1054,6 @@
       });
 
       document.getElementById('yt-pip-toggle-btn')?.addEventListener('click', () => {
-        if (projectedMode && currentProjectableAvailable) {
-          setProjectedMode(false, true, false);
-          return;
-        }
         const nextIdx = (sizePresetIdx + 1) % SIZE_PRESETS.length;
         const preset = SIZE_PRESETS[nextIdx];
         applyControlsCollapsed(preset.hideControls, false);
@@ -853,35 +1072,51 @@
 
     open: openPanel,
     close: closePanel,
+    fold: applyWindowFolded,
+    isFolded: () => windowFolded,
     setProjectedMode,
     syncProjectedScreenQuad,
     getThumbnailImage,
     toggle(opts = {}) {
-      if (isPanelOpen) closePanel(false);
-      else openPanel(opts);
+      if (isPanelOpen) {
+        if (windowFolded) applyWindowFolded(false, true);
+        else closePanel(false);
+      } else {
+        openPanel(opts);
+      }
     },
     isActive() {
       return Boolean(roomYtState.active && (isPanelOpen || roomYtState.playing));
     },
     isProjected() {
-      return Boolean(isPanelOpen && projectedMode && currentProjectableAvailable);
+      return Boolean(isPanelOpen && roomYtState.active && screenSyncEnabled && currentProjectableAvailable);
     },
     getSnapshot() {
       return {
         ...roomYtState,
         isPanelOpen,
-        projected: Boolean(isPanelOpen && projectedMode && currentProjectableAvailable),
-        estimatedTime: getEstimatedRemoteTime()
+        windowFolded,
+        projected: Boolean(isPanelOpen && roomYtState.active && screenSyncEnabled && currentProjectableAvailable),
+        estimatedTime: getAuthoritativePlaybackTime()
       };
     },
     serializeMeta() {
-      return { ...roomYtState };
+      return {
+        ...roomYtState,
+        videoId: sanitizeVideoId(roomYtState.videoId),
+        title: sanitizeTitle(roomYtState.videoId, roomYtState.title)
+      };
     },
     applyRemoteMeta(meta) {
       if (!meta || !meta.videoId) return;
       if ((meta.updatedAt || 0) <= (roomYtState.updatedAt || 0) && roomYtState.updatedAt !== 0) return;
-      roomYtState = { ...roomYtState, ...meta };
-      if (typeof meta.projected === 'boolean') projectedMode = meta.projected;
+      const cleanId = sanitizeVideoId(meta.videoId);
+      roomYtState = {
+        ...roomYtState,
+        ...meta,
+        videoId: cleanId,
+        title: sanitizeTitle(cleanId, meta.title)
+      };
       getThumbnailImage(roomYtState.videoId);
       updatePanelUI();
       if (isPanelOpen) applyRoomStateToPlayer(false);
@@ -889,15 +1124,20 @@
     },
     onPacket(pkt) {
       if (!pkt || pkt.kind !== 'yt_sync' || !pkt.state) return;
-      roomYtState = { ...roomYtState, ...pkt.state };
-      if (typeof pkt.state.projected === 'boolean') projectedMode = pkt.state.projected;
+      const cleanId = sanitizeVideoId(pkt.state.videoId);
+      roomYtState = {
+        ...roomYtState,
+        ...pkt.state,
+        videoId: cleanId,
+        title: sanitizeTitle(cleanId, pkt.state.title)
+      };
       getThumbnailImage(roomYtState.videoId);
       if (!roomYtState.active) {
         if (isPanelOpen) closePanel(false);
         return;
       }
       if (pkt.invite && !isPanelOpen) {
-        openPanel({ projectToScreen: projectedMode });
+        openPanel({ keepFolded: false });
         bridge?.showToast?.(`📺 ${roomYtState.updatedBy || '연인'}님이 유튜브 영상을 함께 틀었어요!`);
       }
       if (isPanelOpen) {

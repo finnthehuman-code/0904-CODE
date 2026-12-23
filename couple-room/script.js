@@ -7,6 +7,22 @@
 (() => {
   'use strict';
 
+  // Universal Canvas roundRect Fallback for Legacy Mobile WebViews (Zero runtime TypeError!)
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+      const rVal = Array.isArray(radii) ? Number(radii[0] || 0) : Number(radii || 0);
+      const r = Math.max(0, Math.min(rVal, Math.abs(w) * 0.5, Math.abs(h) * 0.5));
+      this.moveTo(x + r, y);
+      this.arcTo(x + w, y, x + w, y + h, r);
+      this.arcTo(x + w, y + h, x, y + h, r);
+      this.arcTo(x, y + h, x, y, r);
+      this.arcTo(x, y, x + w, y, r);
+      this.closePath();
+      return this;
+    };
+  }
+  const sharedUtf8Decoder = typeof TextDecoder !== 'undefined' ? new TextDecoder() : null;
+
   // --------------------------------------------------------------------------
   // 1. Constants, Metadata & Pixel-Verified Isometric Room Geometry (809x711 UV)
   // --------------------------------------------------------------------------
@@ -2891,12 +2907,8 @@
       const activeGame = window.CoupleArcade?.getActiveGame?.() || 'gomoku';
 
       drawInIsoQuad(TV_SCREEN_QUAD, 160, 100, (w, h) => {
-        if (ytProjected) {
-          // Live YouTube <iframe> is projected directly onto TV_SCREEN_QUAD via CSS matrix3d!
-          ctx.fillStyle = '#020617';
-          ctx.fillRect(0, 0, w, h);
-        } else if (ytActive) {
-          // Floating Window Mode: Render Live YouTube Video Thumbnail + Synced Progress Bar on Wall TV!
+        if (ytActive) {
+          // Render Live YouTube Video Thumbnail (also serves as zero-flicker poster under #yt-world-screen-stage!)
           ctx.fillStyle = '#090d16';
           ctx.fillRect(0, 0, w, h);
 
@@ -2914,18 +2926,19 @@
             ctx.fillRect(0, 0, w, h);
           }
 
-          // Sleek dark lower gradient + synced red YouTube progress bar
-          const vig = ctx.createLinearGradient(0, h * 0.5, 0, h);
-          vig.addColorStop(0, 'rgba(2, 6, 23, 0)');
-          vig.addColorStop(1, 'rgba(2, 6, 23, 0.85)');
-          ctx.fillStyle = vig;
-          ctx.fillRect(0, h * 0.5, w, h * 0.5);
+          if (!ytProjected) {
+            const vig = ctx.createLinearGradient(0, h * 0.5, 0, h);
+            vig.addColorStop(0, 'rgba(2, 6, 23, 0)');
+            vig.addColorStop(1, 'rgba(2, 6, 23, 0.85)');
+            ctx.fillStyle = vig;
+            ctx.fillRect(0, h * 0.5, w, h * 0.5);
 
-          ctx.fillStyle = 'rgba(255,255,255,0.26)';
-          ctx.fillRect(10, h - 7, w - 20, 2.6);
-          const ytProg = ytSnap?.playing ? (((ytSnap.estimatedTime || 0) % 180) / 180) : 0.35;
-          ctx.fillStyle = '#ef4444';
-          ctx.fillRect(10, h - 7, (w - 20) * ytProg, 2.6);
+            ctx.fillStyle = 'rgba(255,255,255,0.26)';
+            ctx.fillRect(10, h - 7, w - 20, 2.6);
+            const ytProg = ytSnap?.playing ? (((ytSnap.estimatedTime || 0) % 180) / 180) : 0.35;
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(10, h - 7, (w - 20) * ytProg, 2.6);
+          }
         } else if (activeGame === 'volleyball') {
           // Live Mini Beach Volleyball Preview on Wall TV!
           const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
@@ -5204,7 +5217,16 @@
     fridge: '📌 냉장고 포스트잇',
     floor_lamp: '🕯️ 노란 무드등 켜기/끄기'
   };
-  const proxDomCache = { el: null, lblEl: null, hidden: true, x: -9999, y: -9999, text: '', spot: null };
+  const proxDomCache = { el: null, lblEl: null, hidden: true, x: -9999, y: -9999, text: '', spot: null, dlgCheckAt: 0, dlgOpen: false };
+
+  function isAnyModalDialogOpenFast() {
+    const now = performance.now();
+    if (now - proxDomCache.dlgCheckAt > 120) {
+      proxDomCache.dlgCheckAt = now;
+      proxDomCache.dlgOpen = Boolean(document.querySelector('dialog[open]'));
+    }
+    return proxDomCache.dlgOpen;
+  }
 
   function findCurrentProximitySpot() {
     const me = getMe();
@@ -5250,7 +5272,7 @@
     const spot = findCurrentProximitySpot();
     proxDomCache.spot = spot;
 
-    if (!spot || document.querySelector('dialog[open]')) {
+    if (!spot || isAnyModalDialogOpenFast()) {
       if (!proxDomCache.hidden) {
         el.classList.add('hidden');
         proxDomCache.hidden = true;
@@ -5367,8 +5389,10 @@
       compassCache.txt = label;
       compassCache.txtEl.textContent = label;
     }
-    if (compassCache.arrowEl) {
-      compassCache.arrowEl.style.transform = `rotate(${Math.round((ang * 180) / Math.PI)}deg)`;
+    const deg = Math.round((ang * 180) / Math.PI);
+    if (compassCache.arrowEl && compassCache.deg !== deg) {
+      compassCache.deg = deg;
+      compassCache.arrowEl.style.transform = `rotate(${deg}deg)`;
     }
     if (compassCache.x !== cxClamped || compassCache.y !== cyClamped) {
       compassCache.x = cxClamped;
@@ -5407,7 +5431,12 @@
   }
 
   function renderFrame(nowMs) {
-    const dt = nowMs - lastFrameTime;
+    if (document.hidden) {
+      lastFrameTime = nowMs;
+      requestAnimationFrame(renderFrame);
+      return;
+    }
+    const dt = Math.min(50, Math.max(0, nowMs - lastFrameTime));
     lastFrameTime = nowMs;
 
     updatePhysics(dt, nowMs);
@@ -7010,7 +7039,7 @@
     mqttClient.on('message', (topic, buf) => {
       let data = null;
       try {
-        const str = new TextDecoder().decode(buf);
+        const str = sharedUtf8Decoder ? sharedUtf8Decoder.decode(buf) : String(buf || '');
         if (!str) return;
         data = JSON.parse(str);
       } catch (_) { return; }
@@ -7218,7 +7247,7 @@
       showToast,
       onStateChanged: ytState => {
         if (ytState?.active) state.tvOn = true;
-        window.CoupleVenues?.onPacket?.({ kind: 'noop' });
+        window.CoupleVenues?.refreshActionBar?.();
       }
     });
 

@@ -3494,12 +3494,8 @@
     ctx.closePath();
     ctx.clip();
 
-    if (ytProjected) {
-      // Live YouTube <iframe> sits directly over this exact 3D quad via CSS matrix3d homography!
-      ctx.fillStyle = '#020617';
-      ctx.fill();
-    } else if (ytActive) {
-      // Floating Window Mode: Render Live YouTube Video Thumbnail in Full 3D Perspective (Zero Skew Gap!)
+    if (ytActive) {
+      // Render Live YouTube Video Thumbnail in Full 3D Perspective (also acts as seamless poster under #yt-world-screen-stage!)
       ctx.fillStyle = '#090d16';
       ctx.fill();
       const thumbImg = window.CoupleYouTube?.getThumbnailImage?.(ytSnap?.videoId);
@@ -3507,35 +3503,32 @@
         drawPerspectiveImageQuad(ctx, thumbImg, tl, tr, br, bl, 14);
       }
 
-      // Subtle lower vignette + Live Sync Title & Progress Bar inside screen bezel
-      const vig = ctx.createLinearGradient(0, tl.y, 0, br.y);
-      vig.addColorStop(0, 'rgba(2, 6, 23, 0.18)');
-      vig.addColorStop(0.62, 'rgba(2, 6, 23, 0.10)');
-      vig.addColorStop(1, 'rgba(2, 6, 23, 0.86)');
-      ctx.fillStyle = vig;
-      ctx.fill();
+      if (!ytProjected) {
+        // Subtle lower vignette + Live Sync Progress Bar when screen mirror is toggled off
+        const vig = ctx.createLinearGradient(0, tl.y, 0, br.y);
+        vig.addColorStop(0, 'rgba(2, 6, 23, 0.18)');
+        vig.addColorStop(0.62, 'rgba(2, 6, 23, 0.10)');
+        vig.addColorStop(1, 'rgba(2, 6, 23, 0.86)');
+        ctx.fillStyle = vig;
+        ctx.fill();
 
-      // Perspective-aligned progress bar & LIVE badge along bottom screen edge
-      const barT = 0.90;
-      const pL = { x: tl.x + (bl.x - tl.x) * barT, y: tl.y + (bl.y - tl.y) * barT };
-      const pR = { x: tr.x + (br.x - tr.x) * barT, y: tr.y + (br.y - tr.y) * barT };
-      const inL = { x: pL.x + (pR.x - pL.x) * 0.06, y: pL.y + (pR.y - pL.y) * 0.06 };
-      const inR = { x: pL.x + (pR.x - pL.x) * 0.94, y: pL.y + (pR.y - pL.y) * 0.94 };
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(inL.x, inL.y); ctx.lineTo(inR.x, inR.y); ctx.stroke();
+        const barT = 0.90;
+        const pL = { x: tl.x + (bl.x - tl.x) * barT, y: tl.y + (bl.y - tl.y) * barT };
+        const pR = { x: tr.x + (br.x - tr.x) * barT, y: tr.y + (br.y - tr.y) * barT };
+        const inL = { x: pL.x + (pR.x - pL.x) * 0.06, y: pL.y + (pR.y - pL.y) * 0.06 };
+        const inR = { x: pL.x + (pR.x - pL.x) * 0.94, y: pL.y + (pR.y - pL.y) * 0.94 };
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(inL.x, inL.y); ctx.lineTo(inR.x, inR.y); ctx.stroke();
 
-      const prog = ytSnap?.playing ? (((ytSnap.estimatedTime || 0) % 180) / 180) : 0.35;
-      ctx.strokeStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.moveTo(inL.x, inL.y);
-      ctx.lineTo(inL.x + (inR.x - inL.x) * prog, inL.y + (inR.y - inL.y) * prog);
-      ctx.stroke();
-
-      const midX = (tl.x + tr.x + br.x + bl.x) * 0.25;
-      const midY = (tl.y + tr.y + br.y + bl.y) * 0.25;
-      drawFourPointStar(ctx, midX, midY, 7 + Math.sin(nowMs * 0.006) * 1.5, '#ffffff', 0.85);
+        const prog = ytSnap?.playing ? (((ytSnap.estimatedTime || 0) % 180) / 180) : 0.35;
+        ctx.strokeStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(inL.x, inL.y);
+        ctx.lineTo(inL.x + (inR.x - inL.x) * prog, inL.y + (inR.y - inL.y) * prog);
+        ctx.stroke();
+      }
     } else {
       // Idle Cinema Mode: Preserve venue_cinema.jpg's gorgeous studio-painted twilight cloudscape screen!
       // Add only delicate color-grade film wash, twinkling stars & subtle cinema glass sheen!
@@ -6151,10 +6144,10 @@
       return;
     }
     if (actionId === 'cinema_youtube') {
-      window.CoupleYouTube?.open?.({ projectToScreen: true, collapseControls: false });
+      window.CoupleYouTube?.open?.({ projectToScreen: true, unfold: true });
       window.CoupleYouTube?.setProjectedMode?.(true, false, true);
       bridge.playSfx('switch');
-      bridge.showToast('🎬 루프탑 대형 스크린에 유튜브를 직접 영사합니다! (상단 [🪟 자유 창]으로 대각선 창 분리 가능)');
+      bridge.showToast('🎬 대형 스크린과 플로팅 창에 유튜브가 동시에 연동됩니다! ([➖ 접기]로 창을 접어둘 수도 있어요)');
       return;
     }
     if (actionId === 'cinema_wine') {
@@ -7301,6 +7294,7 @@
     getCurrentVenue: () => currentVenue,
     getDef,
     isHome: () => currentVenue === 'home',
+    refreshActionBar: renderVenueActionBarUI,
     getProjectableScreenQuad(roomRect) {
       if (currentVenue !== 'cinema' || !roomRect) return null;
       return CINEMA_SCREEN_QUAD.map(pt => ({

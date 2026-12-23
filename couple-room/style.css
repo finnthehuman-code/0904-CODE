@@ -3029,52 +3029,76 @@ body[data-lighting="night"] .ai-inline-btn {
   pointer-events: none !important;
 }
 
-/* 3D In-World Screen Projection Mode (Rooftop Cinema Screen & Home Room Wall TV) */
-.yt-watch-panel.is-screen-projected {
-  position: static;
-  width: auto !important;
-  min-width: 0;
-  max-width: none;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  pointer-events: none;
-}
-
-.yt-watch-panel.is-screen-projected .yt-remote-shell {
-  position: fixed;
-  left: var(--yt-remote-left, auto);
-  right: var(--yt-remote-right, 146px);
-  top: var(--yt-remote-top, 78px);
-  z-index: 42;
-  width: min(392px, calc(100vw - 24px));
-  border-radius: 16px;
-  background: rgba(15, 23, 42, 0.92);
-  border: 1px solid rgba(56, 189, 248, 0.36);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  pointer-events: auto;
-}
-
-.yt-watch-panel.is-screen-projected .yt-video-frame {
+/* Simultaneous 3D In-World Screen Mirror + Foldable Floating YouTube Window (v20) */
+.yt-world-screen-stage {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 3;
+  width: 640px;
+  height: 360px;
   border-radius: 2px;
   overflow: hidden;
+  background: #020617;
   transform-origin: 0 0;
-  will-change: transform;
-  box-shadow: 0 0 26px rgba(56, 189, 248, 0.24);
-  pointer-events: auto;
+  pointer-events: none;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.20);
 }
 
-.yt-watch-panel.is-screen-projected .yt-resize-edge,
-.yt-watch-panel.is-screen-projected .yt-resize-corner {
+.yt-world-screen-stage iframe,
+#yt-world-screen-mount {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.yt-watch-panel.is-window-folded {
+  width: 284px !important;
+  min-width: 236px;
+  border-radius: 999px;
+}
+
+.yt-watch-panel.is-window-folded .yt-remote-shell {
+  border-radius: 999px;
+}
+
+.yt-watch-panel.is-window-folded .yt-panel-header {
+  padding: 7px 11px;
+}
+
+.yt-watch-panel.is-window-folded .yt-controls-body,
+.yt-watch-panel.is-window-folded .yt-resize-edge,
+.yt-watch-panel.is-window-folded .yt-resize-corner,
+.yt-watch-panel.is-window-folded #yt-toggle-controls-btn,
+.yt-watch-panel.is-window-folded #yt-pip-toggle-btn,
+.yt-watch-panel.is-window-folded #yt-project-toggle-btn {
   display: none !important;
+}
+
+/* Keep iframe 2x2px & composited (NOT display:none!) so YouTube audio & playback stay 100% alive while folded! */
+.yt-watch-panel.is-window-folded .yt-video-frame {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2px !important;
+  height: 2px !important;
+  opacity: 0.001;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.yt-fold-btn {
+  background: rgba(56, 189, 248, 0.18) !important;
+  border: 1px solid rgba(56, 189, 248, 0.36) !important;
+  color: #e0f2fe !important;
+}
+
+.yt-fold-btn.is-folded-pill {
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  border-color: #7dd3fc !important;
+  color: #ffffff !important;
 }
 
 .yt-panel-header {

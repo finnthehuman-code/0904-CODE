@@ -6,13 +6,14 @@
   <title>우리만의 방 · 실시간 커플 스페이스</title>
   <meta name="description" content="마우스 클릭으로 움직이고 말풍선·카톡·스킨십·유튜브·음악·단어장을 함께 즐기는 실시간 커플 룸">
   <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body data-lighting="day">
   <div class="app-shell" id="app-shell">
@@ -376,8 +377,9 @@
             <span class="yt-sync-status" id="yt-sync-status-label">⏸ 대기</span>
           </div>
           <div class="yt-header-actions">
-            <button type="button" class="yt-mini-action yt-project-btn hidden" id="yt-project-toggle-btn" aria-pressed="false" title="루프탑 시네마 대형 스크린 / 우리 방 벽걸이 TV에 직접 영사">🎬 스크린 영사</button>
-            <button type="button" class="yt-mini-action" id="yt-toggle-controls-btn" aria-expanded="true" title="링크 입력창 및 추천 채널 접기/펼치기">🔼 접기</button>
+            <button type="button" class="yt-mini-action yt-fold-btn" id="yt-fold-window-btn" aria-expanded="true" title="유튜브 창 작게 접어두기 (소리와 공간 스크린 연동은 계속 유지됩니다!)">➖ 접기</button>
+            <button type="button" class="yt-mini-action yt-project-btn hidden" id="yt-project-toggle-btn" aria-pressed="true" title="루프탑 시네마 대형 스크린 / 우리 방 벽걸이 TV 동시 연동">🎬 화면연동 ON</button>
+            <button type="button" class="yt-mini-action" id="yt-toggle-controls-btn" aria-expanded="true" title="링크 입력창 및 추천 채널 접기/펼치기">🔼 링크접기</button>
             <button type="button" class="yt-mini-action hidden" id="yt-invite-partner-btn" title="연인 화면에도 유튜브 창 띄우기">연인 호출</button>
             <button type="button" class="yt-mini-action" id="yt-resync-btn" title="연인 화면에도 유튜브를 띄우고 현재 재생 위치를 즉시 동기화">🔄 싱크</button>
             <button type="button" class="yt-mini-action" id="yt-pip-toggle-btn" title="창 크기 전환 (미니 / 기본 / 와이드 / 시네마 · 네 모서리 대각선 드래그로 자유 조절)">⤢ 기본</button>
@@ -426,6 +428,9 @@
     <!-- Main Interactive Room Stage -->
     <main class="room-stage" id="room-stage">
       <canvas id="room-canvas"></canvas>
+      <div class="yt-world-screen-stage hidden" id="yt-world-screen-stage" aria-hidden="true">
+        <div id="yt-world-screen-mount"></div>
+      </div>
       <canvas id="ephemeral-doodle-canvas" aria-label="실시간 화면 일시 낙서 레이어"></canvas>
 
       <!-- Crisp DOM Overlay for Character Speech Bubbles, Name Tags & Contextual Menus -->
@@ -1731,12 +1736,12 @@
 
   <!-- Realtime WebSocket MQTT, Music, YouTube Watch Party, AI Hub, Doodle, Venues & Multiplayer Arcade Engines -->
   <script src="mqtt.min.js"></script>
-  <script src="music.js?v=19" defer></script>
-  <script src="youtube_sync.js?v=19" defer></script>
-  <script src="ai_hub.js?v=19" defer></script>
-  <script src="arcade.js?v=19" defer></script>
-  <script src="doodle.js?v=19" defer></script>
-  <script src="venues.js?v=19" defer></script>
-  <script src="script.js?v=19" defer></script>
+  <script src="music.js?v=20" defer></script>
+  <script src="youtube_sync.js?v=20" defer></script>
+  <script src="ai_hub.js?v=20" defer></script>
+  <script src="arcade.js?v=20" defer></script>
+  <script src="doodle.js?v=20" defer></script>
+  <script src="venues.js?v=20" defer></script>
+  <script src="script.js?v=20" defer></script>
 </body>
 </html>

@@ -1,17 +1,29 @@
 /* ==========================================================================
-   Couple Room & Open-World Date App — PWA Service Worker (sw.js v19)
+   Couple Room & Open-World Date App — PWA Service Worker (sw.js v20)
    - Network-First for HTML / JS / CSS / Manifest (instant updates, zero stale code)
-   - Stale-While-Revalidate for Studio Image Assets (0ms map/sprite transitions)
+   - Stale-While-Revalidate + Quota Cap for Studio Image Assets (0ms transitions)
    ========================================================================== */
 
-const CACHE_STATIC = 'couple-room-code-v19';
-const CACHE_ASSETS = 'couple-room-assets-v19';
+const CACHE_STATIC = 'couple-room-code-v20';
+const CACHE_ASSETS = 'couple-room-assets-v20';
+const MAX_ASSET_ENTRIES = 150;
 
 const CORE_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest'
 ];
+
+async function trimCache(cache, maxItems) {
+  try {
+    const keys = await cache.keys();
+    if (keys.length <= maxItems) return;
+    const excess = keys.length - maxItems;
+    for (let i = 0; i < excess; i++) {
+      await cache.delete(keys[i]);
+    }
+  } catch (_) {}
+}
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -44,12 +56,13 @@ self.addEventListener('fetch', event => {
     /\.(?:png|jpe?g|webp|gif|svg|ico)$/i.test(url.pathname);
 
   if (isAssetImage) {
-    // Stale-While-Revalidate for HD sprites & map backgrounds
     event.respondWith(
       caches.open(CACHE_ASSETS).then(async cache => {
         const cached = await cache.match(req);
         const networkFetch = fetch(req).then(res => {
-          if (res && res.ok) cache.put(req, res.clone());
+          if (res && res.ok) {
+            cache.put(req, res.clone()).then(() => trimCache(cache, MAX_ASSET_ENTRIES)).catch(() => {});
+          }
           return res;
         }).catch(() => cached);
         return cached || networkFetch;
@@ -58,7 +71,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Network-First for HTML, JS, CSS, and WebManifest so new deployments take effect immediately
   event.respondWith(
     fetch(req)
       .then(res => {
