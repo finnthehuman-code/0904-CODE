@@ -3784,6 +3784,47 @@
       ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath(); ctx.arc(-1.6 * s, -0.5 * s, 1.2 * s, 0, Math.PI * 2); ctx.fill();
+    } else if (prop === 'handbell') {
+      // Swinging Golden Christmas Carol Handbell with Crimson Velvet Bow!
+      const ring = Math.sin(nowMs * 0.024) * 0.28;
+      ctx.save();
+      ctx.rotate(ring);
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath(); ctx.roundRect(-1.4 * s, -8.8 * s, 2.8 * s, 4.4 * s, 1.2 * s); ctx.fill();
+      const bg = ctx.createLinearGradient(-5 * s, 0, 5 * s, 0);
+      bg.addColorStop(0, '#f59e0b');
+      bg.addColorStop(0.5, '#fef08a');
+      bg.addColorStop(1, '#d97706');
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-2.8 * s, -4.6 * s);
+      ctx.quadraticCurveTo(-4.8 * s, 1.5 * s, -6.0 * s, 3.5 * s);
+      ctx.lineTo(6.0 * s, 3.5 * s);
+      ctx.quadraticCurveTo(4.8 * s, 1.5 * s, 2.8 * s, -4.6 * s);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(0, -4.6 * s, 2.2 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath(); ctx.arc(0, 4.3 * s, 1.6 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (prop === 'xmasgift') {
+      // Luxury Crimson & Gold Satin-Ribbon Christmas Eve Gift Box!
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.roundRect(-5.6 * s, -3.5 * s, 11.2 * s, 9.2 * s, 1.8 * s); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(-1.4 * s, -3.5 * s, 2.8 * s, 9.2 * s);
+      ctx.fillRect(-5.6 * s, 0.2 * s, 11.2 * s, 2.4 * s);
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(-2.4 * s, -4.8 * s, 2.6 * s, 1.5 * s, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(2.4 * s, -4.8 * s, 2.6 * s, 1.5 * s, 0.35, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
     }
     ctx.restore();
   }

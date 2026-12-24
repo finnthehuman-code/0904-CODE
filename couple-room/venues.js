@@ -37,6 +37,7 @@
   const ASSET_HORSE_WHITE     = 'assets/ride_horse_white.png?v=17';
   const ASSET_HORSE_PINK      = 'assets/ride_horse_pink.png?v=17';
   const ASSET_TEACUP_DECK     = 'assets/ride_teacup_deck.png?v=17';
+  const ASSET_RUDOLPH_SLEIGH  = 'assets/xmas_rudolph_sleigh.png?v=26';
 
   const VENUE_DEFS = {
     home: {
@@ -54,7 +55,7 @@
       icon: '⛲',
       name: '중앙 데이트 광장',
       shortName: '데이트 광장',
-      desc: '물줄기가 솟구치는 분수대와 비둘기·파랑새 광장! 43곳의 데이트 명소로 이어지는 오픈월드 허브',
+      desc: '물줄기가 솟구치는 분수대와 비둘기·파랑새 광장! 44곳의 데이트 명소로 이어지는 오픈월드 허브',
       tag: '오픈월드 광장 허브',
       img: 'assets/venue_plaza.jpg',
       isWide: true,
@@ -64,6 +65,7 @@
       spawnBoy:  { u: 0.54, v: 0.63 },
       bounds: { minU: 0.06, maxU: 0.94, minV: 0.20, maxV: 0.94 },
       hotspots: [
+        { id: 'portal_xmastree',    label: '🌟 해피빌 로열 크리스마스 대형 트리 광장 입장!', hitU: 0.503, hitV: 0.215, hitR: 0.060, portalTo: 'xmastree', badge: '🎄 대형 트리광장' },
         { id: 'portal_cafe',        label: '☕ 감성 테라스 카페로 들어가기',        hitU: 0.114, hitV: 0.342, hitR: 0.058, portalTo: 'cafe',        badge: '☕ 감성 카페' },
         { id: 'portal_zoo',         label: '🦁 사파리 & 힐링 동물원 입장',         hitU: 0.302, hitV: 0.295, hitR: 0.056, portalTo: 'zoo',         badge: '🦁 사파리 동물원' },
         { id: 'portal_park',        label: '🌳 벚꽃 호수공원으로 산책 가기',       hitU: 0.442, hitV: 0.238, hitR: 0.056, portalTo: 'park',        badge: '🌳 호수공원' },
@@ -1233,6 +1235,36 @@
         { id: 'pottery_reset',     label: '🔄 새 도자기 다시 빚기' },
         { id: 'photobooth',        label: '📸 도자기공방 네컷' }
       ]
+    },
+    xmastree: {
+      id: 'xmastree',
+      icon: '🌟',
+      name: '해피빌 로열 크리스마스 대형 트리 광장',
+      shortName: '크리스마스 트리광장',
+      desc: '오로라 밤하늘 아래 25m 로열 자이언트 크리스마스 트리! 시네마틱 트리 점등식과 직접 달아보는 오너먼트·소원카드, 하늘을 나는 루돌프 썰매와 5음계 캐롤 종각을 즐겨요!',
+      tag: '스페셜 크리스마스 · 그랜드 점등식 & 오너먼트 꾸미기 & 하늘썰매',
+      img: 'assets/venue_xmastree.jpg?v=26',
+      isWide: true,
+      defaultZoom: 1.28,
+      charScale: 0.194,
+      spawnGirl: { u: 0.45, v: 0.88 },
+      spawnBoy:  { u: 0.55, v: 0.88 },
+      bounds: { minU: 0.08, maxU: 0.92, minV: 0.69, maxV: 0.95 },
+      hotspots: [
+        { id: 'xmas_star_topper',    label: '🌟 베들레헴 황금별 · 시네마틱 그랜드 트리 점등식 시작!',     hitU: 0.500, hitV: 0.105, hitR: 0.072, walkU: 0.500, walkV: 0.840, action: 'xmas_lighting_ceremony' },
+        { id: 'xmas_gift_pedestal',  label: '🎁 트리 아래 크리스마스 이브 시크릿 선물상자 열기!',         hitU: 0.500, hitV: 0.728, hitR: 0.102, walkU: 0.500, walkV: 0.832, action: 'xmas_secret_gift' },
+        { id: 'xmas_bell_pavilion',  label: '🔔 5음계 황금 캐롤 종각 · 크리스마스 캐롤 핸드벨 합주!',     hitU: 0.203, hitV: 0.625, hitR: 0.095, walkU: 0.225, walkV: 0.775, action: 'xmas_carol_bells' },
+        { id: 'xmas_snowglobe_dome', label: '🔮 크리스탈 스노우글로브 포토돔 벨벳 커플 소파에 나란히 앉기!', hitU: 0.832, hitV: 0.688, hitR: 0.096, seats: [{ u: 0.812, v: 0.706, pose: 'sit_chair', facing: -1 }, { u: 0.852, v: 0.714, pose: 'sit_chair', facing: -1 }] },
+        { id: 'xmas_cocoa_brazier',  label: '☕ 장작 화로 옆 마시멜로 핫초코 & 온기 나누기',              hitU: 0.892, hitV: 0.768, hitR: 0.072, walkU: 0.815, walkV: 0.795, action: 'xmas_cocoa_toast' }
+      ],
+      quickActions: [
+        { id: 'xmas_lighting_ceremony', label: '✨ 그랜드 트리 점등식!' },
+        { id: 'xmas_decorate_mode',     label: '🎀 트리 오너먼트 달기' },
+        { id: 'xmas_sleigh_toggle',     label: '🦌 루돌프 하늘썰매!' },
+        { id: 'xmas_carol_bells',       label: '🔔 캐롤 핸드벨 합주' },
+        { id: 'xmas_secret_gift',       label: '🎁 이브 선물교환!' },
+        { id: 'xmas_light_palette',     label: '🌈 트리 조명테마 전환' }
+      ]
     }
   };
 
@@ -1626,6 +1658,117 @@
   let potteryKilnStartedAt = 0;
   let potteryMusicBoxUntil = 0;
 
+  // ==========================================================================
+  // v26: AAA GRAND CHRISTMAS TREE SANCTUARY STATE (xmastree)
+  //      - 64-Bulb 7-Tier Spiral Illumination + 5.2s Cinematic Lighting Ceremony
+  //      - Direct-Click 8-Type Cel-Shaded Ornament & Couple Wish-Card Decorator
+  //      - Free-Flying Steerable Rudolph Santa Sleigh (assets/xmas_rudolph_sleigh.png)
+  //      - Playable 5-Bell Golden Carol Pavilion + Crystal Snowglobe + Secret Gifts
+  // ==========================================================================
+  const XMAS_LIGHT_PALETTES = [
+    { name: '✨ 로열 샴페인 골드',     cols: ['#fef08a', '#fde047', '#fed7aa', '#ffffff'] },
+    { name: '🎄 클래식 루비·에메랄드', cols: ['#ef4444', '#4ade80', '#fde047', '#ffffff'] },
+    { name: '❄️ 프로즌 아이스 크리스탈', cols: ['#38bdf8', '#e0f2fe', '#c084fc', '#ffffff'] },
+    { name: '💖 로맨틱 핑크 하트',     cols: ['#f472b6', '#fda4af', '#fef08a', '#fbcfe8'] },
+    { name: '🌈 캐롤 레인보우 심포니', cols: ['#f43f5e', '#fb923c', '#fde047', '#4ade80', '#38bdf8', '#c084fc'] }
+  ];
+
+  // Precomputed 64 Garland Fairy Bulbs following the exact 7 garland drapes of venue_xmastree.jpg
+  const XMAS_TREE_BULBS = (() => {
+    const arr = [];
+    const tiers = 7;
+    for (let t = 0; t < tiers; t++) {
+      const frac = t / (tiers - 1); // 0 top .. 1 bottom
+      const baseV = 0.165 + frac * 0.475;
+      const halfSpan = 0.022 + frac * 0.098;
+      const count = 6 + Math.round(frac * 6);
+      for (let i = 0; i < count; i++) {
+        const s = count > 1 ? (i / (count - 1)) * 2 - 1 : 0; // -1 .. +1
+        const sag = (1 - s * s) * (0.012 + frac * 0.014);
+        arr.push({
+          u: 0.500 + s * halfSpan,
+          v: baseV + sag,
+          tier: t,
+          idx: arr.length
+        });
+      }
+    }
+    return arr;
+  })();
+
+  const XMAS_ORNAMENT_TYPES = [
+    { id: 'ruby_heart',     name: '🔴 루비 하트 볼' },
+    { id: 'gold_star',      name: '🌟 황금 베들레헴 별' },
+    { id: 'gingerbread',    name: '🍪 진저브레드 쿠키' },
+    { id: 'carol_bell',     name: '🔔 황금 리본 캐롤종' },
+    { id: 'candy_cane',     name: '🍬 페퍼민트 지팡이캔디' },
+    { id: 'ice_crystal',    name: '❄️ 크리스탈 눈꽃결정' },
+    { id: 'santa_stocking', name: '🧦 산타 선물양말' },
+    { id: 'wish_card',      name: '💌 크리스마스 소원카드' }
+  ];
+
+  const XMAS_WISH_TEMPLATES = [
+    '메리 크리스마스! 내년에도 우리 지금처럼 행복하자 ♥',
+    '추운 겨울에도 손 꼭 잡고 평생 함께 걷기 🎄✨',
+    '우리 둘만의 첫 해피빌 자이언트 소원트리 ★',
+    '올 한 해 내 옆에 있어줘서 제일 고마워 사랑해 ♥',
+    '2027년에도 반짝반짝 꽃길만 걷게 해주세요 🌟'
+  ];
+
+  const XMAS_PAVILION_BELLS = [
+    { u: 0.105, v: 0.556, freq: 698.46, note: 'F5',  col: '#fde047' },
+    { u: 0.170, v: 0.546, freq: 783.99, note: 'G5',  col: '#fda4af' },
+    { u: 0.203, v: 0.534, freq: 880.00, note: 'A5',  col: '#fef08a' },
+    { u: 0.236, v: 0.544, freq: 932.33, note: 'Bb5', col: '#7dd3fc' },
+    { u: 0.260, v: 0.558, freq: 1046.50, note: 'C6', col: '#c084fc' }
+  ];
+
+  const XMAS_SECRET_GIFTS = [
+    { icon: '🧣', title: '커플 레드 캐시미어 목도리',   msg: '포근하게 둘이 함께 두르는 크리스마스 커플 목도리 당첨!! ♥' },
+    { icon: '🎠', title: '황금 회전목마 크리스탈 오르골', msg: '태엽을 감으면 별빛 캐롤이 흐르는 한정판 오르골 선물!! ✨' },
+    { icon: '💍', title: '화이트골드 눈꽃 커플링',       msg: '영원히 변치 않는 눈꽃 다이아 커플링이 상자 속에서 반짝여요!! 💖' },
+    { icon: '🎂', title: '성탄절 생딸기 부쉬드노엘 케이크', msg: '달콤한 초콜릿 통나무와 생딸기가 올라간 크리스마스 케이크!! 🍓' },
+    { icon: '💌', title: '진심 가득 크리스마스 손편지',   msg: '"올해도 내 곁에 있어줘서 고마워, 메리 크리스마스 내 사랑 ♥"' },
+    { icon: '🌟', title: '베들레헴 별빛 소원 펜던트',     msg: '두 사람의 크리스마스 소원을 이뤄주는 황금 별빛 목걸이!! 🌟' }
+  ];
+
+  let xmasPaletteIdx = 0;
+  let xmasLightingStartedAt = 0; // >0 during 5.2s cinematic lighting ceremony
+  let xmasDecorateMode = false;
+  let xmasBrushIdx = 0;
+  let xmasBellRings = []; // { idx, bornAt }
+  let xmasCarolTimers = [];
+  let xmasGiftBanner = { text: '', title: '', expiresAt: 0, bornAt: 0 };
+  let xmasSnowglobeFlurryUntil = 0;
+
+  let xmasOrnaments = [
+    { u: 0.478, v: 0.255, kind: 'gold_star',      wish: '', seed: 0.4 },
+    { u: 0.528, v: 0.315, kind: 'ruby_heart',     wish: '', seed: 1.3 },
+    { u: 0.455, v: 0.395, kind: 'gingerbread',    wish: '', seed: 2.2 },
+    { u: 0.545, v: 0.445, kind: 'wish_card',      wish: '메리 크리스마스! 우리 영원히 행복하자 ♥', seed: 3.1 },
+    { u: 0.442, v: 0.535, kind: 'candy_cane',     wish: '', seed: 4.0 },
+    { u: 0.558, v: 0.565, kind: 'santa_stocking', wish: '', seed: 4.9 }
+  ];
+  try {
+    const savedOrns = JSON.parse(localStorage.getItem('couple_xmastree_ornaments_v26') || 'null');
+    if (Array.isArray(savedOrns) && savedOrns.length > 0) {
+      xmasOrnaments = savedOrns.slice(-36);
+    }
+  } catch (_) {}
+
+  const xmasSleigh = {
+    active: false,
+    girl: false,
+    boy: false,
+    u: 0.26,
+    v: 0.20,
+    targetU: 0.26,
+    targetV: 0.20,
+    facing: 1,
+    idlePhase: 0,
+    trail: [] // { u, v, bornAt }
+  };
+
   const pendingVenueTasks = { girl: null, boy: null };
 
   // ==========================================================================
@@ -1663,17 +1806,18 @@
     observatory:    { id: 'observatory',    u: 0.395, v: 0.152, region: 'nature', isHub: false, neighbors: ['botanical', 'park', 'chalet'] },
     ranch:          { id: 'ranch',          u: 0.125, v: 0.238, region: 'nature', isHub: false, neighbors: ['botanical', 'zoo', 'park', 'fishing'] },
 
-    // Snow Peaks / Cable-Car Skywalk / Ski / Igloo / Santa Village / Onsen (7)
+    // Snow Peaks / Royal Christmas Tree Plaza / Cable-Car / Ski / Igloo / Santa Village / Onsen (8)
     chalet:         { id: 'chalet',         u: 0.505, v: 0.165, region: 'snow',   isHub: false, neighbors: ['observatory', 'rink', 'ski', 'igloo'] },
     ski:            { id: 'ski',            u: 0.635, v: 0.148, region: 'snow',   isHub: false, neighbors: ['chalet', 'rink', 'onsen', 'igloo', 'santa', 'cablecar'] },
-    rink:           { id: 'rink',           u: 0.558, v: 0.278, region: 'snow',   isHub: false, neighbors: ['plaza', 'park', 'onsen', 'chalet', 'ski', 'catcafe'] },
+    rink:           { id: 'rink',           u: 0.558, v: 0.278, region: 'snow',   isHub: false, neighbors: ['plaza', 'park', 'onsen', 'chalet', 'ski', 'catcafe', 'xmastree'] },
     cablecar:       { id: 'cablecar',       u: 0.715, v: 0.215, region: 'snow',   isHub: false, neighbors: ['ski', 'igloo', 'onsen', 'santa'] },
     onsen:          { id: 'onsen',          u: 0.692, v: 0.320, region: 'snow',   isHub: false, neighbors: ['rink', 'boardcafe', 'amusement', 'ski', 'santa', 'cablecar'] },
-    igloo:          { id: 'igloo',          u: 0.778, v: 0.130, region: 'snow',   isHub: false, neighbors: ['ski', 'santa', 'chalet', 'cablecar'] },
-    santa:          { id: 'santa',          u: 0.818, v: 0.238, region: 'snow',   isHub: false, neighbors: ['igloo', 'ski', 'onsen', 'amusement', 'witchcastle', 'cablecar'] },
+    igloo:          { id: 'igloo',          u: 0.778, v: 0.130, region: 'snow',   isHub: false, neighbors: ['ski', 'santa', 'chalet', 'cablecar', 'xmastree'] },
+    santa:          { id: 'santa',          u: 0.808, v: 0.242, region: 'snow',   isHub: false, neighbors: ['igloo', 'ski', 'onsen', 'amusement', 'witchcastle', 'cablecar', 'xmastree'] },
+    xmastree:       { id: 'xmastree',       u: 0.885, v: 0.145, region: 'snow',   isHub: true,  neighbors: ['santa', 'igloo', 'witchcastle', 'rink', 'plaza'] },
 
     // Starlight City / Kart Racing Circuit / Magic Castle / Hangang (9)
-    witchcastle:    { id: 'witchcastle',    u: 0.895, v: 0.245, region: 'city',   isHub: false, neighbors: ['amusement', 'skyrestaurant', 'arcadehall', 'santa'] },
+    witchcastle:    { id: 'witchcastle',    u: 0.895, v: 0.255, region: 'city',   isHub: false, neighbors: ['amusement', 'skyrestaurant', 'arcadehall', 'santa', 'xmastree'] },
     amusement:      { id: 'amusement',      u: 0.842, v: 0.355, region: 'city',   isHub: false, neighbors: ['onsen', 'hotel', 'cinema', 'arcadehall', 'skyrestaurant', 'santa', 'witchcastle'] },
     arcadehall:     { id: 'arcadehall',     u: 0.735, v: 0.455, region: 'city',   isHub: false, neighbors: ['boardcafe', 'amusement', 'hotel', 'nightmarket', 'karaoke', 'witchcastle'] },
     skyrestaurant:  { id: 'skyrestaurant',  u: 0.898, v: 0.468, region: 'city',   isHub: false, neighbors: ['amusement', 'hotel', 'cinema', 'witchcastle'] },
@@ -1880,6 +2024,7 @@
     ],
     santa: [
       { id: 'ep_san_igloo',   portalTo: 'igloo',         hitU: 0.205, hitV: 0.895, inwardU: 0.285, inwardV: 0.825, badge: '◂ ❄️ 유리 이글루',   label: '🚪 [오로라 유리 이글루 글램핑] 포털' },
+      { id: 'ep_san_xmas',    portalTo: 'xmastree',      hitU: 0.665, hitV: 0.655, inwardU: 0.635, inwardV: 0.725, badge: '🌟 대형 트리광장 ▴', label: '🚪 [해피빌 로열 크리스마스 대형 트리 광장] 성탄 포털' },
       { id: 'ep_san_onsen',   portalTo: 'onsen',         hitU: 0.500, hitV: 0.918, inwardU: 0.500, inwardV: 0.835, badge: '♨️ 노천 온천 ▾',    label: '🚪 [별빛 노천 온천] 눈꽃 광장 포털' },
       { id: 'ep_san_witch',   portalTo: 'witchcastle',   hitU: 0.835, hitV: 0.895, inwardU: 0.765, inwardV: 0.825, badge: '🏰 별빛 마법성 ▸',  label: '🚪 [별빛 마법학교 마법성 홀] 시계탑 포털' }
     ],
@@ -1944,6 +2089,13 @@
       { id: 'ep_pot_perfume', portalTo: 'perfume',       hitU: 0.465, hitV: 0.575, inwardU: 0.465, inwardV: 0.655, badge: '🧴 향수·반지 공방 ▴', label: '🚪 [플라워 향수 & 반지 공방] 아틀리에 포털' },
       { id: 'ep_pot_cooking', portalTo: 'cooking',       hitU: 0.725, hitV: 0.908, inwardU: 0.665, inwardV: 0.835, badge: '🍳 쿠킹·베이킹 ▸',   label: '🚪 [커플 쿠킹 & 베이킹 스튜디오] 포털' },
       { id: 'ep_pot_cafe',    portalTo: 'cafe',          hitU: 0.435, hitV: 0.918, inwardU: 0.455, inwardV: 0.835, badge: '☕ 감성 카페 ▾',     label: '🚪 [햇살 디저트 & 테라스 카페] 포털' }
+    ],
+    xmastree: [
+      { id: 'ep_xm_santa',    portalTo: 'santa',         hitU: 0.145, hitV: 0.885, inwardU: 0.235, inwardV: 0.845, badge: '◂ 🎄 산타 마켓 마을', label: '🚪 [크리스마스 산타 마켓 마을] 성탄 골목 포털' },
+      { id: 'ep_xm_igloo',    portalTo: 'igloo',         hitU: 0.342, hitV: 0.708, inwardU: 0.345, inwardV: 0.790, badge: '❄️ 유리 이글루 ▴',   label: '🚪 [오로라 유리 이글루 글램핑] 설원 길 포털' },
+      { id: 'ep_xm_witch',    portalTo: 'witchcastle',   hitU: 0.662, hitV: 0.708, inwardU: 0.655, inwardV: 0.790, badge: '🏰 별빛 마법성 ▴',   label: '🚪 [별빛 마법학교 마법성 홀] 환상 포털' },
+      { id: 'ep_xm_rink',     portalTo: 'rink',          hitU: 0.855, hitV: 0.885, inwardU: 0.765, inwardV: 0.845, badge: '⛸️ 스케이트장 ▸',   label: '🚪 [겨울 별빛 스케이트장] 포털' },
+      { id: 'ep_xm_plaza',    portalTo: 'plaza',         hitU: 0.500, hitV: 0.932, inwardU: 0.500, inwardV: 0.865, badge: '⛲ 중앙 광장 ▾',     label: '🚪 [중앙 데이트 광장] 귀환 포털' }
     ]
   };
 
@@ -2045,7 +2197,7 @@
       'assets/fish_dolphin.png', 'assets/fish_shark.png', 'assets/fish_penguin.png',
       'assets/fish_seahorse.png', 'assets/fish_octopus.png', 'assets/fish_angelfish.png',
       ASSET_PORTAL_PEDESTAL, ASSET_FERRIS_RIM, ASSET_FERRIS_CABIN,
-      ASSET_HORSE_WHITE, ASSET_HORSE_PINK, ASSET_TEACUP_DECK,
+      ASSET_HORSE_WHITE, ASSET_HORSE_PINK, ASSET_TEACUP_DECK, ASSET_RUDOLPH_SLEIGH,
       'assets/ride_viking_ship.png', 'assets/ride_teacup.png', 'assets/ride_sky_balloon.png',
       'assets/zoo_giraffe.png', 'assets/zoo_elephant.png', 'assets/zoo_panda.png',
       'assets/zoo_capybara.png', 'assets/zoo_penguin.png', 'assets/zoo_flamingo.png',
@@ -2203,11 +2355,33 @@
         u: skyU,
         v: Math.max(centerV - 0.042, Math.min(centerV + 0.042, v))
       };
+    } else if (id === 'xmastree') {
+      // Smoothly route walkers around the central white-marble & gold Christmas Tree pedestal ring!
+      const cv = Math.max(def.bounds.minV, Math.min(def.bounds.maxV, v));
+      const du = (cu - 0.500) / 0.144;
+      const dv = (cv - 0.748) / 0.064;
+      const ellD = Math.hypot(du, dv);
+      if (ellD < 1.0 && ellD > 0.001) {
+        return {
+          u: Math.max(def.bounds.minU, Math.min(def.bounds.maxU, 0.500 + (du / ellD) * 0.145)),
+          v: Math.max(def.bounds.minV, Math.min(def.bounds.maxV, 0.748 + (dv / ellD) * 0.065))
+        };
+      }
     }
     return {
       u: cu,
       v: Math.max(minV, Math.min(def.bounds.maxV, v))
     };
+  }
+
+  function isRoleInXmasSleigh(role) {
+    return Boolean(currentVenue === 'xmastree' && xmasSleigh.active && xmasSleigh[role]);
+  }
+
+  function isPointOnGiantXmasTree(u, v) {
+    if (v < 0.145 || v > 0.665) return false;
+    const halfW = 0.018 + ((v - 0.135) / 0.53) * 0.116;
+    return Math.abs(u - 0.500) <= halfW;
   }
 
   function isRoleInCoupleBoat(role) {
@@ -2227,8 +2401,19 @@
     return r.type;
   }
 
-  // Returns { u, v, ride, label } when a character is rendered INSIDE a boat, go-kart, cable-car, theme-park ride, or underwater tank!
+  // Returns { u, v, ride, label } when a character is rendered INSIDE a boat, sleigh, go-kart, cable-car, theme-park ride, or underwater tank!
   function getCharacterRideOverrideUV(role) {
+    if (isRoleInXmasSleigh(role)) {
+      const bothIn = xmasSleigh.girl && xmasSleigh.boy;
+      const sideOff = bothIn ? (role === 'girl' ? -0.012 : 0.012) : 0;
+      return {
+        u: xmasSleigh.u + sideOff,
+        v: xmasSleigh.v + 0.02,
+        ride: 'xmas_sleigh',
+        label: '· 🦌 루돌프 하늘썰매 비행'
+      };
+    }
+
     if (isRoleInCoupleBoat(role)) {
       const cfg = BOAT_CONFIGS[currentVenue];
       const bothAboard = coupleBoat.girl && coupleBoat.boy;
@@ -2465,12 +2650,14 @@
   }
 
   function ensureAmbientMotifs() {
-    const needed = (
-      currentVenue === 'park' || currentVenue === 'onsen' || currentVenue === 'rink' ||
-      currentVenue === 'ski' || currentVenue === 'aquarium' || currentVenue === 'botanical' ||
-      currentVenue === 'santorini' || currentVenue === 'underwatercafe' ||
-      currentVenue === 'igloo' || currentVenue === 'santa' || currentVenue === 'ranch' || currentVenue === 'perfume'
-    ) ? 26 : 0;
+    const needed = currentVenue === 'xmastree'
+      ? 36
+      : ((
+        currentVenue === 'park' || currentVenue === 'onsen' || currentVenue === 'rink' ||
+        currentVenue === 'ski' || currentVenue === 'aquarium' || currentVenue === 'botanical' ||
+        currentVenue === 'santorini' || currentVenue === 'underwatercafe' ||
+        currentVenue === 'igloo' || currentVenue === 'santa' || currentVenue === 'ranch' || currentVenue === 'perfume'
+      ) ? 26 : 0);
     while (ambientMotifs.length < needed) {
       const rising = currentVenue === 'aquarium' || currentVenue === 'underwatercafe';
       ambientMotifs.push({
@@ -2527,6 +2714,7 @@
       !isTransitioningVenue && myRoleForTask && chars?.[myRoleForTask] &&
       !(currentVenue === 'aquarium' && tankDive[myRoleForTask]?.active) &&
       !isRoleInCoupleBoat(myRoleForTask) &&
+      !isRoleInXmasSleigh(myRoleForTask) &&
       !(currentVenue === 'cablecar' && cableCarRide[myRoleForTask])
     ) {
       const meCh = chars[myRoleForTask];
@@ -3071,12 +3259,45 @@
       }
     }
 
-    // 4N. Panoramic Fjord Glass Cable-Car & Pottery Wheel Simulation
+    // 4N. Panoramic Fjord Glass Cable-Car, Pottery Wheel & Flying Rudolph Sleigh Simulation
     if (currentVenue === 'cablecar') {
       cableCarPhase = wallSec * 0.36;
     }
     if (currentVenue === 'pottery' && potteryStage >= 1 && potteryStage <= 2) {
       potteryWheelAngle = (potteryWheelAngle + dtSec * 8.5) % (Math.PI * 2);
+    }
+    if (currentVenue === 'xmastree') {
+      if (xmasSleigh.active) {
+        const du = xmasSleigh.targetU - xmasSleigh.u;
+        const dv = xmasSleigh.targetV - xmasSleigh.v;
+        const dist = Math.hypot(du, dv);
+        const driver = bridge?.getMyRole?.() || 'girl';
+        if (dist > 0.004) {
+          const spd = isRoleSpeedBoosted(driver) ? 0.39 : 0.25;
+          const step = Math.min(dist, spd * dtSec);
+          xmasSleigh.u = Math.max(0.08, Math.min(0.92, xmasSleigh.u + (du / dist) * step));
+          xmasSleigh.v = Math.max(0.09, Math.min(0.58, xmasSleigh.v + (dv / dist) * step));
+          if (Math.abs(du) > 0.002) xmasSleigh.facing = du >= 0 ? 1 : -1;
+        } else {
+          // Gentle hovering sleigh bob
+          xmasSleigh.v = Math.max(0.09, Math.min(0.58, xmasSleigh.v + Math.sin(wallSec * 2.0) * 0.005 * dtSec));
+        }
+      } else {
+        // Autonomous figure-8 royal sky patrol around the Giant Christmas Tree crest!
+        xmasSleigh.idlePhase = wallSec * 0.38;
+        const prevU = xmasSleigh.u;
+        xmasSleigh.u = 0.50 + Math.sin(xmasSleigh.idlePhase) * 0.33;
+        xmasSleigh.v = 0.205 + Math.sin(xmasSleigh.idlePhase * 2) * 0.055;
+        if (Math.abs(xmasSleigh.u - prevU) > 0.0002) {
+          xmasSleigh.facing = xmasSleigh.u >= prevU ? 1 : -1;
+        }
+      }
+      if (!xmasSleigh.trail.length || nowMs - xmasSleigh.trail[xmasSleigh.trail.length - 1].bornAt > 75) {
+        xmasSleigh.trail.push({ u: xmasSleigh.u, v: xmasSleigh.v, bornAt: nowMs });
+        if (xmasSleigh.trail.length > 18) xmasSleigh.trail.shift();
+      }
+      xmasSleigh.trail = xmasSleigh.trail.filter(t => nowMs - t.bornAt < 1350);
+      xmasBellRings = xmasBellRings.filter(b => nowMs - b.bornAt < 1600);
     }
 
     // 4O. Go-Kart Boost Pads, Tire Drift Trails & 3-Lap Time-Attack Checkpoint Race!
@@ -6466,6 +6687,18 @@
         ctx.fillStyle = `rgba(254, 249, 195, ${(Math.sin(ph * Math.PI) * 0.36).toFixed(2)})`;
         ctx.beginPath(); ctx.arc(mp.x, mp.y, 1.5, 0, Math.PI * 2); ctx.fill();
       }
+    } else if (currentVenue === 'xmastree') {
+      // Curling white winter chimney smoke from 4 fairytale roofs + crackling iron fire brazier + steaming cocoa mugs!
+      [[0.130, 0.262], [0.270, 0.320], [0.732, 0.318], [0.885, 0.230]].forEach(([cu, cv], idx) => {
+        const cp = uv2s(cu, cv);
+        drawRisingSmokePuffs(ctx, cp.x, cp.y, nowMs, idx * 1.4, 0.95 * sc, '226, 232, 240', 0.30);
+      });
+      const brz = uv2s(0.916, 0.760);
+      drawFlickeringCandleFlame(ctx, brz.x, brz.y, nowMs, 0.9, 1.65 * sc);
+      const coc1 = uv2s(0.858, 0.734);
+      const coc2 = uv2s(0.876, 0.734);
+      drawRisingSmokePuffs(ctx, coc1.x, coc1.y, nowMs, 0.3, 0.55 * sc, '255, 255, 255', 0.38);
+      drawRisingSmokePuffs(ctx, coc2.x, coc2.y, nowMs, 1.8, 0.55 * sc, '255, 255, 255', 0.38);
     }
   }
 
@@ -6940,11 +7173,14 @@
     if (currentVenue === 'pottery') {
       drawPotteryAtelierAmbience(ctx, roomRect, nowMs);
     }
+    if (currentVenue === 'xmastree') {
+      drawGrandXmasTreeSquareAmbience(ctx, roomRect, nowMs);
+    }
     if (BOAT_CONFIGS[currentVenue]) {
       drawCoupleBoatOnWater(ctx, roomRect, nowMs);
     }
 
-    // Draw MapleStory Glowing Light-Column Edge Portals in All 41 Field Date Venues!
+    // Draw MapleStory Glowing Light-Column Edge Portals in All 42 Field Date Venues!
     if (currentVenue !== 'plaza' && currentVenue !== 'home') {
       (def.hotspots || []).forEach(sp => {
         if (!sp.portalTo) return;
@@ -9759,6 +9995,408 @@
     ctx.restore();
   }
 
+  // ==========================================================================
+  // v26: AAA GRAND CHRISTMAS TREE SANCTUARY RENDERER (xmastree)
+  // ==========================================================================
+  function drawCelXmasOrnament(ctx, x, y, sc, orn, nowMs, litFactor = 1) {
+    const sway = Math.sin(nowMs * 0.0028 + (orn.seed || 0) * 2.1) * 0.14;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(sway);
+
+    // Golden hanging hook thread
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(0, -8 * sc);
+    ctx.lineTo(0, 0);
+    ctx.stroke();
+
+    if (litFactor > 0.25) {
+      ctx.fillStyle = `rgba(254, 240, 138, ${(0.22 * litFactor).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(0, 5 * sc, 12 * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const r = 6.5 * sc;
+    const kind = orn.kind || 'ruby_heart';
+
+    if (kind === 'ruby_heart') {
+      const g = ctx.createRadialGradient(-r * 0.3, 3 * sc, 1, 0, 5 * sc, r);
+      g.addColorStop(0, '#fda4af');
+      g.addColorStop(0.55, '#e11d48');
+      g.addColorStop(1, '#881337');
+      ctx.fillStyle = g;
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 5.5 * sc, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(-2.2 * sc, -1.2 * sc, 4.4 * sc, 2.2 * sc);
+      drawCelGlossyHeart(ctx, 0, 5.5 * sc, 3.2 * sc);
+    } else if (kind === 'gold_star') {
+      drawFourPointStar(ctx, 0, 5.5 * sc, 9.2 * sc, '#fde047', 0.98);
+      drawFourPointStar(ctx, 0, 5.5 * sc, 5.0 * sc, '#ffffff', 0.92);
+    } else if (kind === 'gingerbread') {
+      ctx.fillStyle = '#d97706';
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 2.2 * sc, 3.6 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-4.6 * sc, 5.2 * sc, 9.2 * sc, 5.8 * sc, 2.5 * sc); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(0, 7.2 * sc, 1.3 * sc, 0, Math.PI * 2); ctx.arc(0, 9.6 * sc, 1.3 * sc, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'carol_bell') {
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-3.2 * sc, 1 * sc);
+      ctx.quadraticCurveTo(-5.6 * sc, 8 * sc, -6.5 * sc, 10 * sc);
+      ctx.lineTo(6.5 * sc, 10 * sc);
+      ctx.quadraticCurveTo(5.6 * sc, 8 * sc, 3.2 * sc, 1 * sc);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(0, 0.8 * sc, 2.3 * sc, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'candy_cane') {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3.4 * sc;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(-1.8 * sc, 3.2 * sc, 3.0 * sc, Math.PI, 0);
+      ctx.lineTo(1.2 * sc, 11.5 * sc);
+      ctx.stroke();
+      ctx.strokeStyle = '#ef4444';
+      ctx.setLineDash([2.4 * sc, 2.4 * sc]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (kind === 'ice_crystal') {
+      ctx.save();
+      ctx.translate(0, 5.5 * sc);
+      ctx.rotate(nowMs * 0.0012 + (orn.seed || 0));
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 1.5 * sc;
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        const a = (k * Math.PI) / 3;
+        ctx.moveTo(-Math.cos(a) * r, -Math.sin(a) * r);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (kind === 'santa_stocking') {
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-2.8 * sc, 2.5 * sc, 5.6 * sc, 7.5 * sc, 2 * sc);
+      ctx.roundRect(-5.2 * sc, 7.2 * sc, 6.8 * sc, 4.2 * sc, 2 * sc);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.roundRect(-3.4 * sc, 0.5 * sc, 6.8 * sc, 2.8 * sc, 1.2 * sc); ctx.fill();
+    } else {
+      // Romantic Fluttering Couple Wish Card!
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.roundRect(-5.2 * sc, 1.0 * sc, 10.4 * sc, 12.2 * sc, 2 * sc);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(0, 1.2 * sc, 2.0 * sc, 0, Math.PI * 2); ctx.fill();
+      drawCelGlossyHeart(ctx, 0, 7.4 * sc, 3.3 * sc);
+    }
+
+    ctx.restore();
+  }
+
+  function drawFlyingRudolphSleigh(ctx, roomRect, nowMs) {
+    const sleighImg = getImg(ASSET_RUDOLPH_SLEIGH);
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const sc = Math.max(0.86, roomRect.h / 720);
+
+    // 1. Sparkling Golden Stardust & Snow-Ribbon Contrail Behind Sleigh
+    ctx.save();
+    xmasSleigh.trail.forEach((tr, idx) => {
+      const age = (nowMs - tr.bornAt) / 1350;
+      if (age >= 1) return;
+      const tp = uv2s(tr.u, tr.v);
+      const a = (1 - age) * 0.72;
+      drawFourPointStar(ctx, tp.x, tp.y + Math.sin(idx + nowMs * 0.005) * 4, (6.5 - age * 4.5) * sc, idx % 2 === 0 ? '#fde047' : '#bae6fd', a);
+    });
+    ctx.restore();
+
+    if (!isImgReady(sleighImg)) return;
+
+    const sp = uv2s(xmasSleigh.u, xmasSleigh.v);
+    const girlIn = xmasSleigh.active && xmasSleigh.girl;
+    const boyIn  = xmasSleigh.active && xmasSleigh.boy;
+    const sw = roomRect.w * ((girlIn || boyIn) ? 0.195 : 0.150);
+    const sh = sw * (sleighImg.naturalHeight / sleighImg.naturalWidth);
+    // Sprite natively faces LEFT (-X): flipX = -1 when flying RIGHT (facing === 1)
+    const flipX = xmasSleigh.facing === 1 ? -1 : 1;
+    const pitch = Math.sin(nowMs * 0.0032) * 0.045;
+    const hoverBob = Math.sin(nowMs * 0.0042) * 3.2 * sc;
+
+    ctx.save();
+    ctx.translate(sp.x, sp.y + hoverBob);
+    ctx.scale(flipX, 1);
+    ctx.rotate(pitch);
+
+    // Soft magical golden glow beneath sleigh runners
+    const ug = ctx.createRadialGradient(sw * 0.18, sh * 0.16, 4, sw * 0.18, sh * 0.16, sw * 0.42);
+    ug.addColorStop(0, 'rgba(253, 224, 71, 0.28)');
+    ug.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = ug;
+    ctx.beginPath(); ctx.arc(sw * 0.18, sh * 0.16, sw * 0.42, 0, Math.PI * 2); ctx.fill();
+
+    // Layer 1: Base Studio Rudolph Reindeer & Royal Sleigh Sprite
+    ctx.drawImage(sleighImg, -sw * 0.5, -sh * 0.5, sw, sh);
+
+    // Pulsing Ruby-Red Glow on Lead Rudolph's Nose (-0.472 * sw, -0.10 * sh)!
+    const nosePulse = 0.72 + Math.sin(nowMs * 0.010) * 0.28;
+    const ng = ctx.createRadialGradient(-sw * 0.472, -sh * 0.10, 1, -sw * 0.472, -sh * 0.10, 15 * sc * nosePulse);
+    ng.addColorStop(0, 'rgba(255, 90, 110, 0.92)');
+    ng.addColorStop(0.45, 'rgba(244, 63, 94, 0.42)');
+    ng.addColorStop(1, 'rgba(244, 63, 94, 0)');
+    ctx.fillStyle = ng;
+    ctx.beginPath(); ctx.arc(-sw * 0.472, -sh * 0.10, 15 * sc * nosePulse, 0, Math.PI * 2); ctx.fill();
+
+    // Layer 2: Seated Couple Riders Snugly Inside the Cream-Tufted Sleigh Cabin!
+    if (girlIn || boyIn) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(sw * 0.08, -sh * 0.52, sw * 0.34, sh * 0.62);
+      ctx.clip();
+      if (girlIn) {
+        ctx.save();
+        ctx.translate(sw * (boyIn ? 0.20 : 0.24), -sh * 0.10);
+        ctx.scale(flipX, 1);
+        drawRiderPortraitInBox(ctx, 'girl', 0, 0, sh * 0.66, 'emote_love');
+        ctx.restore();
+      }
+      if (boyIn) {
+        ctx.save();
+        ctx.translate(sw * (girlIn ? 0.29 : 0.24), -sh * 0.11);
+        ctx.scale(flipX, 1);
+        drawRiderPortraitInBox(ctx, 'boy', 0, 0, sh * 0.66, 'emote_love');
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Layer 3: Foreground Crimson-and-Gold Holly Armrest Slice Overdrawn Over Lower Laps!
+      const sx = Math.round(sleighImg.naturalWidth * 0.58);
+      const sy = Math.round(sleighImg.naturalHeight * 0.48);
+      const sWidth = Math.round(sleighImg.naturalWidth * 0.38);
+      const sHeight = Math.round(sleighImg.naturalHeight * 0.34);
+      ctx.drawImage(
+        sleighImg,
+        sx, sy, sWidth, sHeight,
+        -sw * 0.5 + sw * 0.58, -sh * 0.5 + sh * 0.48, sw * 0.38, sh * 0.34
+      );
+    }
+
+    ctx.restore();
+  }
+
+  function drawGrandXmasTreeSquareAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const sc = Math.max(0.86, roomRect.h / 720);
+    const ceremonyElapsed = xmasLightingStartedAt > 0 ? (nowMs - xmasLightingStartedAt) : -1;
+    const inCeremony = ceremonyElapsed >= 0 && ceremonyElapsed < 5400;
+    const palette = XMAS_LIGHT_PALETTES[xmasPaletteIdx % XMAS_LIGHT_PALETTES.length].cols;
+
+    ctx.save();
+
+    // 1. Undulating Emerald & Rose Holiday Aurora Borealis Curtains in the Upper Night Sky!
+    const auroraBoost = (inCeremony && ceremonyElapsed >= 3200) ? 1.85 : 1.0;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let a = 0; a < 3; a++) {
+      const yBase = roomRect.y + roomRect.h * (0.08 + a * 0.045);
+      const ag = ctx.createLinearGradient(roomRect.x, yBase - 36, roomRect.x + roomRect.w, yBase + 36);
+      ag.addColorStop(0, 'rgba(16, 185, 129, 0)');
+      ag.addColorStop(0.28, `rgba(52, 211, 153, ${(0.11 * auroraBoost).toFixed(3)})`);
+      ag.addColorStop(0.50, 'rgba(56, 189, 248, 0.04)');
+      ag.addColorStop(0.74, `rgba(244, 114, 182, ${(0.09 * auroraBoost).toFixed(3)})`);
+      ag.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.strokeStyle = ag;
+      ctx.lineWidth = (22 + a * 8) * sc;
+      ctx.beginPath();
+      for (let step = 0; step <= 16; step++) {
+        const t = step / 16;
+        const ax = roomRect.x + t * roomRect.w;
+        const ay = yBase + Math.sin(t * Math.PI * 3 + nowMs * 0.0011 + a * 1.4) * 18 * sc;
+        if (step === 0) ctx.moveTo(ax, ay);
+        else ctx.lineTo(ax, ay);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Cinematic Phase-1 Velvet Midnight Hush Overlay (0.0s .. 1.35s of Grand Tree Lighting Ceremony!)
+    let waveCutoffV = 0.0; // bulbs with v >= waveCutoffV are lit
+    if (inCeremony) {
+      if (ceremonyElapsed < 1300) {
+        const hush = Math.min(1, ceremonyElapsed / 380);
+        ctx.fillStyle = `rgba(3, 7, 22, ${(0.56 * hush).toFixed(2)})`;
+        ctx.fillRect(roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+        waveCutoffV = 0.72; // tree dark during hush countdown!
+      } else if (ceremonyElapsed < 3300) {
+        const climbT = (ceremonyElapsed - 1300) / 2000; // 0 bottom -> 1 top
+        const fadeOut = 1 - climbT * 0.85;
+        ctx.fillStyle = `rgba(3, 7, 22, ${(0.48 * fadeOut).toFixed(2)})`;
+        ctx.fillRect(roomRect.x, roomRect.y, roomRect.w, roomRect.h);
+        waveCutoffV = 0.66 - climbT * 0.58;
+
+        // Ascending Golden Spiral Comet corkscrewing up the Giant Christmas Tree!
+        const cometV = waveCutoffV;
+        const halfW = 0.016 + ((Math.max(0.13, cometV) - 0.13) / 0.53) * 0.115;
+        const helixAng = climbT * Math.PI * 7;
+        const cometU = 0.500 + Math.sin(helixAng) * halfW;
+        const cp = uv2s(cometU, cometV);
+        for (let k = 0; k < 10; k++) {
+          const backT = Math.max(0, climbT - k * 0.018);
+          const bv = 0.66 - backT * 0.58;
+          const bhw = 0.016 + ((Math.max(0.13, bv) - 0.13) / 0.53) * 0.115;
+          const bu = 0.500 + Math.sin(backT * Math.PI * 7) * bhw;
+          const bp = uv2s(bu, bv);
+          drawFourPointStar(ctx, bp.x, bp.y, (13 - k * 1.1) * sc, k % 2 === 0 ? '#fef08a' : '#ffffff', 1 - k * 0.09);
+        }
+        const cg = ctx.createRadialGradient(cp.x, cp.y, 2, cp.x, cp.y, 38 * sc);
+        cg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        cg.addColorStop(0.4, 'rgba(253, 224, 71, 0.55)');
+        cg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(cp.x, cp.y, 38 * sc, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // 3. Flying Studio Rudolph Sleigh (Soaring across the Starlit Aurora Sky!)
+    drawFlyingRudolphSleigh(ctx, roomRect, nowMs);
+
+    // 4. Optional Golden Guide Outline Around Giant Tree When Ornament-Decorating Mode is Active
+    if (xmasDecorateMode) {
+      const topA = uv2s(0.500, 0.135);
+      const botL = uv2s(0.366, 0.665);
+      const botR = uv2s(0.634, 0.665);
+      const pulse = 0.55 + Math.sin(nowMs * 0.008) * 0.35;
+      ctx.save();
+      ctx.strokeStyle = `rgba(253, 224, 71, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(topA.x, topA.y);
+      ctx.lineTo(botR.x, botR.y);
+      ctx.quadraticCurveTo(uv2s(0.500, 0.690).x, uv2s(0.500, 0.690).y, botL.x, botL.y);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // 5. 64-Bulb 7-Tier Dynamic Garland Fairy Lights & Bethlehem Star Crown!
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    XMAS_TREE_BULBS.forEach(b => {
+      if (b.v < waveCutoffV) return;
+      const bp = uv2s(b.u, b.v);
+      const col = palette[(b.idx + Math.floor(nowMs / 310)) % palette.length];
+      const tw = (Math.sin(nowMs * 0.0068 + b.idx * 1.37) + 1) * 0.5;
+      const r = (2.3 + tw * 2.1) * sc;
+
+      ctx.fillStyle = col;
+      ctx.globalAlpha = 0.24 + tw * 0.32;
+      ctx.beginPath(); ctx.arc(bp.x, bp.y, r * 3.1, 0, Math.PI * 2); ctx.fill();
+
+      ctx.globalAlpha = 0.72 + tw * 0.28;
+      ctx.beginPath(); ctx.arc(bp.x, bp.y, r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Bethlehem Star Peak at (0.500, 0.095) + Rotating Cathedral God-Rays!
+    if (waveCutoffV <= 0.11) {
+      const starP = uv2s(0.500, 0.095);
+      const burst = (inCeremony && ceremonyElapsed >= 3250)
+        ? (1 + Math.sin(Math.min(1, (ceremonyElapsed - 3250) / 1900) * Math.PI) * 0.95)
+        : 1.0;
+      const sg = ctx.createRadialGradient(starP.x, starP.y, 3, starP.x, starP.y, 64 * sc * burst);
+      sg.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+      sg.addColorStop(0.32, 'rgba(254, 240, 138, 0.52)');
+      sg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(starP.x, starP.y, 64 * sc * burst, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.translate(starP.x, starP.y);
+      ctx.rotate(nowMs * 0.00045);
+      ctx.strokeStyle = `rgba(254, 249, 195, ${(0.34 * Math.min(1.4, burst)).toFixed(2)})`;
+      ctx.lineWidth = 2.0 * sc;
+      for (let ray = 0; ray < 8; ray++) {
+        const ra = (ray * Math.PI) / 4;
+        const rLen = (ray % 2 === 0 ? 48 : 30) * sc * burst;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(ra) * rLen, Math.sin(ra) * rLen);
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawFourPointStar(ctx, starP.x, starP.y, 17 * sc * burst, '#fef08a', 0.96);
+    }
+    ctx.restore();
+
+    // 6. Couple-Hung Custom Cel-Shaded Ornaments & Wish Cards on the Giant Fir Branches!
+    xmasOrnaments.forEach(orn => {
+      const lit = orn.v >= waveCutoffV ? 1 : 0.15;
+      const op = uv2s(orn.u, orn.v);
+      drawCelXmasOrnament(ctx, op.x, op.y, sc, orn, nowMs, lit);
+    });
+
+    // 7. 5-Bell Golden Carol Pavilion Harmonic Shockwave Rings & Rising Notes!
+    xmasBellRings.forEach(br => {
+      const bell = XMAS_PAVILION_BELLS[br.idx];
+      if (!bell) return;
+      const t = (nowMs - br.bornAt) / 1600;
+      if (t >= 1) return;
+      const bp = uv2s(bell.u, bell.v);
+      ctx.strokeStyle = `rgba(253, 224, 71, ${((1 - t) * 0.85).toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(bp.x, bp.y, (8 + t * 44) * sc, 0, Math.PI * 2); ctx.stroke();
+      drawCelMelodyNote(ctx, bp.x + Math.sin(t * 7 + br.idx) * 10, bp.y - 10 - t * 46 * sc, 8.5 * sc, bell.col, 1 - t);
+    });
+
+    // 8. Swirling Enchanted Snow & Gold Stardust Strictly Clipped Inside the Right Crystal Snowglobe Gazebo!
+    const domeC = uv2s(0.832, 0.585);
+    const domeRx = roomRect.w * 0.088;
+    const domeRy = roomRect.h * 0.155;
+    const flurry = Date.now() < xmasSnowglobeFlurryUntil;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(domeC.x, domeC.y, domeRx, domeRy, 0, 0, Math.PI * 2);
+    ctx.clip();
+    const flakeN = flurry ? 34 : 18;
+    for (let s = 0; s < flakeN; s++) {
+      const ph = ((nowMs * (flurry ? 0.00075 : 0.00032) + s * (1 / flakeN)) % 1);
+      const swirlX = domeC.x + Math.sin(ph * Math.PI * 4 + s * 1.7) * domeRx * 0.78;
+      const swirlY = (domeC.y - domeRy * 0.85) + ph * domeRy * 1.7;
+      ctx.fillStyle = s % 3 === 0 ? 'rgba(254, 240, 138, 0.88)' : 'rgba(255, 255, 255, 0.86)';
+      ctx.beginPath(); ctx.arc(swirlX, swirlY, (1.5 + (s % 3) * 0.9) * sc, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // 9. Warm Victorian Wreath Streetlamp Halos & Foreground Golden Snowflake Medallion Shimmer!
+    [[0.036, 0.495], [0.332, 0.535], [0.690, 0.535], [0.964, 0.495]].forEach(([lu, lv], idx) => {
+      const lp = uv2s(lu, lv);
+      const p = 0.82 + Math.sin(nowMs * 0.004 + idx) * 0.18;
+      ctx.fillStyle = `rgba(254, 240, 138, ${(0.18 * p).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(lp.x, lp.y, roomRect.w * 0.028, 0, Math.PI * 2); ctx.fill();
+    });
+    const medP = uv2s(0.500, 0.905);
+    drawFourPointStar(ctx, medP.x + Math.sin(nowMs * 0.002) * 26 * sc, medP.y, 4.2 * sc, '#fef08a', 0.48 + Math.sin(nowMs * 0.005) * 0.35);
+
+    ctx.restore();
+  }
+
   function drawEquippedIceSkates(ctx, baseW, baseH, boosted, nowMs, role = '') {
     if (currentVenue === 'ski' && role && skiSnowboard[role]) {
       // Sleek Cel-Shaded Pastel Couple Snowboard under Feet!
@@ -9881,13 +10519,20 @@
     // 3. Snowflakes, Flower Petals & Floating Meadow Dandelion Seeds
     if (
       currentVenue === 'rink' || currentVenue === 'ski' || currentVenue === 'igloo' || currentVenue === 'santa' ||
-      currentVenue === 'park' || currentVenue === 'onsen' || currentVenue === 'botanical' ||
+      currentVenue === 'xmastree' || currentVenue === 'park' || currentVenue === 'onsen' || currentVenue === 'botanical' ||
       currentVenue === 'ranch' || currentVenue === 'perfume'
     ) {
       ctx.save();
-      ambientMotifs.forEach(m => {
+      ambientMotifs.forEach((m, mIdx) => {
         const p = uv2s(m.u, m.v);
-        if (currentVenue === 'rink' || currentVenue === 'ski' || currentVenue === 'igloo' || currentVenue === 'santa') {
+        if (currentVenue === 'xmastree') {
+          if (mIdx % 5 === 0) {
+            drawFourPointStar(ctx, p.x, p.y, m.size * 0.72, '#fef9c3', 0.78);
+          } else {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.beginPath(); ctx.arc(p.x, p.y, m.size * 0.46, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (currentVenue === 'rink' || currentVenue === 'ski' || currentVenue === 'igloo' || currentVenue === 'santa') {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.84)';
           ctx.beginPath(); ctx.arc(p.x, p.y, m.size * 0.45, 0, Math.PI * 2); ctx.fill();
         } else if (currentVenue === 'ranch') {
@@ -9976,6 +10621,43 @@
         'rgba(3, 105, 161, 0.93)',
         12.5
       );
+    }
+    if (currentVenue === 'xmastree') {
+      const cerEl = xmasLightingStartedAt > 0 ? (nowMs - xmasLightingStartedAt) : -1;
+      if (cerEl >= 0 && cerEl < 5400) {
+        let cerTxt = '✨ 그랜드 크리스마스 트리 점등 카운트다운... 3 · 2 · 1 !!';
+        if (cerEl >= 1300 && cerEl < 3300) cerTxt = '🌟 황금 별빛이 대형 트리를 타고 꼭대기 베들레헴 별까지 피어오릅니다...!!';
+        else if (cerEl >= 3300) cerTxt = '🎄✨ 메리 크리스마스!! 로열 자이언트 소원트리 그랜드 점등 완료!! 🎆♥';
+        drawBannerPill(ctx, window.innerWidth * 0.5, 96, cerTxt, 'rgba(185, 28, 28, 0.95)', 13.5);
+      } else if (isRoleInXmasSleigh(myRole)) {
+        drawBannerPill(
+          ctx,
+          window.innerWidth * 0.5,
+          96,
+          '🦌 [루돌프 산타 하늘썰매] 비행 중! 밤하늘 클릭 또는 WASD 자유 비행 · Shift: 부스터 · 눈꽃 광장 클릭 시 착륙',
+          'rgba(185, 28, 28, 0.93)',
+          12.5
+        );
+      } else if (xmasDecorateMode) {
+        const curBrush = XMAS_ORNAMENT_TYPES[xmasBrushIdx % XMAS_ORNAMENT_TYPES.length];
+        drawBannerPill(
+          ctx,
+          window.innerWidth * 0.5,
+          96,
+          `🎀 트리 꾸미기 모드 [선택: ${curBrush.name}] · 대형 트리 나뭇가지를 클릭해 달아보세요! (버튼 재클릭 시 오너먼트 종류 변경 · 현재 ${xmasOrnaments.length}개)`,
+          'rgba(21, 128, 61, 0.94)',
+          12.2
+        );
+      } else if (Date.now() < xmasGiftBanner.expiresAt && xmasGiftBanner.text) {
+        drawBannerPill(
+          ctx,
+          window.innerWidth * 0.5,
+          96,
+          `🎁 [${xmasGiftBanner.title}] ${xmasGiftBanner.text}`,
+          'rgba(190, 18, 60, 0.95)',
+          12.8
+        );
+      }
     }
     if (currentVenue === 'fishing' && fishingProg.phase === 'caught' && fishingProg.lastCatch) {
       const fc = fishingProg.lastCatch;
@@ -10722,8 +11404,164 @@
 
   let diveKeySyncTimer = 0;
   let boatKeySyncTimer = 0;
+  let sleighKeySyncTimer = 0;
+
+  function playXmasHandbellNote(freq = 880) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!playXmasHandbellNote._ctx) playXmasHandbellNote._ctx = new AC();
+      const actx = playXmasHandbellNote._ctx;
+      if (actx.state === 'suspended') actx.resume?.();
+      const t0 = actx.currentTime;
+      const g = actx.createGain();
+      g.gain.setValueAtTime(0.001, t0);
+      g.gain.linearRampToValueAtTime(0.13, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0008, t0 + 1.15);
+      g.connect(actx.destination);
+
+      [1, 2.0, 3.01].forEach((mult, idx) => {
+        const osc = actx.createOscillator();
+        const og = actx.createGain();
+        osc.type = idx === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq * mult, t0);
+        og.gain.setValueAtTime(idx === 0 ? 1.0 : (idx === 1 ? 0.35 : 0.14), t0);
+        osc.connect(og);
+        og.connect(g);
+        osc.start(t0);
+        osc.stop(t0 + 1.18);
+      });
+    } catch (_) {}
+  }
+
+  function ringXmasPavilionBell(bellIdx, broadcast = true) {
+    const bell = XMAS_PAVILION_BELLS[bellIdx];
+    if (!bell) return;
+    xmasBellRings.push({ idx: bellIdx, bornAt: performance.now() });
+    playXmasHandbellNote(bell.freq);
+    bridge?.spawnParticles?.(bell.u, bell.v, ['🔔', '🎶', '✨'], 5, 0.03);
+    if (broadcast) {
+      bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'xmas_bell_ring', idx: bellIdx });
+    }
+  }
+
+  function syncXmasSleighState(broadcast = true) {
+    if (!broadcast) return;
+    bridge?.sendPacket?.({
+      kind: 'venue_fx',
+      fx: 'xmas_sleigh_sync',
+      sleigh: {
+        active: xmasSleigh.active,
+        girl: xmasSleigh.girl,
+        boy: xmasSleigh.boy,
+        u: Number(xmasSleigh.u.toFixed(3)),
+        v: Number(xmasSleigh.v.toFixed(3)),
+        targetU: Number(xmasSleigh.targetU.toFixed(3)),
+        targetV: Number(xmasSleigh.targetV.toFixed(3)),
+        facing: xmasSleigh.facing
+      }
+    });
+  }
+
+  function toggleXmasSleighRide(forceActive) {
+    if (currentVenue !== 'xmastree' || !bridge) return false;
+    const myRole = bridge.getMyRole();
+    const pRole = myRole === 'girl' ? 'boy' : 'girl';
+    const both = Boolean(handInHand || !bridge.isPartnerOnline());
+    const next = typeof forceActive === 'boolean' ? forceActive : !isRoleInXmasSleigh(myRole);
+
+    if (next) {
+      const joining = xmasSleigh.active && xmasSleigh[pRole];
+      xmasSleigh.active = true;
+      xmasSleigh[myRole] = true;
+      if (both) xmasSleigh[pRole] = true;
+      if (!joining) {
+        xmasSleigh.u = Math.max(0.18, Math.min(0.82, xmasSleigh.u));
+        xmasSleigh.v = Math.max(0.15, Math.min(0.42, xmasSleigh.v));
+        xmasSleigh.targetU = xmasSleigh.u;
+        xmasSleigh.targetV = xmasSleigh.v;
+      }
+      bridge.playSfx('love');
+      bridge.boostLove(13);
+      bridge.spawnParticles(xmasSleigh.u, xmasSleigh.v, ['🦌', '🛷', '🌟', '❄️', '💗'], 13, 0.08);
+      bridge.sendSpeechBubble('🦌 우와!! 빨간코 루돌프가 끄는 산타 하늘썰매에 올라탔어! 오로라 밤하늘을 날아보자 ♥', false, true);
+      bridge.showToast('🦌 루돌프 하늘썰매 탑승! 밤하늘을 클릭하거나 WASD로 대형 트리 주위를 자유롭게 비행해보세요!');
+    } else {
+      xmasSleigh[myRole] = false;
+      if (both) xmasSleigh[pRole] = false;
+      if (!xmasSleigh.girl && !xmasSleigh.boy) {
+        xmasSleigh.active = false;
+      }
+      const chars = bridge.getCharacters();
+      const landPt = r => {
+        if (!chars?.[r]) return;
+        chars[r].u = r === 'girl' ? 0.46 : 0.54;
+        chars[r].v = 0.88;
+        chars[r].targetU = chars[r].u;
+        chars[r].targetV = chars[r].v;
+        chars[r].pose = 'idle';
+      };
+      landPt(myRole);
+      if (both) landPt(pRole);
+      bridge.publishMyCharacter?.(true);
+      bridge.playSfx('switch');
+      bridge.showToast('🛷 눈꽃 메달리온 광장에 사뿐히 착륙했어요!');
+    }
+    syncXmasSleighState(true);
+    renderVenueActionBarUI();
+    return true;
+  }
+
+  function placeXmasTreeOrnament(u, v) {
+    if (!bridge) return;
+    const brush = XMAS_ORNAMENT_TYPES[xmasBrushIdx % XMAS_ORNAMENT_TYPES.length];
+    const names = bridge.getNames();
+    const wish = brush.id === 'wish_card'
+      ? `${names.girl} ♥ ${names.boy} · ${XMAS_WISH_TEMPLATES[xmasOrnaments.length % XMAS_WISH_TEMPLATES.length]}`
+      : '';
+    const orn = {
+      u: Number(u.toFixed(3)),
+      v: Number(v.toFixed(3)),
+      kind: brush.id,
+      wish,
+      seed: Number((Math.random() * 6.28).toFixed(2))
+    };
+    const overlapIdx = xmasOrnaments.findIndex(o => Math.hypot(o.u - orn.u, o.v - orn.v) < 0.022);
+    if (overlapIdx >= 0) xmasOrnaments.splice(overlapIdx, 1);
+    xmasOrnaments.push(orn);
+    if (xmasOrnaments.length > 36) xmasOrnaments.shift();
+    try { localStorage.setItem('couple_xmastree_ornaments_v26', JSON.stringify(xmasOrnaments)); } catch (_) {}
+
+    playXmasHandbellNote(880 + (xmasBrushIdx % 5) * 80);
+    bridge.boostLove(6);
+    bridge.spawnParticles(u, v, ['🎄', '✨', '🌟', '💗'], 9, 0.05);
+    if (brush.id === 'wish_card') {
+      bridge.sendSpeechBubble(`💌 대형 트리에 우리 소원카드 달았어! "${wish}"`, false, true);
+    } else {
+      bridge.showToast(`🎄 트리에 [${brush.name}] 장식을 달았어요! (현재 총 ${xmasOrnaments.length}개)`);
+    }
+    // Automatically advance brush for delightful variety when clicking multiple branches!
+    xmasBrushIdx = (xmasBrushIdx + 1) % XMAS_ORNAMENT_TYPES.length;
+    bridge.sendPacket({ kind: 'venue_fx', fx: 'xmas_ornament_add', orn });
+    renderVenueActionBarUI();
+  }
+
   function steerUnderwaterDiver(nx, ny, dtSec, dtMs) {
     const myRole = bridge?.getMyRole?.();
+    if (myRole && isRoleInXmasSleigh(myRole)) {
+      const spd = isRoleSpeedBoosted(myRole) ? 0.40 : 0.25;
+      xmasSleigh.u = Math.max(0.08, Math.min(0.92, xmasSleigh.u + nx * spd * dtSec));
+      xmasSleigh.v = Math.max(0.09, Math.min(0.58, xmasSleigh.v + ny * spd * dtSec));
+      xmasSleigh.targetU = xmasSleigh.u;
+      xmasSleigh.targetV = xmasSleigh.v;
+      if (Math.abs(nx) > 0.01) xmasSleigh.facing = nx >= 0 ? 1 : -1;
+      sleighKeySyncTimer += dtMs;
+      if (sleighKeySyncTimer >= 115) {
+        sleighKeySyncTimer = 0;
+        syncXmasSleighState(true);
+      }
+      return true;
+    }
     if (myRole && isRoleInCoupleBoat(myRole)) {
       const cfg = BOAT_CONFIGS[currentVenue];
       const spd = cfg.speed * (isRoleSpeedBoosted(myRole) ? 1.58 : 1.0);
@@ -10808,6 +11646,34 @@
   }
 
   function getBackgroundHoverHint(u, v, role) {
+    if (currentVenue === 'xmastree') {
+      if (role && isRoleInXmasSleigh(role)) {
+        return v <= 0.68
+          ? '🦌 클릭하여 이 오로라 밤하늘로 루돌프 썰매 비행! (WASD / Shift 부스터 가능)'
+          : '🛷 클릭하여 눈꽃 광장 바닥에 사뿐히 착륙하기';
+      }
+      if (!xmasSleigh.active && Math.hypot(u - xmasSleigh.u, v - xmasSleigh.v) < 0.09) {
+        return '🦌 클릭하여 하늘을 나는 루돌프 산타 썰매에 직접 탑승하기!';
+      }
+      for (let i = 0; i < XMAS_PAVILION_BELLS.length; i++) {
+        const b = XMAS_PAVILION_BELLS[i];
+        if (Math.hypot(u - b.u, v - b.v) < 0.032) {
+          return `🔔 클릭하여 [${b.note}] 황금 캐롤 종 직접 울리기!`;
+        }
+      }
+      for (let i = xmasOrnaments.length - 1; i >= 0; i--) {
+        const orn = xmasOrnaments[i];
+        if (Math.hypot(u - orn.u, v - orn.v) < 0.026) {
+          if (orn.wish) return `💌 소원카드: "${orn.wish}"`;
+          const meta = XMAS_ORNAMENT_TYPES.find(t => t.id === orn.kind);
+          return `🎄 우리가 꾸민 [${meta?.name || '오너먼트'}] (다른 나뭇가지 클릭 시 추가 장식!)`;
+        }
+      }
+      if (isPointOnGiantXmasTree(u, v)) {
+        const brush = XMAS_ORNAMENT_TYPES[xmasBrushIdx % XMAS_ORNAMENT_TYPES.length];
+        return `🎄 클릭하여 이 나뭇가지에 [${brush.name}] 직접 달기!`;
+      }
+    }
     if (currentVenue === 'fishing' && fishingProg.phase === 'bite') {
       return '❗ 입질 왔다!! 지금 바로 클릭(또는 Space)해서 낚아채세요!!';
     }
@@ -10829,6 +11695,45 @@
 
   function handleStageBackgroundClick(u, v) {
     const myRoleForClick = bridge?.getMyRole?.();
+
+    // 00. GRAND CHRISTMAS TREE SANCTUARY: Sky Sleigh Flight, Direct Tree Ornament Hanging & 5-Bell Chimes!
+    if (currentVenue === 'xmastree') {
+      if (myRoleForClick && isRoleInXmasSleigh(myRoleForClick)) {
+        if (v <= 0.68) {
+          xmasSleigh.targetU = Math.max(0.08, Math.min(0.92, u));
+          xmasSleigh.targetV = Math.max(0.09, Math.min(0.58, v));
+          if (Math.abs(xmasSleigh.targetU - xmasSleigh.u) > 0.004) {
+            xmasSleigh.facing = xmasSleigh.targetU >= xmasSleigh.u ? 1 : -1;
+          }
+          playXmasHandbellNote(1046.5);
+          syncXmasSleighState(true);
+          return true;
+        }
+        toggleXmasSleighRide(false);
+        return true;
+      }
+
+      // Click directly on the flying Rudolph Sleigh in the sky -> board immediately!
+      if (!xmasSleigh.active && Math.hypot(u - xmasSleigh.u, v - xmasSleigh.v) < 0.095) {
+        toggleXmasSleighRide(true);
+        return true;
+      }
+
+      // Click directly on any of the 5 hanging brass bells on the left Carol Pavilion!
+      for (let i = 0; i < XMAS_PAVILION_BELLS.length; i++) {
+        const b = XMAS_PAVILION_BELLS[i];
+        if (Math.hypot(u - b.u, v - b.v) < 0.033) {
+          ringXmasPavilionBell(i, true);
+          return true;
+        }
+      }
+
+      // Click directly on the Giant Christmas Tree branches (above topper hotspot v > 0.145) -> hang ornament!
+      if (isPointOnGiantXmasTree(u, v) && v > 0.15) {
+        placeXmasTreeOrnament(u, v);
+        return true;
+      }
+    }
 
     // 0A. FISHING BITE HOOK: Instant hook when a fish is biting!
     if (currentVenue === 'fishing' && fishingProg.phase === 'bite') {
@@ -13210,6 +14115,116 @@
       renderVenueActionBarUI();
       return;
     }
+
+    // 17. AAA GRAND CHRISTMAS TREE SANCTUARY (xmastree)
+    if (actionId === 'xmas_lighting_ceremony') {
+      const startCeremony = () => {
+        xmasLightingStartedAt = performance.now();
+        window.CoupleMusic?.selectTrack?.('xmas_carol');
+        bridge.playSfx('love');
+        bridge.boostLove(18);
+        bridge.sendSpeechBubble('✨ 3.. 2.. 1.. 메리 크리스마스!! 우리 둘만의 자이언트 소원트리 그랜드 점등식 시작!! 🎄🌟♥', false, true);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'xmas_lighting' });
+        setTimeout(() => {
+          if (currentVenue === 'xmastree') {
+            spawnFireworkBurst(0.24, 0.15);
+            spawnFireworkBurst(0.76, 0.15);
+            setTimeout(() => {
+              if (currentVenue === 'xmastree') spawnFireworkBurst(0.50, 0.08);
+            }, 320);
+          }
+        }, 3250);
+        renderVenueActionBarUI();
+      };
+      if (isRoleInXmasSleigh(meRole)) {
+        startCeremony();
+      } else {
+        walkToAndPerform(meRole === 'girl' ? 0.46 : 0.54, 0.845, meRole === 'girl' ? 1 : -1, startCeremony);
+      }
+      return;
+    }
+    if (actionId === 'xmas_decorate_mode') {
+      if (!xmasDecorateMode) {
+        xmasDecorateMode = true;
+        const curBrush = XMAS_ORNAMENT_TYPES[xmasBrushIdx % XMAS_ORNAMENT_TYPES.length];
+        bridge.playSfx('switch');
+        bridge.showToast(`🎀 트리 꾸미기 ON! [${curBrush.name}] — 대형 트리의 원하는 나뭇가지를 클릭해 직접 달아보세요!`);
+      } else {
+        xmasBrushIdx = (xmasBrushIdx + 1) % XMAS_ORNAMENT_TYPES.length;
+        const curBrush = XMAS_ORNAMENT_TYPES[xmasBrushIdx % XMAS_ORNAMENT_TYPES.length];
+        playXmasHandbellNote(784 + xmasBrushIdx * 55);
+        bridge.showToast(`🎨 오너먼트 변경 ➔ [${curBrush.name}]! 트리 나뭇가지를 클릭하면 바로 달립니다!`);
+      }
+      renderVenueActionBarUI();
+      return;
+    }
+    if (actionId === 'xmas_sleigh_toggle') {
+      xmasDecorateMode = false;
+      toggleXmasSleighRide();
+      return;
+    }
+    if (actionId === 'xmas_carol_bells') {
+      xmasDecorateMode = false;
+      if (isRoleInXmasSleigh(meRole)) toggleXmasSleighRide(false);
+      walkToAndPerform(0.225, 0.775, -1, () => {
+        bridge.setHeldProp?.(meRole, 'handbell', 65000, bothProps);
+        window.CoupleMusic?.selectTrack?.('xmas_carol');
+        xmasCarolTimers.forEach(clearTimeout);
+        xmasCarolTimers = [];
+        // Jingle Bells 11-Note Live Bell Chime Sequence: A5-A5-A5 — A5-A5-A5 — A5-C6-F5-G5-A5!
+        const seq = [
+          [2, 0], [2, 240], [2, 480],
+          [2, 920], [2, 1160], [2, 1400],
+          [2, 1840], [4, 2080], [0, 2320], [1, 2560], [2, 2820]
+        ];
+        seq.forEach(([bIdx, delay]) => {
+          xmasCarolTimers.push(setTimeout(() => {
+            if (currentVenue === 'xmastree') ringXmasPavilionBell(bIdx, false);
+          }, delay));
+        });
+        bridge.boostLove(14);
+        bridge.sendSpeechBubble('🔔 징글벨~ 징글벨~♪ 황금 캐롤 종각 아래서 우리 둘이 크리스마스 핸드벨 합주!! 🎶♥', false, true);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'xmas_carol_seq' });
+      });
+      return;
+    }
+    if (actionId === 'xmas_secret_gift') {
+      xmasDecorateMode = false;
+      if (isRoleInXmasSleigh(meRole)) toggleXmasSleighRide(false);
+      walkToAndPerform(meRole === 'girl' ? 0.46 : 0.54, 0.825, meRole === 'girl' ? 1 : -1, () => {
+        const g = XMAS_SECRET_GIFTS[Math.floor(Math.random() * XMAS_SECRET_GIFTS.length)];
+        xmasGiftBanner = { title: `${g.icon} ${g.title}`, text: g.msg, expiresAt: Date.now() + 9000, bornAt: performance.now() };
+        bridge.setHeldProp?.(meRole, 'xmasgift', 65000, bothProps);
+        bridge.playSfx('love');
+        bridge.boostLove(15);
+        bridge.spawnParticles(0.500, 0.720, ['🎁', g.icon, '✨', '🎀', '💗'], 16, 0.11);
+        bridge.sendSpeechBubble(`🎁 크리스마스 이브 선물 개봉!! [${g.icon} ${g.title}] — ${g.msg}`, false, true);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'xmas_gift', title: `${g.icon} ${g.title}`, text: g.msg });
+        renderVenueActionBarUI();
+      });
+      return;
+    }
+    if (actionId === 'xmas_light_palette') {
+      xmasPaletteIdx = (xmasPaletteIdx + 1) % XMAS_LIGHT_PALETTES.length;
+      const pMeta = XMAS_LIGHT_PALETTES[xmasPaletteIdx];
+      playXmasHandbellNote(932.33);
+      bridge.spawnParticles(0.500, 0.36, ['🎄', '✨', '🌟'], 12, 0.14);
+      bridge.showToast(`🎄 대형 트리 일루미네이션 테마: [${pMeta.name}] 적용!`);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'xmas_palette', idx: xmasPaletteIdx });
+      renderVenueActionBarUI();
+      return;
+    }
+    if (actionId === 'xmas_cocoa_toast') {
+      xmasSnowglobeFlurryUntil = Date.now() + 18000;
+      seatAtHotspotAndEquip('xmas_snowglobe_dome', 'cocoa', () => {
+        bridge.playSfx('love');
+        bridge.boostLove(13);
+        bridge.spawnParticles(0.832, 0.65, ['🔮', '☕', '❄️', '💗'], 13, 0.08);
+        bridge.sendSpeechBubble('🔮 눈꽃이 흩날리는 크리스탈 스노우글로브 안에서 따뜻한 마시멜로 핫초코 한 잔씩 최고다 ♥', false, true);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'xmas_snowglobe' });
+      });
+      return;
+    }
   }
 
   function triggerMeteorShowerBurst(broadcast = true) {
@@ -13278,6 +14293,15 @@
     coupleBoat.wakes = [];
     fishingProg.phase = 'idle';
     kartRace.active = false;
+    xmasSleigh.active = false;
+    xmasSleigh.girl = false;
+    xmasSleigh.boy = false;
+    xmasDecorateMode = false;
+    xmasCarolTimers.forEach(clearTimeout);
+    xmasCarolTimers = [];
+    if (venueId === 'xmastree') {
+      window.CoupleMusic?.selectTrack?.('xmas_carol');
+    }
     if (venueId === 'kart') {
       kartMounted.girl = true;
       kartMounted.boy = true;
@@ -13477,7 +14501,7 @@
     if (currentVenue === 'home') return null;
     const myRole = bridge?.getMyRole?.();
     if (currentVenue === 'aquarium' && myRole && tankDive[myRole]?.active) return null;
-    if (myRole && (isRoleInCoupleBoat(myRole) || (currentVenue === 'cablecar' && cableCarRide[myRole]))) return null;
+    if (myRole && (isRoleInCoupleBoat(myRole) || isRoleInXmasSleigh(myRole) || (currentVenue === 'cablecar' && cableCarRide[myRole]))) return null;
     const def = getDef();
     let best = null, bestScore = Infinity;
     (def.hotspots || []).forEach(sp => {
@@ -13646,11 +14670,13 @@
       const isBoardBtn = qa.id === 'ski_snowboard_toggle' && skiSnowboard[myRole];
       const isGondolaBtn = qa.id === 'ski_gondola_ride' && skiGondolaRide[myRole];
       const isCableBtn = qa.id === 'cablecar_ride_toggle' && cableCarRide[myRole];
+      const isXmasSleighBtn = qa.id === 'xmas_sleigh_toggle' && isRoleInXmasSleigh(myRole);
+      const isXmasDecoBtn = qa.id === 'xmas_decorate_mode' && xmasDecorateMode;
       const isKartMountBtn = qa.id === 'kart_mount_toggle' && kartMounted[myRole];
       const isKartRaceBtn = qa.id === 'kart_start_race' && kartRace.active;
       const isFishBiteBtn = qa.id === 'fishing_cast_or_hook' && (fishingProg.phase === 'bite' || fishingProg.phase === 'waiting');
 
-      const activeChip = isDiveBtn || isBoatBtn || isBoostBtn || isYtProjBtn || isBoardBtn || isGondolaBtn || isCableBtn || isKartMountBtn || isKartRaceBtn || isFishBiteBtn;
+      const activeChip = isDiveBtn || isBoatBtn || isBoostBtn || isYtProjBtn || isBoardBtn || isGondolaBtn || isCableBtn || isXmasSleighBtn || isXmasDecoBtn || isKartMountBtn || isKartRaceBtn || isFishBiteBtn;
       btn.className = 'venue-bar-chip' + (activeChip ? ' active-rose' : '');
 
       let lbl = qa.label;
@@ -13658,7 +14684,11 @@
       else if (qa.id === 'boat_toggle' && BOAT_CONFIGS[currentVenue]) lbl = isBoatBtn ? BOAT_CONFIGS[currentVenue].btnOff : BOAT_CONFIGS[currentVenue].btnOn;
       else if (isGondolaBtn) lbl = '🚠 곤돌라 하차하기';
       else if (isCableBtn) lbl = '🚡 케이블카 하차하기';
-      else if (qa.id === 'kart_mount_toggle') lbl = kartMounted[myRole] ? '👟 카트에서 내리기' : '🏎️ 커플 카트 탑승!';
+      else if (isXmasSleighBtn) lbl = '🛷 눈꽃 광장 착륙하기';
+      else if (qa.id === 'xmas_decorate_mode' && xmasDecorateMode) {
+        const cb = XMAS_ORNAMENT_TYPES[xmasBrushIdx % XMAS_ORNAMENT_TYPES.length];
+        lbl = `🎀 꾸미기: ${cb.name}`;
+      } else if (qa.id === 'kart_mount_toggle') lbl = kartMounted[myRole] ? '👟 카트에서 내리기' : '🏎️ 커플 카트 탑승!';
       else if (qa.id === 'kart_start_race' && kartRace.active) lbl = `🏁 LAP ${kartRace.lap}/${kartRace.totalLaps} 주행 중!`;
       else if (qa.id === 'fishing_cast_or_hook') {
         if (fishingProg.phase === 'bite') lbl = '❗ 입질!! 지금 당기기!';
@@ -14285,6 +15315,7 @@
     getCharacterRideOverrideUV,
     isRoleDivingInTank: (role) => Boolean(currentVenue === 'aquarium' && tankDive[role]?.active),
     isRoleInCoupleBoat,
+    isRoleInXmasSleigh,
     isPointInBoatWater,
     getBackgroundHoverHint,
     isPointInPoolWater,
@@ -14292,6 +15323,10 @@
     steerUnderwaterDiver,
 
     disembarkRide(role) {
+      if (isRoleInXmasSleigh(role)) {
+        toggleXmasSleighRide(false);
+        return true;
+      }
       if (isRoleInCoupleBoat(role)) {
         toggleCoupleBoat(false);
         return true;
@@ -14351,7 +15386,7 @@
       if (currentVenue === 'home') return null;
       const myRole = bridge?.getMyRole?.();
       if (currentVenue === 'aquarium' && myRole && tankDive[myRole]?.active) return null;
-      if (myRole && (isRoleInCoupleBoat(myRole) || (currentVenue === 'cablecar' && cableCarRide[myRole]))) return null;
+      if (myRole && (isRoleInCoupleBoat(myRole) || isRoleInXmasSleigh(myRole) || (currentVenue === 'cablecar' && cableCarRide[myRole]))) return null;
       const def = getDef();
       let best = null, bestD = Infinity;
       (def.hotspots || []).forEach(sp => {
@@ -14688,6 +15723,39 @@
           renderVenueActionBarUI();
         } else if (pkt.fx === 'pottery_musicbox') {
           potteryMusicBoxUntil = Date.now() + 20000;
+        } else if (pkt.fx === 'xmas_lighting') {
+          xmasLightingStartedAt = performance.now();
+          window.CoupleMusic?.selectTrack?.('xmas_carol');
+          setTimeout(() => {
+            if (currentVenue === 'xmastree') {
+              spawnFireworkBurst(0.24, 0.15);
+              spawnFireworkBurst(0.76, 0.15);
+            }
+          }, 3250);
+        } else if (pkt.fx === 'xmas_palette') {
+          xmasPaletteIdx = Number(pkt.idx || 0) % XMAS_LIGHT_PALETTES.length;
+        } else if (pkt.fx === 'xmas_ornament_add' && pkt.orn) {
+          const ovIdx = xmasOrnaments.findIndex(o => Math.hypot(o.u - pkt.orn.u, o.v - pkt.orn.v) < 0.022);
+          if (ovIdx >= 0) xmasOrnaments.splice(ovIdx, 1);
+          xmasOrnaments.push(pkt.orn);
+          if (xmasOrnaments.length > 36) xmasOrnaments.shift();
+          try { localStorage.setItem('couple_xmastree_ornaments_v26', JSON.stringify(xmasOrnaments)); } catch (_) {}
+          playXmasHandbellNote(880);
+        } else if (pkt.fx === 'xmas_sleigh_sync' && pkt.sleigh) {
+          Object.assign(xmasSleigh, pkt.sleigh);
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'xmas_bell_ring') {
+          ringXmasPavilionBell(Number(pkt.idx || 0), false);
+        } else if (pkt.fx === 'xmas_carol_seq') {
+          window.CoupleMusic?.selectTrack?.('xmas_carol');
+          const seq = [[2, 0], [2, 240], [2, 480], [2, 920], [2, 1160], [2, 1400], [2, 1840], [4, 2080], [0, 2320], [1, 2560], [2, 2820]];
+          seq.forEach(([bIdx, delay]) => {
+            setTimeout(() => { if (currentVenue === 'xmastree') ringXmasPavilionBell(bIdx, false); }, delay);
+          });
+        } else if (pkt.fx === 'xmas_gift') {
+          xmasGiftBanner = { title: pkt.title || '🎁 시크릿 선물', text: pkt.text || '', expiresAt: Date.now() + 9000, bornAt: performance.now() };
+        } else if (pkt.fx === 'xmas_snowglobe') {
+          xmasSnowglobeFlurryUntil = Date.now() + 18000;
         }
       }
     }

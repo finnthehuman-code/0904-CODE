@@ -142,6 +142,7 @@
     chalet: 'snowball',
     igloo: 'snowball',
     santa: 'snowball',
+    xmastree: 'snowball',
     cablecar: 'snowball',
 
     hotel: 'pillow',

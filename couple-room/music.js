@@ -224,6 +224,28 @@
         72, 76, 79, 76,  74, 77, 81, 77,  76, 79, 84, 79,  77, 76, 74, 72,
         79, 76, 72, 76,  81, 77, 74, 77,  84, 83, 81, 79,  77, 76, 74, 72
       ]
+    },
+    {
+      id: 'xmas_carol',
+      title: '🎄 크리스마스 이브 캐롤 오르골',
+      subtitle: '3/4 Swiss Crystal Music Box & Holiday Celesta Waltz',
+      colorA: '#dc2626',
+      colorB: '#15803d',
+      bpm: 114,
+      meter: 3,
+      inst: 'music_box',
+      perc: 'none',
+      arp: true,
+      chords: [
+        [53, 57, 60, 65], // Fmaj7
+        [50, 53, 57, 62], // Dm7
+        [55, 58, 62, 67], // Gm7
+        [48, 55, 58, 64]  // C7
+      ],
+      melody: [
+        77, null, 77, 79, 77, 76,   74, null, 74, null, 74, null,
+        79, null, 79, 81, 79, 77,   76, null, 72, 72, 74, 76
+      ]
     }
   ];
 
