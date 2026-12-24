@@ -134,12 +134,15 @@
     underwatercafe: 'watergun',
     maldives: 'watergun',
     cruise: 'watergun',
+    venice: 'watergun',
+    fishing: 'watergun',
 
     ski: 'snowball',
     rink: 'snowball',
     chalet: 'snowball',
     igloo: 'snowball',
     santa: 'snowball',
+    cablecar: 'snowball',
 
     hotel: 'pillow',
     home: 'pillow',
@@ -150,6 +153,7 @@
     boardcafe: 'toyhammer',
     cinema: 'toyhammer',
     karaoke: 'toyhammer',
+    kart: 'toyhammer',
 
     botanical: 'bubblegun',
     park: 'bubblegun',
@@ -161,6 +165,8 @@
     ranch: 'bubblegun',
     bamboo: 'bubblegun',
     perfume: 'bubblegun',
+    cooking: 'bubblegun',
+    pottery: 'bubblegun',
 
     plaza: 'starblaster',
     nightmarket: 'starblaster',

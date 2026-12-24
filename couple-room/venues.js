@@ -54,7 +54,7 @@
       icon: '⛲',
       name: '중앙 데이트 광장',
       shortName: '데이트 광장',
-      desc: '물줄기가 솟구치는 분수대와 비둘기·파랑새 광장! 37곳의 데이트 명소로 이어지는 오픈월드 허브',
+      desc: '물줄기가 솟구치는 분수대와 비둘기·파랑새 광장! 43곳의 데이트 명소로 이어지는 오픈월드 허브',
       tag: '오픈월드 광장 허브',
       img: 'assets/venue_plaza.jpg',
       isWide: true,
@@ -267,8 +267,8 @@
       icon: '🌳',
       name: '벚꽃 호수공원 산책로',
       shortName: '공원 산책',
-      desc: '오리 가족이 헤엄치는 반짝이는 호수에 먹이를 던져주고, 벚꽃 산책로를 손잡고 걸어요',
-      tag: '오리 호수 & 넓은 산책로',
+      desc: '하트 백조 오리배를 타고 호수 위를 자유롭게 유람하고, 오리 가족 먹이주기와 벚꽃 산책을 즐겨요',
+      tag: '백조 오리배 운항 & 호수 산책',
       img: 'assets/venue_park.jpg',
       isWide: true,
       defaultZoom: 1.50,
@@ -277,14 +277,16 @@
       spawnBoy:  { u: 0.58, v: 0.66 },
       bounds: { minU: 0.06, maxU: 0.95, minV: 0.32, maxV: 0.94 },
       hotspots: [
+        { id: 'park_boat_dock', label: '🦢 호수 하트 백조 오리배 승선하기! (물 위 자유 조종)', hitU: 0.585, hitV: 0.305, hitR: 0.078, walkU: 0.560, walkV: 0.340, action: 'boat_toggle' },
         { id: 'park_picnic', label: '🧺 체크 피크닉 돗자리에 마주 앉기', hitU: 0.168, hitV: 0.388, hitR: 0.072, seats: [{ u: 0.142, v: 0.395, pose: 'sit_bed_1', facing: 1 }, { u: 0.198, v: 0.386, pose: 'sit_bed_2', facing: -1 }] },
         { id: 'park_bench',  label: '🪑 벚꽃 나무 아래 벤치 앉기',       hitU: 0.338, hitV: 0.422, hitR: 0.058, seats: [{ u: 0.320, v: 0.436, pose: 'sit_chair', facing: 1 }, { u: 0.358, v: 0.418, pose: 'sit_chair', facing: 1 }] }
       ],
       quickActions: [
-        { id: 'sprint_boost',  label: '👟 산책 달리기' },
+        { id: 'boat_toggle',   label: '🦢 호수 오리배 타기!' },
         { id: 'feed_ducks',    label: '🦆 호수 오리 먹이주기' },
         { id: 'picnic_basket', label: '🧺 도시락 피크닉' },
-        { id: 'petal_breeze',  label: '🌸 벚꽃바람' }
+        { id: 'petal_breeze',  label: '🌸 벚꽃바람' },
+        { id: 'sprint_boost',  label: '👟 산책 달리기' }
       ]
     },
     cafe: {
@@ -971,16 +973,17 @@
       spawnBoy:  { u: 0.54, v: 0.74 },
       bounds: { minU: 0.16, maxU: 0.92, minV: 0.54, maxV: 0.94 },
       hotspots: [
+        { id: 'hangang_boat_dock', label: '🚤 한강 야경 LED 튜브스터 원형보트 승선! (수상 자유 운항)', hitU: 0.535, hitV: 0.495, hitR: 0.088, walkU: 0.485, walkV: 0.580, action: 'boat_toggle' },
         { id: 'hangang_ramyun',   label: '🍜 한강 편의점 즉석 라면 조리기 · 보글보글 냄비라면!', hitU: 0.198, hitV: 0.575, hitR: 0.108, walkU: 0.335, walkV: 0.685, action: 'hangang_cook_ramyun' },
         { id: 'hangang_fountain', label: '🌈 반포 달빛무지개분수 음악분수 라이트쇼 전환!',      hitU: 0.665, hitV: 0.325, hitR: 0.115, action: 'hangang_toggle_fountain' },
         { id: 'hangang_picnic',   label: '🧺 강변 체크 피크닉 매트 & 미니 테이블 마주 앉기',     hitU: 0.822, hitV: 0.805, hitR: 0.108, tableU: 0.825, tableV: 0.768, seats: [{ u: 0.762, v: 0.798, pose: 'sit_bed_1', facing: 1 }, { u: 0.875, v: 0.838, pose: 'sit_bed_2', facing: -1 }] }
       ],
       quickActions: [
+        { id: 'boat_toggle',             label: '🚤 한강 튜브스터 보트!' },
         { id: 'hangang_cook_ramyun',     label: '🍜 한강 즉석라면 먹방' },
         { id: 'hangang_picnic_mat',      label: '🧺 피크닉 매트 치맥' },
         { id: 'hangang_toggle_fountain', label: '🌈 무지개 달빛분수쇼' },
-        { id: 'fireworks',               label: '🎆 한강 불꽃축제' },
-        { id: 'photobooth',              label: '📸 한강야경 네컷' }
+        { id: 'fireworks',               label: '🎆 한강 불꽃축제' }
       ]
     },
     witchcastle: {
@@ -1026,16 +1029,17 @@
       spawnBoy:  { u: 0.46, v: 0.72 },
       bounds: { minU: 0.10, maxU: 0.84, minV: 0.53, maxV: 0.94 },
       hotspots: [
+        { id: 'maldives_kayak_dock', label: '🛶 몰디브 투명 크리스탈 카약 승선! (산호초 바다 자유 유영)', hitU: 0.695, hitV: 0.755, hitR: 0.088, walkU: 0.600, walkV: 0.625, action: 'boat_toggle' },
         { id: 'maldives_daybed',  label: '🛏️ 수상 방갈로 캐노피 데이베드에 나란히 앉기',       hitU: 0.218, hitV: 0.542, hitR: 0.105, seats: [{ u: 0.185, v: 0.548, pose: 'sit_bed_1', facing: 1 }, { u: 0.258, v: 0.535, pose: 'sit_bed_2', facing: 1 }] },
         { id: 'maldives_table',   label: '🍹 라군 티크 테이블 트로피컬 칵테일 트레이 세팅',    hitU: 0.578, hitV: 0.585, hitR: 0.088, walkU: 0.535, walkV: 0.635, action: 'maldives_tropical_tray' },
         { id: 'maldives_hammock', label: '🏝️ 에메랄드 바다 위 수상 그물 해먹에 나란히 쉬기!', hitU: 0.768, hitV: 0.625, hitR: 0.108, seats: [{ u: 0.735, v: 0.612, pose: 'sit_bed_1', facing: -1 }, { u: 0.808, v: 0.638, pose: 'sit_bed_2', facing: -1 }] }
       ],
       quickActions: [
+        { id: 'boat_toggle',            label: '🛶 투명 카약 타기!' },
         { id: 'maldives_hammock_chill', label: '🏝️ 바다 위 그물해먹' },
         { id: 'maldives_daybed_sleep',  label: '🛌 방갈로 침대 눕기' },
         { id: 'maldives_feed_lagoon',   label: '🐠 산호초 거북이·열대어' },
-        { id: 'maldives_tropical_tray', label: '🍹 선셋 칵테일 트레이' },
-        { id: 'photobooth',             label: '📸 몰디브 인생네컷' }
+        { id: 'maldives_tropical_tray', label: '🍹 선셋 칵테일 트레이' }
       ]
     },
     cruise: {
@@ -1064,6 +1068,170 @@
         { id: 'cruise_champagne_bar',   label: '🥂 선상 샴페인 디너' },
         { id: 'cruise_lounger_sleep',   label: '🏖️ 데크 썬베드 눕기' },
         { id: 'photobooth',             label: '📸 크루즈 인생네컷' }
+      ]
+    },
+    venice: {
+      id: 'venice',
+      icon: '🛶',
+      name: '베네치아 운하 곤돌라 수상마을',
+      shortName: '베네치아 운하',
+      desc: '황금빛 노을이 비치는 이탈리아 베네치아 운하! 둘만의 로맨틱 곤돌라를 직접 조종해 탄식의 다리 아래 소원의 종을 울려보세요',
+      tag: '신규 곤돌라 배 타기 & 운하 세레나데',
+      img: 'assets/venue_venice.jpg?v=25',
+      isWide: true,
+      defaultZoom: 1.33,
+      charScale: 0.196,
+      spawnGirl: { u: 0.54, v: 0.82 },
+      spawnBoy:  { u: 0.63, v: 0.80 },
+      bounds: { minU: 0.07, maxU: 0.94, minV: 0.66, maxV: 0.94 },
+      hotspots: [
+        { id: 'venice_dock',   label: '🛶 베네치아 로맨틱 곤돌라 승선하기! (클릭·WASD 자유 운항)', hitU: 0.340, hitV: 0.790, hitR: 0.095, walkU: 0.340, walkV: 0.790, action: 'boat_toggle' },
+        { id: 'venice_bridge', label: '🔔 탄식의 다리 황금 소원의 종 울리기!',                     hitU: 0.534, hitV: 0.462, hitR: 0.088, action: 'venice_wish_bell' },
+        { id: 'venice_bistro', label: '🕯️ 노을빛 운하 테라스 카페 테이블 마주 앉기',              hitU: 0.862, hitV: 0.725, hitR: 0.095, tableU: 0.862, tableV: 0.688, seats: [{ u: 0.785, v: 0.742, pose: 'sit_chair', facing: 1 }, { u: 0.928, v: 0.718, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'boat_toggle',      label: '🛶 베네치아 곤돌라 타기!' },
+        { id: 'venice_wish_bell', label: '🔔 탄식의 다리 소원종' },
+        { id: 'venice_serenade',  label: '🪗 곤돌라 세레나데' },
+        { id: 'venice_gelato',    label: '🍨 운하 젤라또·티라미수' },
+        { id: 'photobooth',       label: '📸 베네치아 네컷' }
+      ]
+    },
+    fishing: {
+      id: 'fishing',
+      icon: '🎣',
+      name: '별빛 반딧불 수상 낚시터 & 나룻배',
+      shortName: '반딧불 낚시터',
+      desc: '원목 나룻배를 타고 노을빛 호수를 노 저어 유람하고, 타이밍 손맛 찌 낚시로 12종 물고기·보물 도감을 모아 숯불구이를 즐겨요!',
+      tag: '신규 나룻배 운항 & 실시간 찌 낚시',
+      img: 'assets/venue_fishing.jpg?v=25',
+      isWide: true,
+      defaultZoom: 1.33,
+      charScale: 0.198,
+      spawnGirl: { u: 0.28, v: 0.74 },
+      spawnBoy:  { u: 0.36, v: 0.77 },
+      bounds: { minU: 0.08, maxU: 0.73, minV: 0.58, maxV: 0.93 },
+      hotspots: [
+        { id: 'fishing_dock',   label: '🚣 호수 원목 나룻배 승선하기! (호수 위 자유 노젓기)', hitU: 0.495, hitV: 0.735, hitR: 0.088, walkU: 0.465, walkV: 0.720, action: 'boat_toggle' },
+        { id: 'fishing_spot',   label: '🎣 호숫가 나무 낚시 의자 · 실시간 찌 낚시 캐스팅!',   hitU: 0.395, hitV: 0.625, hitR: 0.092, walkU: 0.425, walkV: 0.648, action: 'fishing_cast_or_hook' },
+        { id: 'fishing_chairs', label: '🪑 호숫가 캠핑 체어에 나란히 앉기',                   hitU: 0.365, hitV: 0.615, hitR: 0.075, seats: [{ u: 0.345, v: 0.622, pose: 'sit_chair', facing: 1 }, { u: 0.402, v: 0.638, pose: 'sit_chair', facing: 1 }] },
+        { id: 'fishing_grill',  label: '🐟 돌화덕 숯불 생선구이 & 피크닉 테이블 만찬!',       hitU: 0.175, hitV: 0.585, hitR: 0.095, tableU: 0.192, tableV: 0.565, walkU: 0.215, walkV: 0.635, action: 'fishing_grill_feast' }
+      ],
+      quickActions: [
+        { id: 'boat_toggle',          label: '🚣 호수 나룻배 타기!' },
+        { id: 'fishing_cast_or_hook', label: '🎣 찌 낚시 캐스팅!' },
+        { id: 'fishing_grill_feast',  label: '🐟 숯불 생선구이 만찬' },
+        { id: 'fishing_fireflies',    label: '✨ 호수 반딧불이 군무' },
+        { id: 'photobooth',           label: '📸 낚시터 인생네컷' }
+      ]
+    },
+    kart: {
+      id: 'kart',
+      icon: '🏎️',
+      name: '레인보우 오션뷰 카트 레이싱 서킷',
+      shortName: '카트 레이싱장',
+      desc: '노을빛 바다가 펼쳐진 해안 레이싱 서킷! 핑크·스카이 커플 고카트에 탑승해 부스터 패드를 밟으며 3바퀴 타임어택 레이스를 펼쳐요!',
+      tag: '신규 커플 카트 주행 & 3바퀴 레이스',
+      img: 'assets/venue_kart.jpg?v=25',
+      isWide: true,
+      defaultZoom: 1.30,
+      charScale: 0.190,
+      spawnGirl: { u: 0.39, v: 0.75 },
+      spawnBoy:  { u: 0.45, v: 0.79 },
+      bounds: { minU: 0.07, maxU: 0.93, minV: 0.34, maxV: 0.91 },
+      hotspots: [
+        { id: 'kart_start_arch', label: '🏁 체크무늬 스타트 아치 · 3바퀴 타임어택 레이스 시작!', hitU: 0.352, hitV: 0.685, hitR: 0.105, action: 'kart_start_race' },
+        { id: 'kart_podium',     label: '🏆 우승자 시상대 포디움 기념 세리머니!',                hitU: 0.675, hitV: 0.562, hitR: 0.088, action: 'kart_podium_ceremony' },
+        { id: 'kart_pitstop',    label: '🔧 파스텔 피트스톱 차고 · 카트 탑승/하차 전환',         hitU: 0.155, hitV: 0.365, hitR: 0.088, action: 'kart_mount_toggle' }
+      ],
+      quickActions: [
+        { id: 'kart_start_race',      label: '🏁 3바퀴 레이스 스타트!' },
+        { id: 'kart_mount_toggle',    label: '🏎️ 커플 카트 탑승/하차' },
+        { id: 'kart_turbo_drift',     label: '⚡ 부스터 드리프트!' },
+        { id: 'kart_podium_ceremony', label: '🏆 시상대 세리머니' },
+        { id: 'photobooth',           label: '📸 서킷 우승 네컷' }
+      ]
+    },
+    cablecar: {
+      id: 'cablecar',
+      icon: '🚡',
+      name: '파노라마 크리스탈 해상 케이블카',
+      shortName: '해상 케이블카',
+      desc: '바닥이 투명한 크리스탈 케이블카를 타고 피오르드 협곡 하늘을 날고, 아찔한 유리 스카이워크와 하트 사랑의 자물쇠를 채워요!',
+      tag: '신규 해상 케이블카 & 사랑의 자물쇠',
+      img: 'assets/venue_cablecar.jpg?v=25',
+      isWide: true,
+      defaultZoom: 1.32,
+      charScale: 0.195,
+      spawnGirl: { u: 0.31, v: 0.78 },
+      spawnBoy:  { u: 0.39, v: 0.78 },
+      bounds: { minU: 0.10, maxU: 0.85, minV: 0.57, maxV: 0.93 },
+      hotspots: [
+        { id: 'cablecar_station',  label: '🚡 파노라마 크리스탈 해상 케이블카 탑승하기!',     hitU: 0.215, hitV: 0.565, hitR: 0.105, walkU: 0.205, walkV: 0.625, action: 'cablecar_ride_toggle' },
+        { id: 'cablecar_padlocks', label: '🔐 하트 난간에 우리 이름 사랑의 자물쇠 채우기!',   hitU: 0.422, hitV: 0.665, hitR: 0.088, walkU: 0.395, walkV: 0.735, action: 'cablecar_lock_padlock' },
+        { id: 'cablecar_skywalk',  label: '🌉 아찔한 투명 유리 바닥 스카이워크 끝까지 걷기!', hitU: 0.765, hitV: 0.648, hitR: 0.098, action: 'cablecar_skywalk' },
+        { id: 'cablecar_bench',    label: '🪑 노을 피오르드 전망 나무 벤치에 나란히 앉기',    hitU: 0.168, hitV: 0.805, hitR: 0.082, seats: [{ u: 0.152, v: 0.778, pose: 'sit_chair', facing: 1 }, { u: 0.180, v: 0.832, pose: 'sit_chair', facing: 1 }] }
+      ],
+      quickActions: [
+        { id: 'cablecar_ride_toggle',  label: '🚡 크리스탈 케이블카 탑승!' },
+        { id: 'cablecar_lock_padlock', label: '🔐 사랑의 자물쇠 채우기' },
+        { id: 'cablecar_skywalk',      label: '🌉 유리 스카이워크 산책' },
+        { id: 'fireworks',             label: '🎆 협곡 노을 불꽃축포' },
+        { id: 'photobooth',            label: '📸 전망대 인생네컷' }
+      ]
+    },
+    cooking: {
+      id: 'cooking',
+      icon: '🍳',
+      name: '커플 쿠킹 & 베이킹 클래스 스튜디오',
+      shortName: '쿠킹·베이킹 공방',
+      desc: '햇살 가득한 프렌치 키친 스튜디오! 반죽 손질부터 플람베 불꽃 조리, 화덕 오븐 굽기, 2단 생딸기 하트 케이크 데코와 시식까지 함께해요!',
+      tag: '신규 4단계 쿠킹 & 기념일 케이크 클래스',
+      img: 'assets/venue_cooking.jpg?v=25',
+      isWide: true,
+      defaultZoom: 1.32,
+      charScale: 0.200,
+      spawnGirl: { u: 0.50, v: 0.75 },
+      spawnBoy:  { u: 0.59, v: 0.75 },
+      bounds: { minU: 0.10, maxU: 0.92, minV: 0.55, maxV: 0.93 },
+      hotspots: [
+        { id: 'cooking_island', label: '👩‍🍳 마블 쿠킹 아일랜드 · 다음 요리/케이크 단계 진행!', hitU: 0.315, hitV: 0.585, hitR: 0.115, walkU: 0.465, walkV: 0.685, action: 'cooking_next_step' },
+        { id: 'cooking_hearth', label: '🔥 아치형 벽돌 화덕 오븐 · 노릇노릇 베이킹 가열!',     hitU: 0.695, hitV: 0.475, hitR: 0.092, walkU: 0.655, walkV: 0.615, action: 'cooking_oven_bake' },
+        { id: 'cooking_table',  label: '🍽️ 원형 오크 다이닝 테이블에 마주 앉아 완성 요리 시식!', hitU: 0.840, hitV: 0.675, hitR: 0.095, tableU: 0.840, tableV: 0.650, seats: [{ u: 0.778, v: 0.668, pose: 'sit_chair', facing: 1 }, { u: 0.902, v: 0.702, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'cooking_next_step',  label: '👩‍🍳 쿠킹 1단계: 반죽·손질!' },
+        { id: 'cooking_oven_bake',  label: '🔥 플람베 & 화덕 오븐' },
+        { id: 'cooking_taste_cake', label: '🎂 완성 케이크 시식·건배' },
+        { id: 'cooking_reset',      label: '🔄 새 레시피 다시 시작' },
+        { id: 'photobooth',         label: '📸 쿠킹클래스 네컷' }
+      ]
+    },
+    pottery: {
+      id: 'pottery',
+      icon: '🏺',
+      name: '물레 도자기 & 오르골 세라믹 공방',
+      shortName: '도자기·오르골 공방',
+      desc: '빙글빙글 도는 물레 위에 백자 점토를 올려 커플 머그컵을 빚고, 하트 유약 페인팅과 벽돌 가마 소성, 도자기 오르골 멜로디를 감상해요!',
+      tag: '신규 4단계 물레 도자기 & 오르골 제작',
+      img: 'assets/venue_pottery.jpg?v=25',
+      isWide: true,
+      defaultZoom: 1.32,
+      charScale: 0.200,
+      spawnGirl: { u: 0.46, v: 0.75 },
+      spawnBoy:  { u: 0.55, v: 0.75 },
+      bounds: { minU: 0.12, maxU: 0.90, minV: 0.56, maxV: 0.93 },
+      hotspots: [
+        { id: 'pottery_wheels',      label: '🏺 커플 회전 물레 작업대 · 물레 성형 단계 진행!',      hitU: 0.275, hitV: 0.615, hitR: 0.115, seats: [{ u: 0.165, v: 0.692, pose: 'sit_chair', facing: 1 }, { u: 0.238, v: 0.742, pose: 'sit_chair', facing: 1 }] },
+        { id: 'pottery_kiln',        label: '🔥 전통 벽돌 도자기 가마 · 1250°C 유약 소성하기!',    hitU: 0.718, hitV: 0.485, hitR: 0.095, walkU: 0.615, walkV: 0.635, action: 'pottery_fire_kiln' },
+        { id: 'pottery_paint_table', label: '🎨 도자기 하트 유약 페인팅 & 오르골 조립 테이블 착석', hitU: 0.805, hitV: 0.685, hitR: 0.105, tableU: 0.805, tableV: 0.655, seats: [{ u: 0.665, v: 0.758, pose: 'sit_chair', facing: 1 }, { u: 0.892, v: 0.825, pose: 'sit_chair', facing: -1 }] }
+      ],
+      quickActions: [
+        { id: 'pottery_next_step', label: '🏺 도자기 1단계: 점토 올리기!' },
+        { id: 'pottery_fire_kiln', label: '🔥 벽돌 가마 소성하기' },
+        { id: 'pottery_musicbox',  label: '🎶 도자기 오르골 태엽 감기' },
+        { id: 'pottery_reset',     label: '🔄 새 도자기 다시 빚기' },
+        { id: 'photobooth',        label: '📸 도자기공방 네컷' }
       ]
     }
   };
@@ -1282,67 +1450,249 @@
   let cruiseWaltzUntil = 0;
   let cruiseTableUntil = 0;
 
+  // ==========================================================================
+  // v25: UNIVERSAL STEERABLE BOAT ENGINE (5 MAPS) + 6 NEW VENUE PROGRAMS STATE
+  // ==========================================================================
+  const BOAT_CONFIGS = {
+    venice: {
+      kind: 'gondola',
+      name: '베네치아 로맨틱 곤돌라',
+      icon: '🛶',
+      btnOn: '🛶 베네치아 곤돌라 타기!',
+      btnOff: '⚓ 선착장에 하선하기',
+      rideLabel: '· 🛶 곤돌라 운항 중',
+      dockU: 0.340, dockV: 0.790,
+      spawnU: 0.420, spawnV: 0.620,
+      speed: 0.21,
+      water: { minU: 0.08, maxU: 0.92, minV: 0.51, maxV: 0.72 }
+    },
+    fishing: {
+      kind: 'rowboat',
+      name: '호수 원목 나룻배',
+      icon: '🚣',
+      btnOn: '🚣 호수 나룻배 타기!',
+      btnOff: '⚓ 나루터에 하선하기',
+      rideLabel: '· 🚣 나룻배 노젓기',
+      dockU: 0.485, dockV: 0.725,
+      spawnU: 0.640, spawnV: 0.610,
+      speed: 0.20,
+      water: { minU: 0.56, maxU: 0.92, minV: 0.47, maxV: 0.76 }
+    },
+    park: {
+      kind: 'swanboat',
+      name: '하트 백조 오리배',
+      icon: '🦢',
+      btnOn: '🦢 호수 오리배 타기!',
+      btnOff: '⚓ 호숫가에 하선하기',
+      rideLabel: '· 🦢 백조 오리배',
+      dockU: 0.560, dockV: 0.340,
+      spawnU: 0.660, spawnV: 0.170,
+      speed: 0.20,
+      water: { minU: 0.49, maxU: 0.93, minV: 0.08, maxV: 0.25 }
+    },
+    hangang: {
+      kind: 'tubester',
+      name: '한강 LED 튜브스터 보트',
+      icon: '🚤',
+      btnOn: '🚤 한강 튜브스터 보트!',
+      btnOff: '⚓ 한강 둔치 하선하기',
+      rideLabel: '· 🚤 한강 튜브스터',
+      dockU: 0.485, dockV: 0.580,
+      spawnU: 0.640, spawnV: 0.430,
+      speed: 0.22,
+      water: { minU: 0.44, maxU: 0.93, minV: 0.36, maxV: 0.49 }
+    },
+    maldives: {
+      kind: 'kayak',
+      name: '몰디브 투명 크리스탈 카약',
+      icon: '🛶',
+      btnOn: '🛶 투명 카약 타기!',
+      btnOff: '⚓ 방갈로 데크 하선하기',
+      rideLabel: '· 🛶 투명 산호 카약',
+      dockU: 0.600, dockV: 0.625,
+      spawnU: 0.770, spawnV: 0.740,
+      speed: 0.21,
+      water: { minU: 0.66, maxU: 0.93, minV: 0.46, maxV: 0.88 }
+    }
+  };
+
+  const coupleBoat = {
+    active: false,
+    venue: '',
+    girl: false,
+    boy: false,
+    u: 0.50,
+    v: 0.60,
+    targetU: 0.50,
+    targetV: 0.60,
+    facing: 1,
+    moving: false,
+    oarPhase: 0,
+    wakes: []
+  };
+
+  const FISH_SPECIES = [
+    { id: 'trout',    name: '별빛 무지개송어',      rarity: '일반',       col: '#38bdf8', fin: '#f472b6' },
+    { id: 'smelt',    name: '크리스탈 은빛빙어',    rarity: '일반',       col: '#e2e8f0', fin: '#93c5fd' },
+    { id: 'carp',     name: '비단 홍백코이',        rarity: '일반',       col: '#fb7185', fin: '#ffffff' },
+    { id: 'mandarin', name: '달빛 금빛쏘가리',      rarity: '★레어',      col: '#facc15', fin: '#ca8a04' },
+    { id: 'salmon',   name: '루비 노을연어',        rarity: '★레어',      col: '#f97316', fin: '#fda4af' },
+    { id: 'heartfish',name: '핑크 하트엔젤어',      rarity: '★레어',      col: '#f472b6', fin: '#ec4899' },
+    { id: 'puffer',   name: '동글 별사탕복어',      rarity: '★레어',      col: '#a78bfa', fin: '#fde047' },
+    { id: 'catfish',  name: '반딧불 수염메기',      rarity: '일반',       col: '#64748b', fin: '#38bdf8' },
+    { id: 'goldkoi',  name: '황금 행운잉어',        rarity: '★★전설 SSR', col: '#fde047', fin: '#f59e0b' },
+    { id: 'dragonkoi',name: '전설의 은하수 용왕어', rarity: '★★전설 SSR', col: '#67e8f9', fin: '#f472b6' },
+    { id: 'pearl',    name: '무지개 진주조개 보물', rarity: '★★전설 SSR', col: '#fbcfe8', fin: '#fef08a' },
+    { id: 'bottle',   name: '유리병 타임캡슐 편지', rarity: '★★전설 SSR', col: '#bae6fd', fin: '#38bdf8' }
+  ];
+
+  const fishingProg = {
+    phase: 'idle', // 'idle' | 'waiting' | 'bite' | 'caught'
+    angler: 'girl',
+    bobberU: 0.65,
+    bobberV: 0.61,
+    nextPhaseAt: 0,
+    lastCatch: null,
+    catchStartedAt: 0,
+    totalCaught: 0,
+    dexSet: new Set()
+  };
+  let fishingGrillUntil = 0;
+  let fishingFireflyBoostUntil = 0;
+
+  // Venice State
+  let veniceBellStartedAt = 0;
+  let veniceSerenadeUntil = 0;
+  let veniceGelatoUntil = 0;
+
+  // Go-Kart Circuit & 3-Lap Time-Attack Race State
+  const kartMounted = { girl: true, boy: true };
+  const KART_BOOST_PADS = [
+    { u: 0.112, v: 0.542 },
+    { u: 0.162, v: 0.432 },
+    { u: 0.870, v: 0.535 },
+    { u: 0.880, v: 0.745 },
+    { u: 0.582, v: 0.862 }
+  ];
+  const KART_AI_WAYPOINTS = [
+    { u: 0.22, v: 0.62 },
+    { u: 0.11, v: 0.53 },
+    { u: 0.18, v: 0.42 },
+    { u: 0.42, v: 0.37 },
+    { u: 0.48, v: 0.45 },
+    { u: 0.74, v: 0.47 },
+    { u: 0.88, v: 0.56 },
+    { u: 0.88, v: 0.75 },
+    { u: 0.60, v: 0.86 },
+    { u: 0.35, v: 0.71 }
+  ];
+  const KART_CHECKPOINTS = [
+    { u: 0.14, v: 0.49 },
+    { u: 0.52, v: 0.43 },
+    { u: 0.88, v: 0.66 },
+    { u: 0.35, v: 0.70 } // Finish Line Arch!
+  ];
+  const kartBoostPadCooldown = { girl: 0, boy: 0 };
+  const kartRace = {
+    active: false,
+    startedAt: 0,
+    countdownUntil: 0,
+    lap: 1,
+    totalLaps: 3,
+    cpIndex: 0,
+    aiWpIndex: 0,
+    bestMs: 0,
+    finishBannerUntil: 0,
+    lastFinishSec: ''
+  };
+
+  // Panoramic Glass Cable-Car & Love Padlocks State
+  const cableCarRide = { girl: false, boy: false };
+  let cableCarPhase = 0;
+  let cablePadlockKeyArcAt = 0;
+  let couplePadlocks = [];
+  try {
+    const rawLocks = JSON.parse(localStorage.getItem('couple_skywalk_padlocks_v25') || '[]');
+    if (Array.isArray(rawLocks)) couplePadlocks = rawLocks.slice(-12);
+  } catch (_) {}
+
+  // 4-Step Co-Op Cooking & Baking Studio State (0..4)
+  let cookingStage = 0;
+  let cookingBakeStartedAt = 0;
+
+  // 4-Step Spinning Potter's Wheel & Ceramic Music-Box State (0..4)
+  let potteryStage = 0;
+  let potteryWheelAngle = 0;
+  let potteryKilnStartedAt = 0;
+  let potteryMusicBoxUntil = 0;
+
   const pendingVenueTasks = { girl: null, boy: null };
 
   // ==========================================================================
-  // v23: 37-NODE MAPLESTORY CONTINENT GRAPH, EDGE LIGHT-PILLAR PORTALS & WARP
+  // v25: 43-NODE MAPLESTORY CONTINENT GRAPH, EDGE LIGHT-PILLAR PORTALS & WARP
   // ==========================================================================
   const WORLD_MAP_REGIONS = {
     town:   { id: 'town',   label: '🏘️ 중앙 하트타운',     color: '#f97316' },
-    nature: { id: 'nature', label: '🌸 호수·목장·숲',      color: '#10b981' },
-    snow:   { id: 'snow',   label: '❄️ 설산·산타·이글루',  color: '#38bdf8' },
-    city:   { id: 'city',   label: '🎡 시티·한강·마법성',  color: '#a855f7' },
-    ocean:  { id: 'ocean',  label: '🌊 해안·몰디브·크루즈', color: '#0ea5e9' }
+    nature: { id: 'nature', label: '🌸 호수·낚시·숲',      color: '#10b981' },
+    snow:   { id: 'snow',   label: '❄️ 설산·케이블카',     color: '#38bdf8' },
+    city:   { id: 'city',   label: '🎡 시티·카트·한강',    color: '#a855f7' },
+    ocean:  { id: 'ocean',  label: '🌊 베네치아·해안',     color: '#0ea5e9' }
   };
 
-  // Calibrated 1:1 against assets/maple_worldmap.jpg landmarks across all 37 venues (min pin separation >= 0.084)!
+  // Calibrated 1:1 against assets/maple_worldmap.jpg across all 43 venues (all u in [0.115, 0.898] -> zero edge clipping, min separation >= 0.074)!
   const WORLD_MAP_NODES = {
-    // Central Heart Town (8)
-    home:           { id: 'home',           u: 0.495, v: 0.638, region: 'town',   isHub: true,  neighbors: ['plaza', 'camping', 'beach', 'pool', 'nightmarket', 'karaoke'] },
-    plaza:          { id: 'plaza',          u: 0.495, v: 0.495, region: 'town',   isHub: true,  neighbors: ['home', 'cafe', 'boardcafe', 'park', 'rink', 'artmuseum', 'catcafe', 'perfume'] },
-    cafe:           { id: 'cafe',           u: 0.382, v: 0.535, region: 'town',   isHub: false, neighbors: ['plaza', 'park', 'camping', 'artmuseum', 'perfume'] },
-    boardcafe:      { id: 'boardcafe',      u: 0.612, v: 0.525, region: 'town',   isHub: false, neighbors: ['plaza', 'nightmarket', 'onsen', 'catcafe', 'arcadehall', 'karaoke'] },
-    artmuseum:      { id: 'artmuseum',      u: 0.422, v: 0.398, region: 'town',   isHub: false, neighbors: ['plaza', 'cafe', 'park', 'catcafe', 'perfume'] },
-    catcafe:        { id: 'catcafe',        u: 0.578, v: 0.398, region: 'town',   isHub: false, neighbors: ['plaza', 'boardcafe', 'rink', 'artmuseum'] },
-    perfume:        { id: 'perfume',        u: 0.355, v: 0.455, region: 'town',   isHub: false, neighbors: ['cafe', 'artmuseum', 'plaza', 'bamboo'] },
-    karaoke:        { id: 'karaoke',        u: 0.625, v: 0.622, region: 'town',   isHub: false, neighbors: ['boardcafe', 'home', 'nightmarket', 'arcadehall', 'hangang'] },
+    // Central Heart Town & Craft Ateliers (10)
+    home:           { id: 'home',           u: 0.495, v: 0.635, region: 'town',   isHub: true,  neighbors: ['plaza', 'camping', 'beach', 'pool', 'nightmarket', 'karaoke', 'cooking'] },
+    plaza:          { id: 'plaza',          u: 0.495, v: 0.495, region: 'town',   isHub: true,  neighbors: ['home', 'cafe', 'boardcafe', 'park', 'rink', 'artmuseum', 'catcafe', 'perfume', 'cooking'] },
+    cafe:           { id: 'cafe',           u: 0.392, v: 0.542, region: 'town',   isHub: false, neighbors: ['plaza', 'park', 'camping', 'artmuseum', 'perfume', 'cooking', 'pottery'] },
+    cooking:        { id: 'cooking',        u: 0.402, v: 0.652, region: 'town',   isHub: false, neighbors: ['home', 'cafe', 'pottery', 'plaza', 'beach'] },
+    pottery:        { id: 'pottery',        u: 0.310, v: 0.568, region: 'town',   isHub: false, neighbors: ['cafe', 'perfume', 'cooking', 'camping', 'bamboo'] },
+    perfume:        { id: 'perfume',        u: 0.338, v: 0.455, region: 'town',   isHub: false, neighbors: ['cafe', 'artmuseum', 'plaza', 'bamboo', 'pottery'] },
+    artmuseum:      { id: 'artmuseum',      u: 0.422, v: 0.392, region: 'town',   isHub: false, neighbors: ['plaza', 'cafe', 'park', 'catcafe', 'perfume'] },
+    catcafe:        { id: 'catcafe',        u: 0.575, v: 0.395, region: 'town',   isHub: false, neighbors: ['plaza', 'boardcafe', 'rink', 'artmuseum'] },
+    boardcafe:      { id: 'boardcafe',      u: 0.605, v: 0.520, region: 'town',   isHub: false, neighbors: ['plaza', 'nightmarket', 'onsen', 'catcafe', 'arcadehall', 'karaoke'] },
+    karaoke:        { id: 'karaoke',        u: 0.612, v: 0.625, region: 'town',   isHub: false, neighbors: ['boardcafe', 'home', 'nightmarket', 'arcadehall', 'hangang'] },
 
-    // Nature / Highland Ranch / Bamboo Grove / Cloud Peaks (7)
-    park:           { id: 'park',           u: 0.335, v: 0.292, region: 'nature', isHub: false, neighbors: ['plaza', 'cafe', 'zoo', 'rink', 'botanical', 'observatory', 'artmuseum', 'bamboo', 'ranch'] },
-    zoo:            { id: 'zoo',            u: 0.135, v: 0.405, region: 'nature', isHub: false, neighbors: ['park', 'camping', 'botanical', 'ranch', 'bamboo'] },
-    camping:        { id: 'camping',        u: 0.212, v: 0.618, region: 'nature', isHub: false, neighbors: ['zoo', 'cafe', 'home', 'beach', 'santorini', 'bamboo'] },
-    botanical:      { id: 'botanical',      u: 0.242, v: 0.195, region: 'nature', isHub: false, neighbors: ['park', 'zoo', 'observatory', 'ranch'] },
-    observatory:    { id: 'observatory',    u: 0.398, v: 0.152, region: 'nature', isHub: false, neighbors: ['botanical', 'park', 'chalet'] },
-    ranch:          { id: 'ranch',          u: 0.125, v: 0.245, region: 'nature', isHub: false, neighbors: ['botanical', 'zoo', 'park'] },
-    bamboo:         { id: 'bamboo',         u: 0.252, v: 0.468, region: 'nature', isHub: false, neighbors: ['park', 'zoo', 'camping', 'perfume'] },
+    // Nature / Firefly Fishing Lake / Highland Ranch / Bamboo Grove (8)
+    park:           { id: 'park',           u: 0.345, v: 0.295, region: 'nature', isHub: false, neighbors: ['plaza', 'cafe', 'zoo', 'rink', 'botanical', 'observatory', 'artmuseum', 'bamboo', 'ranch', 'fishing'] },
+    fishing:        { id: 'fishing',        u: 0.242, v: 0.352, region: 'nature', isHub: false, neighbors: ['park', 'zoo', 'bamboo', 'ranch', 'botanical'] },
+    bamboo:         { id: 'bamboo',         u: 0.248, v: 0.472, region: 'nature', isHub: false, neighbors: ['park', 'zoo', 'camping', 'perfume', 'fishing', 'pottery'] },
+    zoo:            { id: 'zoo',            u: 0.125, v: 0.395, region: 'nature', isHub: false, neighbors: ['park', 'camping', 'botanical', 'ranch', 'bamboo', 'fishing'] },
+    camping:        { id: 'camping',        u: 0.205, v: 0.622, region: 'nature', isHub: false, neighbors: ['zoo', 'cafe', 'home', 'beach', 'santorini', 'bamboo', 'venice', 'pottery'] },
+    botanical:      { id: 'botanical',      u: 0.245, v: 0.195, region: 'nature', isHub: false, neighbors: ['park', 'zoo', 'observatory', 'ranch', 'fishing'] },
+    observatory:    { id: 'observatory',    u: 0.395, v: 0.152, region: 'nature', isHub: false, neighbors: ['botanical', 'park', 'chalet'] },
+    ranch:          { id: 'ranch',          u: 0.125, v: 0.238, region: 'nature', isHub: false, neighbors: ['botanical', 'zoo', 'park', 'fishing'] },
 
-    // Snow Peaks / Chalet / Ski / Igloo / Santa Village / Onsen (6)
-    chalet:         { id: 'chalet',         u: 0.508, v: 0.168, region: 'snow',   isHub: false, neighbors: ['observatory', 'rink', 'ski', 'igloo'] },
-    ski:            { id: 'ski',            u: 0.652, v: 0.152, region: 'snow',   isHub: false, neighbors: ['chalet', 'rink', 'onsen', 'igloo', 'santa'] },
-    rink:           { id: 'rink',           u: 0.562, v: 0.278, region: 'snow',   isHub: false, neighbors: ['plaza', 'park', 'onsen', 'chalet', 'ski', 'catcafe'] },
-    onsen:          { id: 'onsen',          u: 0.708, v: 0.318, region: 'snow',   isHub: false, neighbors: ['rink', 'boardcafe', 'amusement', 'ski', 'santa'] },
-    igloo:          { id: 'igloo',          u: 0.785, v: 0.135, region: 'snow',   isHub: false, neighbors: ['ski', 'santa', 'chalet'] },
-    santa:          { id: 'santa',          u: 0.818, v: 0.238, region: 'snow',   isHub: false, neighbors: ['igloo', 'ski', 'onsen', 'amusement', 'witchcastle'] },
+    // Snow Peaks / Cable-Car Skywalk / Ski / Igloo / Santa Village / Onsen (7)
+    chalet:         { id: 'chalet',         u: 0.505, v: 0.165, region: 'snow',   isHub: false, neighbors: ['observatory', 'rink', 'ski', 'igloo'] },
+    ski:            { id: 'ski',            u: 0.635, v: 0.148, region: 'snow',   isHub: false, neighbors: ['chalet', 'rink', 'onsen', 'igloo', 'santa', 'cablecar'] },
+    rink:           { id: 'rink',           u: 0.558, v: 0.278, region: 'snow',   isHub: false, neighbors: ['plaza', 'park', 'onsen', 'chalet', 'ski', 'catcafe'] },
+    cablecar:       { id: 'cablecar',       u: 0.715, v: 0.215, region: 'snow',   isHub: false, neighbors: ['ski', 'igloo', 'onsen', 'santa'] },
+    onsen:          { id: 'onsen',          u: 0.692, v: 0.320, region: 'snow',   isHub: false, neighbors: ['rink', 'boardcafe', 'amusement', 'ski', 'santa', 'cablecar'] },
+    igloo:          { id: 'igloo',          u: 0.778, v: 0.130, region: 'snow',   isHub: false, neighbors: ['ski', 'santa', 'chalet', 'cablecar'] },
+    santa:          { id: 'santa',          u: 0.818, v: 0.238, region: 'snow',   isHub: false, neighbors: ['igloo', 'ski', 'onsen', 'amusement', 'witchcastle', 'cablecar'] },
 
-    // Starlight City / Magic Castle / Hangang / Arcade / Fine-Dining (8)
-    amusement:      { id: 'amusement',      u: 0.865, v: 0.358, region: 'city',   isHub: false, neighbors: ['onsen', 'hotel', 'cinema', 'arcadehall', 'skyrestaurant', 'santa', 'witchcastle'] },
-    arcadehall:     { id: 'arcadehall',     u: 0.748, v: 0.462, region: 'city',   isHub: false, neighbors: ['boardcafe', 'amusement', 'hotel', 'nightmarket', 'karaoke', 'witchcastle'] },
-    skyrestaurant:  { id: 'skyrestaurant',  u: 0.928, v: 0.478, region: 'city',   isHub: false, neighbors: ['amusement', 'hotel', 'cinema', 'witchcastle'] },
-    hotel:          { id: 'hotel',          u: 0.832, v: 0.542, region: 'city',   isHub: false, neighbors: ['amusement', 'nightmarket', 'cinema', 'arcadehall', 'skyrestaurant', 'hangang'] },
-    cinema:         { id: 'cinema',         u: 0.908, v: 0.625, region: 'city',   isHub: false, neighbors: ['hotel', 'amusement', 'aquarium', 'skyrestaurant'] },
-    nightmarket:    { id: 'nightmarket',    u: 0.735, v: 0.615, region: 'city',   isHub: false, neighbors: ['boardcafe', 'hotel', 'aquarium', 'home', 'arcadehall', 'karaoke', 'hangang'] },
-    witchcastle:    { id: 'witchcastle',    u: 0.935, v: 0.262, region: 'city',   isHub: false, neighbors: ['amusement', 'skyrestaurant', 'arcadehall', 'santa'] },
-    hangang:        { id: 'hangang',        u: 0.735, v: 0.712, region: 'city',   isHub: false, neighbors: ['nightmarket', 'hotel', 'aquarium', 'karaoke'] },
+    // Starlight City / Kart Racing Circuit / Magic Castle / Hangang (9)
+    witchcastle:    { id: 'witchcastle',    u: 0.895, v: 0.245, region: 'city',   isHub: false, neighbors: ['amusement', 'skyrestaurant', 'arcadehall', 'santa'] },
+    amusement:      { id: 'amusement',      u: 0.842, v: 0.355, region: 'city',   isHub: false, neighbors: ['onsen', 'hotel', 'cinema', 'arcadehall', 'skyrestaurant', 'santa', 'witchcastle'] },
+    arcadehall:     { id: 'arcadehall',     u: 0.735, v: 0.455, region: 'city',   isHub: false, neighbors: ['boardcafe', 'amusement', 'hotel', 'nightmarket', 'karaoke', 'witchcastle'] },
+    skyrestaurant:  { id: 'skyrestaurant',  u: 0.898, v: 0.468, region: 'city',   isHub: false, neighbors: ['amusement', 'hotel', 'cinema', 'witchcastle'] },
+    hotel:          { id: 'hotel',          u: 0.812, v: 0.545, region: 'city',   isHub: false, neighbors: ['amusement', 'nightmarket', 'cinema', 'arcadehall', 'skyrestaurant', 'hangang', 'kart'] },
+    cinema:         { id: 'cinema',         u: 0.892, v: 0.622, region: 'city',   isHub: false, neighbors: ['hotel', 'amusement', 'aquarium', 'skyrestaurant', 'kart'] },
+    nightmarket:    { id: 'nightmarket',    u: 0.722, v: 0.605, region: 'city',   isHub: false, neighbors: ['boardcafe', 'hotel', 'aquarium', 'home', 'arcadehall', 'karaoke', 'hangang'] },
+    hangang:        { id: 'hangang',        u: 0.718, v: 0.708, region: 'city',   isHub: false, neighbors: ['nightmarket', 'hotel', 'aquarium', 'karaoke', 'kart'] },
+    kart:           { id: 'kart',           u: 0.838, v: 0.698, region: 'city',   isHub: false, neighbors: ['hangang', 'cinema', 'hotel', 'aquarium'] },
 
-    // Sunset Coastline / Santorini / Maldives / Cruise / Underwater Dome (8)
-    santorini:      { id: 'santorini',      u: 0.132, v: 0.748, region: 'ocean',  isHub: false, neighbors: ['camping', 'beach', 'yacht'] },
-    beach:          { id: 'beach',          u: 0.368, v: 0.775, region: 'ocean',  isHub: false, neighbors: ['camping', 'yacht', 'pool', 'home', 'santorini', 'maldives'] },
-    yacht:          { id: 'yacht',          u: 0.242, v: 0.868, region: 'ocean',  isHub: false, neighbors: ['beach', 'pool', 'aquarium', 'santorini', 'underwatercafe', 'maldives', 'cruise'] },
-    maldives:       { id: 'maldives',       u: 0.468, v: 0.885, region: 'ocean',  isHub: false, neighbors: ['beach', 'pool', 'yacht', 'cruise'] },
-    pool:           { id: 'pool',           u: 0.585, v: 0.812, region: 'ocean',  isHub: false, neighbors: ['home', 'beach', 'aquarium', 'yacht', 'underwatercafe', 'maldives'] },
-    underwatercafe: { id: 'underwatercafe', u: 0.718, v: 0.885, region: 'ocean',  isHub: false, neighbors: ['pool', 'aquarium', 'yacht', 'cruise'] },
-    aquarium:       { id: 'aquarium',       u: 0.835, v: 0.768, region: 'ocean',  isHub: false, neighbors: ['nightmarket', 'pool', 'cinema', 'yacht', 'underwatercafe', 'hangang', 'cruise'] },
-    cruise:         { id: 'cruise',         u: 0.915, v: 0.882, region: 'ocean',  isHub: false, neighbors: ['aquarium', 'underwatercafe', 'yacht', 'maldives'] }
+    // Venice Canal / Sunset Coastline / Santorini / Maldives / Cruise (9)
+    santorini:      { id: 'santorini',      u: 0.118, v: 0.745, region: 'ocean',  isHub: false, neighbors: ['camping', 'beach', 'yacht', 'venice'] },
+    venice:         { id: 'venice',         u: 0.228, v: 0.738, region: 'ocean',  isHub: false, neighbors: ['santorini', 'camping', 'beach', 'yacht'] },
+    beach:          { id: 'beach',          u: 0.362, v: 0.772, region: 'ocean',  isHub: false, neighbors: ['camping', 'yacht', 'pool', 'home', 'santorini', 'maldives', 'venice', 'cooking'] },
+    yacht:          { id: 'yacht',          u: 0.238, v: 0.872, region: 'ocean',  isHub: false, neighbors: ['beach', 'pool', 'aquarium', 'santorini', 'underwatercafe', 'maldives', 'cruise', 'venice'] },
+    maldives:       { id: 'maldives',       u: 0.468, v: 0.882, region: 'ocean',  isHub: false, neighbors: ['beach', 'pool', 'yacht', 'cruise'] },
+    pool:           { id: 'pool',           u: 0.585, v: 0.808, region: 'ocean',  isHub: false, neighbors: ['home', 'beach', 'aquarium', 'yacht', 'underwatercafe', 'maldives'] },
+    underwatercafe: { id: 'underwatercafe', u: 0.705, v: 0.882, region: 'ocean',  isHub: false, neighbors: ['pool', 'aquarium', 'yacht', 'cruise'] },
+    aquarium:       { id: 'aquarium',       u: 0.815, v: 0.792, region: 'ocean',  isHub: false, neighbors: ['nightmarket', 'pool', 'cinema', 'yacht', 'underwatercafe', 'hangang', 'cruise', 'kart'] },
+    cruise:         { id: 'cruise',         u: 0.895, v: 0.882, region: 'ocean',  isHub: false, neighbors: ['aquarium', 'underwatercafe', 'yacht', 'maldives'] }
   };
 
   // Guarantee 100% Bidirectional Graph Symmetry Across All 27 Continent Nodes
@@ -1562,6 +1912,38 @@
       { id: 'ep_cru_maldives',portalTo: 'maldives',      hitU: 0.195, hitV: 0.895, inwardU: 0.275, inwardV: 0.825, badge: '◂ 🏝️ 몰디브 방갈로', label: '🚪 [몰디브 수상 방갈로] 보트 텐더 포털' },
       { id: 'ep_cru_uwcafe',  portalTo: 'underwatercafe',hitU: 0.785, hitV: 0.895, inwardU: 0.715, inwardV: 0.825, badge: '🫧 해저 유리돔 ▸',  label: '🚪 [해저 크리스탈 유리돔] 해저 라운지 포털' },
       { id: 'ep_cru_aqua',    portalTo: 'aquarium',      hitU: 0.495, hitV: 0.918, inwardU: 0.495, inwardV: 0.835, badge: '🐠 아쿠아리움 ▾',   label: '🚪 [심해 파노라마 아쿠아리움] 항구 귀항 포털' }
+    ],
+
+    // === 6 BRAND-NEW V25 INTERACTIVE PROGRAM VENUES EDGE PORTALS ===
+    venice: [
+      { id: 'ep_ven_santo',   portalTo: 'santorini',     hitU: 0.135, hitV: 0.905, inwardU: 0.215, inwardV: 0.865, badge: '◂ 🏛️ 산토리니 마을', label: '🚪 [산토리니 블루돔 절벽마을] 해안 운하 포털' },
+      { id: 'ep_ven_beach',   portalTo: 'beach',         hitU: 0.725, hitV: 0.905, inwardU: 0.665, inwardV: 0.835, badge: '🏖️ 오션뷰 해변 ▸',   label: '🚪 [노을빛 오션뷰 해변] 라군 산책로 포털' },
+      { id: 'ep_ven_yacht',   portalTo: 'yacht',         hitU: 0.495, hitV: 0.918, inwardU: 0.515, inwardV: 0.845, badge: '🛥️ 선셋 요트 ▾',     label: '🚪 [선셋 프라이빗 요트] 항구 선착장 포털' }
+    ],
+    fishing: [
+      { id: 'ep_fsh_ranch',   portalTo: 'ranch',         hitU: 0.135, hitV: 0.885, inwardU: 0.215, inwardV: 0.815, badge: '◂ 🐑 양떼목장',       label: '🚪 [대관령 알프스 양떼목장] 호수 언덕 포털' },
+      { id: 'ep_fsh_bamboo',  portalTo: 'bamboo',        hitU: 0.595, hitV: 0.895, inwardU: 0.515, inwardV: 0.825, badge: '🎋 반딧불 대나무숲 ▸', label: '🚪 [반딧불 대나무숲] 호숫가 오솔길 포털' },
+      { id: 'ep_fsh_park',    portalTo: 'park',          hitU: 0.355, hitV: 0.915, inwardU: 0.355, inwardV: 0.835, badge: '🌳 호수공원 ▾',       label: '🚪 [벚꽃 호수공원] 나무데크 포털' }
+    ],
+    kart: [
+      { id: 'ep_krt_hangang', portalTo: 'hangang',       hitU: 0.195, hitV: 0.885, inwardU: 0.275, inwardV: 0.815, badge: '◂ 🍜 한강 야경공원', label: '🚪 [한강 야경 라면 공원] 해안 도로 포털' },
+      { id: 'ep_krt_cinema',  portalTo: 'cinema',        hitU: 0.835, hitV: 0.885, inwardU: 0.765, inwardV: 0.815, badge: '🎬 루프탑 시네마 ▸', label: '🚪 [루프탑 별빛 시네마] 시티 하이웨이 포털' },
+      { id: 'ep_krt_aqua',    portalTo: 'aquarium',      hitU: 0.505, hitV: 0.905, inwardU: 0.505, inwardV: 0.825, badge: '🐠 아쿠아리움 ▾',    label: '🚪 [심해 아쿠아리움] 오션 서킷 포털' }
+    ],
+    cablecar: [
+      { id: 'ep_cbl_ski',     portalTo: 'ski',           hitU: 0.145, hitV: 0.645, inwardU: 0.225, inwardV: 0.665, badge: '◂ 🎿 오로라 스키장', label: '🚪 [오로라 알파인 스키장] 설산 능선 포털' },
+      { id: 'ep_cbl_santa',   portalTo: 'santa',         hitU: 0.455, hitV: 0.895, inwardU: 0.415, inwardV: 0.825, badge: '🎄 산타 마켓 마을 ▸', label: '🚪 [크리스마스 산타 마켓 마을] 포털' },
+      { id: 'ep_cbl_onsen',   portalTo: 'onsen',         hitU: 0.285, hitV: 0.915, inwardU: 0.305, inwardV: 0.835, badge: '♨️ 노천 온천 ▾',     label: '🚪 [별빛 노천 온천] 산악 계단 포털' }
+    ],
+    cooking: [
+      { id: 'ep_ck_pottery',  portalTo: 'pottery',       hitU: 0.185, hitV: 0.905, inwardU: 0.265, inwardV: 0.825, badge: '◂ 🏺 도자기 공방',   label: '🚪 [물레 도자기 & 오르골 공방] 공방거리 포털' },
+      { id: 'ep_ck_cafe',     portalTo: 'cafe',          hitU: 0.555, hitV: 0.575, inwardU: 0.555, inwardV: 0.655, badge: '☕ 감성 카페 ▴',     label: '🚪 [햇살 디저트 & 테라스 카페] 정원문 포털' },
+      { id: 'ep_ck_plaza',    portalTo: 'plaza',         hitU: 0.515, hitV: 0.918, inwardU: 0.515, inwardV: 0.835, badge: '⛲ 중앙 광장 ▾',     label: '🚪 [중앙 데이트 광장] 귀환 포털' }
+    ],
+    pottery: [
+      { id: 'ep_pot_perfume', portalTo: 'perfume',       hitU: 0.465, hitV: 0.575, inwardU: 0.465, inwardV: 0.655, badge: '🧴 향수·반지 공방 ▴', label: '🚪 [플라워 향수 & 반지 공방] 아틀리에 포털' },
+      { id: 'ep_pot_cooking', portalTo: 'cooking',       hitU: 0.725, hitV: 0.908, inwardU: 0.665, inwardV: 0.835, badge: '🍳 쿠킹·베이킹 ▸',   label: '🚪 [커플 쿠킹 & 베이킹 스튜디오] 포털' },
+      { id: 'ep_pot_cafe',    portalTo: 'cafe',          hitU: 0.435, hitV: 0.918, inwardU: 0.455, inwardV: 0.835, badge: '☕ 감성 카페 ▾',     label: '🚪 [햇살 디저트 & 테라스 카페] 포털' }
     ]
   };
 
@@ -1805,11 +2187,38 @@
         u: Math.min(0.84, cu),
         v: Math.max(0.56, Math.min(0.68, v))
       };
+    } else if (id === 'venice') {
+      // Follow the stone quay & wooden gondola mooring dock along the emerald Venice canal!
+      if (cu < 0.24) minV = 0.86;
+      else if (cu <= 0.44) minV = 0.76;
+      else minV = Math.max(0.66, 0.79 - (cu - 0.44) * 0.24);
+    } else if (id === 'fishing') {
+      // Keep walkers strictly on the timber fishing deck & foreground boardwalk (never walking onto the lake!)
+      minV = cu <= 0.52 ? 0.58 : Math.min(0.88, 0.58 + (cu - 0.52) * 1.38);
+    } else if (id === 'cablecar' && cu > 0.52) {
+      // Allow walking right out onto the transparent Glass-Floor Skywalk suspended over the fjord!
+      const skyU = Math.min(0.84, cu);
+      const centerV = 0.73 - (skyU - 0.52) * 0.30;
+      return {
+        u: skyU,
+        v: Math.max(centerV - 0.042, Math.min(centerV + 0.042, v))
+      };
     }
     return {
       u: cu,
       v: Math.max(minV, Math.min(def.bounds.maxV, v))
     };
+  }
+
+  function isRoleInCoupleBoat(role) {
+    return Boolean(coupleBoat.active && coupleBoat.venue === currentVenue && BOAT_CONFIGS[currentVenue] && coupleBoat[role]);
+  }
+
+  function getCableCarCablePoint(phase) {
+    const t = (Math.sin(phase) + 1) * 0.5; // 0 .. 1 along the diagonal steel fjord cable
+    const u = 0.355 + t * 0.515;
+    const v = 0.378 - t * 0.305;
+    return { u, v, t };
   }
 
   function getThemeRideActiveType(role) {
@@ -1818,8 +2227,41 @@
     return r.type;
   }
 
-  // Returns { u, v, ride, label } when a character is rendered INSIDE a theme-park ride OR underwater inside the Aquarium tank!
+  // Returns { u, v, ride, label } when a character is rendered INSIDE a boat, go-kart, cable-car, theme-park ride, or underwater tank!
   function getCharacterRideOverrideUV(role) {
+    if (isRoleInCoupleBoat(role)) {
+      const cfg = BOAT_CONFIGS[currentVenue];
+      const bothAboard = coupleBoat.girl && coupleBoat.boy;
+      const sideOff = bothAboard ? (role === 'girl' ? -0.014 : 0.014) : 0;
+      return {
+        u: coupleBoat.u + sideOff,
+        v: coupleBoat.v,
+        ride: 'couple_boat',
+        label: cfg.rideLabel
+      };
+    }
+
+    if (currentVenue === 'cablecar' && cableCarRide[role]) {
+      const cp = getCableCarCablePoint(cableCarPhase);
+      return {
+        u: cp.u,
+        v: cp.v + 0.058,
+        ride: 'fjord_cablecar',
+        label: '· 🚡 해상 케이블카 비행'
+      };
+    }
+
+    if (currentVenue === 'kart' && kartMounted[role]) {
+      const ch = bridge?.getCharacters?.()?.[role];
+      if (ch && ch.inRoom) {
+        return {
+          u: ch.u,
+          v: ch.v,
+          ride: 'couple_kart',
+          label: '· 🏎️ 레이싱 카트'
+        };
+      }
+    }
     if (currentVenue === 'hotel' && hotelJacuzzi[role]) {
       return {
         u: role === 'girl' ? 0.175 : 0.246,
@@ -2081,7 +2523,12 @@
     }
 
     // Hands-Free MapleStory Edge-Portal Walk-Through! (Hold WASD/Arrows into a portal ring for 0.28s to glide seamlessly into next map!)
-    if (!isTransitioningVenue && myRoleForTask && chars?.[myRoleForTask] && !(currentVenue === 'aquarium' && tankDive[myRoleForTask]?.active)) {
+    if (
+      !isTransitioningVenue && myRoleForTask && chars?.[myRoleForTask] &&
+      !(currentVenue === 'aquarium' && tankDive[myRoleForTask]?.active) &&
+      !isRoleInCoupleBoat(myRoleForTask) &&
+      !(currentVenue === 'cablecar' && cableCarRide[myRoleForTask])
+    ) {
       const meCh = chars[myRoleForTask];
       const kbMoving = Boolean(bridge?.isKeyboardMoving?.());
       let pushedPortal = null;
@@ -2578,6 +3025,150 @@
       yachtDolphins = yachtDolphins.filter(d => nowMs - d.bornAt < d.duration);
     }
 
+    // 4L. Universal Steerable Couple Boat Simulation (venice, fishing, park, hangang, maldives!)
+    if (coupleBoat.active && coupleBoat.venue === currentVenue && BOAT_CONFIGS[currentVenue]) {
+      const cfg = BOAT_CONFIGS[currentVenue];
+      const du = coupleBoat.targetU - coupleBoat.u;
+      const dv = coupleBoat.targetV - coupleBoat.v;
+      const dist = Math.hypot(du, dv);
+      const driverRole = bridge?.getMyRole?.() || 'girl';
+      if (dist > 0.004) {
+        const spd = cfg.speed * (isRoleSpeedBoosted(driverRole) ? 1.58 : 1.0);
+        const step = Math.min(dist, spd * dtSec);
+        coupleBoat.u = Math.max(cfg.water.minU, Math.min(cfg.water.maxU, coupleBoat.u + (du / dist) * step));
+        coupleBoat.v = Math.max(cfg.water.minV, Math.min(cfg.water.maxV, coupleBoat.v + (dv / dist) * step));
+        if (Math.abs(du) > 0.002) coupleBoat.facing = du >= 0 ? 1 : -1;
+        coupleBoat.moving = true;
+        coupleBoat.oarPhase += dtSec * 7.2;
+        if (!coupleBoat.wakes.length || nowMs - coupleBoat.wakes[coupleBoat.wakes.length - 1].bornAt > 110) {
+          coupleBoat.wakes.push({ u: coupleBoat.u, v: coupleBoat.v, dir: coupleBoat.facing, bornAt: nowMs });
+          if (coupleBoat.wakes.length > 18) coupleBoat.wakes.shift();
+        }
+      } else {
+        coupleBoat.moving = false;
+        coupleBoat.oarPhase += dtSec * 1.4;
+      }
+      coupleBoat.wakes = coupleBoat.wakes.filter(w => nowMs - w.bornAt < 1650);
+    }
+
+    // 4M. Real-Time Bobber Timing Fishing Simulation (fishing)
+    if (currentVenue === 'fishing') {
+      const now = Date.now();
+      if (fishingProg.phase === 'waiting' && now >= fishingProg.nextPhaseAt) {
+        fishingProg.phase = 'bite';
+        fishingProg.nextPhaseAt = now + 2600;
+        bridge?.playSfx?.('bubble');
+        bridge?.spawnParticles?.(fishingProg.bobberU, fishingProg.bobberV, ['💦', '❗', '✨'], 7, 0.04);
+        renderVenueActionBarUI();
+      } else if (fishingProg.phase === 'bite' && now >= fishingProg.nextPhaseAt) {
+        fishingProg.phase = 'idle';
+        bridge?.playSfx?.('switch');
+        bridge?.showToast?.('🐟 아깝다!! 물고기가 미끼만 물고 도망갔어요! 다시 캐스팅해보세요');
+        renderVenueActionBarUI();
+      } else if (fishingProg.phase === 'caught' && now >= fishingProg.nextPhaseAt) {
+        fishingProg.phase = 'idle';
+        renderVenueActionBarUI();
+      }
+    }
+
+    // 4N. Panoramic Fjord Glass Cable-Car & Pottery Wheel Simulation
+    if (currentVenue === 'cablecar') {
+      cableCarPhase = wallSec * 0.36;
+    }
+    if (currentVenue === 'pottery' && potteryStage >= 1 && potteryStage <= 2) {
+      potteryWheelAngle = (potteryWheelAngle + dtSec * 8.5) % (Math.PI * 2);
+    }
+
+    // 4O. Go-Kart Boost Pads, Tire Drift Trails & 3-Lap Time-Attack Checkpoint Race!
+    if (currentVenue === 'kart' && chars) {
+      const now = Date.now();
+      ['girl', 'boy'].forEach(role => {
+        const ch = chars[role];
+        if (!ch || !ch.inRoom || !kartMounted[role]) return;
+
+        // Tire drift marks when driving
+        const prev = lastTrailPos[role];
+        const dist = Math.hypot(ch.u - prev.u, ch.v - prev.v);
+        if (dist > 0.009 && dist < 0.16) {
+          iceTrails.push({
+            u1: prev.u, v1: prev.v,
+            u2: ch.u, v2: ch.v,
+            role,
+            boost: isRoleSpeedBoosted(role),
+            bornAt: nowMs
+          });
+          if (iceTrails.length > 140) iceTrails.shift();
+          prev.u = ch.u;
+          prev.v = ch.v;
+        } else if (dist >= 0.16 || (prev.u === 0 && prev.v === 0)) {
+          prev.u = ch.u;
+          prev.v = ch.v;
+        }
+
+        // Check Track Boost Chevron Pads!
+        if (now > (kartBoostPadCooldown[role] || 0)) {
+          for (const pad of KART_BOOST_PADS) {
+            if (Math.hypot(ch.u - pad.u, ch.v - pad.v) < 0.055) {
+              boostUntil[role] = now + 1950;
+              kartBoostPadCooldown[role] = now + 1200;
+              if (role === bridge?.getMyRole?.()) {
+                bridge?.playSfx?.('portal');
+                bridge?.spawnParticles?.(pad.u, pad.v, ['⚡', '🔥', '💨'], 6, 0.04);
+              }
+              break;
+            }
+          }
+        }
+      });
+
+      if (kartRace.active && now >= kartRace.countdownUntil) {
+        const myR = bridge?.getMyRole?.() || 'girl';
+        const me = chars[myR];
+        if (me && me.inRoom) {
+          const cp = KART_CHECKPOINTS[kartRace.cpIndex];
+          if (cp && Math.hypot(me.u - cp.u, me.v - cp.v) < 0.095) {
+            kartRace.cpIndex += 1;
+            bridge?.playSfx?.('switch');
+            if (kartRace.cpIndex >= KART_CHECKPOINTS.length) {
+              kartRace.cpIndex = 0;
+              if (kartRace.lap >= kartRace.totalLaps) {
+                const elapsedSec = ((now - kartRace.countdownUntil) / 1000).toFixed(2);
+                kartRace.active = false;
+                kartRace.lastFinishSec = elapsedSec;
+                kartRace.finishBannerUntil = now + 9500;
+                triggerLaunchFireworks(true);
+                bridge?.playSfx?.('love');
+                bridge?.boostLove?.(15);
+                bridge?.sendSpeechBubble(`🏁 카트 3바퀴 완주 성공!! 기록 ${elapsedSec}초 달성!! 🏆♥`, false, true);
+                bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'kart_race_finish', sec: elapsedSec });
+                renderVenueActionBarUI();
+              } else {
+                kartRace.lap += 1;
+                bridge?.showToast?.(`🏁 LAP ${kartRace.lap} / ${kartRace.totalLaps} 돌입!! 부스터 발판을 밟아보세요!`);
+              }
+            }
+          }
+        }
+
+        // Friendly Companion Partner Kart Pacing in Solo Mode!
+        if (!bridge?.isPartnerOnline?.()) {
+          const pRole = myR === 'girl' ? 'boy' : 'girl';
+          const partner = chars[pRole];
+          if (partner && partner.inRoom && kartMounted[pRole]) {
+            const wp = KART_AI_WAYPOINTS[kartRace.aiWpIndex % KART_AI_WAYPOINTS.length];
+            if (Math.hypot(partner.u - wp.u, partner.v - wp.v) < 0.055) {
+              kartRace.aiWpIndex = (kartRace.aiWpIndex + 1) % KART_AI_WAYPOINTS.length;
+            }
+            const nextWp = KART_AI_WAYPOINTS[kartRace.aiWpIndex % KART_AI_WAYPOINTS.length];
+            partner.targetU = nextWp.u;
+            partner.targetV = nextWp.v;
+            partner.pose = 'walk';
+            partner.facing = nextWp.u >= partner.u ? 1 : -1;
+          }
+        }
+      }
+    }
+
     // 5. Ice Rink Blade Trails, Ski Snowboard Carve Trails & Star Relay
     if ((currentVenue === 'rink' || currentVenue === 'ski') && chars) {
       ['girl', 'boy'].forEach(role => {
@@ -2634,7 +3225,7 @@
           }
         }
       }
-    } else {
+    } else if (currentVenue !== 'kart') {
       iceTrails.length = 0;
     }
 
@@ -4847,7 +5438,11 @@
     santorini:   { u: 0.60, v: 0.26, w: 0.28, h: 0.20, amp: 1.7 },
     yacht:       { u: 0.02, v: 0.31, w: 0.32, h: 0.26, amp: 2.0 },
     cruise:      { u: 0.02, v: 0.33, w: 0.18, h: 0.34, amp: 2.0 },
-    onsen:       { u: 0.13, v: 0.62, w: 0.19, h: 0.09, amp: 1.4 }
+    onsen:       { u: 0.13, v: 0.62, w: 0.19, h: 0.09, amp: 1.4 },
+    venice:      { u: 0.04, v: 0.49, w: 0.92, h: 0.24, amp: 2.0 },
+    fishing:     { u: 0.52, v: 0.44, w: 0.45, h: 0.36, amp: 1.8 },
+    kart:        { u: 0.32, v: 0.19, w: 0.58, h: 0.12, amp: 1.5 },
+    cablecar:    { u: 0.44, v: 0.45, w: 0.30, h: 0.20, amp: 1.6 }
   };
 
   const KARAOKE_VINYL_DISCS = [
@@ -5832,6 +6427,45 @@
       ctx.beginPath(); ctx.ellipse(0, -2 * sc, 9 * sc, 4 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
       ctx.restore();
+    } else if (currentVenue === 'venice') {
+      drawSoaringSeaBirds(ctx, roomRect, nowMs, 0.13, 2);
+      const cdl = uv2s(0.861, 0.648);
+      drawFlickeringCandleFlame(ctx, cdl.x, cdl.y, nowMs, 1.3, 0.92 * sc);
+    } else if (currentVenue === 'fishing') {
+      //Stone hearth smoke + warm lantern halos + drifting lake fireflies
+      const grl = uv2s(0.098, 0.505);
+      drawRisingSmokePuffs(ctx, grl.x, grl.y, nowMs, 0.8, 0.95 * sc, '226, 232, 240', 0.34);
+      const ffCount = Date.now() < fishingFireflyBoostUntil ? 22 : 11;
+      for (let f = 0; f < ffCount; f++) {
+        const fu = 0.52 + ((f * 0.043) % 0.43) + Math.sin(nowMs * 0.0016 + f) * 0.018;
+        const fv = 0.48 + ((f * 0.039) % 0.38) + Math.cos(nowMs * 0.0019 + f * 1.4) * 0.016;
+        const fp = uv2s(fu, fv);
+        const tw = (Math.sin(nowMs * 0.006 + f * 1.7) + 1) * 0.5;
+        ctx.fillStyle = `rgba(190, 242, 100, ${(0.25 + tw * 0.70).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(fp.x, fp.y, 1.8 + tw * 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (currentVenue === 'kart') {
+      drawSoaringSeaBirds(ctx, roomRect, nowMs, 0.11, 2);
+      const sbT = ((nowMs * 0.000016) % 1);
+      const sbP = uv2s(0.45 + sbT * 0.26, 0.225);
+      drawDistantSailboat(ctx, sbP.x, sbP.y, 0.78 * sc, 1, nowMs);
+    } else if (currentVenue === 'cablecar') {
+      drawSubtleSkyClouds(ctx, roomRect, nowMs, 0.32, 0.46, 3, 'rgba(255, 255, 255, 0.14)');
+      drawSoaringSeaBirds(ctx, roomRect, nowMs, 0.16, 2);
+    } else if (currentVenue === 'cooking') {
+      const hth = uv2s(0.695, 0.435);
+      drawFlickeringCandleFlame(ctx, hth.x, hth.y, nowMs, 0.5, 1.35 * sc);
+      const bf = uv2s(0.56 + Math.sin(nowMs * 0.0012) * 0.035, 0.28 + Math.cos(nowMs * 0.0016) * 0.02);
+      drawCelFlutterButterfly(ctx, bf.x, bf.y, 5.2 * sc, '#fef08a', '#ca8a04', nowMs, 0.7);
+    } else if (currentVenue === 'pottery') {
+      const kln = uv2s(0.718, 0.448);
+      drawFlickeringCandleFlame(ctx, kln.x, kln.y, nowMs, 1.1, 1.45 * sc);
+      for (let m = 0; m < 7; m++) {
+        const ph = ((nowMs * 0.0002 + m * 0.142) % 1);
+        const mp = uv2s(0.36 + (m % 4) * 0.06, 0.68 - ph * 0.28);
+        ctx.fillStyle = `rgba(254, 249, 195, ${(Math.sin(ph * Math.PI) * 0.36).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(mp.x, mp.y, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
     }
   }
 
@@ -6287,7 +6921,30 @@
       drawRoyalCruiseAmbience(ctx, roomRect, nowMs);
     }
 
-    // Draw MapleStory Glowing Light-Column Edge Portals in All 35 Field Date Venues!
+    // 10. SIX BRAND-NEW V25 INTERACTIVE PROGRAM VENUES + UNIVERSAL 5-MAP BOAT ENGINE (43 TOTAL MAPS!)
+    if (currentVenue === 'venice') {
+      drawVeniceCanalAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'fishing') {
+      drawFishingLakeAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'kart') {
+      drawKartCircuitAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'cablecar') {
+      drawCableCarSkywalkAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'cooking') {
+      drawCookingStudioAmbience(ctx, roomRect, nowMs);
+    }
+    if (currentVenue === 'pottery') {
+      drawPotteryAtelierAmbience(ctx, roomRect, nowMs);
+    }
+    if (BOAT_CONFIGS[currentVenue]) {
+      drawCoupleBoatOnWater(ctx, roomRect, nowMs);
+    }
+
+    // Draw MapleStory Glowing Light-Column Edge Portals in All 41 Field Date Venues!
     if (currentVenue !== 'plaza' && currentVenue !== 'home') {
       (def.hotspots || []).forEach(sp => {
         if (!sp.portalTo) return;
@@ -8177,6 +8834,931 @@
     ctx.restore();
   }
 
+  // ==========================================================================
+  // v25: UNIVERSAL 5-MAP STEERABLE COUPLE BOAT RENDERER + 6 PROGRAM RENDERERS
+  // ==========================================================================
+  function drawCoupleBoatOnWater(ctx, roomRect, nowMs) {
+    const cfg = BOAT_CONFIGS[currentVenue];
+    if (!cfg) return;
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const sc = Math.max(0.84, roomRect.h / 720);
+
+    // Subtle dock glint when boat is moored / ready to board
+    if (!coupleBoat.active || coupleBoat.venue !== currentVenue) {
+      const dp = uv2s(cfg.dockU, cfg.dockV);
+      drawInteractiveGlint(ctx, dp.x, dp.y - 10 * sc, nowMs, '#7dd3fc');
+      // Draw moored empty vessel gently bobbing near spawn/dock on Venice & Fishing!
+      if (currentVenue === 'venice' || currentVenue === 'fishing') {
+        const mp = uv2s(currentVenue === 'venice' ? 0.37 : 0.56, currentVenue === 'venice' ? 0.70 : 0.69);
+        drawVesselHullAndRiders(ctx, mp.x, mp.y, sc * 0.92, cfg.kind, 1, nowMs, false, false, 0, false);
+      }
+      return;
+    }
+
+    // 1. Sparkling Trailing V-Wake Water Ripples
+    ctx.save();
+    coupleBoat.wakes.forEach(wk => {
+      const age = (nowMs - wk.bornAt) / 1650;
+      if (age >= 1) return;
+      const wp = uv2s(wk.u, wk.v);
+      const a = (1 - age) * 0.55;
+      ctx.strokeStyle = `rgba(224, 242, 254, ${a.toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(wp.x, wp.y + 4 * sc, (14 + age * 36) * sc, (4 + age * 11) * sc, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    // Destination water ripple indicator when sailing to a clicked point
+    if (coupleBoat.moving) {
+      const tp = uv2s(coupleBoat.targetU, coupleBoat.targetV);
+      const pulse = (nowMs * 0.003) % 1;
+      ctx.strokeStyle = `rgba(125, 211, 252, ${((1 - pulse) * 0.75).toFixed(2)})`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(tp.x, tp.y, (8 + pulse * 18) * sc, (3.5 + pulse * 7) * sc, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Active Steerable Couple Vessel + Seated Couple Riders!
+    const bp = uv2s(coupleBoat.u, coupleBoat.v);
+    const vesselScale = sc * (currentVenue === 'park' ? 0.80 : (currentVenue === 'hangang' ? 0.86 : 1.04));
+    drawVesselHullAndRiders(
+      ctx,
+      bp.x,
+      bp.y,
+      vesselScale,
+      cfg.kind,
+      coupleBoat.facing,
+      nowMs,
+      coupleBoat.girl,
+      coupleBoat.boy,
+      coupleBoat.oarPhase,
+      coupleBoat.moving
+    );
+  }
+
+  function drawVesselHullAndRiders(ctx, x, y, sc, kind, facing, nowMs, girlIn, boyIn, oarPhase, moving) {
+    const bob = Math.sin(nowMs * 0.0036) * 2.4 * sc;
+    const rock = Math.sin(nowMs * 0.0027) * 0.028;
+    const dir = facing >= 0 ? 1 : -1; // +1 faces right (+X in local coords after scale(dir, 1))
+
+    ctx.save();
+    ctx.translate(x, y + bob);
+    // Water reflection shadow beneath hull
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+    ctx.beginPath();
+    ctx.ellipse(0, 8 * sc, 48 * sc, 11 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.scale(dir, 1);
+    ctx.rotate(rock);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    const riderH = 54 * sc;
+    const drawSeatedPair = (yOff = -10 * sc, spread = 13 * sc) => {
+      // Unflip inside portrait box if needed so faces aren't distorted
+      ctx.save();
+      if (girlIn) {
+        ctx.save();
+        ctx.translate(boyIn ? -spread : 0, yOff);
+        ctx.scale(dir, 1);
+        drawRiderPortraitInBox(ctx, 'girl', 0, 0, riderH, 'sit');
+        ctx.restore();
+      }
+      if (boyIn) {
+        ctx.save();
+        ctx.translate(girlIn ? spread : 0, yOff);
+        ctx.scale(dir, 1);
+        drawRiderPortraitInBox(ctx, 'boy', 0, 0, riderH, 'sit');
+        ctx.restore();
+      }
+      ctx.restore();
+    };
+
+    if (kind === 'gondola') {
+      // Royal Venetian Black & Gold Gondola with Crimson Velvet Sofa & Bow Lantern
+      ctx.fillStyle = '#991b1b';
+      ctx.strokeStyle = '#450a0a';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-24 * sc, -13 * sc, 44 * sc, 14 * sc, 5 * sc);
+      ctx.fill(); ctx.stroke();
+
+      drawSeatedPair(-20 * sc, 12 * sc);
+
+      // Sleek curved ebony hull + golden trim & iconic Venetian Ferro prow (+X front)
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-56 * sc, -18 * sc);
+      ctx.quadraticCurveTo(-42 * sc, 9 * sc, 0, 9 * sc);
+      ctx.quadraticCurveTo(44 * sc, 9 * sc, 58 * sc, -22 * sc);
+      ctx.quadraticCurveTo(48 * sc, -4 * sc, 0, -3 * sc);
+      ctx.quadraticCurveTo(-44 * sc, -4 * sc, -56 * sc, -18 * sc);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Golden Ferro bow crest & warm brass lantern
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(58 * sc, -24 * sc, 3.6 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.34)';
+      ctx.beginPath(); ctx.arc(43 * sc, -13 * sc, 9 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(43 * sc, -13 * sc, 2.8 * sc, 0, Math.PI * 2); ctx.fill();
+
+      // Sweeping wooden gondolier oar
+      const sweep = Math.sin(oarPhase) * 14 * sc;
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2.4 * sc;
+      ctx.beginPath();
+      ctx.moveTo(-30 * sc, -10 * sc);
+      ctx.lineTo(-38 * sc + sweep, 16 * sc);
+      ctx.stroke();
+    } else if (kind === 'rowboat') {
+      // Hand-Crafted Cedar Lake Rowboat with Glowing Paper Bow Lantern & Twin Rowing Oars
+      ctx.fillStyle = '#92400e';
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, -2 * sc, 44 * sc, 11 * sc, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      drawSeatedPair(-18 * sc, 13 * sc);
+
+      const hg = ctx.createLinearGradient(0, -8 * sc, 0, 10 * sc);
+      hg.addColorStop(0, '#d97706');
+      hg.addColorStop(1, '#78350f');
+      ctx.fillStyle = hg;
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(-44 * sc, -6 * sc);
+      ctx.quadraticCurveTo(-36 * sc, 10 * sc, 0, 10 * sc);
+      ctx.quadraticCurveTo(38 * sc, 10 * sc, 48 * sc, -8 * sc);
+      ctx.lineTo(36 * sc, -2 * sc);
+      ctx.lineTo(-36 * sc, -2 * sc);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Warm hanging bow paper lantern
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(42 * sc, -6 * sc); ctx.lineTo(46 * sc, -18 * sc); ctx.stroke();
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+      ctx.beginPath(); ctx.arc(46 * sc, -13 * sc, 9 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.ellipse(46 * sc, -13 * sc, 3.5 * sc, 4.8 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Foreground rowing oar dipping rhythmically into the lake
+      const rowAng = Math.sin(oarPhase) * 0.48;
+      ctx.save();
+      ctx.translate(-4 * sc, -1 * sc);
+      ctx.rotate(rowAng);
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 2.5 * sc;
+      ctx.beginPath(); ctx.moveTo(0, -3 * sc); ctx.lineTo(-10 * sc, 16 * sc); ctx.stroke();
+      ctx.restore();
+    } else if (kind === 'swanboat') {
+      // Pastel White & Rose-Pink Heart Canopy Swan Pedal-Boat!
+      // Heart parasol canopy posts & pink scalloped roof
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 2.0 * sc;
+      ctx.beginPath();
+      ctx.moveTo(-22 * sc, -6 * sc); ctx.lineTo(-20 * sc, -38 * sc);
+      ctx.moveTo(16 * sc, -6 * sc);  ctx.lineTo(14 * sc, -38 * sc);
+      ctx.stroke();
+
+      drawSeatedPair(-18 * sc, 12 * sc);
+
+      ctx.fillStyle = '#fbcfe8';
+      ctx.strokeStyle = '#db2777';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(-3 * sc, -39 * sc, 26 * sc, 7 * sc, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      drawCelGlossyHeart(ctx, -3 * sc, -45 * sc, 5.5 * sc);
+
+      // White swan hull + graceful curved swan neck & crowned head at +X bow
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.roundRect(-34 * sc, -6 * sc, 64 * sc, 15 * sc, 8 * sc);
+      ctx.fill(); ctx.stroke();
+
+      // Pink wing trim
+      ctx.fillStyle = '#fce7f3';
+      ctx.strokeStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.ellipse(-4 * sc, 1 * sc, 20 * sc, 5 * sc, -0.08, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Swan neck & orange beak
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 6.5 * sc;
+      ctx.beginPath();
+      ctx.moveTo(26 * sc, -4 * sc);
+      ctx.quadraticCurveTo(38 * sc, -22 * sc, 30 * sc, -30 * sc);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(32 * sc, -30 * sc, 5.5 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.ellipse(38 * sc, -29 * sc, 3.8 * sc, 2.0 * sc, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(34 * sc, -31 * sc, 1.2 * sc, 0, Math.PI * 2); ctx.fill();
+
+      if (moving) {
+        for (let s = 0; s < 3; s++) {
+          const ph = ((nowMs * 0.005 + s * 0.33) % 1);
+          ctx.fillStyle = `rgba(255, 255, 255, ${((1 - ph) * 0.8).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(-36 * sc - ph * 10 * sc, 5 * sc - Math.sin(ph * Math.PI) * 5 * sc, 2.4 * sc, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    } else if (kind === 'tubester') {
+      // Iconic Hangang Circular LED Tubester Lounge Boat with Neon Rim & Translucent Dome Canopy!
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.75)';
+      ctx.lineWidth = 1.8 * sc;
+      ctx.beginPath();
+      ctx.moveTo(-20 * sc, -4 * sc); ctx.lineTo(-16 * sc, -36 * sc);
+      ctx.moveTo(20 * sc, -4 * sc);  ctx.lineTo(16 * sc, -36 * sc);
+      ctx.stroke();
+
+      drawSeatedPair(-17 * sc, 13 * sc);
+
+      // Glowing circular white hull + cyan-pink LED ring
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 2 * sc, 36 * sc, 11 * sc, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(244, 114, 182, 0.75)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 5 * sc, 35 * sc, 9.5 * sc, 0, 0, Math.PI);
+      ctx.stroke();
+
+      // Warm glowing dome parasol top
+      ctx.fillStyle = 'rgba(254, 249, 195, 0.82)';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, -34 * sc, 24 * sc, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else {
+      // Maldives Transparent Crystal-Glass Coral Kayak!
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.34)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-44 * sc, 0);
+      ctx.quadraticCurveTo(0, -10 * sc, 46 * sc, 0);
+      ctx.quadraticCurveTo(0, 11 * sc, -44 * sc, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      drawSeatedPair(-17 * sc, 12 * sc);
+
+      // Translucent front rim highlight + double-bladed turquoise kayak paddle
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-42 * sc, 0);
+      ctx.quadraticCurveTo(0, 9 * sc, 44 * sc, 0);
+      ctx.stroke();
+
+      const padAng = Math.sin(oarPhase) * 0.46;
+      ctx.save();
+      ctx.translate(4 * sc, -12 * sc);
+      ctx.rotate(padAng);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.0 * sc;
+      ctx.beginPath(); ctx.moveTo(-22 * sc, -6 * sc); ctx.lineTo(22 * sc, 6 * sc); ctx.stroke();
+      ctx.fillStyle = '#06b6d4';
+      ctx.beginPath(); ctx.ellipse(-24 * sc, -7 * sc, 5.5 * sc, 2.5 * sc, 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(24 * sc, 7 * sc, 5.5 * sc, 2.5 * sc, 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawVeniceCanalAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const sc = Math.max(0.85, roomRect.h / 720);
+    ctx.save();
+
+    // 1. Golden Sunset Shimmer on the Emerald Canal
+    for (let g = 0; g < 14; g++) {
+      const gu = 0.14 + ((g * 0.061) % 0.78);
+      const gv = 0.51 + ((g * 0.037) % 0.18);
+      const gp = uv2s(gu, gv);
+      const tw = (Math.sin(nowMs * 0.004 + g * 1.4) + 1) * 0.5;
+      ctx.fillStyle = `rgba(254, 240, 138, ${(0.22 + tw * 0.56).toFixed(2)})`;
+      ctx.beginPath(); ctx.ellipse(gp.x, gp.y, 8 * tw * sc, 1.8 * tw * sc, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 2. Bridge of Sighs Brass Wish-Bell Chime Rings (0.534, 0.455)
+    const bellP = uv2s(0.534, 0.455);
+    if (veniceBellStartedAt > 0 && nowMs - veniceBellStartedAt < 3800) {
+      const el = (nowMs - veniceBellStartedAt) / 1000;
+      for (let r = 0; r < 3; r++) {
+        const rt = ((el * 0.85 + r * 0.33) % 1);
+        ctx.strokeStyle = `rgba(253, 224, 71, ${((1 - rt) * 0.78).toFixed(2)})`;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath(); ctx.arc(bellP.x, bellP.y, 12 + rt * 64, 0, Math.PI * 2); ctx.stroke();
+      }
+      drawCelGlossyHeart(ctx, bellP.x, bellP.y - 18 - (el % 1) * 18, 7 * sc);
+    }
+
+    // 3. Accordion Serenade Musical Notes Floating Over Canal / Gondola
+    if (Date.now() < veniceSerenadeUntil) {
+      const srcU = coupleBoat.active && coupleBoat.venue === 'venice' ? coupleBoat.u : 0.46;
+      const srcV = coupleBoat.active && coupleBoat.venue === 'venice' ? coupleBoat.v - 0.05 : 0.62;
+      const sp = uv2s(srcU, srcV);
+      for (let n = 0; n < 4; n++) {
+        const ph = ((nowMs * 0.00078 + n * 0.25) % 1);
+        drawCelMelodyNote(ctx, sp.x - 20 + n * 14 + Math.sin(ph * 6 + n) * 8, sp.y - ph * 52, 8.5 * sc, n % 2 === 0 ? '#fde047' : '#fb7185', Math.sin(ph * Math.PI));
+      }
+    }
+
+    // 4. Gelato & Tiramisu Dessert Platter on Canal Bistro Table (0.862, 0.672)
+    if (Date.now() < veniceGelatoUntil) {
+      const tp = uv2s(0.862, 0.672);
+      drawCelTableFeast(ctx, tp.x, tp.y, sc, 'cafe');
+    }
+    ctx.restore();
+  }
+
+  function drawCelFishIcon(ctx, x, y, r, col, finCol, angle = -0.35) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = finCol;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.85, 0);
+    ctx.lineTo(-r * 1.45, -r * 0.55);
+    ctx.lineTo(-r * 1.45, r * 0.55);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r, r * 0.56, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(r * 0.15, -r * 0.18, r * 0.45, r * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(r * 0.55, -r * 0.10, r * 0.12, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFishingLakeAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const sc = Math.max(0.86, roomRect.h / 720);
+    ctx.save();
+
+    // 1. Warm Post Paper Lantern Glows Along Timber Deck
+    [[0.056, 0.415], [0.178, 0.408], [0.298, 0.402], [0.498, 0.408]].forEach(([lu, lv], idx) => {
+      const lp = uv2s(lu, lv);
+      const pulse = 0.78 + Math.sin(nowMs * 0.004 + idx * 1.5) * 0.22;
+      ctx.fillStyle = `rgba(253, 224, 71, ${(0.20 * pulse).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(lp.x, lp.y, roomRect.w * 0.028, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 2. Sizzling Charcoal Grilled-Fish Feast on Stone Hearth & Picnic Table (0.192, 0.552)
+    if (Date.now() < fishingGrillUntil) {
+      const gp = uv2s(0.192, 0.552);
+      drawCelTableFeast(ctx, gp.x, gp.y, sc, 'sky_steak');
+      const grillFire = uv2s(0.098, 0.525);
+      drawCelFishIcon(ctx, grillFire.x, grillFire.y - 4 * sc, 9 * sc, '#f59e0b', '#b45309', 0);
+    }
+
+    // 3. Live Interactive Fishing Rod, Line, Floating Bobber & Leaping Caught Fish!
+    if (fishingProg.phase !== 'idle') {
+      const chars = bridge?.getCharacters?.();
+      const anglerCh = chars?.[fishingProg.angler];
+      const inBoat = isRoleInCoupleBoat(fishingProg.angler);
+      const baseU = inBoat ? coupleBoat.u : (anglerCh?.u ?? 0.425);
+      const baseV = inBoat ? coupleBoat.v : (anglerCh?.v ?? 0.648);
+      const handP = uv2s(baseU + 0.018, baseV - (inBoat ? 0.035 : 0.095));
+      const isBite = fishingProg.phase === 'bite';
+      const rodFlex = isBite ? Math.sin(nowMs * 0.045) * 8 * sc : Math.sin(nowMs * 0.004) * 2 * sc;
+      const tipX = handP.x + 54 * sc;
+      const tipY = handP.y - 42 * sc + rodFlex;
+      const bobP = uv2s(fishingProg.bobberU, fishingProg.bobberV);
+      const bobSink = isBite ? (Math.sin(nowMs * 0.055) * 5 + 4) * sc : Math.sin(nowMs * 0.005) * 2.2 * sc;
+
+      // Arching bamboo fishing rod
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 3.0 * sc;
+      ctx.beginPath();
+      ctx.moveTo(handP.x, handP.y);
+      ctx.quadraticCurveTo((handP.x + tipX) * 0.5, tipY - 12 * sc, tipX, tipY);
+      ctx.stroke();
+
+      // Taut silver fishing line to bobber
+      ctx.strokeStyle = 'rgba(241, 245, 249, 0.85)';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      if (fishingProg.phase === 'caught' && fishingProg.lastCatch) {
+        const el = Math.min(1, (Date.now() - fishingProg.catchStartedAt) / 1400);
+        const fx = bobP.x + (tipX - bobP.x) * el;
+        const fy = bobP.y + (tipY - bobP.y) * el - Math.sin(el * Math.PI) * 68 * sc;
+        ctx.lineTo(fx, fy);
+        ctx.stroke();
+        drawFourPointStar(ctx, fx, fy - 14 * sc, 9 * sc, '#fde047', 1);
+        drawCelFishIcon(ctx, fx, fy, 14 * sc, fishingProg.lastCatch.col, fishingProg.lastCatch.fin, -0.5 + el * 1.1);
+      } else {
+        ctx.quadraticCurveTo((tipX + bobP.x) * 0.5, Math.max(tipY, bobP.y) + (isBite ? 0 : 12 * sc), bobP.x, bobP.y + bobSink);
+        ctx.stroke();
+
+        // Concentric water rings around bobber
+        const ringCount = isBite ? 3 : 2;
+        for (let r = 0; r < ringCount; r++) {
+          const ph = ((nowMs * (isBite ? 0.0042 : 0.0014) + r / ringCount) % 1);
+          ctx.strokeStyle = isBite
+            ? `rgba(253, 224, 71, ${((1 - ph) * 0.90).toFixed(2)})`
+            : `rgba(224, 242, 254, ${((1 - ph) * 0.65).toFixed(2)})`;
+          ctx.lineWidth = isBite ? 2.2 : 1.3;
+          ctx.beginPath();
+          ctx.ellipse(bobP.x, bobP.y + 3 * sc, (6 + ph * (isBite ? 34 : 20)) * sc, (2.5 + ph * (isBite ? 13 : 7)) * sc, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Red-and-white cel-shaded fishing bobber float
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(bobP.x, bobP.y + bobSink, 5.2 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(bobP.x, bobP.y + bobSink, 5.2 * sc, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.0 * sc;
+        ctx.beginPath(); ctx.moveTo(bobP.x, bobP.y + bobSink - 5 * sc); ctx.lineTo(bobP.x, bobP.y + bobSink - 12 * sc); ctx.stroke();
+
+        if (isBite) {
+          drawBannerPill(ctx, bobP.x, bobP.y - 28 * sc, '❗ 입질 왔다!! [클릭 / Space]', 'rgba(225, 29, 72, 0.95)', 12);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawKartCircuitAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const sc = Math.max(0.85, roomRect.h / 720);
+    ctx.save();
+
+    // 1. Pulsing Neon Boost Pad Chevrons & Next Race Checkpoint Beacon!
+    KART_BOOST_PADS.forEach((pad, idx) => {
+      const pp = uv2s(pad.u, pad.v);
+      const pulse = (Math.sin(nowMs * 0.008 + idx * 1.3) + 1) * 0.5;
+      ctx.fillStyle = `rgba(56, 189, 248, ${(0.12 + pulse * 0.22).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(pp.x, pp.y, 20 * sc, 9 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    if (kartRace.active && KART_CHECKPOINTS[kartRace.cpIndex]) {
+      const cp = KART_CHECKPOINTS[kartRace.cpIndex];
+      const cpp = uv2s(cp.u, cp.v);
+      const pulse = (Math.sin(nowMs * 0.009) + 1) * 0.5;
+      ctx.strokeStyle = `rgba(250, 204, 21, ${(0.55 + pulse * 0.40).toFixed(2)})`;
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.ellipse(cpp.x, cpp.y, (32 + pulse * 8) * sc, (14 + pulse * 4) * sc, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawBannerPill(ctx, cpp.x, cpp.y - 26 * sc, kartRace.cpIndex === 3 ? '🏁 결승선 통과!' : `🚩 체크포인트 ${kartRace.cpIndex + 1}/4`, 'rgba(234, 179, 8, 0.92)', 11);
+    }
+
+    // 2. Asphalt Tire Drift & Turbo Flame Trails
+    iceTrails.forEach(tr => {
+      const age = (nowMs - tr.bornAt) / 3000;
+      const a = Math.max(0, (1 - age) * (tr.boost ? 0.80 : 0.36));
+      const p1 = uv2s(tr.u1, tr.v1);
+      const p2 = uv2s(tr.u2, tr.v2);
+      ctx.strokeStyle = tr.boost
+        ? (tr.role === 'girl' ? `rgba(244, 114, 182, ${a.toFixed(3)})` : `rgba(56, 189, 248, ${a.toFixed(3)})`)
+        : `rgba(30, 41, 59, ${a.toFixed(3)})`;
+      ctx.lineWidth = tr.boost ? 4.4 : 2.6;
+      ctx.beginPath();
+      ctx.moveTo(p1.x - 6, p1.y); ctx.lineTo(p2.x - 6, p2.y);
+      ctx.moveTo(p1.x + 6, p1.y + 2); ctx.lineTo(p2.x + 6, p2.y + 2);
+      ctx.stroke();
+    });
+
+    // 3. Render Full 3-Layer Cel-Shaded Couple Racing Go-Karts (Depth-Sorted by V!)
+    const chars = bridge?.getCharacters?.();
+    if (chars) {
+      const racers = ['girl', 'boy']
+        .filter(r => chars[r]?.inRoom && kartMounted[r])
+        .sort((a, b) => chars[a].v - chars[b].v);
+
+      racers.forEach(role => {
+        const ch = chars[role];
+        const kp = uv2s(ch.u, ch.v);
+        const depth = 0.78 + ch.v * 0.32;
+        const kSc = sc * depth * 0.98;
+        const dir = ch.facing >= 0 ? 1 : -1;
+        const boosted = isRoleSpeedBoosted(role);
+        const isMoving = ch.pose === 'walk';
+        const bodyMain = role === 'girl' ? '#f43f5e' : '#0284c7';
+        const bodyLight = role === 'girl' ? '#fbcfe8' : '#bae6fd';
+        const vib = isMoving ? Math.sin(nowMs * 0.045 + (role === 'boy' ? 1 : 0)) * 1.3 * kSc : 0;
+
+        ctx.save();
+        ctx.translate(kp.x, kp.y + vib);
+
+        // Kart asphalt shadow
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
+        ctx.beginPath();
+        ctx.ellipse(0, 4 * kSc, 36 * kSc, 11 * kSc, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.scale(dir, 1);
+
+        // Twin turbo exhaust flames when moving or boosted (-X rear)
+        if (isMoving || boosted) {
+          const fLen = (boosted ? 24 : 11) * kSc * (0.78 + Math.sin(nowMs * 0.05) * 0.22);
+          ctx.fillStyle = boosted ? 'rgba(56, 189, 248, 0.88)' : 'rgba(251, 146, 60, 0.82)';
+          ctx.beginPath();
+          ctx.moveTo(-30 * kSc, -6 * kSc);
+          ctx.lineTo(-30 * kSc - fLen, -3 * kSc);
+          ctx.lineTo(-30 * kSc, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Rear spoiler wing & rear rubber wheel
+        ctx.fillStyle = bodyMain;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-26 * kSc, -8 * kSc);
+        ctx.lineTo(-34 * kSc, -22 * kSc);
+        ctx.lineTo(-22 * kSc, -22 * kSc);
+        ctx.lineTo(-18 * kSc, -8 * kSc);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Seated Driver Portrait inside Kart Cockpit!
+        ctx.save();
+        ctx.translate(-3 * kSc, -23 * kSc);
+        ctx.scale(dir, 1);
+        drawRiderPortraitInBox(ctx, role, 0, 0, 56 * kSc, 'sit');
+        ctx.restore();
+
+        // Sleek aerodynamic Go-Kart chassis fairing & steering wheel (+X front)
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.2 * kSc;
+        ctx.beginPath();
+        ctx.moveTo(8 * kSc, -9 * kSc);
+        ctx.lineTo(3 * kSc, -18 * kSc);
+        ctx.stroke();
+
+        ctx.fillStyle = bodyMain;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(-30 * kSc, -2 * kSc);
+        ctx.lineTo(-24 * kSc, -11 * kSc);
+        ctx.lineTo(10 * kSc, -10 * kSc);
+        ctx.lineTo(24 * kSc, -15 * kSc);
+        ctx.lineTo(34 * kSc, -3 * kSc);
+        ctx.lineTo(30 * kSc, 5 * kSc);
+        ctx.lineTo(-28 * kSc, 5 * kSc);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Racing stripe & number badge
+        ctx.fillStyle = bodyLight;
+        ctx.beginPath();
+        ctx.roundRect(-16 * kSc, -7 * kSc, 36 * kSc, 4.5 * kSc, 2 * kSc);
+        ctx.fill();
+
+        // Front & Rear Racing Slick Tires with Spinning Spokes
+        [-20 * kSc, 21 * kSc].forEach(wx => {
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#020617';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(wx, 3 * kSc, 8.2 * kSc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.arc(wx, 3 * kSc, 3.8 * kSc, 0, Math.PI * 2); ctx.fill();
+          if (isMoving) {
+            const spA = nowMs * 0.025;
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(wx - Math.cos(spA) * 3.5 * kSc, 3 * kSc - Math.sin(spA) * 3.5 * kSc);
+            ctx.lineTo(wx + Math.cos(spA) * 3.5 * kSc, 3 * kSc + Math.sin(spA) * 3.5 * kSc);
+            ctx.stroke();
+          }
+        });
+
+        ctx.restore();
+      });
+    }
+    ctx.restore();
+  }
+
+  function drawCableCarSkywalkAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const sc = Math.max(0.85, roomRect.h / 720);
+    ctx.save();
+
+    // 1. Shimmering Glass-Floor Skywalk Caustics (Right Cliff Bridge)
+    for (let g = 0; g < 6; g++) {
+      const gu = 0.56 + g * 0.046;
+      const gv = 0.72 - g * 0.015;
+      const gp = uv2s(gu, gv);
+      const tw = (Math.sin(nowMs * 0.0035 + g * 1.3) + 1) * 0.5;
+      drawFourPointStar(ctx, gp.x, gp.y, (3 + tw * 3) * sc, '#e0f2fe', 0.35 + tw * 0.45);
+    }
+
+    // 2. Custom Couple Engraved Heart Love-Padlocks on the Heart Railing (0.422, 0.655) + Golden Key Toss Arc!
+    const railC = uv2s(0.422, 0.648);
+    couplePadlocks.forEach((lk, idx) => {
+      const col = ['#fb7185', '#38bdf8', '#fde047', '#c084fc', '#4ade80'][idx % 5];
+      const ang = (idx * 2.15) % (Math.PI * 2);
+      const lx = railC.x + Math.cos(ang) * (10 + (idx % 3) * 7) * sc;
+      const ly = railC.y + Math.sin(ang) * (12 + (idx % 3) * 8) * sc;
+      drawCelGlossyHeart(ctx, lx, ly, 4.5 * sc);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(lx, ly - 2 * sc, 2.2 * sc, 0, Math.PI * 2); ctx.fill();
+    });
+    if (couplePadlocks.length > 0) {
+      const latest = couplePadlocks[couplePadlocks.length - 1];
+      drawBannerPill(ctx, railC.x, railC.y - 44 * sc, `🔐 ${latest.label} (${couplePadlocks.length}개 봉인 ♥)`, 'rgba(219, 39, 119, 0.88)', 10.5);
+    }
+    if (cablePadlockKeyArcAt > 0 && nowMs - cablePadlockKeyArcAt < 1100) {
+      const t = (nowMs - cablePadlockKeyArcAt) / 1100;
+      const kx = railC.x + t * 115 * sc;
+      const ky = railC.y + t * 42 * sc - Math.sin(t * Math.PI) * 58 * sc;
+      drawFourPointStar(ctx, kx, ky, 7 * sc, '#fde047', 1 - t * 0.4);
+    }
+
+    // 3. Panoramic Crystal Glass-Floor Fjord Cable-Car Cabin Gliding Along the Exact Diagonal Steel Cables!
+    const cp = getCableCarCablePoint(cableCarPhase);
+    const cabAnchor = uv2s(cp.u, cp.v);
+    const cabW = Math.max(42, roomRect.w * 0.058 * (1 - cp.t * 0.24));
+    const cabH = cabW * 0.94;
+    const sway = Math.sin(nowMs * 0.0022) * 0.04;
+    const girlIn = cableCarRide.girl;
+    const boyIn = cableCarRide.boy;
+
+    ctx.save();
+    ctx.translate(cabAnchor.x, cabAnchor.y);
+    ctx.rotate(sway);
+
+    // Pulley trolley & hanger arm riding directly on the diagonal cable
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, cabH * 0.36); ctx.stroke();
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.arc(-5, 2, 3.8, 0, Math.PI * 2); ctx.arc(5, -3, 3.8, 0, Math.PI * 2); ctx.fill();
+
+    const topY = cabH * 0.34;
+    // Crystal panoramic glass cabin shell
+    ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.roundRect(-cabW * 0.5, topY, cabW, cabH, 12);
+    ctx.fill(); ctx.stroke();
+
+    ctx.save();
+    ctx.fillStyle = (girlIn || boyIn) ? 'rgba(254, 240, 138, 0.72)' : 'rgba(186, 230, 253, 0.52)';
+    ctx.beginPath();
+    ctx.roundRect(-cabW * 0.42, topY + cabH * 0.12, cabW * 0.84, cabH * 0.68, 8);
+    ctx.fill();
+    ctx.clip();
+    if (girlIn) drawRiderPortraitInBox(ctx, 'girl', boyIn ? -cabW * 0.17 : 0, topY + cabH * 0.50, cabH * 0.76, 'emote_love');
+    if (boyIn)  drawRiderPortraitInBox(ctx, 'boy',  girlIn ? cabW * 0.17 : 0, topY + cabH * 0.50, cabH * 0.76, 'emote_love');
+    ctx.restore();
+
+    // Rose-pink & sky panoramic trim band
+    ctx.fillStyle = '#ec4899';
+    ctx.fillRect(-cabW * 0.46, topY + cabH * 0.82, cabW * 0.92, cabH * 0.09);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawCelTwoTierHeartCake(ctx, x, y, sc, decorated = true) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+    // Gold cake stand
+    ctx.fillStyle = '#fde68a';
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.ellipse(0, 8, 22, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Bottom tier
+    ctx.fillStyle = decorated ? '#fff1f2' : '#fcd34d';
+    ctx.strokeStyle = decorated ? '#f43f5e' : '#b45309';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(-16, -6, 32, 13, 4); ctx.fill(); ctx.stroke();
+    // Top tier
+    ctx.beginPath(); ctx.roundRect(-11, -16, 22, 11, 3.5); ctx.fill(); ctx.stroke();
+    if (decorated) {
+      // Strawberry dots & glossy heart topper
+      ctx.fillStyle = '#e11d48';
+      [-11, -4, 4, 11].forEach(sx => {
+        ctx.beginPath(); ctx.arc(sx, -5, 2.2, 0, Math.PI * 2); ctx.fill();
+      });
+      [-6, 0, 6].forEach(sx => {
+        ctx.beginPath(); ctx.arc(sx, -16, 2.1, 0, Math.PI * 2); ctx.fill();
+      });
+      drawCelGlossyHeart(ctx, 0, -23, 5.2);
+    }
+    ctx.restore();
+  }
+
+  function drawCookingStudioAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const sc = Math.max(0.86, roomRect.h / 720);
+    const islandP = uv2s(0.325, 0.545);
+    const ovenP = uv2s(0.348, 0.390);
+    const hearthP = uv2s(0.695, 0.435);
+    const tableP = uv2s(0.840, 0.635);
+    ctx.save();
+
+    if (cookingStage === 0) {
+      drawInteractiveGlint(ctx, islandP.x, islandP.y - 8 * sc, nowMs, '#fb7185');
+    } else if (cookingStage === 1) {
+      // Stage 1: Whipping Batter Bowl & Chopped Strawberries on Marble Island!
+      const whiskX = islandP.x + Math.sin(nowMs * 0.025) * 6 * sc;
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(islandP.x, islandP.y, 13 * sc, 0, Math.PI); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(whiskX, islandP.y - 2 * sc); ctx.lineTo(whiskX + 6 * sc, islandP.y - 18 * sc); ctx.stroke();
+      drawBannerPill(ctx, islandP.x, islandP.y - 36 * sc, '🥣 1/4단계: 생크림 반죽 휘핑 & 생딸기 손질 중!', 'rgba(234, 88, 12, 0.92)', 11.5);
+    } else if (cookingStage === 2) {
+      // Stage 2: Flambé Skillet Flame & Glowing Oven / Hearth Baking Gauge!
+      const prog = Math.min(100, Math.round(((nowMs - cookingBakeStartedAt) / 2600) * 100));
+      drawFlickeringCandleFlame(ctx, islandP.x + 18 * sc, islandP.y - 4 * sc, nowMs, 0.2, 2.2 * sc);
+      drawRisingSmokePuffs(ctx, ovenP.x, ovenP.y - 12 * sc, nowMs, 0.5, 0.9 * sc, '254, 243, 199', 0.36);
+      drawRisingSmokePuffs(ctx, hearthP.x, hearthP.y - 18 * sc, nowMs, 1.4, 1.0 * sc, '254, 243, 199', 0.38);
+      drawCelTwoTierHeartCake(ctx, islandP.x - 10 * sc, islandP.y, 0.85 * sc, false);
+      drawBannerPill(ctx, islandP.x, islandP.y - 40 * sc, `🔥 2/4단계: 플람베 & 화덕 오븐 베이킹 (${prog}%)`, 'rgba(225, 29, 72, 0.93)', 11.5);
+    } else if (cookingStage === 3) {
+      // Stage 3: 2-Tier Strawberry Heart Anniversary Cake Assembled on Marble Island!
+      drawCelTwoTierHeartCake(ctx, islandP.x, islandP.y - 2 * sc, 1.12 * sc, true);
+      drawFourPointStar(ctx, islandP.x - 22 * sc, islandP.y - 18 * sc, 6 * sc, '#fde047', 0.9);
+      drawFourPointStar(ctx, islandP.x + 22 * sc, islandP.y - 22 * sc, 7 * sc, '#fb7185', 0.9);
+      drawBannerPill(ctx, islandP.x, islandP.y - 46 * sc, '🎂 3/4단계: 2단 생딸기 하트 케이크 데코 완성!! (테이블에서 시식해보세요)', 'rgba(219, 39, 119, 0.94)', 11.5);
+    } else if (cookingStage >= 4) {
+      // Stage 4: Plated Anniversary Heart Cake & Pasta Feast on the Round Oak Tasting Table!
+      drawCelTableFeast(ctx, tableP.x - 14 * sc, tableP.y + 4 * sc, 0.85 * sc, 'sky_steak');
+      drawCelTwoTierHeartCake(ctx, tableP.x + 12 * sc, tableP.y - 2 * sc, 0.96 * sc, true);
+      drawFourPointStar(ctx, tableP.x, tableP.y - 28 * sc, 6.5 * sc, '#fde047', 0.9);
+    }
+    ctx.restore();
+  }
+
+  function drawCelPotteryVessel(ctx, x, y, sc, stage, spinAngle, isBoy = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+
+    // Spinning wheel concentric groove lines on stages 1..2
+    if (stage <= 2) {
+      ctx.save();
+      ctx.scale(1, 0.38);
+      ctx.rotate(spinAngle);
+      ctx.strokeStyle = 'rgba(71, 85, 105, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 4, 15, 0, Math.PI * 1.4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (stage === 1) {
+      // Raw centered porcelain clay mound
+      ctx.fillStyle = '#d6d3d1';
+      ctx.strokeStyle = '#57534e';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-11, 2);
+      ctx.quadraticCurveTo(-12, -13, 0, -14);
+      ctx.quadraticCurveTo(12, -13, 11, 2);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else {
+      // Shaped couple ceramic mug / vase (stage 2: raw clay, stage 3: pastel glaze, stage 4: high-gloss fired!)
+      const wobble = stage === 2 ? Math.sin(spinAngle * 2) * 1.1 : 0;
+      const bodyCol = stage === 2 ? '#e7e5e4' : (isBoy ? '#bae6fd' : '#fbcfe8');
+      const rimCol  = stage === 2 ? '#78716c' : (isBoy ? '#0284c7' : '#db2777');
+      ctx.fillStyle = bodyCol;
+      ctx.strokeStyle = rimCol;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-9, 2);
+      ctx.bezierCurveTo(-14 - wobble, -7, -11 + wobble, -18, -10, -23);
+      ctx.lineTo(10, -23);
+      ctx.bezierCurveTo(11 - wobble, -18, 14 + wobble, -7, 9, 2);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Mug handle on stage >= 3
+      if (stage >= 3) {
+        ctx.strokeStyle = rimCol;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(11, -11, 5.5, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.stroke();
+        drawCelGlossyHeart(ctx, 0, -11, 4.4);
+      }
+      // Fired porcelain specular highlight on stage 4
+      if (stage >= 4) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.beginPath(); ctx.ellipse(-5, -13, 2.2, 6.2, -0.15, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPotteryAtelierAmbience(ctx, roomRect, nowMs) {
+    const uv2s = (u, v) => ({ x: roomRect.x + u * roomRect.w, y: roomRect.y + v * roomRect.h });
+    const sc = Math.max(0.86, roomRect.h / 720);
+    // Exact centers of the twin flat metal potter's wheel heads in venue_pottery.jpg!
+    const wheelL = uv2s(0.232, 0.580);
+    const wheelR = uv2s(0.304, 0.612);
+    const kilnP  = uv2s(0.718, 0.452);
+    const paintT = uv2s(0.802, 0.642);
+    ctx.save();
+
+    if (potteryStage === 0) {
+      drawInteractiveGlint(ctx, wheelL.x, wheelL.y - 6 * sc, nowMs, '#fde047');
+      drawInteractiveGlint(ctx, wheelR.x, wheelR.y - 6 * sc, nowMs, '#38bdf8');
+    } else if (potteryStage === 1 || potteryStage === 2) {
+      drawCelPotteryVessel(ctx, wheelL.x, wheelL.y, 0.95 * sc, potteryStage, potteryWheelAngle, false);
+      drawCelPotteryVessel(ctx, wheelR.x, wheelR.y, 0.95 * sc, potteryStage, -potteryWheelAngle, true);
+      drawBannerPill(
+        ctx,
+        (wheelL.x + wheelR.x) * 0.5,
+        wheelL.y - 46 * sc,
+        potteryStage === 1
+          ? '🧱 1/4단계: 회전 물레 위에 백자 점토 올리기!'
+          : '🌀 2/4단계: 빙글빙글 회전 물레로 커플 도자기 성형 중!',
+        'rgba(180, 83, 9, 0.92)',
+        11.5
+      );
+    } else if (potteryStage === 3) {
+      drawCelPotteryVessel(ctx, paintT.x - 16 * sc, paintT.y, 1.0 * sc, 3, 0, false);
+      drawCelPotteryVessel(ctx, paintT.x + 16 * sc, paintT.y + 3 * sc, 1.0 * sc, 3, 0, true);
+      drawBannerPill(ctx, paintT.x, paintT.y - 44 * sc, '🎨 3/4단계: 핑크·셀라돈 유약 & 커플 하트 핸드페인팅 완료!', 'rgba(219, 39, 119, 0.92)', 11.5);
+    } else if (potteryStage >= 4) {
+      // Blazing brick kiln glow + finished glossy couple mugs on workbench!
+      if (nowMs - potteryKilnStartedAt < 3500) {
+        const kg = ctx.createRadialGradient(kilnP.x, kilnP.y, 4, kilnP.x, kilnP.y, roomRect.w * 0.08);
+        kg.addColorStop(0, 'rgba(253, 224, 71, 0.65)');
+        kg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = kg;
+        ctx.beginPath(); ctx.arc(kilnP.x, kilnP.y, roomRect.w * 0.08, 0, Math.PI * 2); ctx.fill();
+      }
+      drawCelPotteryVessel(ctx, paintT.x - 16 * sc, paintT.y, 1.06 * sc, 4, 0, false);
+      drawCelPotteryVessel(ctx, paintT.x + 16 * sc, paintT.y + 3 * sc, 1.06 * sc, 4, 0, true);
+      drawFourPointStar(ctx, paintT.x, paintT.y - 26 * sc, 7 * sc, '#fde047', 0.92);
+    }
+
+    // Floating Ceramic Music-Box Waltz Notes
+    if (Date.now() < potteryMusicBoxUntil) {
+      for (let n = 0; n < 4; n++) {
+        const ph = ((nowMs * 0.00075 + n * 0.25) % 1);
+        drawCelMelodyNote(ctx, paintT.x - 18 + n * 13 + Math.sin(ph * 6 + n) * 7, paintT.y - 16 - ph * 52, 8.5 * sc, n % 2 === 0 ? '#fde047' : '#f472b6', Math.sin(ph * Math.PI));
+      }
+    }
+
+    ctx.restore();
+  }
+
   function drawEquippedIceSkates(ctx, baseW, baseH, boosted, nowMs, role = '') {
     if (currentVenue === 'ski' && role && skiSnowboard[role]) {
       // Sleek Cel-Shaded Pastel Couple Snowboard under Feet!
@@ -8383,6 +9965,56 @@
     if (currentVenue === 'witchcastle' && Date.now() < witchOrbBanner.expiresAt && witchOrbBanner.text) {
       const wp = uv2s(0.50, 0.24);
       drawBannerPill(ctx, wp.x, wp.y, witchOrbBanner.text, 'rgba(109, 40, 217, 0.94)', 12.5);
+    }
+    if (isRoleInCoupleBoat(myRole)) {
+      const bCfg = BOAT_CONFIGS[currentVenue];
+      drawBannerPill(
+        ctx,
+        window.innerWidth * 0.5,
+        96,
+        `${bCfg.icon} [${bCfg.name}] 운항 중! 물 위 클릭 또는 WASD로 자유 조종 (Shift: 쾌속 · 육지 클릭 시 하선)`,
+        'rgba(3, 105, 161, 0.93)',
+        12.5
+      );
+    }
+    if (currentVenue === 'fishing' && fishingProg.phase === 'caught' && fishingProg.lastCatch) {
+      const fc = fishingProg.lastCatch;
+      drawBannerPill(
+        ctx,
+        window.innerWidth * 0.5,
+        coupleBoat.active ? 128 : 96,
+        `🎣 월척!! [${fc.rarity} · ${fc.name}] 낚기 성공!! (수집 도감 ${fishingProg.dexSet.size}/${FISH_SPECIES.length}종 · 누적 ${fishingProg.totalCaught}마리)`,
+        'rgba(5, 150, 105, 0.95)',
+        12.5
+      );
+    }
+    if (currentVenue === 'kart') {
+      const now = Date.now();
+      if (kartRace.active) {
+        if (now < kartRace.countdownUntil) {
+          const cnt = Math.max(1, Math.ceil((kartRace.countdownUntil - now) / 700));
+          drawBannerPill(ctx, window.innerWidth * 0.5, 96, `🏎️ 레이스 출발 카운트다운... ${cnt}!!`, 'rgba(225, 29, 72, 0.95)', 14);
+        } else {
+          const sec = ((now - kartRace.countdownUntil) / 1000).toFixed(1);
+          drawBannerPill(
+            ctx,
+            window.innerWidth * 0.5,
+            96,
+            `🏁 오션 서킷 레이스 LAP ${kartRace.lap}/${kartRace.totalLaps} · ⏱️ ${sec}초 · 노란 링 체크포인트(${kartRace.cpIndex + 1}/4)를 순서대로 통과하세요!`,
+            'rgba(15, 23, 42, 0.93)',
+            12.5
+          );
+        }
+      } else if (now < kartRace.finishBannerUntil && kartRace.lastFinishSec) {
+        drawBannerPill(
+          ctx,
+          window.innerWidth * 0.5,
+          96,
+          `🏆 3바퀴 완주 기록 ${kartRace.lastFinishSec}초!! 중앙 [🏆 시상대 세리머니]에서 우승을 축하해보세요 ♥`,
+          'rgba(217, 119, 6, 0.95)',
+          13
+        );
+      }
     }
 
     drawMiniMapRadar(ctx, roomRect, chars, myRole);
@@ -8819,7 +10451,8 @@
   function getMovementSpeedForRole(role) {
     const boosted = isRoleSpeedBoosted(role);
     let base = 0.245;
-    if (currentVenue === 'rink') base = boosted ? 0.64 : 0.39;
+    if (currentVenue === 'kart' && kartMounted[role]) base = boosted ? 0.78 : 0.52;
+    else if (currentVenue === 'rink') base = boosted ? 0.64 : 0.39;
     else if (currentVenue === 'ski' && skiSnowboard[role]) base = boosted ? 0.62 : 0.43;
     else if (currentVenue !== 'home') base = boosted ? 0.41 : 0.255;
     else base = boosted ? 0.35 : 0.245;
@@ -8828,7 +10461,7 @@
     const mountMult = bridge?.getMountSpeedMult?.(ch?.mountId) || 1.0;
     const animalMult = (!ch?.mountId && ch?.animalForm) ? (role === 'boy' ? 1.22 : 1.16) : 1.0;
     const shMult = bridge?.getShashasakSpeedMult?.(role) || 1.0;
-    return Math.min(0.84, base * Math.max(mountMult, animalMult) * shMult);
+    return Math.min(0.86, base * Math.max(mountMult, animalMult) * shMult);
   }
 
   function getSpinJumpTransform(role, nowMs) {
@@ -8935,10 +10568,186 @@
     renderVenueActionBarUI();
   }
 
+  function isPointInBoatWater(u, v, venueId = currentVenue) {
+    const cfg = BOAT_CONFIGS[venueId];
+    if (!cfg) return false;
+    return u >= cfg.water.minU - 0.02 && u <= cfg.water.maxU + 0.02 &&
+           v >= cfg.water.minV - 0.02 && v <= cfg.water.maxV + 0.02;
+  }
+
+  function syncCoupleBoatState(broadcast = true) {
+    if (!broadcast) return;
+    bridge?.sendPacket?.({
+      kind: 'venue_fx',
+      fx: 'boat_sync',
+      boat: {
+        active: coupleBoat.active,
+        venue: coupleBoat.venue,
+        girl: coupleBoat.girl,
+        boy: coupleBoat.boy,
+        u: Number(coupleBoat.u.toFixed(3)),
+        v: Number(coupleBoat.v.toFixed(3)),
+        targetU: Number(coupleBoat.targetU.toFixed(3)),
+        targetV: Number(coupleBoat.targetV.toFixed(3)),
+        facing: coupleBoat.facing
+      }
+    });
+  }
+
+  function toggleCoupleBoat(forceActive) {
+    const cfg = BOAT_CONFIGS[currentVenue];
+    if (!cfg || !bridge) return false;
+    const myRole = bridge.getMyRole();
+    const pRole = myRole === 'girl' ? 'boy' : 'girl';
+    const both = Boolean(handInHand || !bridge.isPartnerOnline());
+    const currentlyIn = isRoleInCoupleBoat(myRole);
+    const nextActive = typeof forceActive === 'boolean' ? forceActive : !currentlyIn;
+
+    if (nextActive) {
+      const joiningExisting = coupleBoat.active && coupleBoat.venue === currentVenue && coupleBoat[pRole];
+      coupleBoat.active = true;
+      coupleBoat.venue = currentVenue;
+      coupleBoat[myRole] = true;
+      if (both) coupleBoat[pRole] = true;
+      if (!joiningExisting) {
+        coupleBoat.u = cfg.spawnU;
+        coupleBoat.v = cfg.spawnV;
+        coupleBoat.targetU = cfg.spawnU;
+        coupleBoat.targetV = cfg.spawnV;
+        coupleBoat.facing = 1;
+        coupleBoat.wakes = [];
+      }
+      bridge.playSfx('bubble');
+      bridge.boostLove(10);
+      bridge.spawnParticles(coupleBoat.u, coupleBoat.v, [cfg.icon, '💦', '💗', '✨'], 10, 0.07);
+      bridge.sendSpeechBubble(`${cfg.icon} [${cfg.name}]에 올라탔어! 물 위를 클릭하거나 방향키로 저어가 보자 ♥`, false, true);
+      bridge.showToast(`${cfg.icon} [${cfg.name}] 승선! 물 위를 클릭하거나 WASD로 자유롭게 운항해보세요!`);
+    } else {
+      coupleBoat[myRole] = false;
+      if (both) coupleBoat[pRole] = false;
+      if (!coupleBoat.girl && !coupleBoat.boy) {
+        coupleBoat.active = false;
+        coupleBoat.wakes = [];
+      }
+      const chars = bridge.getCharacters();
+      const landRole = r => {
+        if (!chars?.[r]) return;
+        const pt = clampVenuePoint(cfg.dockU + (r === 'girl' ? -0.025 : 0.025), cfg.dockV);
+        chars[r].u = pt.u; chars[r].v = pt.v;
+        chars[r].targetU = pt.u; chars[r].targetV = pt.v;
+        chars[r].pose = 'idle';
+      };
+      landRole(myRole);
+      if (both) landRole(pRole);
+      bridge.publishMyCharacter?.(true);
+      bridge.playSfx('switch');
+      bridge.showToast(`⚓ 선착장에 안전하게 하선했어요!`);
+    }
+
+    syncCoupleBoatState(true);
+    renderVenueActionBarUI();
+    return true;
+  }
+
+  function triggerFishingCastOrHook() {
+    if (currentVenue !== 'fishing' || !bridge) return;
+    const myRole = bridge.getMyRole();
+
+    if (fishingProg.phase === 'bite') {
+      // HOOK THE FISH!
+      const roll = Math.random();
+      let pool = FISH_SPECIES.filter(f => f.rarity === '일반');
+      if (roll > 0.78) pool = FISH_SPECIES.filter(f => f.rarity.includes('SSR'));
+      else if (roll > 0.40) pool = FISH_SPECIES.filter(f => f.rarity === '★레어');
+      const caught = pool[Math.floor(Math.random() * pool.length)] || FISH_SPECIES[0];
+
+      fishingProg.phase = 'caught';
+      fishingProg.lastCatch = caught;
+      fishingProg.catchStartedAt = Date.now();
+      fishingProg.nextPhaseAt = Date.now() + 3400;
+      fishingProg.totalCaught += 1;
+      fishingProg.dexSet.add(caught.id);
+
+      bridge.playSfx('love');
+      bridge.boostLove(caught.rarity.includes('SSR') ? 16 : 10);
+      bridge.spawnParticles(fishingProg.bobberU, fishingProg.bobberV, ['🐟', '💦', '✨', '💗'], 13, 0.08);
+      bridge.sendSpeechBubble(`🎣 낚았다!! [${caught.rarity} · ${caught.name}] 월척 성공!! (도감 ${fishingProg.dexSet.size}/${FISH_SPECIES.length}종) ♥`, false, true);
+      bridge.sendPacket({
+        kind: 'venue_fx',
+        fx: 'fishing_catch',
+        angler: myRole,
+        fishId: caught.id,
+        bobberU: fishingProg.bobberU,
+        bobberV: fishingProg.bobberV,
+        totalCaught: fishingProg.totalCaught
+      });
+      renderVenueActionBarUI();
+      return;
+    }
+
+    if (fishingProg.phase === 'waiting') {
+      bridge.showToast('🌊 아직 찌가 잔잔해요... [❗ 입질 왔다!] 신호가 뜨면 클릭 또는 Space 키를 눌러주세요!');
+      return;
+    }
+
+    const doCast = () => {
+      const inBoat = isRoleInCoupleBoat(myRole);
+      fishingProg.angler = myRole;
+      fishingProg.phase = 'waiting';
+      fishingProg.bobberU = inBoat
+        ? Math.min(0.91, Math.max(0.58, coupleBoat.u + (coupleBoat.facing >= 0 ? 0.10 : -0.10)))
+        : (0.62 + Math.random() * 0.12);
+      fishingProg.bobberV = inBoat
+        ? Math.min(0.75, Math.max(0.49, coupleBoat.v + 0.03))
+        : (0.58 + Math.random() * 0.10);
+      fishingProg.nextPhaseAt = Date.now() + 1800 + Math.random() * 1700;
+
+      bridge.playSfx('bubble');
+      bridge.spawnParticles(fishingProg.bobberU, fishingProg.bobberV, ['🎣', '💧', '✨'], 6, 0.04);
+      bridge.showToast('🎣 찌를 던졌어요! 찌가 쏙 들어가며 [❗ 입질]이 오면 클릭 또는 Space를 누르세요!');
+      bridge.sendPacket({
+        kind: 'venue_fx',
+        fx: 'fishing_cast',
+        angler: myRole,
+        bobberU: Number(fishingProg.bobberU.toFixed(3)),
+        bobberV: Number(fishingProg.bobberV.toFixed(3)),
+        waitMs: Math.round(fishingProg.nextPhaseAt - Date.now())
+      });
+      renderVenueActionBarUI();
+    };
+
+    if (isRoleInCoupleBoat(myRole)) doCast();
+    else walkToAndPerform(0.435, 0.648, 1, doCast);
+  }
+
   let diveKeySyncTimer = 0;
+  let boatKeySyncTimer = 0;
   function steerUnderwaterDiver(nx, ny, dtSec, dtMs) {
-    if (currentVenue !== 'aquarium') return false;
     const myRole = bridge?.getMyRole?.();
+    if (myRole && isRoleInCoupleBoat(myRole)) {
+      const cfg = BOAT_CONFIGS[currentVenue];
+      const spd = cfg.speed * (isRoleSpeedBoosted(myRole) ? 1.58 : 1.0);
+      coupleBoat.u = Math.max(cfg.water.minU, Math.min(cfg.water.maxU, coupleBoat.u + nx * spd * dtSec));
+      coupleBoat.v = Math.max(cfg.water.minV, Math.min(cfg.water.maxV, coupleBoat.v + ny * spd * dtSec));
+      coupleBoat.targetU = coupleBoat.u;
+      coupleBoat.targetV = coupleBoat.v;
+      coupleBoat.moving = true;
+      coupleBoat.oarPhase += dtSec * 7.5;
+      if (Math.abs(nx) > 0.01) coupleBoat.facing = nx >= 0 ? 1 : -1;
+      const nowMs = performance.now();
+      if (!coupleBoat.wakes.length || nowMs - coupleBoat.wakes[coupleBoat.wakes.length - 1].bornAt > 110) {
+        coupleBoat.wakes.push({ u: coupleBoat.u, v: coupleBoat.v, dir: coupleBoat.facing, bornAt: nowMs });
+        if (coupleBoat.wakes.length > 18) coupleBoat.wakes.shift();
+      }
+      boatKeySyncTimer += dtMs;
+      if (boatKeySyncTimer >= 115) {
+        boatKeySyncTimer = 0;
+        syncCoupleBoatState(true);
+      }
+      return true;
+    }
+
+    if (currentVenue !== 'aquarium') return false;
     if (!myRole || !tankDive[myRole]?.active) return false;
     const d = tankDive[myRole];
     const spd = isRoleSpeedBoosted(myRole) ? 0.34 : 0.22;
@@ -8998,7 +10807,59 @@
     }
   }
 
+  function getBackgroundHoverHint(u, v, role) {
+    if (currentVenue === 'fishing' && fishingProg.phase === 'bite') {
+      return '❗ 입질 왔다!! 지금 바로 클릭(또는 Space)해서 낚아채세요!!';
+    }
+    if (role && isRoleInCoupleBoat(role)) {
+      const cfg = BOAT_CONFIGS[currentVenue];
+      return isPointInBoatWater(u, v)
+        ? `${cfg.icon} 클릭하여 이 물결로 [${cfg.name}] 운항하기! (WASD 조종 가능)`
+        : '⚓ 클릭하여 육지 선착장에 하선하기';
+    }
+    if ((currentVenue === 'venice' || currentVenue === 'fishing') && isPointInBoatWater(u, v)) {
+      const cfg = BOAT_CONFIGS[currentVenue];
+      return `${cfg.icon} 클릭하여 [${cfg.name}] 타고 물 위로 나가기!`;
+    }
+    if (currentVenue === 'cablecar' && u > 0.54 && v >= 0.58 && v <= 0.78) {
+      return '🌉 클릭하여 투명 유리 바닥 스카이워크 전망대 위로 걸어가기!';
+    }
+    return '';
+  }
+
   function handleStageBackgroundClick(u, v) {
+    const myRoleForClick = bridge?.getMyRole?.();
+
+    // 0A. FISHING BITE HOOK: Instant hook when a fish is biting!
+    if (currentVenue === 'fishing' && fishingProg.phase === 'bite') {
+      triggerFishingCastOrHook();
+      return true;
+    }
+
+    // 0B. ACTIVE COUPLE BOAT STEERING & SHORE DISEMBARK (5 Waterfront Venues!)
+    if (myRoleForClick && isRoleInCoupleBoat(myRoleForClick)) {
+      const cfg = BOAT_CONFIGS[currentVenue];
+      if (isPointInBoatWater(u, v)) {
+        coupleBoat.targetU = Math.max(cfg.water.minU, Math.min(cfg.water.maxU, u));
+        coupleBoat.targetV = Math.max(cfg.water.minV, Math.min(cfg.water.maxV, v));
+        if (Math.abs(coupleBoat.targetU - coupleBoat.u) > 0.004) {
+          coupleBoat.facing = coupleBoat.targetU >= coupleBoat.u ? 1 : -1;
+        }
+        bridge?.playSfx?.('bubble');
+        syncCoupleBoatState(true);
+        return true;
+      }
+      // Clicked shore/walkway -> disembark onto dock!
+      toggleCoupleBoat(false);
+      return true;
+    }
+
+    // 0C. VENICE & FISHING WATER CLICK WHILE ON LAND -> Walk to Dock & Board Boat!
+    if ((currentVenue === 'venice' || currentVenue === 'fishing') && isPointInBoatWater(u, v)) {
+      runVenueAction('boat_toggle');
+      return true;
+    }
+
     // 1. AQUARIUM: Underwater Snorkel Swim & Sea Creature Click-to-Ride OR Shrimp Feeding!
     if (currentVenue === 'aquarium') {
       const myRole = bridge?.getMyRole?.();
@@ -9215,6 +11076,10 @@
   }
 
   function triggerCharacterJump() {
+    if (currentVenue === 'fishing' && fishingProg.phase === 'bite') {
+      triggerFishingCastOrHook();
+      return;
+    }
     const meRole = bridge.getMyRole();
     const me = bridge.getCharacters()[meRole];
     if (!me || !me.inRoom) return;
@@ -11037,6 +12902,314 @@
       bridge.boostLove(11);
       return;
     }
+
+    // ========================================================================
+    // v25: UNIVERSAL BOAT PROGRAM (5 MAPS) + 6 NEW VENUE COUPLE PROGRAMS!
+    // ========================================================================
+    if (actionId === 'boat_toggle') {
+      const cfg = BOAT_CONFIGS[currentVenue];
+      if (!cfg) return;
+      if (isRoleInCoupleBoat(meRole)) {
+        toggleCoupleBoat(false);
+      } else {
+        walkToAndPerform(cfg.dockU, cfg.dockV, cfg.spawnU >= cfg.dockU ? 1 : -1, () => toggleCoupleBoat(true));
+      }
+      return;
+    }
+
+    // 11. VENICE CANAL TOWN (venice)
+    if (actionId === 'venice_wish_bell') {
+      const ringBell = () => {
+        veniceBellStartedAt = performance.now();
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.534, 0.462, ['🔔', '✨', '💛', '💗'], 14, 0.09);
+        bridge.sendSpeechBubble('🔔 뎅~ 뎅~!! 베네치아 탄식의 다리 아래서 소원의 종을 울렸어! 우리 사랑 영원하자 ♥', false, true);
+        bridge.boostLove(14);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'venice_bell' });
+      };
+      if (isRoleInCoupleBoat(meRole)) {
+        coupleBoat.targetU = 0.534;
+        coupleBoat.targetV = 0.535;
+        syncCoupleBoatState(true);
+        ringBell();
+      } else {
+        ringBell();
+      }
+      return;
+    }
+    if (actionId === 'venice_serenade') {
+      veniceSerenadeUntil = Date.now() + 18000;
+      window.CoupleMusic?.selectTrack?.('ghibli_waltz');
+      bridge.playSfx('love');
+      bridge.spawnParticles(0.48, 0.58, ['🪗', '🎶', '🌅', '💗'], 12, 0.12);
+      bridge.sendSpeechBubble('🪗 오 솔레 미오~♪ 노을 지는 베네치아 운하 위에서 듣는 아코디언 세레나데 너무 로맨틱해 ♥', false, true);
+      bridge.boostLove(12);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'venice_serenade' });
+      return;
+    }
+    if (actionId === 'venice_gelato') {
+      if (isRoleInCoupleBoat(meRole)) toggleCoupleBoat(false);
+      seatAtHotspotAndEquip('venice_bistro', 'icecream', () => {
+        veniceGelatoUntil = Date.now() + 90000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.862, 0.68, ['🍨', '🍰', '🕯️', '💗'], 11, 0.07);
+        bridge.sendSpeechBubble('🍨 촛불 켜진 운하 노을 테라스에서 피스타치오 젤라또랑 티라미수 한 입씩 먹자 ♥', false, true);
+        bridge.boostLove(12);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'venice_gelato' });
+      });
+      return;
+    }
+
+    // 12. STARLIGHT FIREFLY FISHING LAKE & ROWBOAT (fishing)
+    if (actionId === 'fishing_cast_or_hook') {
+      triggerFishingCastOrHook();
+      return;
+    }
+    if (actionId === 'fishing_grill_feast') {
+      if (isRoleInCoupleBoat(meRole)) toggleCoupleBoat(false);
+      walkToAndPerform(0.215, 0.635, -1, () => {
+        fishingGrillUntil = Date.now() + 95000;
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.16, 0.55, ['🐟', '🔥', '🍲', '💗'], 12, 0.08);
+        bridge.sendSpeechBubble('🐟 우리가 직접 낚은 물고기로 노릇노릇 숯불 소금구이 완성!! 냄새 장난 아니다 ♥', false, true);
+        bridge.boostLove(13);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'fishing_grill' });
+      });
+      return;
+    }
+    if (actionId === 'fishing_fireflies') {
+      fishingFireflyBoostUntil = Date.now() + 16000;
+      bridge.playSfx('love');
+      bridge.spawnParticles(0.68, 0.58, ['✨', '💛', '🪷', '💗'], 15, 0.18);
+      bridge.sendSpeechBubble('✨ 우와!! 연꽃 피어난 호수 위로 황금빛 반딧불이 수백 마리가 날아오르고 있어 ♥', false, true);
+      bridge.boostLove(11);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'fishing_fireflies' });
+      return;
+    }
+
+    // 13. RAINBOW OCEAN-VIEW GO-KART RACING CIRCUIT (kart)
+    if (actionId === 'kart_mount_toggle') {
+      const next = !kartMounted[meRole];
+      kartMounted[meRole] = next;
+      if (bothProps) kartMounted[meRole === 'girl' ? 'boy' : 'girl'] = next;
+      bridge.playSfx('switch');
+      bridge.showToast(next ? '🏎️ 레이싱 고카트에 탑승했어요! 서킷을 질주해보세요!' : '👟 카트에서 내려 서킷 산책 모드로 전환했어요');
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'kart_mount', role: meRole, both: bothProps, active: next });
+      renderVenueActionBarUI();
+      return;
+    }
+    if (actionId === 'kart_turbo_drift') {
+      kartMounted[meRole] = true;
+      boostUntil[meRole] = Date.now() + 4500;
+      bridge.playSfx('portal');
+      bridge.spawnParticles(me.u, me.v, ['⚡', '🔥', '💨'], 9, 0.06);
+      bridge.sendSpeechBubble('🏎️💨 풀악셀 부스터 드리프트 발동!! 누가 더 빠른지 내기하자!! 🔥', false, true);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'boost', role: meRole });
+      renderVenueActionBarUI();
+      return;
+    }
+    if (actionId === 'kart_start_race') {
+      kartMounted.girl = true;
+      kartMounted.boy = true;
+      const chars = bridge.getCharacters();
+      if (chars.girl) { chars.girl.u = 0.34; chars.girl.v = 0.69; chars.girl.targetU = 0.34; chars.girl.targetV = 0.69; chars.girl.facing = -1; chars.girl.pose = 'idle'; }
+      if (chars.boy)  { chars.boy.u  = 0.39; chars.boy.v  = 0.74; chars.boy.targetU  = 0.39; chars.boy.targetV  = 0.74; chars.boy.facing  = -1; chars.boy.pose  = 'idle'; }
+      bridge.publishMyCharacter?.(true);
+
+      kartRace.active = true;
+      kartRace.lap = 1;
+      kartRace.cpIndex = 0;
+      kartRace.aiWpIndex = 0;
+      kartRace.startedAt = Date.now();
+      kartRace.countdownUntil = Date.now() + 2100;
+      bridge.playSfx('portal');
+      bridge.spawnParticles(0.35, 0.68, ['🏁', '🏎️', '⚡', '✨'], 12, 0.08);
+      bridge.sendSpeechBubble('🏁 3바퀴 타임어택 카트 레이스 스타트!! 시계방향(왼쪽 코너 ➔ 위쪽 ➔ 오른쪽 ➔ 결승선)으로 달리자! 🏎️💨', false, true);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'kart_race_start' });
+      renderVenueActionBarUI();
+      return;
+    }
+    if (actionId === 'kart_podium_ceremony') {
+      kartRace.active = false;
+      kartMounted[meRole] = false;
+      if (bothProps) kartMounted[meRole === 'girl' ? 'boy' : 'girl'] = false;
+      const chars = bridge.getCharacters();
+      if (chars[meRole]) {
+        chars[meRole].u = 0.672; chars[meRole].v = 0.548;
+        chars[meRole].targetU = 0.672; chars[meRole].targetV = 0.548;
+        chars[meRole].pose = 'idle';
+      }
+      if (bothProps) {
+        const pRole = meRole === 'girl' ? 'boy' : 'girl';
+        if (chars[pRole]) {
+          chars[pRole].u = 0.645; chars[pRole].v = 0.562;
+          chars[pRole].targetU = 0.645; chars[pRole].targetV = 0.562;
+          chars[pRole].pose = 'idle';
+        }
+      }
+      bridge.publishMyCharacter?.(true);
+      bridge.setHeldProp?.(meRole, 'champagne', 65000, bothProps);
+      triggerLaunchFireworks(true);
+      bridge.playSfx('love');
+      bridge.boostLove(14);
+      bridge.sendSpeechBubble('🏆 시상대 1등 포디움 등극!! 우승 축하 샴페인 세리머니 팡팡~!! 🥂🎆', false, true);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'kart_mount', role: meRole, both: bothProps, active: false });
+      renderVenueActionBarUI();
+      return;
+    }
+
+    // 14. PANORAMIC CRYSTAL FJORD CABLE-CAR & GLASS SKYWALK (cablecar)
+    if (actionId === 'cablecar_ride_toggle') {
+      const next = !cableCarRide[meRole];
+      const applyCable = () => {
+        cableCarRide[meRole] = next;
+        if (bothProps) cableCarRide[meRole === 'girl' ? 'boy' : 'girl'] = next;
+        bridge.playSfx(next ? 'love' : 'switch');
+        if (next) {
+          bridge.boostLove(14);
+          bridge.spawnParticles(0.36, 0.36, ['🚡', '✨', '🏔️', '💗'], 12, 0.08);
+          bridge.sendSpeechBubble('🚡 우와!! 바닥까지 투명한 크리스탈 케이블카 타고 피오르드 협곡 하늘 위로 올라간다 ♥', false, true);
+        } else {
+          bridge.showToast('🚡 케이블카 전망대 승강장에 내렸어요');
+        }
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'cablecar_ride', role: meRole, both: bothProps, active: next });
+        renderVenueActionBarUI();
+      };
+      if (next) walkToAndPerform(0.205, 0.625, 1, applyCable);
+      else applyCable();
+      return;
+    }
+    if (actionId === 'cablecar_lock_padlock') {
+      if (cableCarRide[meRole]) cableCarRide[meRole] = false;
+      walkToAndPerform(0.395, 0.735, 1, () => {
+        const label = `${names.girl} ♥ ${names.boy}`;
+        couplePadlocks.push({ label, ts: Date.now() });
+        if (couplePadlocks.length > 14) couplePadlocks.shift();
+        try { localStorage.setItem('couple_skywalk_padlocks_v25', JSON.stringify(couplePadlocks)); } catch (_) {}
+        cablePadlockKeyArcAt = performance.now();
+        bridge.playSfx('love');
+        bridge.boostLove(15);
+        bridge.spawnParticles(0.422, 0.648, ['🔐', '💖', '🗝️', '✨'], 14, 0.08);
+        bridge.sendSpeechBubble(`🔐 하트 난간에 [${label}] 영원한 사랑의 자물쇠를 채우고 열쇠는 협곡 너머로 던졌어 ♥`, false, true);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'cablecar_padlock', label });
+        renderVenueActionBarUI();
+      });
+      return;
+    }
+    if (actionId === 'cablecar_skywalk') {
+      if (cableCarRide[meRole]) cableCarRide[meRole] = false;
+      const su = meRole === 'girl' ? 0.745 : 0.795;
+      const sv = 0.652;
+      if (bothProps) {
+        const pRole = meRole === 'girl' ? 'boy' : 'girl';
+        const partner = bridge.getCharacters()[pRole];
+        if (partner?.inRoom) {
+          partner.pose = 'walk';
+          partner.targetU = pRole === 'girl' ? 0.745 : 0.795;
+          partner.targetV = sv;
+          partner.facing = 1;
+        }
+      }
+      walkToAndPerform(su, sv, 1, () => {
+        bridge.playSfx('love');
+        bridge.spawnParticles(0.77, 0.65, ['🌉', '✨', '💨', '💗'], 11, 0.07);
+        bridge.sendSpeechBubble('🌉 발아래가 뻥 뚫린 투명 유리 스카이워크 위야!! 아찔한데 손 꼭 잡으니까 든든해 ♥', false, true);
+        bridge.boostLove(12);
+      });
+      return;
+    }
+
+    // 15. 4-STEP CO-OP COOKING & ANNIVERSARY CAKE BAKING STUDIO (cooking)
+    if (actionId === 'cooking_next_step' || actionId === 'cooking_oven_bake' || actionId === 'cooking_taste_cake') {
+      let targetStage = cookingStage + 1;
+      if (actionId === 'cooking_oven_bake') targetStage = 2;
+      if (actionId === 'cooking_taste_cake') targetStage = 4;
+      if (targetStage > 4) targetStage = 1;
+
+      const applyCookStage = (st) => {
+        cookingStage = st;
+        if (st === 2) cookingBakeStartedAt = performance.now();
+        bridge.playSfx('love');
+        bridge.boostLove(11);
+        const lines = {
+          1: '🥣 [쿠킹 1/4단계] 마블 아일랜드에서 부드러운 생크림 반죽을 휘핑하고 생딸기를 손질했어! ♥',
+          2: '🔥 [쿠킹 2/4단계] 프라이팬 불꽃 플람베 & 벽돌 화덕 오븐에서 케이크 시트가 노릇노릇 구워지는 중!!',
+          3: '🎂 [쿠킹 3/4단계] 새하얀 생크림 아이싱 위에 하트 생딸기를 듬뿍 올려 2단 기념일 케이크 완성!! ✨',
+          4: '🍽️ [쿠킹 4/4단계] 우리가 직접 만든 2단 하트 딸기케이크와 파스타 시식 타임! 너무 맛있다 ♥'
+        };
+        bridge.spawnParticles(st === 4 ? 0.84 : 0.32, st === 4 ? 0.64 : 0.55, ['👩‍🍳', '🎂', '🍓', '✨', '💗'], 13, 0.09);
+        bridge.sendSpeechBubble(lines[st], false, true);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'cooking_step', stage: st });
+        renderVenueActionBarUI();
+      };
+
+      if (targetStage === 4) {
+        seatAtHotspotAndEquip('cooking_table', 'cake', () => applyCookStage(4));
+      } else if (targetStage === 2) {
+        walkToAndPerform(0.545, 0.625, 1, () => applyCookStage(2));
+      } else {
+        walkToAndPerform(0.465, 0.685, -1, () => applyCookStage(targetStage));
+      }
+      return;
+    }
+    if (actionId === 'cooking_reset') {
+      cookingStage = 0;
+      bridge.playSfx('switch');
+      bridge.showToast('🔄 쿠킹 아일랜드를 깔끔하게 정리했어요! 새 요리를 시작해보세요');
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'cooking_step', stage: 0 });
+      renderVenueActionBarUI();
+      return;
+    }
+
+    // 16. 4-STEP SPINNING POTTER'S WHEEL & MUSIC-BOX CERAMIC ATELIER (pottery)
+    if (actionId === 'pottery_next_step' || actionId === 'pottery_fire_kiln') {
+      let targetStage = actionId === 'pottery_fire_kiln' ? 4 : (potteryStage + 1);
+      if (targetStage > 4) targetStage = 1;
+
+      const applyPotStage = (st) => {
+        potteryStage = st;
+        if (st === 4) potteryKilnStartedAt = performance.now();
+        bridge.playSfx('love');
+        bridge.boostLove(11);
+        const lines = {
+          1: '🧱 [도자기 1/4단계] 회전 물레 한가운데 촉촉한 백자 점토를 나란히 올렸어!',
+          2: '🌀 [도자기 2/4단계] 빙글빙글 도는 물레 위에서 손끝으로 빚어 커플 머그컵 모양 성형 성공!! ♥',
+          3: '🎨 [도자기 3/4단계] 로즈핑크 & 셀라돈 하늘색 유약을 바르고 우리 커플 하트 무늬를 그려 넣었어!',
+          4: '🔥 [도자기 4/4단계] 1250°C 벽돌 가마에서 반짝반짝 영롱한 세상에 하나뿐인 커플 도자기 완성!! ✨🏺'
+        };
+        bridge.spawnParticles(st <= 2 ? 0.27 : (st === 3 ? 0.80 : 0.72), 0.58, ['🏺', '✨', '🎨', '💗'], 13, 0.09);
+        bridge.sendSpeechBubble(lines[st], false, true);
+        bridge.sendPacket({ kind: 'venue_fx', fx: 'pottery_step', stage: st });
+        renderVenueActionBarUI();
+      };
+
+      if (targetStage <= 2) {
+        seatAtHotspotAndEquip('pottery_wheels', '', () => applyPotStage(targetStage));
+      } else if (targetStage === 3) {
+        seatAtHotspotAndEquip('pottery_paint_table', '', () => applyPotStage(3));
+      } else {
+        walkToAndPerform(0.615, 0.635, 1, () => applyPotStage(4));
+      }
+      return;
+    }
+    if (actionId === 'pottery_musicbox') {
+      potteryMusicBoxUntil = Date.now() + 20000;
+      window.CoupleMusic?.selectTrack?.('ghibli_waltz');
+      bridge.playSfx('love');
+      bridge.spawnParticles(0.805, 0.64, ['🎶', '🏺', '✨', '💗'], 12, 0.08);
+      bridge.sendSpeechBubble('🎶 태엽을 감으니까 도자기 오르골에서 맑고 영롱한 왈츠 멜로디가 흘러나와 ♥', false, true);
+      bridge.boostLove(12);
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'pottery_musicbox' });
+      return;
+    }
+    if (actionId === 'pottery_reset') {
+      potteryStage = 0;
+      bridge.playSfx('switch');
+      bridge.showToast('🔄 물레 작업대를 정리했어요! 새 커플 도자기를 빚어보세요');
+      bridge.sendPacket({ kind: 'venue_fx', fx: 'pottery_step', stage: 0 });
+      renderVenueActionBarUI();
+      return;
+    }
   }
 
   function triggerMeteorShowerBurst(broadcast = true) {
@@ -11096,6 +13269,19 @@
     skiSnowboard.boy  = false;
     skiGondolaRide.girl = false;
     skiGondolaRide.boy  = false;
+    cableCarRide.girl = false;
+    cableCarRide.boy  = false;
+    coupleBoat.active = false;
+    coupleBoat.venue = '';
+    coupleBoat.girl = false;
+    coupleBoat.boy = false;
+    coupleBoat.wakes = [];
+    fishingProg.phase = 'idle';
+    kartRace.active = false;
+    if (venueId === 'kart') {
+      kartMounted.girl = true;
+      kartMounted.boy = true;
+    }
     poolSlides.girl = 0;
     poolSlides.boy  = 0;
     pendingVenueTasks.girl = null;
@@ -11291,6 +13477,7 @@
     if (currentVenue === 'home') return null;
     const myRole = bridge?.getMyRole?.();
     if (currentVenue === 'aquarium' && myRole && tankDive[myRole]?.active) return null;
+    if (myRole && (isRoleInCoupleBoat(myRole) || (currentVenue === 'cablecar' && cableCarRide[myRole]))) return null;
     const def = getDef();
     let best = null, bestScore = Infinity;
     (def.hotspots || []).forEach(sp => {
@@ -11453,12 +13640,39 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       const isDiveBtn = qa.id === 'toggle_tank_dive' && tankDive[myRole]?.active;
-      const isBoostBtn = (qa.id === 'skate_boost' || qa.id === 'sprint_boost') && Date.now() < (boostUntil[myRole] || 0);
+      const isBoatBtn = qa.id === 'boat_toggle' && isRoleInCoupleBoat(myRole);
+      const isBoostBtn = (qa.id === 'skate_boost' || qa.id === 'sprint_boost' || qa.id === 'kart_turbo_drift') && Date.now() < (boostUntil[myRole] || 0);
       const isYtProjBtn = (qa.id === 'cinema_youtube' || qa.id === 'karaoke_youtube') && window.CoupleYouTube?.isProjected?.();
       const isBoardBtn = qa.id === 'ski_snowboard_toggle' && skiSnowboard[myRole];
       const isGondolaBtn = qa.id === 'ski_gondola_ride' && skiGondolaRide[myRole];
-      btn.className = 'venue-bar-chip' + ((isDiveBtn || isBoostBtn || isYtProjBtn || isBoardBtn || isGondolaBtn) ? ' active-rose' : '');
-      btn.textContent = isDiveBtn ? '🪜 수조 밖으로 나오기' : (isGondolaBtn ? '🚠 곤돌라 하차하기' : qa.label);
+      const isCableBtn = qa.id === 'cablecar_ride_toggle' && cableCarRide[myRole];
+      const isKartMountBtn = qa.id === 'kart_mount_toggle' && kartMounted[myRole];
+      const isKartRaceBtn = qa.id === 'kart_start_race' && kartRace.active;
+      const isFishBiteBtn = qa.id === 'fishing_cast_or_hook' && (fishingProg.phase === 'bite' || fishingProg.phase === 'waiting');
+
+      const activeChip = isDiveBtn || isBoatBtn || isBoostBtn || isYtProjBtn || isBoardBtn || isGondolaBtn || isCableBtn || isKartMountBtn || isKartRaceBtn || isFishBiteBtn;
+      btn.className = 'venue-bar-chip' + (activeChip ? ' active-rose' : '');
+
+      let lbl = qa.label;
+      if (isDiveBtn) lbl = '🪜 수조 밖으로 나오기';
+      else if (qa.id === 'boat_toggle' && BOAT_CONFIGS[currentVenue]) lbl = isBoatBtn ? BOAT_CONFIGS[currentVenue].btnOff : BOAT_CONFIGS[currentVenue].btnOn;
+      else if (isGondolaBtn) lbl = '🚠 곤돌라 하차하기';
+      else if (isCableBtn) lbl = '🚡 케이블카 하차하기';
+      else if (qa.id === 'kart_mount_toggle') lbl = kartMounted[myRole] ? '👟 카트에서 내리기' : '🏎️ 커플 카트 탑승!';
+      else if (qa.id === 'kart_start_race' && kartRace.active) lbl = `🏁 LAP ${kartRace.lap}/${kartRace.totalLaps} 주행 중!`;
+      else if (qa.id === 'fishing_cast_or_hook') {
+        if (fishingProg.phase === 'bite') lbl = '❗ 입질!! 지금 당기기!';
+        else if (fishingProg.phase === 'waiting') lbl = '🌊 입질 기다리는 중...';
+        else lbl = fishingProg.totalCaught > 0 ? `🎣 찌 낚시 (도감 ${fishingProg.dexSet.size}/12)` : '🎣 찌 낚시 캐스팅!';
+      } else if (qa.id === 'cooking_next_step') {
+        const ckLabels = ['👩‍🍳 1단계: 반죽·손질!', '🔥 2단계: 플람베·오븐!', '🎂 3단계: 케이크 데코!', '🍽️ 4단계: 테이블 시식!', '👩‍🍳 새 요리 다시 만들기'];
+        lbl = ckLabels[Math.min(4, cookingStage)];
+      } else if (qa.id === 'pottery_next_step') {
+        const ptLabels = ['🏺 1단계: 점토 올리기!', '🌀 2단계: 회전물레 성형!', '🎨 3단계: 하트 유약칠!', '🔥 4단계: 벽돌가마 소성!', '🏺 새 도자기 빚기'];
+        lbl = ptLabels[Math.min(4, potteryStage)];
+      }
+
+      btn.textContent = lbl;
       btn.addEventListener('click', () => runVenueAction(qa.id));
       bar.appendChild(btn);
     });
@@ -12070,11 +14284,24 @@
     getMovementSpeedForRole,
     getCharacterRideOverrideUV,
     isRoleDivingInTank: (role) => Boolean(currentVenue === 'aquarium' && tankDive[role]?.active),
+    isRoleInCoupleBoat,
+    isPointInBoatWater,
+    getBackgroundHoverHint,
     isPointInPoolWater,
     getPoolTubeType: (role) => poolTubes[role] || 0,
     steerUnderwaterDiver,
 
     disembarkRide(role) {
+      if (isRoleInCoupleBoat(role)) {
+        toggleCoupleBoat(false);
+        return true;
+      }
+      if (currentVenue === 'cablecar' && cableCarRide[role]) {
+        cableCarRide[role] = false;
+        bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'cablecar_ride', role, both: false, active: false });
+        renderVenueActionBarUI();
+        return true;
+      }
       if (currentVenue === 'hotel' && hotelJacuzzi[role]) {
         hotelJacuzzi[role] = false;
         bridge?.sendPacket?.({ kind: 'venue_fx', fx: 'hotel_jacuzzi', role, both: false, active: false });
@@ -12124,6 +14351,7 @@
       if (currentVenue === 'home') return null;
       const myRole = bridge?.getMyRole?.();
       if (currentVenue === 'aquarium' && myRole && tankDive[myRole]?.active) return null;
+      if (myRole && (isRoleInCoupleBoat(myRole) || (currentVenue === 'cablecar' && cableCarRide[myRole]))) return null;
       const def = getDef();
       let best = null, bestD = Infinity;
       (def.hotspots || []).forEach(sp => {
@@ -12391,6 +14619,75 @@
           cruiseWaltzUntil = Date.now() + 16000;
         } else if (pkt.fx === 'cruise_table') {
           cruiseTableUntil = Date.now() + 95000;
+        } else if (pkt.fx === 'boat_sync' && pkt.boat) {
+          Object.assign(coupleBoat, pkt.boat);
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'venice_bell') {
+          veniceBellStartedAt = performance.now();
+        } else if (pkt.fx === 'venice_serenade') {
+          veniceSerenadeUntil = Date.now() + 18000;
+        } else if (pkt.fx === 'venice_gelato') {
+          veniceGelatoUntil = Date.now() + 90000;
+        } else if (pkt.fx === 'fishing_cast') {
+          fishingProg.angler = pkt.angler || 'girl';
+          fishingProg.phase = 'waiting';
+          fishingProg.bobberU = pkt.bobberU ?? 0.65;
+          fishingProg.bobberV = pkt.bobberV ?? 0.61;
+          fishingProg.nextPhaseAt = Date.now() + (pkt.waitMs || 2200);
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'fishing_catch') {
+          const caught = FISH_SPECIES.find(f => f.id === pkt.fishId) || FISH_SPECIES[0];
+          fishingProg.angler = pkt.angler || 'girl';
+          fishingProg.phase = 'caught';
+          fishingProg.lastCatch = caught;
+          fishingProg.catchStartedAt = Date.now();
+          fishingProg.nextPhaseAt = Date.now() + 3400;
+          fishingProg.bobberU = pkt.bobberU ?? fishingProg.bobberU;
+          fishingProg.bobberV = pkt.bobberV ?? fishingProg.bobberV;
+          fishingProg.totalCaught = Math.max(fishingProg.totalCaught + 1, pkt.totalCaught || 1);
+          fishingProg.dexSet.add(caught.id);
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'fishing_grill') {
+          fishingGrillUntil = Date.now() + 95000;
+        } else if (pkt.fx === 'fishing_fireflies') {
+          fishingFireflyBoostUntil = Date.now() + 16000;
+        } else if (pkt.fx === 'kart_mount' && pkt.role) {
+          kartMounted[pkt.role] = Boolean(pkt.active);
+          if (pkt.both) { kartMounted.girl = Boolean(pkt.active); kartMounted.boy = Boolean(pkt.active); }
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'kart_race_start') {
+          kartMounted.girl = true;
+          kartMounted.boy = true;
+          kartRace.active = true;
+          kartRace.lap = 1;
+          kartRace.cpIndex = 0;
+          kartRace.startedAt = Date.now();
+          kartRace.countdownUntil = Date.now() + 2100;
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'kart_race_finish') {
+          kartRace.active = false;
+          kartRace.lastFinishSec = pkt.sec || '';
+          kartRace.finishBannerUntil = Date.now() + 9500;
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'cablecar_ride' && pkt.role) {
+          cableCarRide[pkt.role] = Boolean(pkt.active);
+          if (pkt.both) { cableCarRide.girl = Boolean(pkt.active); cableCarRide.boy = Boolean(pkt.active); }
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'cablecar_padlock' && pkt.label) {
+          couplePadlocks.push({ label: pkt.label, ts: Date.now() });
+          if (couplePadlocks.length > 14) couplePadlocks.shift();
+          try { localStorage.setItem('couple_skywalk_padlocks_v25', JSON.stringify(couplePadlocks)); } catch (_) {}
+          cablePadlockKeyArcAt = performance.now();
+        } else if (pkt.fx === 'cooking_step') {
+          cookingStage = Number(pkt.stage || 0);
+          if (cookingStage === 2) cookingBakeStartedAt = performance.now();
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'pottery_step') {
+          potteryStage = Number(pkt.stage || 0);
+          if (potteryStage === 4) potteryKilnStartedAt = performance.now();
+          renderVenueActionBarUI();
+        } else if (pkt.fx === 'pottery_musicbox') {
+          potteryMusicBoxUntil = Date.now() + 20000;
         }
       }
     }

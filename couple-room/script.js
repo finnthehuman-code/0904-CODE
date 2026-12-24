@@ -2310,8 +2310,8 @@
     } else if (hintEl) {
       const curVenue = window.CoupleVenues?.getCurrentVenue?.();
       const diving = window.CoupleVenues?.isRoleDivingInTank?.(state.myRole);
-      let bgHint = '';
-      if (curVenue === 'aquarium') {
+      let bgHint = window.CoupleVenues?.getBackgroundHoverHint?.(u, v, state.myRole) || '';
+      if (!bgHint && curVenue === 'aquarium') {
         if (diving && v <= 0.58) bgHint = '🤿 클릭하여 수중 유영 · 고래상어/돌고래/가오리/거북이 클릭 시 탑승!';
         else if (diving && v > 0.63) bgHint = '🪜 클릭하여 수조 밖 관람석으로 나오기';
         else if (v >= 0.05 && v <= 0.58 && u >= 0.05 && u <= 0.93) bgHint = '🍤 클릭하여 물고기 먹이 주기 (하단 [잠수경 수조 입수!]로 직접 들어갈 수 있어요)';
